@@ -91917,6 +91917,11 @@
       "id": "T305",
       "text": "tests/proofcopy-keep.bats is the slowest unit of every proof (598 to 607 s on 2026-11-14, budget 120 s): find what waits (the interrupted-proof case's 300 s pattern) and make it wait on a condition, so a clean-copy change does not cost ten minutes of each proof",
       "status": "open"
+    },
+    {
+      "id": "T306",
+      "text": "Deleting a ## Commands line asks for no approval (M60 planning, 2026-12-04): commands_approved checks only the commands present, so removing the test command weakens the proof without the user being asked; a removed command should change what needs approval like a changed one",
+      "status": "open"
     }
   ],
   "decisions": [
