@@ -23109,6 +23109,30 @@
           "plan": "P239.1"
         }
       ]
+    },
+    {
+      "id": "R311",
+      "text": "The proof's clean copy resolves the project's git refs as the working folder does: every tag and branch of the project names the same commit inside the copy, so git tag -l, git show <tag>:<path>, git cat-file -e <tag>:<path> and git describe give the working folder's answers; a kept copy that is used again gets the refs as they are at that proof (a tag added, moved or deleted since shows), the project itself a git worktree included, and nothing is written under the project's .git (field case #760 by @cecilisntmyname, 2026-11-19: since 2.1.32 the copy held only HEAD and about 20 tests that read an archived tag failed inside the proof only)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M60",
+      "rules": []
+    },
+    {
+      "id": "R312",
+      "text": "A proof tests the committed code only, even through a git-ignored environment cloned into the clean copy: when a copied ignored file leads a check to the working folder's own files (a Python virtual environment whose editable installs' .pth files name the working folder's source is the field case), the check in the copy reaches the copy's files instead, or, where VBW cannot make it so, the proof stops before any check runs, naming the file and what to do; uncommitted edits in the working folder never change a proof's result (field case #760 by @cecilisntmyname, 2026-11-19: a uv workspace's .venv imported the working folder's packages/<member>/src inside the copy)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M60",
+      "rules": []
+    },
+    {
+      "id": "R313",
+      "text": "A change to the project's commands alone (a line of ## Commands or the test file form, with the requirements, plans and checks unchanged) is approved from the approval menu like any other change: vbw show contract prints an approval question with the fingerprint the approval hook reads, answering Approve records the consent, and vbw next moves past approve; vbw doctor does not call such a contract approved (field case #760 by @cecilisntmyname, 2026-11-19: the menu's Approve recorded nothing and vbw next kept answering approve, while typing vbw approve worked)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M60",
+      "rules": []
     }
   ],
   "phases": [
@@ -95702,6 +95726,12 @@
       "id": "D736",
       "at": "2026-11-14T14:09:11Z",
       "text": "Shipped M59 Proof copies under the sandbox, a vbw next that never answers on a failed step: 2 requirements proven or accepted"
+    },
+    {
+      "id": "D737",
+      "text": "#760 adopted and adapted: R311 (refs in the copy) and R313 (command-only approval from the menu) adopted as reported; the .venv point adapted into R312, a general rule (no path from the copy back to the working folder through any copied ignored file, with the Python editable install as the field case), not a uv-specific fix; the reporter's fetch-based workaround is evidence, not the specification",
+      "why": "#760 is a 2.1.32 regression of D727 (the copy held only HEAD) plus a bug in the approval menu path; both break a promise VBW makes to every user. The .venv case existed before 2.1.32 and is a general hole in R309's promise that a proof tests the committed code, so it gets a general rule and the mechanism is chosen in planning",
+      "at": "2026-12-04T23:13:27Z"
     }
   ],
   "commands": {
@@ -108272,6 +108302,17 @@
         "ended": "2026-11-14T13:50:29Z",
         "cost": {
           "usd": 0.542286
+        }
+      },
+      {
+        "id": "plan-20261204T231337Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-04T23:13:37Z",
+        "ended": "2026-12-04T23:19:43Z",
+        "cost": {
+          "usd": 2.084005
         }
       }
     ],
