@@ -1,6 +1,15 @@
 {
   "schema": 16,
-  "lease": null,
+  "lease": {
+    "run": "fix-20261205T174105Z",
+    "kind": "fix",
+    "started_at": "2026-12-05T17:41:05Z",
+    "files": null,
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 41.457764
+    }
+  },
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -97646,6 +97655,12 @@
       "id": "D748",
       "at": "2026-12-05T16:27:15Z",
       "text": "Contract approved: 298 requirements, 705 checks, 697 plans (36a093420179)",
+      "plans": []
+    },
+    {
+      "id": "D749",
+      "at": "2026-12-05T17:42:12Z",
+      "text": "Contract approved: 298 requirements, 705 checks, 697 plans (d50af568cb03)",
       "plans": []
     }
   ],
