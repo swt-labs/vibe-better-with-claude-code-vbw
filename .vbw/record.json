@@ -92788,7 +92788,7 @@
     {
       "id": "T233",
       "text": "Guard bypass to confirm (field report 2026-11-03): a Dev's Python write through standard input (python - <<EOF ... open(path,'w')) reached a protected check file during a build while the Edit tool's write to the same file was refused a moment later; the guard 'could not read that write's target so it let it through', the opposite of R219's fail-closed rule. Reproduce from the command shape the project's lead sends (first line verbatim, literal or variable path, lease open or not) with a case in tests/guard-interpreters.bats shown red, then fix in M52",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T234",
