@@ -11,7 +11,7 @@ cmd_init() {
     return 0
   fi
   mkdir -p "$VBW_RUNTIME"
-  local name commands big kind
+  local name commands big kind leave
   name=$(basename "$VBW_ROOT")
   # Large git-ignored folders (R253): candidates for the Clean copy section.
   # shellcheck source=proofcopy.sh
@@ -19,13 +19,23 @@ cmd_init() {
   big=$(proofcopy_big_ignored 2> /dev/null) || big=''
   kind=$(proofcopy_disk_kind)
   commands=$(init_detect_commands "$VBW_ROOT")
+  # A known tool's lock file (the one table, proofscan_known): its setup line and the
+  # folder the proof copy leaves out go into a new spec (R312); the setup line is not
+  # approved until the approval menu approves it.
+  # shellcheck source=proofscan.sh
+  . "$VBW_LIB/proofscan.sh"
+  leave=''
+  if proofscan_tool "$VBW_ROOT"; then
+    leave=$PROOFSCAN_LEAVE
+    commands=$(printf '%s' "$commands" | jq -c --arg s "$PROOFSCAN_SETUP" '. + {setup: ($s | split(" "))}')
+  fi
   # The detected commands are a suggestion in spec.md, which the user owns; a
   # spec that already lists its own commands wins.
   if [ -f "$VBW_DIR/spec.md" ]; then
     commands=$(jq -Rs -f "$VBW_LIB/spec.jq" < "$VBW_DIR/spec.md" 2> /dev/null \
       | jq -c --argjson d "$commands" '.commands // $d' 2> /dev/null || printf '%s' "$commands")
   else
-    init_spec "$name" "$commands" "$big" "$kind" > "$VBW_DIR/spec.md"
+    init_spec "$name" "$commands" "$big" "$kind" "$leave" >"$VBW_DIR/spec.md"
   fi
   jq -n --arg name "$name" --argjson commands "$commands" '{
     schema: 4,
@@ -82,7 +92,7 @@ init_hidden() {
   ( cd "$VBW_ROOT" && record_hidden ) | sed 's/^/vbw: /' >&2 || true
 }
 
-# init_spec NAME COMMANDS_JSON: the starting spec.md.
+# init_spec NAME COMMANDS_JSON BIG KIND LEAVE: the starting spec.md.
 init_spec() {
   cat <<EOF
 # $1
@@ -124,6 +134,8 @@ EOF
 -->
 EOF
   local c
+  # The folder a known tool's setup line rebuilds inside the copy (proofscan_known).
+  [ -z "${5:-}" ] || printf '\n- %s/\n' "${5%/}"
   if [ -n "${3:-}" ] && [ "${4:-plain}" != clone ]; then
     printf '\n<!-- Large git-ignored folders found here; to leave one out, remove the comment marks around its line: -->\n'
     while IFS= read -r c; do
