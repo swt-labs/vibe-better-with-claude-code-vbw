@@ -289,29 +289,6 @@ is big and no check needs it (a data folder of many gigabytes), list it under
 - data/
 ```
 
-### Workspace-wide files: `## Workspace-wide files`
-
-Some files are read by every check of a folder: a lockfile, for example. If two
-plans building at the same time change such a file, a check of one plan can fail
-on the other plan's unfinished edit. A file listed here is changed by one plan at
-a time: a plan that changes it builds in a wave with no other plan of the same
-workspace (the folder it belongs to).
-
-The stack pack already names these files for its stack. List your own under
-`## Workspace-wide files`, one file per line, written from the project root:
-
-```markdown
-## Workspace-wide files
-
-- tools/lock.json
-- services/api/deps.lock
-```
-
-- A file the spec names is workspace-wide for its own folder: `services/api/deps.lock` makes `services/api/` the workspace, not the whole project.
-- A line is refused, with its line number and what to write instead, when it is an absolute path, has a `.`, `..` or empty part, holds a glob, names a folder, sits under `.vbw/` or `.git/`, or repeats a file. `vbw spec check` and `vbw spec sync` refuse it and leave the record unchanged.
-- `vbw spec sync` copies the list into the record (`project.workspace_files`, docs/record.md) and names it. It removes the field when the section is gone.
-- The list is part of the contract. A spec without the section keeps its contract fingerprint; adding the section changes the fingerprint, so `vbw show contract` reads NOT APPROVED and the approval question is asked again. An edit not yet synced cannot be approved.
-
 - A path is relative to the project root, with no `.` or `..` parts, outside `.vbw/` and `.git/`. An absolute path, `..`, `.vbw/` or `.git/` is refused like a bad Test results folder, with its line number. A path named twice is refused with the second line.
 - A listed path is one word per line: a path with a space in it cannot be listed. A line like `- my data/` is refused, like a Test results folder with a space, with its line number and the words `expected "- <path>" (a git-ignored path relative to the project root, ...)`.
 - `vbw spec check` and `vbw spec sync` refuse a path git does not ignore (it is tracked, or untracked and not ignored), naming the spec line and the path: `is not git-ignored: only ignored paths are copied in, so only they can be left out`. The record stays unchanged.
@@ -369,6 +346,29 @@ Example, a uv project. A virtual environment's editable install points at the wo
 ```
 
 VBW suggests exactly this when the project commits a `uv.lock`: the stop message names it, and `vbw init` writes the setup line (not yet approved) and `.venv` into a new spec. With no lock file VBW knows, it names no tool's command. The cost is the install's time at each proof.
+
+### Workspace-wide files: `## Workspace-wide files`
+
+Some files are read by every check of a folder: a lockfile, for example. If two
+plans building at the same time change such a file, a check of one plan can fail
+on the other plan's unfinished edit. A file listed here is changed by one plan at
+a time: a plan that changes it builds in a wave with no other plan of the same
+workspace (the folder it belongs to).
+
+The stack pack already names these files for its stack. List your own under
+`## Workspace-wide files`, one file per line, written from the project root:
+
+```markdown
+## Workspace-wide files
+
+- tools/lock.json
+- services/api/deps.lock
+```
+
+- A file the spec names is workspace-wide for its own folder: `services/api/deps.lock` makes `services/api/` the workspace, not the whole project.
+- A line is refused, with its line number and what to write instead, when it is an absolute path, has a `.`, `..` or empty part, holds a glob, names a folder, sits under `.vbw/` or `.git/`, or repeats a file. `vbw spec check` and `vbw spec sync` refuse it and leave the record unchanged.
+- `vbw spec sync` copies the list into the record (`project.workspace_files`, docs/record.md) and names it. It removes the field when the section is gone.
+- The list is part of the contract. A spec without the section keeps its contract fingerprint; adding the section changes the fingerprint, so `vbw show contract` reads NOT APPROVED and the approval question is asked again. An edit not yet synced cannot be approved.
 
 ## The contract and approval
 
