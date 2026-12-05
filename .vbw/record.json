@@ -93198,6 +93198,11 @@
       "id": "T307",
       "text": "R312 scan follow-up (P242.2 Dev, 2026-12-05): a copied link whose relative target climbs out of the copy back into the working folder (../../../../packages/a from .vbw/runtime/proof.keep.N/tree/node_modules) is not caught; the scan reads literal targets only. Resolve each link target against its own folder and judge the resolved path",
       "status": "open"
+    },
+    {
+      "id": "T308",
+      "text": "Status line context share (first item of 2.1.34): since Claude Code 2.1.336 context_window.used_percentage counts against the auto-compact window, not the whole window; plugin/scripts/statusline.jq:145-146 must show the share the user can still use, with a test on both meanings",
+      "status": "open"
     }
   ],
   "decisions": [
