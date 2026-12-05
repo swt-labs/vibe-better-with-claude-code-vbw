@@ -157,6 +157,8 @@ proofcopy_create_slots() {
   proofcopy_plain_say
   # The project's setup line, in each copy, before any unit (R312).
   proofsetup_run
+  # Then the scan: a copied ignored file that still leads back to the working folder stops the command (R312).
+  proofscan_run
 }
 
 # proofcopy_take SLOT: hold SLOT, or return 1. A free slot (no owner, or one
@@ -337,7 +339,7 @@ proofcopy_left_read() {
 
 # proofcopy_make SLOT: a fresh copy in the held, empty slot.
 proofcopy_make() {
-  local d=$1 copy=$1/tree real l p n=0 subs=()
+  local d=$1 copy=$1/tree l p n=0 subs=()
   touch "$d/stamp.next" || vbw_die "cannot write in $d"
   proofcopy_tick "$d/stamp.next"
   l=$(proofcopy_checkout "$VBW_ROOT" "$copy" "$d/git" 2>&1) \
@@ -350,7 +352,6 @@ proofcopy_make() {
     l=$(proofcopy_checkout "$VBW_ROOT/$p" "$copy/$p" "$d/git-$n" 2>&1) \
       || { proofcopy_remove; vbw_die "cannot make a clean copy of the submodule $p's committed code: ${l##*$'\n'}"; }
   done
-  real=$(cd -P "$VBW_ROOT" && pwd -P) || vbw_die "cannot resolve $VBW_ROOT"
   proofcopy_left_read
   proofcopy_paths | jq -j -Rs 'split("\u0000")[:-1][] | ., "\u0000new\u0000"' > "$d/plan" \
     || { proofcopy_remove; vbw_die "cannot list the ignored paths of the project"; }
@@ -360,7 +361,7 @@ proofcopy_make() {
 # proofcopy_refresh SLOT: bring the held slot's kept copy up to date; returns 1,
 # leaving the slot to be emptied, when any step fails.
 proofcopy_refresh() {
-  local d=$1 copy=$1/tree real s p old subs=() owner=() kept=() ex=() i
+  local d=$1 copy=$1/tree s p old subs=() owner=() kept=() ex=() i
   [ -f "$d/stamp" ] && [ -f "$d/done" ] && proofcopy_own "$copy" "$VBW_ROOT" || return 1
   # Until the new manifest is written the slot holds none: a refresh cut short
   # leaves a slot the next claim empties.
@@ -401,7 +402,6 @@ proofcopy_refresh() {
     done
     proofcopy_git -C "$copy${s:+/$s}" -c submodule.recurse=false clean -q -ffdx ${ex[@]+"${ex[@]}"} > /dev/null 2>&1 || return 1
   done
-  real=$(cd -P "$VBW_ROOT" && pwd -P) || return 1
   proofcopy_fill "$d"
   rm -f "$d/manifest.old"
 }
@@ -559,9 +559,9 @@ proofcopy_entry() {
 }
 
 # proofcopy_put P: copy the ignored path P into the copy (the caller's locals:
-# copy, real, first), in place of whatever the copy holds there.
+# copy, first), in place of whatever the copy holds there.
 proofcopy_put() {
-  local p=$1 l t
+  local p=$1
   if [ -e "$copy/$p" ] || [ -L "$copy/$p" ]; then
     chmod -R u+rwx "$copy/$p" 2> /dev/null || true
     rm -rf "${copy:?}/$p"
@@ -569,14 +569,7 @@ proofcopy_put() {
   mkdir -p "$copy/$(dirname "$p")"
   proofcopy_copy "$VBW_ROOT/$p" "$copy/$p" || { proofcopy_remove; vbw_die "cannot copy the ignored path $p into the clean copy (is it readable?)"; }
   [ -z "$first" ] || proofcopy_note "$p"
-  while IFS= read -r -d '' l; do
-    t=$(readlink "$copy/$l")
-    case "$t" in /*) t=$(cd -P "$(dirname "$t")" 2> /dev/null && printf '%s/%s' "$(pwd -P)" "$(basename "$t")") || t=$(readlink "$copy/$l") ;; esac
-    # A link into .vbw (an old proof copy) is the stale-link scan's to report.
-    case "$t" in "$real"/.vbw | "$real"/.vbw/*) ;; "$real" | "$real"/*)
-      vbw_out 'vbw: %s links into the working folder (%s); it is copied as a link\n' "$l" "$(readlink "$copy/$l")" >&2 ;;
-    esac
-  done < <(cd "$copy" && find "$p" -type l -print0)
+  # A link that leads back to the working folder is the scan's to report (proofscan_run).
 }
 
 PROOFCOPY_HOW=''

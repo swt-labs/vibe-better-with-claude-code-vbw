@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# shellcheck source=proofscan.sh
+. "$VBW_LIB/proofscan.sh"
 # The setup line (R312, #760): the project's own command, "- setup:" under
 # ## Commands, that brings a proof copy's git-ignored environment (a Python virtual
 # environment, installed packages) in line with the copy itself. It runs in each
