@@ -9591,7 +9591,7 @@
   "milestone": {
     "id": "M60",
     "title": "Proof copies with the project's refs and no path back to the working folder; command-only approval from the menu (#760)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -9883,6 +9883,11 @@
       "id": "M59",
       "title": "Proof copies under the sandbox, a vbw next that never answers on a failed step",
       "at": "2026-11-14T14:09:11Z"
+    },
+    {
+      "id": "M60",
+      "title": "Proof copies with the project's refs and no path back to the working folder; command-only approval from the menu (#760)",
+      "at": "2026-12-05T18:09:17Z"
     }
   ],
   "requirements": [
@@ -97659,6 +97664,11 @@
       "text": "Keep the changes to plugin/lib/proofcopy.sh made outside any plan",
       "why": "4c4b1bcf is the lead's test-first fix of QA P240's no-refs note (no update-ref call with nothing to set or drop); red on 43139cc4, proven since",
       "at": "2026-12-05T17:49:53Z"
+    },
+    {
+      "id": "D751",
+      "at": "2026-12-05T18:09:17Z",
+      "text": "Shipped M60 Proof copies with the project's refs and no path back to the working folder; command-only approval from the menu (#760): 3 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -115695,6 +115705,10 @@
             "usd": 0,
             "at": "2026-12-04T23:12:38Z"
           }
+        },
+        "total": {
+          "usd": 41.741521,
+          "sessions": 48
         }
       }
     }
