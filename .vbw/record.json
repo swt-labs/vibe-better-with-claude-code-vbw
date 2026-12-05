@@ -1,15 +1,6 @@
 {
   "schema": 16,
-  "lease": {
-    "run": "qa-20261205T162038Z",
-    "kind": "qa",
-    "started_at": "2026-12-05T16:20:38Z",
-    "files": [],
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "cost": {
-      "usd": 38.117258
-    }
-  },
+  "lease": null,
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -110367,6 +110358,17 @@
         "ended": "2026-12-05T16:15:50Z",
         "cost": {
           "usd": 3.732352
+        }
+      },
+      {
+        "id": "qa-20261205T162038Z",
+        "kind": "qa",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-05T16:20:38Z",
+        "ended": "2026-12-05T16:23:36Z",
+        "cost": {
+          "usd": 1.198039
         }
       }
     ],
