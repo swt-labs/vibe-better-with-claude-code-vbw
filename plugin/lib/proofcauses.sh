@@ -26,6 +26,10 @@ proofcauses_find() {
   local probe
   [ "$2" != 1 ] || printf 'vbw prove --full\n'
   proofreuse_store_read | jq -e '(.runs | length) > 0' > /dev/null || printf 'this clone has no earlier recorded run\n'
+  # Each run keeps the fingerprint of the approved setup words it ran under (R312): a run under other words
+  # (or none) says the copies' environment may differ, so every unit runs again.
+  proofreuse_store_read | jq -e --arg sfp "$(proofsetup_fp "$1")" 'any(.runs[]; type == "object" and (.setup // "") != $sfp)' > /dev/null \
+    && printf 'the setup line changed\n'
   mkdir -p "$VBW_RUNTIME" 2> /dev/null || true
   probe=$(reads_probe "$VBW_RUNTIME" 2>&1) || printf '%s\n' "$probe"
   if [ "${4:-prove}" != fix ] && proofreuse_proved "$1" "$3"; then

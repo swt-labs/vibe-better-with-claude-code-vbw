@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 [ -z "${VBW_LOADED_PROOFREUSE:-}" ] || return 0 # load once per process (R299)
 VBW_LOADED_PROOFREUSE=1
+# shellcheck source=proofsetup.sh
+. "$VBW_LIB/proofsetup.sh"
 # The one reuse rule of vbw prove and vbw fix done (docs/proof.md, R166) and
 # the clone's store of recorded runs. A unit (a check, a project command or a
 # test file) is run again only when something it depends on changed; its read
@@ -237,7 +239,7 @@ proofreuse_store_read() {
 # which the time estimates read (lib/steps.sh, lib/road.sh), never the store.
 # The read-modify-write runs under a lock beside the store and ends in atomic moves.
 proofreuse_merge() {
-  local file lock tmp times
+  local file lock tmp times sfp
   file=$(proofreuse_store_file)
   mkdir -p "${file%/*}" || vbw_die "cannot create ${file%/*}"
   lock="${file%.json}.lock"
@@ -246,8 +248,9 @@ proofreuse_merge() {
   vbw_guard_add file "$tmp"
   times=$(mktemp "${file%/*}/run-times.XXXXXX") || vbw_die "cannot create a temporary file in ${file%/*}"
   vbw_guard_add file "$times"
-  proofreuse_store_read | jq -c --slurpfile nw <(printf '%s' "$1") --slurpfile dr <(printf '%s' "${2:-[]}") \
-    '{runs: ((.runs | del(.[$dr[0][]])) + $nw[0] | map_values(if type == "object" and .git == true then .reads = [] | .dirs = [] else . end))}' > "$tmp" \
+  sfp=$(proofsetup_fp "$(record_read)")
+  proofreuse_store_read | jq -c --slurpfile nw <(printf '%s' "$1") --slurpfile dr <(printf '%s' "${2:-[]}") --arg sfp "$sfp" \
+    '{runs: ((.runs | del(.[$dr[0][]])) + ($nw[0] | map_values(.setup = $sfp)) | map_values(if type == "object" and .git == true then .reads = [] | .dirs = [] else . end))}' > "$tmp" \
     && jq -c '{runs: ([.runs | to_entries[] | select(.value | type == "object") | {key, value: {seconds: .value.seconds}}] | from_entries)}' "$tmp" > "$times" \
     && mv "$tmp" "$file" && mv "$times" "${file%/*}/run-times.json"
   vbw_guard_drop "$times"
@@ -577,10 +580,10 @@ proofreuse_names() {
   # shellcheck disable=SC2034 # read by cmd_prove
   QUICK_STANDIN=false
   if [ "$2" = 1 ]; then
-    PROVE_NAMES=$(printf '%s' "$1" | jq -c '.commands | keys - ["quick"]')
+    PROVE_NAMES=$(printf '%s' "$1" | jq -c '.commands | keys - ["quick", "setup"]')
     return 0
   fi
-  PROVE_NAMES=$(printf '%s' "$1" | jq -c '.commands | keys')
+  PROVE_NAMES=$(printf '%s' "$1" | jq -c '.commands | keys - ["setup"]')
   printf '%s' "$1" | jq -e '.commands | has("quick") and has("test")' > /dev/null || return 0
   while IFS= read -r -d '' a; do argv+=("$a"); done \
     < <(printf '%s' "$1" | jq -j '.commands.quick[] + "\u0000"')
