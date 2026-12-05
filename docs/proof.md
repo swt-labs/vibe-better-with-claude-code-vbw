@@ -315,6 +315,38 @@ and the template of `.vbw/spec.md` gains, after the `## Clean copy` comment:
 <!-- - data/ -->
 ```
 
+#### Copied files that point back to your working folder
+
+After the setup line (or right after the copy, with none), VBW reads the copied git-ignored files for your working folder's path, in each text file's contents and in each link's target. It looks for the physical path and for the path your shell typed. If a file still points back, a check in the copy would read your uncommitted files, so the proof stops before any check:
+
+```text
+the proof did not run: 2 copied git-ignored file(s) point back to the working folder:
+  .venv/lib/python3.12/site-packages/_shop.pth
+  .venv/lib/python3.12/site-packages/__editable__.shop.pth
+A program that reads such a file in the copy would use your uncommitted files, ...
+Two ways out: a setup line under ## Commands in .vbw/spec.md that rebuilds the environment in the copy, or the path left out under ## Clean copy (then vbw spec sync). Nothing was recorded.
+```
+
+- The message names the first five files and how many more. The proof is said not to have run and nothing is recorded.
+- Two ways out: a setup line that rebuilds the environment in the copy, or the path under `## Clean copy` so it is not copied (then `vbw spec sync`). To get past a file that does not matter (a cache that is never read), list it under `## Clean copy`.
+- These do not stop a proof: a path into the copy or into the project's `.vbw` folder, a sibling folder whose name only begins with the working folder's name, a path outside the project, and a binary file (one holding a NUL byte; binary files are not judged).
+- On a kept copy only the entries copied or changed since the last proof and the files the setup wrote are read; a fresh copy is read whole.
+- A project with no such file and no setup line proves as before, with no setup or scan step in its output.
+
+Example, a uv project. A virtual environment's editable install points at the working folder's source, so list `.venv` under `## Clean copy` and add the setup line:
+
+```markdown
+## Commands
+
+- setup: uv sync --locked
+
+## Clean copy
+
+- .venv
+```
+
+VBW suggests exactly this when the project commits a `uv.lock`: the stop message names it, and `vbw init` writes the setup line (not yet approved) and `.venv` into a new spec. With no lock file VBW knows, it names no tool's command. The cost is the install's time at each proof.
+
 ## The contract and approval
 
 The contract is the requirements (id, text, proof, and rules when listed), the checks, the plans
@@ -616,6 +648,29 @@ the clean copy's submodule under `.vbw/runtime/proof.*/tree/sub`; and a file sta
 left uncommitted in each repository is still staged and in no commit. Nested
 submodules, a detached submodule, a plan spanning both repositories and the
 `vbw auto` path are not covered.
+
+### The setup line: `- setup:`
+
+A proof tests a clean copy of the committed code, but the copy also brings in
+your git-ignored files. Some of them (a Python virtual environment) can name your
+working folder. The setup line is a command that fixes that inside each copy.
+Write it under `## Commands` like any other command:
+
+```markdown
+## Commands
+
+- test: uv run pytest -q
+- setup: uv sync --locked
+```
+
+- It runs in each proof copy's own folder, after the ignored files are copied in and before any check, project command or test file. It runs at every proof that runs a check, on a fresh copy and on a kept copy.
+- It is approved like every command: new or changed, it waits for the menu's Approve or `vbw approve`. An unapproved setup line never runs; the proof prints `setup: <command> is not approved, so it does not run`. It is never a project command of the proof: it has no result of its own to reuse or record.
+- The proof's output shows `setup: uv sync --locked (2 copies, 3.4 s)`: the command and the seconds it took.
+- A setup line that fails (or runs out of the commands' time limit) stops the proof before any check. The message names the command, its exit status and the last lines of its output, says the proof did not run and records nothing. `vbw prove` exits non-zero.
+- A proof that reuses every result runs no setup. A changed setup line runs every check again, and the proof gives the cause `the setup line changed`.
+- `vbw mutate --run` runs the setup line in its copy before the checks.
+- The setup and the scan below never write your working folder.
+- The cost: the setup runs at each proof that runs a check, so its time is added each time.
 
 ### The time limit of project commands
 
