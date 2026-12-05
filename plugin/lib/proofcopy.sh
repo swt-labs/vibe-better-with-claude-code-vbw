@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 [ -z "${VBW_LOADED_PROOFCOPY:-}" ] || return 0 # load once per process (R299)
 VBW_LOADED_PROOFCOPY=1
+# shellcheck source=proofreuse.sh
+. "$VBW_LIB/proofreuse.sh"
 # The clean copy vbw prove runs on (docs/proof.md): HEAD checked out, with the
 # project's tags and branches as they are at each proof (R311), in a small
 # repository of its own inside the project, so uncommitted changes and untracked
@@ -153,6 +155,8 @@ proofcopy_create_slots() {
   proofcopy_tidy
   PROOF_COPY=${PROOF_COPIES[0]}
   proofcopy_plain_say
+  # The project's setup line, in each copy, before any unit (R312).
+  proofsetup_run
 }
 
 # proofcopy_take SLOT: hold SLOT, or return 1. A free slot (no owner, or one
