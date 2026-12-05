@@ -1,15 +1,6 @@
 {
   "schema": 16,
-  "lease": {
-    "run": "fix-20261205T174105Z",
-    "kind": "fix",
-    "started_at": "2026-12-05T17:41:05Z",
-    "files": null,
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "cost": {
-      "usd": 41.457764
-    }
-  },
+  "lease": null,
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -91304,7 +91295,7 @@
       "id": "F487",
       "command": "test",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "test fail"
     }
   ],
@@ -110407,6 +110398,17 @@
         "ended": "2026-12-05T16:23:36Z",
         "cost": {
           "usd": 1.198039
+        }
+      },
+      {
+        "id": "fix-20261205T174105Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-05T17:41:05Z",
+        "ended": "2026-12-05T17:46:11Z",
+        "cost": {
+          "usd": 0.183872
         }
       }
     ],
