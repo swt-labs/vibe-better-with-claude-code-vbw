@@ -1241,7 +1241,8 @@ tag passes in the proof as it does in the working folder. For a project that is
 a git worktree, the copy carries the repository's shared tags and branches
 and the worktree's own branch. Each checked-out submodule's copy carries that
 submodule's own tags and branches. A project with no tags proves as before; the
-refs are set in one git call, so 2000 tags cost no more git processes than none.
+refs are read in one git call and written in one more, so 2000 tags cost no more
+git processes than none.
 
 Where the copy's `HEAD` stands follows the project's. When the project is on a
 branch (a worktree project: the worktree's own branch), the copy's `HEAD` is on
