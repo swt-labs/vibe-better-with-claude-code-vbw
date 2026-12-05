@@ -97634,6 +97634,12 @@
       "text": "Keep the changes to plugin/lib/proofcauses.sh and plugin/lib/proofscan.sh made outside any plan",
       "why": "ff2f6f21 is the lead's fix of F484/F486 in the fix lease (kernel rules: jq record argument, NUL git listing); proven by the fix check and the 6-check proof; QA judges them with P242",
       "at": "2026-12-05T16:20:16Z"
+    },
+    {
+      "id": "D748",
+      "at": "2026-12-05T16:27:15Z",
+      "text": "Contract approved: 298 requirements, 705 checks, 697 plans (36a093420179)",
+      "plans": []
     }
   ],
   "commands": {
