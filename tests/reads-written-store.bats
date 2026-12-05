@@ -19,6 +19,9 @@ setup() {
   printf 'b\n' > src/b.txt
   printf 'c\n' > src/c.txt
   git add -A && git commit -q -m "chore(test): files"
+  # A VBW project, as every proof copy is made in one: the copy step reads the record's setup line (R312).
+  # Left uncommitted, so the copy and its listings hold only the files committed above.
+  "$VBW" init > /dev/null
 }
 
 teardown() { vbw_teardown; }

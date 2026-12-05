@@ -399,23 +399,21 @@ add_sub() {
   [ "$(cat "$(slot 1)/tree/sub/deps/d.txt")" = d2 ] && [ ! -e "$(slot 1)/tree/sub/junk.txt" ] || { ls -la "$(slot 1)/tree/sub"; false; }
 }
 
-@test "#738: a branch a unit made in a kept copy, of the project or of a submodule, never moves when the copy is brought up to date" {
+@test "#738 R311: a branch a unit made in a kept copy, of the project or of a submodule, is dropped when the copy is brought up to date and never reaches the project" {
   add_sub
   prove_ok --full
-  local f s
-  # A copy is a repository of its own (R309): the branch lives in the copy's refs.
+  # A copy is a repository of its own (R309) that holds the project's refs and no others (R311).
   git -C "$(slot 1)/tree" checkout -q -b feature
   git -C "$(slot 1)/tree/sub" checkout -q -b subfeature
-  f=$(git -C "$(slot 1)/tree" rev-parse feature)
-  s=$(git -C "$(slot 1)/tree/sub" rev-parse subfeature)
   printf 'paid\nsub2\n' > sub/pay.txt
   git -C sub commit -q -am "feat: sub2"
   bump two
   prove_ok
   [ "$(counts)" = '{"claimed":1,"refreshed":0,"made":0}' ] || { counts; false; }
-  [ "$(git -C "$(slot 1)/tree" rev-parse feature)" = "$f" ] && [ "$(git -C "$(slot 1)/tree/sub" rev-parse subfeature)" = "$s" ] || { git -C "$(slot 1)/tree" log --oneline --all; false; }
+  ! git -C "$(slot 1)/tree" rev-parse -q --verify refs/heads/feature > /dev/null && ! git -C "$(slot 1)/tree/sub" rev-parse -q --verify refs/heads/subfeature > /dev/null || { echo "a branch a unit made stayed in the copy"; false; }
   ! git rev-parse -q --verify refs/heads/feature > /dev/null && ! git -C sub rev-parse -q --verify refs/heads/subfeature > /dev/null || { echo "a branch reached the project"; false; }
-  ! git -C "$(slot 1)/tree" symbolic-ref -q HEAD && ! git -C "$(slot 1)/tree/sub" symbolic-ref -q HEAD || { echo "a copy is on a branch"; false; }
+  # Each copy stands where its repository does: on the same branch (or detached alike), at the same commit.
+  [ "$(git -C "$(slot 1)/tree" symbolic-ref -q HEAD || true)" = "$(git symbolic-ref -q HEAD || true)" ] && [ "$(git -C "$(slot 1)/tree/sub" symbolic-ref -q HEAD || true)" = "$(git -C sub symbolic-ref -q HEAD || true)" ] || { echo "a copy's HEAD differs from its repository's"; false; }
   [ "$(git -C "$(slot 1)/tree" rev-parse HEAD)" = "$(code_head)" ] && [ "$(git -C "$(slot 1)/tree/sub" rev-parse HEAD)" = "$(git -C sub rev-parse HEAD)" ]
 }
 
