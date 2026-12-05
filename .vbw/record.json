@@ -1,6 +1,15 @@
 {
   "schema": 16,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261205T162038Z",
+    "kind": "qa",
+    "started_at": "2026-12-05T16:20:38Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 38.117258
+    }
+  },
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -35606,7 +35615,22 @@
           "to": "deep",
           "reason": "Dev blocked P241.2: R313.3 docs break (Not yet records the consent) survived C709: C709 tests code and never reads docs/proof.md (the T300 gap, as D743 for P240.2); wording committed and checked by reading; needs main-session close"
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "b0d7231cebd0512b5bb91b60df8182ae6a5cf21bb603891d2aa9f0abb9acbceb",
+        "at": "2026-12-05T16:22:29Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "standard",
+        "held": false,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 1
+      }
     },
     {
       "id": "P242",
@@ -35640,7 +35664,22 @@
         "tests: project test command",
         "raised by the Architect"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "qa": {
+        "result": "pass",
+        "tier": "standard",
+        "tree": "f352562de375cad043175df14af62903af3752ca4cf13b8f9400f299001ed4f1",
+        "at": "2026-12-05T16:22:27Z",
+        "note": "16/16 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 0
+      }
     }
   ],
   "plans": [
@@ -97583,6 +97622,12 @@
       "at": "2026-12-05T12:10:10Z",
       "text": "Contract approved: 298 requirements, 705 checks, 697 plans (e47c069093b4)",
       "plans": []
+    },
+    {
+      "id": "D747",
+      "text": "Keep the changes to plugin/lib/proofcauses.sh and plugin/lib/proofscan.sh made outside any plan",
+      "why": "ff2f6f21 is the lead's fix of F484/F486 in the fix lease (kernel rules: jq record argument, NUL git listing); proven by the fix check and the 6-check proof; QA judges them with P242",
+      "at": "2026-12-05T16:20:16Z"
     }
   ],
   "commands": {
