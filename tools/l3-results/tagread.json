@@ -1,0 +1,21 @@
+{
+  "scenario": "tagread",
+  "fixture": "greet.sh to build; old.txt kept only in a commit tagged v1.0 (annotated); one requirement, approved by the user before the session, its check reading v1.0:old.txt and git describe --tags from inside the proof's clean copy; rigor auto; the user types /vbw:vibe and the build runs to the end",
+  "cost_usd": 0.3415,
+  "evidence_level": "L3",
+  "at": "2026-12-05T18:01:00Z",
+  "passed": true,
+  "facts": {
+    "proof_passed": true,
+    "check_passed": true,
+    "copy_reads_tag": true,
+    "consent_kept": true
+  },
+  "not_tested": [
+    "branches and remote-tracking refs in the copy (tests/clean-copy-refs.bats holds them)",
+    "a kept copy refreshed after a tag moves",
+    "a project with thousands of tags",
+    "a submodule with tags of its own",
+    "the approval question as drawn on screen"
+  ]
+}
