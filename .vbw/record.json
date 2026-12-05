@@ -35442,6 +35442,12 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P240.1: C708 test 5 (R311.8, 'scale') cannot pass from plugin/lib/proofcopy.sh: it compares the git process count of a first --full proof (81) with a second --full proof of the same project (96), asserting <= none+5. The 15 extra calls are vbw_code_tree / write-tree snapshots in plugin/lib/core.sh made by the second proof (a prior passing proof exists), not by the refs code: with the 2000 tags, branch and pack-refs steps removed from the test the count is still 96 vs 81. proofcopy refs code makes the same number of git calls in both runs (one for-each-ref per repo, one update-ref --stdin). Tests 1-4, 6, 7 of C708 pass. Fix is outside this plan: either the check compares two proofs in the same state (a warm proof without tags vs with tags), or core.sh snapshot calls change. Implementation committed as 31447488."
+        },
+        {
+          "at": "2026-12-05T01:19:51Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P240.2: R311.1 (and by the same reasoning R311.2-9): C708 (tests/clean-copy-refs.bats) runs the code, not docs/proof.md, so a false sentence in the docs leaves it green (mutation survived: annotated tag stays the tag object -> becomes a plain commit pointer). Strengthening needs a docs-reading case in tests/clean-copy-refs.bats, a file outside this plan's files (docs/proof.md and proofcopy libs). Docs commit 9f9a9133 is final and the break is edited out."
         }
       ]
     },
@@ -86490,13 +86496,40 @@
       "after": [
         "P240.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "docs",
       "tasks": [
         "Clean copy section and 'What a clean copy is': the copy carries every tag and branch of the project, local and remote-tracking, at the same commits, so git describe, git show <tag>:<path> and git log <branch> answer as in the working folder",
         "Say where the copy's HEAD stands: on the project's branch when the project is on one (a worktree's own branch for a worktree project), detached at the same commit otherwise; a commit a check makes in the copy moves only the copy's branch",
         "Kept copies: the refs are brought to the project's at every proof (added, moved and deleted ones), refs made inside the copy are dropped, submodule copies carry their own repository's refs, and nothing is written under the project's .git"
-      ]
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R311",
+            "k": 1
+          },
+          "what": "annotated tag no longer stays the tag object",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C708": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-05T01:11:45Z",
+          "head": "9f9a913334dd8532a2613c2a46b4f29eb0ceae3a",
+          "tree": "356a5051ec871a6f261b90d765df01e3177e6aff",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "04edc5814930496eeb05a16cfe22f65f08e8b4302e6d2b0eae597c1cb36ab78e"
+            }
+          ]
+        }
+      ],
+      "note": "R311.1 (and by the same reasoning R311.2-9): C708 (tests/clean-copy-refs.bats) runs the code, not docs/proof.md, so a false sentence in the docs leaves it green (mutation survived: annotated tag stays the tag object -> becomes a plain commit pointer). Strengthening needs a docs-reading case in tests/clean-copy-refs.bats, a file outside this plan's files (docs/proof.md and proofcopy libs). Docs commit 9f9a9133 is final and the break is edited out."
     },
     {
       "id": "P241.1",
@@ -86771,7 +86804,7 @@
       "after": [
         "P240.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "New plugin/lib/proofsetup.sh, called at the end of proofcopy_create_slots (so vbw prove, vbw fix done and vbw mutate --run share it): with consent for its exact words, the record's commands.setup runs in each copy's own folder, after the ignored files are copied and before any check, project command or test file, the copies in parallel, under the project commands' time limit, its output kept in the slot",
@@ -86779,6 +86812,255 @@
         "The setup line is no project-command unit: proofreuse_names leaves 'setup' out of PROVE_NAMES, so prove_commands, the test file plan and the reuse keys never see it; vbw show contract still lists it among the project commands",
         "The run store keeps the fingerprint of the approved setup words with each run; proofcauses_find gives the cause 'the setup line changed' when they differ from the last run's, so every unit runs again; a proof that reuses every result makes no copy and runs no setup",
         "One output line per command, 'setup: <words> (<N> copies, <S> s)'; the setup's time is kept out of VBW's own copy time (the copies step closed before it, the clock marked after it), with no new record field"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-05T01:04:29Z",
+          "head": "9f9a913334dd8532a2613c2a46b4f29eb0ceae3a",
+          "first": true,
+          "checks": {
+            "C710": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R312",
+            "k": 1
+          },
+          "what": "the setup command is never run (a stand-in that exits 0)",
+          "files": [
+            "plugin/lib/proofsetup.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:32Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsetup.sh",
+              "sha256": "aa6cd1f24f3f5c8b2b5eb5392b99b08fb5c8096b8c4bbae5be487f263861d4e7"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 2
+          },
+          "what": "the output line leaves out the copies and seconds",
+          "files": [
+            "plugin/lib/proofsetup.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:35Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsetup.sh",
+              "sha256": "c97f67f1fba8a03f69333d4867920041f6024653b490f2e61c85a9fa9078a0f3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 3
+          },
+          "what": "a failed setup never stops the proof",
+          "files": [
+            "plugin/lib/proofsetup.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:37Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsetup.sh",
+              "sha256": "343fd820d042aeb71a3e5b2b3157ff70d4e18812063edc6a0e5d1398cb4d8024"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 4
+          },
+          "what": "an unapproved setup line runs anyway",
+          "files": [
+            "plugin/lib/proofsetup.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:40Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsetup.sh",
+              "sha256": "99a6c880a9169dad2fa8246aa991872ed5f06e2b80fb5c648a448f9695f45838"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 5
+          },
+          "what": "the setup runs in the working folder instead of the copy",
+          "files": [
+            "plugin/lib/proofsetup.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:42Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsetup.sh",
+              "sha256": "820a72245b2cdf4cf14ed30222df99e0b42591713040cc6479628cb677b23765"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 6
+          },
+          "what": "the setup leaves a marker file in the working folder",
+          "files": [
+            "plugin/lib/proofsetup.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:45Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsetup.sh",
+              "sha256": "14d3931d01208b54fc54cc419ab83d4ad76fe9470f24433147a7bb3d20f8e37a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 7
+          },
+          "what": "a copy made alone (the mutation run's) gets no setup",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:47Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "5befe1d5c8cb37fcbc95121d72dc0ddea671776c9038a31601fc169e089e75f9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 8
+          },
+          "what": "the setup-changed cause fires on every proof",
+          "files": [
+            "plugin/lib/proofcauses.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:50Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcauses.sh",
+              "sha256": "f779f84d5a228712bfc17e21a4ce55738361db2bd3c769908a462c96e5652fcb"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R312",
+            "k": 9
+          },
+          "what": "the runs do not keep the setup fingerprint",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:29:52Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "a47139b5dd976f694e6ccce17cd6cdd5f7662b172a1dc6840277d2e6d67dfc51"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "the setup line is a project command unit again",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C710": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T01:35:02Z",
+          "head": "d0aa8c4197f6c307f2c63f8ed85b29b92a5479d3",
+          "tree": "42ec6169fd2e16d350f95eb9cec34957ce250e03",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "038523078824bc6287268c6a32b922a37c36c087ca49023f7c3b0f3c83371e10"
+            }
+          ]
+        }
       ]
     },
     {
@@ -109331,6 +109613,17 @@
         "ended": "2026-12-05T00:58:34Z",
         "cost": {
           "usd": 0.917008
+        }
+      },
+      {
+        "id": "build-20261205T005928Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-05T00:59:28Z",
+        "ended": "2026-12-05T01:35:46Z",
+        "cost": {
+          "usd": 2.59158
         }
       }
     ],
