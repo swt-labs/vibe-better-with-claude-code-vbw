@@ -9,6 +9,9 @@
 # and leave_out is the Clean copy section's [{path, line}] of git-ignored paths
 # the proof's clean copy leaves out ("- <path>", kept as written), or null
 # without that section,
+# and workspace_files is the Workspace-wide files section's [{path, line}] of files
+# every check of their folder reads ("- <path>" from the project root, kept as
+# written), or null without that section,
 # and test_files is the Test files section's forms (docs/proof.md): one unnamed
 # form of top-level lines ("- run: <argv>" naming {file} exactly once; "- files:
 # <git pathspecs>", any number of lines; an optional "- dir: <folder>"), or named
@@ -44,6 +47,8 @@ def bad_leave_out: (rtrimstr("/") | split("/")) as $s
 # A pathspec without its exclude prefix (:!, :^ or :(exclude)), as git reads it;
 # unchanged when it has none. The same def is in record.jq and VBW_JQ_DEFS.
 def pathspec_path: sub("^(:!|:\\^|:\\(exclude\\))"; "");
+# True when a workspace-wide file is unsafe: bad_leave_out, a trailing "/" (a folder) or a glob character.
+def bad_workspace_file: bad_leave_out or endswith("/") or test("[*?\\[]");
 # A test file form: how its messages name it.
 def tf_label: if .name == null then "the Test files section" else "form \(.name)" end;
 # tf_apply(LINE_NO; KEY; VALUE; LINE): one run, files or dir line applied to a
@@ -84,7 +89,7 @@ def folder_of: (if endswith("/") then . else . + "/" end) as $f
 
 split("\n") | map(sub("\r$"; ""))
 | reduce to_entries[] as $e (
-    {in: false, seen: false, comment: false, reqs: [], errors: [], end: null, cmds: false, commands: null, res: false, results: [], tf: false, tfline: null, tforms: [], tmode: null, cc: false, leave_out: null};
+    {in: false, seen: false, comment: false, reqs: [], errors: [], end: null, cmds: false, commands: null, res: false, results: [], tf: false, tfline: null, tforms: [], tmode: null, cc: false, leave_out: null, wf: false, workspace_files: null};
     ($e.value) as $l | ($e.key + 1) as $n
     | if .comment then .comment = ($l | test("-->") | not)
       elif $l | test("^\\s*<!--") then .comment = ($l | test("-->") | not)
@@ -94,6 +99,8 @@ split("\n") | map(sub("\r$"; ""))
         | .res = ($l | test("^##\\s+Test results\\s*$"; "i"))
         | .tf = ($l | test("^##\\s+Test files\\s*$"; "i"))
         | .cc = ($l | test("^##\\s+Clean copy\\s*$"; "i"))
+        | .wf = ($l | test("^##\\s+Workspace-wide files\\s*$"; "i"))
+        | if .wf then .workspace_files = (.workspace_files // []) else . end
         | if .cc then .leave_out = (.leave_out // []) else . end
         | if .tf then .tfline = (.tfline // $n) else . end
         | if .cmds and .commands == null then .commands = {} else . end
@@ -132,6 +139,13 @@ split("\n") | map(sub("\r$"; ""))
           elif any(.leave_out[]; (.path | rtrimstr("/")) == ($p | rtrimstr("/"))) then
             .errors += ["line \($n): clean copy path \($p) is named twice"]
           else .leave_out += [{path: $p, line: $n}] end
+      elif .wf and ($l | test("^[-*+]\\s")) then
+        ($l | [capture("^- +(?<p>\\S+)\\s*$")] | first | .p // null) as $p
+        | if $p == null or ($p | bad_workspace_file) then
+            .errors += ["line \($n): expected \"- <file>\" (one file relative to the project root, no \".\" or \"..\", no glob characters (* ? [), no folder, outside .vbw/ and .git/), got: \($l). Write it as - path/from/the/project/root"]
+          elif any(.workspace_files[]; .path == $p) then
+            .errors += ["line \($n): workspace-wide file \($p) is named twice. Write each file once, as - path/from/the/project/root"]
+          else .workspace_files += [{path: $p, line: $n}] end
       elif .res and ($l | test("^[-*+]\\s")) then
         ($l | [capture("^- +(?<p>\\S+)\\s*$")] | first | .p // null | if . == null then null else folder_of end) as $f
         | if $f == null then
@@ -170,6 +184,7 @@ split("\n") | map(sub("\r$"; ""))
   end
 | .tforms as $fs
 | {requirements: .reqs, commands: .commands, results: (if .results == [] then null else .results end), leave_out: (if .leave_out == [] then null else .leave_out end),
+   workspace_files: (if .workspace_files == [] then null else .workspace_files end),
    test_files: (if .tfline == null then null
      else [$fs[] | {name, dir, run, files: [.files[].p]} + (with_entries(select((.key == "filter" or .key == "rest" or .key == "join") and .value != null)))]
        | if length == 1 and .[0].name == null and .[0].dir == null and (.[0] | has("filter") or has("rest") or has("join") | not) then .[0] | {run, files} else . end end),
