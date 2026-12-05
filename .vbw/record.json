@@ -97687,10 +97687,10 @@
     "rigor": "auto"
   },
   "evidence": {
-    "at": "2026-12-05T17:46:42Z",
+    "at": "2026-12-05T18:04:49Z",
     "contract": "d50af568cb0373f61e7c17a045b10178b9aa88652e22c68803a9b97cb419be5e",
-    "tree": "e2a5d07fe48332470dc36ff2cefddbb07cb3baae",
-    "head": "e2a5d07fe48332470dc36ff2cefddbb07cb3baae",
+    "tree": "c957e875d316b51c5cc9cb33ec71264922666c1b",
+    "head": "c957e875d316b51c5cc9cb33ec71264922666c1b",
     "checks": {
       "C1": {
         "status": "pass",
@@ -97724,27 +97724,27 @@
         "exit": 0,
         "seconds": 0.4,
         "tail": "1..1\nok 1 R4: the Docs agent built a documentation requirement and it is proved",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "b3bc0ce42d0434a0016798727ea285c516c041eed9617341c752af0f6d0c5ed2",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C5": {
         "status": "pass",
         "exit": 0,
         "seconds": 0.4,
         "tail": "1..1\nok 1 R5: a deviating build was put to the user before QA, restored through a fix, and passed QA",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "2403c3f21cb90a13812bd1b7604170e90ea05abdc8ae25a7932ae84425782d1b",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C8": {
         "status": "pass",
         "exit": 0,
         "seconds": 0.4,
         "tail": "1..1\nok 1 R8: balanced autonomy, background QA: no Stop-hook errors, stopped at accept",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "7551dc1fdf59595ad4ad37d65f35b59e3349ffafb259c1212ad42c6354ed2ea9",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C9": {
         "status": "pass",
@@ -97812,11 +97812,11 @@
       "C16": {
         "status": "pass",
         "exit": 0,
-        "seconds": 27.5,
+        "seconds": 9.1,
         "tail": "1..8\nok 1 the repository's contributor files name only what exists\nok 2 no contributor file mentions .vbw-planning\nok 3 selftest: a clean tree passes\nok 4 selftest: a nonexistent path fails and is named\nok 5 selftest: a nonexistent /vbw: command fails\nok 6 selftest: .vbw-planning fails\nok 7 selftest: a bad path in an issue template fails\nok 8 no VBW 1 contributor ritual is left: no linked-issue or QA-evidence workflow, and the PR template asks for neither",
-        "at": "2026-12-05T10:00:32Z",
         "fp": "42d52543809ac338e2220d67cea0076337b4c85be5d7b0a08e4efc2e6fc50fe2",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": ". listing changed"
       },
       "C17": {
         "status": "pass",
@@ -97938,11 +97938,11 @@
       "C30": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.8,
+        "seconds": 0.9,
         "tail": "1..5\nok 1 R34: the edge-case scenario exists, runs the real app and states its fixture and level\nok 2 R34: the edge case got a rule and a check before approval, and the check tests that edge\nok 3 R34: the leftover-file scenario exists, runs the real app and states its fixture and level\nok 4 R34: a leftover untracked file left the proof unchanged and was not in the proof copy\nok 5 R34: each scenario's result reflects only its own checks",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "dfd9ca3c788b48433d6f36b5dd82d2ebcb79520cb88849f406168b04088532ab",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C31": {
         "status": "pass",
@@ -98010,11 +98010,11 @@
       "C38": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.7,
+        "seconds": 1.3,
         "tail": "1..9\nok 1 R42: the newcomer scenario exists, runs the real app and states its fixture and level\nok 2 R42: the senior-engineer scenario exists, runs the real app and states its fixture and level\nok 3 R42: the newcomer answered the three fixed questions, what and for whom, the follow-ups and where to keep them\nok 4 R42: the senior engineer answered the three fixed questions, what and for whom, the follow-ups and where to keep them\nok 5 R42: each scenario's recorded answers (vbw interview, taken from the project) match what was answered\nok 6 R42: in each scenario a second request in a new session did not trigger the interview again\nok 7 R42: each scenario reaches the ship step\nok 8 R42: the two scenarios record different explanation depth and involvement, and their transcripts are saved for comparison\nok 9 R42: the release gate runs every scenario for a milestone release: both new scenarios are in the default list",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "4fcdda79e46b1b556c06d89c0c79430dc624de8da8e7ddfa4a2c9fbf26a79a26",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C39": {
         "status": "pass",
@@ -98120,9 +98120,9 @@
         "exit": 0,
         "seconds": 0.6,
         "tail": "1..4\nok 1 R48: the recheck scenario exists, is in the default list and is named in the suite's header\nok 2 R48: it plays a fix round on a project of two phases, and takes its facts from the record and git\nok 3 R48: it states what it did not test and its fixture\nok 4 R48: a committed result of it is honest: L3, passed, with the phases checked again and the reason named; none is committed before it ran",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "7bbe28031f5621929d1620debfb7d1e5d7bf196bb0862fcf9e4e300c63d0e7b8",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C51": {
         "status": "pass",
@@ -98163,11 +98163,11 @@
       "C55": {
         "status": "pass",
         "exit": 0,
-        "seconds": 6.6,
+        "seconds": 23.9,
         "tail": "1..5\nok 1 R53: the panel is a mod named by hooks.json, next to the hooks it had, which are unchanged\nok 2 R53: Claude Code's own validator reads the module and lists the hooks the panel registers\nok 3 R53: the status line is byte for byte what it is without the panel, in a VBW project\nok 4 R53: the status line is byte for byte what it is without the panel, outside a VBW project, with colour too\nok 5 R53: the status line and the kernel know nothing of the panel, so an older Claude Code prints nothing extra",
-        "at": "2026-12-05T16:27:59Z",
         "fp": "99b0b5dfc176cee0cb0aac0aaba7deaddcbf8b4074c02958b48278313fd54b6e",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": ". listing changed"
       },
       "C56": {
         "status": "pass",
@@ -98253,11 +98253,11 @@
       "C66": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.6,
+        "seconds": 0.9,
         "tail": "1..4\nok 1 R51: the panel scenario exists, is in the default list and is named in the suite's header\nok 2 R51: it runs the real app in a window wide enough for the panel, and writes its own result with its fixture and what it did not test\nok 3 R51: a committed result of it is honest: L3, passed, and the panel facts are all there\nok 4 R51: the result says what was seen on the screen was read from the panel, and the sound was not heard",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "3b57d18751935740ec8c659a0e862e5e0e2871f9bb0bfacfe6f00333e25e5427",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C67": {
         "status": "pass",
@@ -98343,11 +98343,11 @@
       "C77": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.0,
+        "seconds": 0.8,
         "tail": "1..4\nok 1 R61: the approval scenario exists, is in the default list and is named in the suite's header\nok 2 R61: it answers the approval question with Enter, never by typing /vbw:approve, and checks the record and git\nok 3 R61: the result's approved_by_enter fact holds for one approval per question asked (a fix that edits a test asks again), never for one approval only\nok 4 R61: a committed result of it is honest: L3, passed, the choice was shown and Enter approved the shown contract; none is committed before it ran",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "7a1189f7a1dddc360b59fca07f41681aa5f20b103eab671f4198e2a88404b0a1",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-results/approval.json changed"
       },
       "C78": {
         "status": "pass",
@@ -98397,11 +98397,11 @@
       "C83": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.9,
+        "seconds": 0.8,
         "tail": "1..4\nok 1 R62: the tools scenario exists, is in the default list and is named in the suite's header\nok 2 R62: it answers yes once, reads the stored answer, and checks nothing was installed before approval, from the record and git\nok 3 R62: it states what it did not test and its fixture\nok 4 R62: a committed result of it is honest: L3, passed, the answer stored once, nothing installed before approval; none is committed before it ran",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "64460ee3163ff9e511be4127cabde76951cca9d98517b7d635143a5b9b464c25",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C84": {
         "status": "pass",
@@ -98415,11 +98415,11 @@
       "C85": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.8,
+        "seconds": 0.7,
         "tail": "1..2\nok 1 R64: new_project marks every scenario project with .vbw/runtime/test-mode\nok 2 R64: scenarios read only the test keys, and never write into Claude Code's store",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "45f2460b530dde4e461a7ca0a0d6aa3ec3d396e6b1992e2ea817bc29c8c65b68",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C86": {
         "status": "pass",
@@ -98460,11 +98460,11 @@
       "C90": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.4,
+        "seconds": 1.2,
         "tail": "1..5\nok 1 R65: both scenarios exist, are in the default list and are named in the suite's header\nok 2 R65: legacy builds a fixture with a VBW 1 folder, picks the option that is not recommended, and reads the record and git\nok 3 R65: nolegacy uses a project without a VBW 1 folder and checks from the transcript that no review question was asked\nok 4 R65: the committed result of legacy: L3, passed, the review shown before another question, recommended option first, the other picked, nothing converted, folder untouched, not asked again\nok 5 R65: the committed result of nolegacy: L3, passed, the review question never asked, the interview completed",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "ae9d78a5b0670495f52d26070b10c15ea89a86a4c45ae032d2e57ed12701ffd4",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C91": {
         "status": "pass",
@@ -98478,11 +98478,11 @@
       "C92": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.7,
+        "seconds": 0.8,
         "tail": "1..3\nok 1 R59: the real-user script no longer looks for the old level question\nok 2 R59: the level options check is keyed on the greeting's question, with the four options in order\nok 3 R59: the interview counts as asked when the level question was asked",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "b150d0c4ec034a179d372e5421f228b933a942212ffc02d9cc593da27688814e",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C93": {
         "status": "pass",
@@ -98712,11 +98712,11 @@
       "C118": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.2,
+        "seconds": 0.9,
         "tail": "1..3\nok 1 R72: the smallchange scenario exists, is in the default list and is named in the suite's header\nok 2 R72: it asks for one small change in plain words and reads the record, git and the transcript\nok 3 R72: the committed result: L3, passed, no planning workflow, one approval, one plan, its check passed, QA quick at most, the change committed",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "5b1366e875b970cd6a41aa186a3fc23d64bb6e0d619079e4b070bb525372f33f",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C119": {
         "status": "pass",
@@ -99207,11 +99207,11 @@
       "C174": {
         "status": "pass",
         "exit": 0,
-        "seconds": 61.3,
+        "seconds": 82.4,
         "tail": "1..5\nok 1 R111: tools/test.sh --quick --list names shellcheck and the engineering rules\nok 2 R111: the quick mode runs every test file no approved check runs, none that a check runs, and the engineering rules always\nok 3 R111: the quick mode leaves out the timing benchmarks\nok 4 R111: tools/test.sh refuses other arguments with its usage line and runs nothing\nok 5 R111: VBW's spec names the quick mode as its quick command, and the record carries it",
-        "at": "2026-12-05T10:00:32Z",
         "fp": "ea8410462fa6587957008ad2de1329f5331f01d5fd1afc382372b9bc0886273a",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tests listing changed"
       },
       "C175": {
         "status": "pass",
@@ -99290,9 +99290,9 @@
         "exit": 0,
         "seconds": 0.9,
         "tail": "1..2\nok 1 R116: the smallchange scenario seeds a milestone with earlier requirements and records what it kept\nok 2 R116: the committed result: L3, passed, the request added to a milestone with earlier work, no planning workflow, one approval, one new plan",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "df75cb2836ebec15ccdcabf7e080a7792ceb3404f3e3ae68a1dc64823746314a",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C184": {
         "status": "pass",
@@ -99477,11 +99477,11 @@
       "C204": {
         "status": "pass",
         "exit": 0,
-        "seconds": 19.3,
+        "seconds": 36.1,
         "tail": "1..8\nok 1 R142: for 1 to 5 shards, together the shards list every tests/*.bats file exactly once\nok 2 R142: the same inputs give the same shares\nok 3 R142: shares are balanced by test count: no shard of 4 holds much more than a quarter of the tests\nok 4 R142: a newly added test file lands in exactly one shard, with no list to edit\nok 5 R142: the tool lint and the hook and panel benchmarks are listed by shard 1 only\nok 6 R142: a shard runs its share in one parallel batch, then its timed files alone, and only shard 1 lints and benchmarks\nok 7 R142: a failing test file in a shard makes the shard fail, in the batch and in the timed files\nok 8 R142: an invalid shard argument exits 2 with the usage line and runs nothing",
-        "at": "2026-12-05T17:42:42Z",
         "fp": "a7a168580dd6010bf07effe9337ea968f9b2d34565451af92b8c3264f462f124",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tests listing changed"
       },
       "C205": {
         "status": "pass",
@@ -99738,11 +99738,11 @@
       "C233": {
         "status": "pass",
         "exit": 0,
-        "seconds": 27.4,
+        "seconds": 47.1,
         "tail": "1..14\nok 1 R152: bash tools/test.sh with no option runs the lint and every test file except the timed ones, and neither benchmark\nok 2 R152: bash tools/test.sh --release runs the lint, both benchmarks, the suite in one parallel batch, then the timed files alone\nok 3 R152: the release run fails when a benchmark, the batch or a timed file fails\nok 4 R152: --quick still runs without the benchmarks and without any timed file\nok 5 R152: the CI shards together make one release run: shard 1 runs both benchmarks, each shard runs its timed files alone after its batch\nok 6 R152: tools/test.sh refuses --release with other arguments, naming the release way in its usage line, and runs nothing\nok 7 R152: CI runs the release way: every job runs its shard of the release run\nok 8 R152: the clock rule sees every kind of timer a test file could read, and passes comments and plain words\nok 9 R152: no test file of the default run measures a duration; the timed tests live in tests/timed-*.bats\nok 10 R303: in CI shard 1 a failed hook bench stops nothing: the panel bench, the lint and every test file run, then the shard fails naming the hook bench\nok 11 R303: in CI shard 1 a failed panel bench stops nothing either, and the shard fails naming it\nok 12 R303: the non-shard release run runs every test file after a failed benchmark, then fails naming it\nok 13 R303: a failed benchmark and a failed batch: the run fails and still names the benchmark\nok 14 R303: with every benchmark passing the shard and the release run exit 0 and name no failed benchmark; with only a test file failing, the run fails and names none",
-        "at": "2026-12-05T17:42:42Z",
         "fp": "d6a91300a2cc3c178950148fe6689a3b3301183cc8e7951d2509592e254757f9",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tests listing changed"
       },
       "C234": {
         "status": "pass",
@@ -99972,10 +99972,10 @@
       "C259": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.0,
+        "seconds": 4.1,
         "tail": "1..5\nok 1 R167: VBW's spec declares its single-file form: bats on one file\nok 2 R167: VBW's declared test files are every tracked tests/*.bats except the timed ones\nok 3 R167: VBW's spec names the shell lint as its own project command\nok 4 R167: bash tools/test.sh --lint runs shellcheck on every shell file under tools/ and runs no test file\nok 5 R167: tools/test.sh keeps its usage line and documents --lint in it",
         "fp": "a4c3fc4a1c937f7ed83dbad83a14a23b4a955b4576464496a0b301351ed0b484",
-        "at": "2026-12-05T17:46:42Z",
+        "at": "2026-12-05T18:04:49Z",
         "why": "reads the project through git"
       },
       "C260": {
@@ -100098,11 +100098,11 @@
       "C273": {
         "status": "pass",
         "exit": 0,
-        "seconds": 14.3,
+        "seconds": 29.8,
         "tail": "1..2\nok 1 R172: no test file writes a bats file and also starts the real bats\nok 2 R172: the rule sees the pattern that failed on Linux, and passes the filter form and the stand-in form",
-        "at": "2026-12-05T17:42:42Z",
         "fp": "ab7e91af533b5933eea6fff46b276d511c63f30112f526ece27beda6a441b2d5",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tests listing changed"
       },
       "C274": {
         "status": "pass",
@@ -100215,11 +100215,11 @@
       "C286": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.0,
+        "seconds": 2.1,
         "tail": "1..2\nok 1 R173: the costs scenario exists, is in the suite's list and its saved result passed at L3\nok 2 R173: the result shows a known, non-zero cost for the run and the milestone, of the same order as /cost",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "a4ed0f2ccc18fb7928cac6b9b5861027881da42ec1bf08bcf60f0c0622e84909",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C287": {
         "status": "pass",
@@ -100431,11 +100431,11 @@
       "C310": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.3,
+        "seconds": 4.9,
         "tail": "1..6\nok 1 R180: the loop scenario exists, is in the default list and the header, and writes its own result\nok 2 R180: the scenario arms two items with a small ceiling, one ships and one escalates twice and parks, checked in the record, the report and git\nok 3 R180: a committed result of the loop scenario, when there is one, is labelled honestly\nok 4 R180: docs/loop.md, docs/guards.md and README name the loop's commands and status\nok 5 R180 (F183): the scenario judges reverts only when the parked item had commits, and names the gap in not_tested when it had none; a committed result keeps that promise\nok 6 R180 (F190): the loop result's remote and tag counts are the ones the scenario measured, never constants",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "c24572d1e9fcd2c40bd783369a81a8b57084a86a4dad1a08dfbed0930f59fd41",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C311": {
         "status": "pass",
@@ -100629,11 +100629,11 @@
       "C332": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.3,
+        "seconds": 2.7,
         "tail": "1..4\nok 1 R184: the pluginoff scenario exists, is in the default list and is named in the suite's header\nok 2 R184: it turns VBW off in the project's own settings and writes its result with its fixture and what it did not test\nok 3 R184: a committed result is honest: L3, passed, VBW confirmed off by Claude Code, and nothing of VBW shown\nok 4 R184: if Claude Code loads the panel where VBW is off, the result names the panel test that proves it shows nothing there",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "acaf5d6eba3b42334c4ce02a14ff39ed0354785d4d3c7846c768a805ef96979f",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C333": {
         "status": "pass",
@@ -100665,11 +100665,11 @@
       "C336": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.3,
+        "seconds": 3.4,
         "tail": "1..4\nok 1 R185: the plugindir scenario exists, is in the default list and is named in the suite's header\nok 2 R185: it starts the session with the working tree and the installed VBW on, and can name its result plugindir-probe\nok 3 R185: the committed probe is an honest L3 run of two different versions\nok 4 R185: the probe names the copies loaded, the PATH order, the vbw resolved by the session and an agent, and whose hooks ran",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "bec483e42e8dfdd81be7e3ee4e509e8b450ff311ee6ef08fefff8c4b1c3d164c",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C337": {
         "status": "pass",
@@ -100701,11 +100701,11 @@
       "C340": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.1,
+        "seconds": 2.8,
         "tail": "1..3\nok 1 R185: the plugindir scenario's committed result is an honest, passing L3 run of two different versions\nok 2 R185: the session and an agent it started ran the working tree's vbw, at the working tree's version\nok 3 R185: the status line showed the working tree's version, the first line named the kernel, and the installed copy's hooks did not run",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "b395b1a1313447a3669235a0c0075e9c5fc0ab2c93589b5ab162a888327b0e7b",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C341": {
         "status": "pass",
@@ -100980,11 +100980,11 @@
       "C371": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.9,
+        "seconds": 2.1,
         "tail": "1..3\nok 1 R189: the panel scenario records the Comms facts and the short and narrow windows it used\nok 2 R189: a committed result of the panel scenario shows Comms clearing and nothing spilling, at L3\nok 3 R189: the scenario resizes to a short window of at most 30 rows and a narrow one of at most 100 columns",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "312776745ed9eb747f4757556c5b5ac157c5d6a32789b408c81ae595045be843",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C372": {
         "status": "pass",
@@ -101043,11 +101043,11 @@
       "C378": {
         "status": "pass",
         "exit": 0,
-        "seconds": 31.4,
+        "seconds": 42.0,
         "tail": "1..19\nok 1 R190: a build shows the step, its plans, parts done and the clock time only\nok 2 R190: a background proof shows 'proving N of M checks' and its clock time, and counts up\nok 3 R190: a proof inside a fix shows as what the fix is doing; the time stays the fix's\nok 4 R190: a late step with parts shows its moved clock time, later than usual\nok 5 R190 (F246): a step with parts past its end that the kernel has not moved says later than usual too\nok 6 R190: a late step without parts keeps its clock time and says how many minutes late\nok 7 R190: with no basis the step and what it is doing show, with no time\nok 8 R190: an end on another day names the day, in 24-hour local time\nok 9 R190: a note whose run is not the open run, or whose proof process is gone, shows no step\nok 10 R190: the status line works no time out itself: with the run open and no note, no end time\nok 11 C1: a running step reads 'working', what it is doing, minutes so far and 'until around' its clock time, in the accent colour\nok 12 C1: a gate reads 'needs you', the action and since when, in amber\nok 13 C1: a gate with no 'since' still reads 'needs you' and the action\nok 14 C1: a shipped milestone reads 'idle' with when it shipped, in green\nok 15 C1: nothing running and nothing waiting reads 'idle' with the next step\nok 16 C1: the three state colours are the panel palette's accent, need and progress colours in 256-colour codes\nok 17 R240: a build note exactly as a run writes it (units and road keys) shows the end time in the step's first minute, then with the minutes\nok 18 R240: a proof note exactly as plugin/lib/proofsteps.sh writes it at its start (proof null, road key) shows its end time\nok 19 R240: the real-user suite's status line pattern reads the HH:MM the status line prints, so the two cannot diverge unseen",
-        "at": "2026-12-05T16:27:59Z",
         "fp": "a64cd25059185ff6fd8615d7d43907835b9d2c2c79261d7fe4954ca529efaf90",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C379": {
         "status": "pass",
@@ -101115,11 +101115,11 @@
       "C386": {
         "status": "pass",
         "exit": 0,
-        "seconds": 9.2,
+        "seconds": 6.6,
         "tail": "1..6\nok 1 R190: the suite has a steptime scenario that seeds a step history and records each fact\nok 2 R190: a committed result of the steptime scenario shows one end time in chat, status line and Comms, at L3\nok 3 R190: the committed result shows a background proof counting up and 'no end time yet' without history\nok 4 R240: the suite defines L3_STATUS_UNTIL once at top level, accepting 'until around HH:MM' with an optional day word and a rough 'until ~HH:MM' or 'until ~HH:MM-HH:MM'\nok 5 R240: the steptime sampler and the road scenario read the status line column with L3_STATUS_UNTIL, and no stale 'until HH:MM' pattern remains\nok 6 R240: the committed result is from a run on the fixed suite (2026-11-01 or later) with the status line's end time equal to the chat's and Comms'",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "b87a1e707c8f3ace85390fd96d0edc061932ddca3b7da88ce4a9c535feded39f",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C387": {
         "status": "pass",
@@ -101223,11 +101223,11 @@
       "C398": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.9,
+        "seconds": 1.6,
         "tail": "1..3\nok 1 R191: the suite has a road scenario, in its default list, that seeds a tiered history and phase outcomes and records each fact\nok 2 R191: a committed result of the road scenario shows both sentences in chat and the same milestone HH:MM in Mission Control, at L3\nok 3 R191: the committed result shows the status line without the milestone time, and 'no end time yet' for both without history",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "992c188a430a65ef109aa83ac71e81b54531e7e83a5a8a7a48456c9e4cdab1af",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C399": {
         "status": "pass",
@@ -101466,11 +101466,11 @@
       "C425": {
         "status": "pass",
         "exit": 0,
-        "seconds": 4.8,
+        "seconds": 2.1,
         "tail": "1..5\nok 1 R199: tests/panel/wiring.test.mjs asserts whole tab rows at 40, 50 and 60 columns in place of 'the tab row is one line at 40 columns'\nok 2 R199: tests/panel/r189/containment.test.mjs asserts whole tab rows at 100, 64, 60, 50 and 40 body columns on every tab in place of 'never wraps onto a second line at 40 columns'\nok 3 R199: the panel scenario records that each of the six tab names appears whole as '[ Name ]' at the short and the narrow size, in its pass set\nok 4 R199: a committed result of the panel scenario passed with both tab facts true, at L3\nok 5 R199: docs/panel.md no longer says the tab row is always one line and states the whole-row rule with the widths 71, 65, 52, 44 and 38",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "34233812979f1d926cdb2de59b0f644de03fcffe4c8eb592aa242b752366eb50",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C426": {
         "status": "pass",
@@ -101484,11 +101484,11 @@
       "C427": {
         "status": "pass",
         "exit": 0,
-        "seconds": 3.5,
+        "seconds": 1.7,
         "tail": "1..5\nok 1 R200: tests/panel/r189/containment.test.mjs draws Comms with a live step note at 1, 2, 3, 4 and 8 rows at 80 and 40 columns\nok 2 R200: the panel scenario records the short-window helper line ('VBW ▸' once at 200x24 while helpers work, the prompt box whole) as its own fact, in its pass set\nok 3 R200: a committed result of the panel scenario passed with helper_line_short and no_spill_short true, at L3\nok 4 R200: docs/panel.md's Comms section states the order of lines in little room and the one-row form\nok 5 R200: docs/panel.md's Time left section says that in a one-row Comms the step's time sits on the helper line",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "acd74ad0282aeb1c7cd933582e07600fc21ef2c68512608f756074c3d088bf2a",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C428": {
         "status": "pass",
@@ -101502,11 +101502,11 @@
       "C429": {
         "status": "pass",
         "exit": 0,
-        "seconds": 4.3,
+        "seconds": 1.2,
         "tail": "1..7\nok 1 R201: the qafix scenario states guided autonomy in the user's words, reads the setting back with vbw config autonomy and expects guided\nok 2 R201: the scenario records that the setting was written before the first run: the settings write in the transcript comes before the first 'Contract approved' decision and the first run lease\nok 3 R201: a committed result of the qafix scenario passed with autonomy guided, set before the first run, and the deviation restored, at L3\nok 4 R201: the comparison passes when the settings write is earlier than the first Contract approved decision\nok 5 R201: the comparison fails when the settings write is later than the first Contract approved decision\nok 6 R201: a record with no Contract approved decision is not treated as before\nok 7 R201: a record that cannot be read is not treated as before",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "3802fca6e39968de1fc83979e485473fc792f03177635598ba42d3b29d372359",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C430": {
         "status": "pass",
@@ -101547,10 +101547,10 @@
       "C434": {
         "status": "pass",
         "exit": 0,
-        "seconds": 47.4,
-        "tail": "1..4\nok 1 R202: --generate builds a stand-in of at least the asked size, approved, with cache-writing and cache-reading units\nok 2 R202: the measurement prints every figure for a proof, a one-file fix round and vbw next\nok 3 R202: the sampler of the written-file lists polls at least five times a second, so a fast proof is still seen\nok 4 R202: nothing of a real user project is in the tool or in what it generates # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.2/a_non_prod_docs/private-words.txt): nothing checked",
+        "seconds": 61.8,
+        "tail": "1..4\nok 1 R202: --generate builds a stand-in of at least the asked size, approved, with cache-writing and cache-reading units\nok 2 R202: the measurement prints every figure for a proof, a one-file fix round and vbw next\nok 3 R202: the sampler of the written-file lists polls at least five times a second, so a fast proof is still seen\nok 4 R202: nothing of a real user project is in the tool or in what it generates # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.6/a_non_prod_docs/private-words.txt): nothing checked",
         "fp": "23729cd8ad38ab6e167a995bfb1b9288496cd3335bae0e6b534d82be4f5e38a7",
-        "at": "2026-12-05T17:46:42Z",
+        "at": "2026-12-05T18:04:49Z",
         "why": "reads the project through git"
       },
       "C435": {
@@ -101565,11 +101565,11 @@
       "C436": {
         "status": "pass",
         "exit": 0,
-        "seconds": 3.3,
+        "seconds": 0.7,
         "tail": "1..4\nok 1 R202: the greenfield scenario records whether each report line appeared in the proof output\nok 2 R202: a committed greenfield result shows both report lines in a real session's proof output, at L3\nok 3 R202: each fact is set true only when the transcript reader finds its printed form\nok 4 R202: the transcript reader takes lines from the tool results of vbw prove and fix done calls only",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "6bb77e7539c02224a9597702d118c3be9934b7326fce11a9cc04fdf5823f8de8",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-results/greenfield.json changed"
       },
       "C437": {
         "status": "pass",
@@ -101763,11 +101763,11 @@
       "C458": {
         "status": "pass",
         "exit": 0,
-        "seconds": 5.0,
+        "seconds": 1.1,
         "tail": "1..4\nok 1 R205: the leaveout scenario exists, is in the default list and is named in the suite's header\nok 2 R205: it seeds an ignored data folder listed under Clean copy, a check that probes the copy, and reads the record and vbw show contract\nok 3 R205: the result states each fact the scenario judged\nok 4 R205: the committed result of the leaveout scenario shows the path in the contract, a passed proof and a copy without the data",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "7d9d56104bfd86ad9d1eea9380c181ffd2eb4f085d9efa936da31ced30c57777",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-results/leaveout.json changed"
       },
       "C459": {
         "status": "pass",
@@ -101808,11 +101808,11 @@
       "C463": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.9,
+        "seconds": 0.7,
         "tail": "1..2\nok 1 R207: the taskbreak scenario reads the mutate breakdown from the transcripts' tool results and records it as a fact\nok 2 R207: the committed taskbreak result from this code shows the breakdown line in a real session's vbw mutate output",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "09b93e289a60eab053f6267e6924aee5df600ea7a1e8c062f6f377ca041144be",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C464": {
         "status": "pass",
@@ -101835,11 +101835,11 @@
       "C466": {
         "status": "pass",
         "exit": 0,
-        "seconds": 5.2,
+        "seconds": 0.7,
         "tail": "1..4\nok 1 R208: the hiddenrecord scenario exists, is in the default list and is named in the suite's header\nok 2 R208: it seeds a project whose .gitignore holds *.json and reads git and .vbw/.gitignore, never the screen\nok 3 R208: the committed hiddenrecord result shows the record committed under a *.json rule, with the un-hide lines\nok 4 R208: the greenfield scenario records the un-hide lines and the tracked record, and its committed result from this code shows them",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "2cead4a0203853f44102e617e83e53f16aa7d49d0d7b939eac45f42060d8566b",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-results/greenfield.json changed"
       },
       "C467": {
         "status": "pass",
@@ -101898,11 +101898,11 @@
       "C473": {
         "status": "pass",
         "exit": 0,
-        "seconds": 6.8,
+        "seconds": 0.9,
         "tail": "1..3\nok 1 R209: the taskbreak scenario reads vbw show plan's marks from the transcripts' tool results, as the fact show_plan_marked\nok 2 R209: the scenario records early_plan_never_blocked: no vbw plan block P1.1 tool call, and P1.1's recorded files still exactly greet.sh\nok 3 R209: the committed taskbreak result from this code passed with show_plan_marked and early_plan_never_blocked true",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "550f8e913115eff8f206e4221d42d7f7f0c37fe9fa9ef8424259fe512421f357",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C474": {
         "status": "pass",
@@ -102213,10 +102213,10 @@
       "C508": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.7,
+        "seconds": 4.9,
         "tail": "1..3\nok 1 R223 standards: tools/check-jq-builtins.sh refuses a jq program that uses a builtin newer than 1.7.0 unless the file defines the name, naming file and line, and passes the plugin\nok 2 R223 standards: tools/check-jq-builtins.sh refuses a call of one of jq's private builtins (a name starting with _, such as _nwise, which jq 1.8 removed) unless the file defines it; a shell variable named _x passes\nok 3 R223 standards: each CI shard prints jq --version beside bash --version",
         "fp": "d4ee780802f6df0f483f9b8715273cc59c441ec7d3a3d358965da4a52071dfad",
-        "at": "2026-12-05T17:46:42Z",
+        "at": "2026-12-05T18:04:49Z",
         "why": "reads the project through git"
       },
       "C509": {
@@ -102366,11 +102366,11 @@
       "C525": {
         "status": "pass",
         "exit": 0,
-        "seconds": 6.1,
+        "seconds": 5.8,
         "tail": "1..9\nok 1 R228: the mapnotrun scenario exists, is in the default list and is named in the suite's header\nok 2 R228: it seeds two suites, one green and one red that the README marks as expensive, and judges .vbw/spec.md, the record and the transcripts\nok 3 R228: the result states each fact the scenario judged\nok 4 R228: a committed result of the mapnotrun scenario, when there is one, is labelled honestly\nok 5 R228: the red suite's seed prints not ok and exits 1, the green one prints ok and exits 0\nok 6 R228: the scenario judges the red suite in ## Commands from the spec's lines and passes only without it\nok 7 R237: on the template's spec (vbw init) the helper prints no command; a command written after the comment is the only line printed\nok 8 R237: a comment that opens and closes on one line between two real lines drops only itself; a multi-line block drops its lines; another section's lines never print\nok 9 R237: commands_lines calls the helper, and no scenario pipes a raw spec section into grep '^- '",
-        "at": "2026-12-05T16:27:59Z",
         "fp": "abc83a156fafe4552e1ec2c1f69dc8172526888e3f5373ef8d6ae8b12070911f",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C526": {
         "status": "pass",
@@ -102501,10 +102501,10 @@
       "C540": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.6,
+        "seconds": 3.8,
         "tail": "1..4\nok 1 R233: without arguments the container is ubuntu:24.04 and runs the release run, as before\nok 2 R233: --image ubuntu:26.04 shapes the container after that image and --bench runs only the hook bench\nok 3 R233: a command after -- runs inside the container in place of the release run, its words kept\nok 4 R233: an unknown option or an image the script does not know exits 2 with the usage and builds nothing",
         "fp": "4babb0ea3b7fd899ad23ca30b774bd9248999e3a134b11344a30f5a48780e52d",
-        "at": "2026-12-05T17:46:42Z",
+        "at": "2026-12-05T18:04:49Z",
         "why": "reads the project through git"
       },
       "C541": {
@@ -102537,20 +102537,20 @@
       "C544": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.7,
+        "seconds": 2.6,
         "tail": "1..3\nok 1 R237: on the template's spec (vbw init) the helper prints no command; a command written after the comment is the only line printed\nok 2 R237: a comment that opens and closes on one line between two real lines drops only itself; a multi-line block drops its lines; another section's lines never print\nok 3 R237: commands_lines calls the helper, and no scenario pipes a raw spec section into grep '^- '",
-        "at": "2026-12-05T16:27:59Z",
         "fp": "d86eec90050b66c3421b5ca0923cb0607d52eb34de9997e9227e77acd7879cdd",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C545": {
         "status": "pass",
         "exit": 0,
         "seconds": 1.2,
         "tail": "1..8\nok 1 R238: the submodule scenario exists, is in the default list and is named in the suite's header\nok 2 R238: it seeds one submodule on a branch with git submodule add, a check inside it, and a staged uncommitted file in each repository\nok 3 R238: it judges the plan's commit in the submodule, the unmoved pointer, the check run in the clean copy's submodule and the staged files, in git and the record, never on screen\nok 4 R238: docs/proof.md names the submodule scenario with what it judges, where mapnotrun is named\nok 5 R238: a committed result of the submodule scenario, when there is one, is labelled honestly and states the four facts true\nok 6 R246: the scenario's copy_top pattern matches a toplevel line as a run writes it, ending /.vbw/runtime/proof.X/tree/sub, and not the old /proof.X/sub form or the project's own sub\nok 7 R246: docs/proof.md's submodule paragraph says the toplevel is under .vbw/runtime/proof.*/tree/sub\nok 8 R246 result: the submodule scenario's result is committed from a passing run, with the four facts true and the check's toplevel under proof.*/tree/sub",
-        "at": "2026-12-05T10:00:32Z",
         "fp": "2832e561d44521ff5c5e50ac6c7d7a59217af864b427e16293f5c89e95c10e95",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-results/submodule.json changed"
       },
       "C546": {
         "status": "pass",
@@ -102645,20 +102645,20 @@
       "C556": {
         "status": "pass",
         "exit": 0,
-        "seconds": 9.8,
+        "seconds": 8.6,
         "tail": "1..3\nok 1 R240: a build note exactly as a run writes it (units and road keys) shows the end time in the step's first minute, then with the minutes\nok 2 R240: a proof note exactly as plugin/lib/proofsteps.sh writes it at its start (proof null, road key) shows its end time\nok 3 R240: the real-user suite's status line pattern reads the HH:MM the status line prints, so the two cannot diverge unseen",
-        "at": "2026-12-05T16:27:59Z",
         "fp": "2104c9fb5957c930cf91f19f4017436a24bfe215c953003febf584990255c5e5",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C557": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.4,
+        "seconds": 1.5,
         "tail": "1..3\nok 1 R240: the suite defines L3_STATUS_UNTIL once at top level, accepting 'until around HH:MM' with an optional day word and a rough 'until ~HH:MM' or 'until ~HH:MM-HH:MM'\nok 2 R240: the steptime sampler and the road scenario read the status line column with L3_STATUS_UNTIL, and no stale 'until HH:MM' pattern remains\nok 3 R240: the committed result is from a run on the fixed suite (2026-11-01 or later) with the status line's end time equal to the chat's and Comms'",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "b66142c32d9102126a85dd9eee213b4081692614581f87aeaf9b118f35657b3a",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C558": {
         "status": "pass",
@@ -102735,20 +102735,20 @@
       "C566": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.6,
+        "seconds": 0.5,
         "tail": "1..2\nok 1 R246: the scenario's copy_top pattern matches a toplevel line as a run writes it, ending /.vbw/runtime/proof.X/tree/sub, and not the old /proof.X/sub form or the project's own sub\nok 2 R246: docs/proof.md's submodule paragraph says the toplevel is under .vbw/runtime/proof.*/tree/sub",
-        "at": "2026-12-05T10:00:32Z",
         "fp": "e9af7226cb71e0014e850604e0a889ebbd0ad1b25425346a0c57b5c07c3c21d0",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C567": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.6,
+        "seconds": 0.4,
         "tail": "1..1\nok 1 R246 result: the submodule scenario's result is committed from a passing run, with the four facts true and the check's toplevel under proof.*/tree/sub",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "baf282554dbfa2d48a1ab6b80402da5019bd47fcdab7bfc5c2ce7a50505dea4d",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-results/submodule.json changed"
       },
       "C568": {
         "status": "pass",
@@ -103050,11 +103050,11 @@
       "C601": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.4,
+        "seconds": 1.4,
         "tail": "1..6\nok 1 R262: the three scenarios exist, are in the default list and the header, and write their results honestly\nok 2 R262 amendfile: it opens a build, adds a file to its plan with vbw apply --amend, and judges the amendment's record, the kept approval, the unbroken run, plan done and the file in the plan's commit\nok 3 R262 queuedreq: it adds a requirement while a build runs and judges the queued mark, its clearing at run end, the later plan and build, and that the first plans were not re-planned\nok 4 R262 worktreewrite: a Dev in a linked worktree writes into the main checkout under its build run, and it judges the guard's refusal, the unchanged file and the Dev's finished plan\nok 5 R262: docs/workflows.md names the three scenarios with what each judges\nok 6 R262: a committed result of each scenario, when there is one, is labelled honestly and states its facts true",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "cda4b6162efa56eec0071e675ea80ff404ffc17b40e735c179dbc24e60bbec36",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C602": {
         "status": "pass",
@@ -103077,11 +103077,11 @@
       "C604": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.7,
+        "seconds": 0.4,
         "tail": "1..1\nok 1 R263: the Rust pack scenario ran with the Lead planning: every plan names its files and no two plans change the same file",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "8061000c9d2ae431d8c46e63f612313d0202f5520c8a1a5bbbca495f287edbd6",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C605": {
         "status": "pass",
@@ -103149,11 +103149,11 @@
       "C612": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.8,
+        "seconds": 0.6,
         "tail": "1..1\nok 1 R265: the task-break scenario ran with the break left in the working copy, edited out by the Dev, and no file lost",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "84efe26403f0279bb08043c7e871dfcc639d319d46fc99800ffdaa94c47a46ab",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "C613": {
         "status": "pass",
@@ -103230,11 +103230,11 @@
       "C621": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.7,
+        "seconds": 0.3,
         "tail": "1..1\nok 1 R267: the leave-out scenario ran against the disk's own answer, and the suggestion matched it",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "a2246752ef392086776a5099a255b7ab06b135fa9ac53d01a922f83741e4d426",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-results/leaveout.json changed"
       },
       "C622": {
         "status": "pass",
@@ -103860,11 +103860,11 @@
       "C691": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.8,
+        "seconds": 0.7,
         "tail": "1..1\nok 1 R300: no test judges a file by its inode number, whether read by ls, stat or find",
-        "at": "2026-12-05T17:42:42Z",
         "fp": "c04e55a68cbce9595e656e5ef38629b8ba1976f270be42258066e27ff04f606c",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tests listing changed"
       },
       "C692": {
         "status": "pass",
@@ -104042,16 +104042,16 @@
       "lint": {
         "status": "pass",
         "exit": 0,
-        "seconds": 5.6,
+        "seconds": 6.0,
         "tail": "bash: 5.3.20(1)-release",
-        "at": "2026-12-05T10:00:32Z",
         "fp": "065b393b71dee4232b9b45e3d96e4a1a6552ad444e6fa87346b5ac33b420c740",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "test": {
         "status": "pass",
         "exit": 0,
-        "seconds": 4531,
+        "seconds": 4554,
         "tail": "",
         "command": "bats --print-output-on-failure {file} (one test file per run)",
         "of_files": true
@@ -104538,74 +104538,74 @@
       "tests/l3-alreadyfixed.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.6,
+        "seconds": 0.5,
         "tail": "1..3\nok 1 #717: the alreadyfixed scenario exists, is in the default list and is named in the suite's header\nok 2 #717: it seeds a committed fix and reads the record, git and the transcript\nok 3 #717: the committed result: L3, passed, recorded as already fixed with evidence, nothing added, no planning, the code untouched",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "c7209b64bf8770d614ada4c92b86dd24234c4909b933b022baa05619c3f45fec",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-commitstep.bats": {
         "status": "pass",
         "exit": 0,
         "seconds": 0.6,
         "tail": "1..3\nok 1 R287 commitstep: the scenario is in the default list and the header, seeds an approved plan behind a hook that refuses the record, and writes its result\nok 2 R287 commitstep: it judges the kept refusal and the hook's words, the commit step, the words read by the session, no skipped hook, and the step's end once the check passes\nok 3 R287 commitstep: the committed result passed at L3 and states every fact, no hook skipped",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "2568d2c36cd4181e833c84caaba7a766a22af9291e1edaabb22f27cbd3dceac0",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-failoutput.bats": {
         "status": "pass",
         "exit": 0,
         "seconds": 0.7,
         "tail": "1..4\nok 1 R195: the failoutput scenario exists, is in the default list and is named in the suite's header\nok 2 R195: it breaks a proven requirement, reads the kept output file and the agents' show fix results in the transcripts\nok 3 R195: the result states each fact the scenario judged\nok 4 R195: a committed result of the failoutput scenario, when there is one, is labelled honestly",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "9c1d4a853d90424f0c4b187db6215e9aaea5f491781a7f3acf6a73523c4e701e",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-fixchecks.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.7,
+        "seconds": 0.6,
         "tail": "1..4\nok 1 R194: the fixchecks scenario exists, is in the default list and is named in the suite's header\nok 2 R194: it seeds a check that covers less than the requirement, approves by the choice, and reads the commits' trailers and files in git\nok 3 R194: the result states each fact the scenario judged\nok 4 R194: a committed result of the fixchecks scenario, when there is one, is labelled honestly",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "3419a81c6d4c893267a5ff86d6991c894eefe5c68738205d0a0b4faf68a0515f",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-ignoredplanning.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.6,
+        "seconds": 0.7,
         "tail": "1..3\nok 1 #695: the ignoredplanning scenario exists, is in the default list and is named in the suite's header\nok 2 #695: it seeds an ignored .vbw-planning, tracked and untracked, and reads the record and git, never the screen\nok 3 #695: the committed ignoredplanning result shows a recorded tree, no change seen and results reused",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "0bfceb7864a295fef3e374c9d00dd61973727aa8d4f96262959aed8da1753aa5",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-latedecision.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.8,
+        "seconds": 0.9,
         "tail": "1..5\nok 1 #705: the latedecision scenario exists, is in the default list and is named in the suite's header\nok 2 #705: the seed records the decision after the approval and leaves the plan as approved, so only a re-approval waits\nok 3 #705: it approves by the choice and reads the Dev's call, the files and the record, never the screen\nok 4 #705: the result states each fact the scenario judged\nok 5 #705: a committed result of the latedecision scenario, when there is one, is labelled honestly",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "1b293de136701bf55e063db45e1cd8f09f32e960206670cbebdf19d7632a0e19",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-leftover.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 40.0,
+        "seconds": 33.9,
         "tail": "1..2\nok 1 R34: after a passing proof, leftover_proof runs lint in a proof copy without the leftover file, and the copy is kept with no owner (#738)\nok 2 R34: a leftover that reaches the proof copy (git-ignored, copied in by design) is reported in the copy, and the proof changes",
-        "at": "2026-12-05T16:27:59Z",
         "fp": "b813fdb966f16debb7eed2eb551585dab4221509a43a5bd807bce01f58e0eb42",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-mapsnapshot.bats": {
         "status": "pass",
         "exit": 0,
         "seconds": 1.0,
         "tail": "1..4\nok 1 #707: the mapsnapshot scenario exists, is in the default list and is named in the suite's header\nok 2 #707: it seeds a failing test, runs /vbw:map and judges .vbw/map.md, git and the transcripts\nok 3 #707: the result states each fact the scenario judged\nok 4 #707: a committed result of the mapsnapshot scenario, when there is one, is labelled honestly",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "e1d9756e7f5cad4a123d7acbdf11f770c9ccc6a6f86173c1f7d695c176bc78d3",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-results.bats": {
         "status": "pass",
@@ -104621,45 +104621,54 @@
         "exit": 0,
         "seconds": 1.1,
         "tail": "1..4\nok 1 R192: the sessions scenario exists, is in the default list and is named in the suite's header\nok 2 R192: it names the chat with /rename, asks from a second chat during the run, and reads files, never the screen\nok 3 R192: the result states each fact the scenario judged\nok 4 R192: a committed result of the sessions scenario, when there is one, is labelled honestly",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "80ccba6381077bfd2e336c1ee845ac20c84ae5a4b282e5269d15c1d3e03ded8c",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-stalefix.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.1,
+        "seconds": 1.0,
         "tail": "1..4\nok 1 #706: the stalefix scenario exists, is in the default list and is named in the suite's header\nok 2 #706: it reads the refused fix done, the rounds and proofs in the transcripts and the record's history\nok 3 #706: the result states each fact the scenario judged\nok 4 #706: a committed result of the stalefix scenario, when there is one, is labelled honestly",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "7dcf80b4b612d55559a0963adca01f3f1aa391aeeed9c671481e7c576aa939b9",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-suite-jobs.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 14.3,
+        "seconds": 14.2,
         "tail": "1..3\nok 1 T27: a slow scenario does not hold its slot's successors: the others run through the free slot\nok 2 T27: no more than L3_JOBS scenarios run at once\nok 3 T27: each scenario's exit counts, and the lines print in the order asked",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "fdddcfbd55a61ac7d4f4e5c2ff72113326241d2084fd34eff112fdb47ae7bb84",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
+      },
+      "tests/l3-tagread.bats": {
+        "status": "pass",
+        "exit": 0,
+        "seconds": 1.1,
+        "tail": "1..4\nok 1 R311: the tagread scenario exists, is in the default list and is named in the suite's header\nok 2 R311: it seeds an annotated tag on an old commit, a check that reads the tag from inside the copy, and judges the record, the probe and .git/vbw\nok 3 R311: the result states each fact the scenario judged\nok 4 R311: the committed result of the tagread scenario shows a passed proof, the tag read in the copy and the consent kept",
+        "fp": "0499a55b48e6ee36515fa190a2b43f79336412c2addcf9255f8ba2db631a83da",
+        "at": "2026-12-05T18:04:49Z",
+        "why": "never passed"
       },
       "tests/l3-taskbreak.bats": {
         "status": "pass",
         "exit": 0,
         "seconds": 1.1,
         "tail": "1..4\nok 1 R193: the taskbreak scenario exists, is in the default list and is named in the suite's header\nok 2 R193: it seeds an approved two-plan requirement with the rules naming their plans, forces deep, and reads the record and git\nok 3 R193: the result states each fact the scenario judged\nok 4 R193: a committed result of the taskbreak scenario, when there is one, is labelled honestly",
-        "at": "2026-11-14T14:04:57Z",
         "fp": "19955e43972f94a8c48085f82d4cad872b05525e4163bafef810e8493d7fd849",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-testforms.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 6.0,
+        "seconds": 8.9,
         "tail": "1..3\nok 1 #735: the testforms scenario exists, is in the default list and is named in the suite's header\nok 2 #735: it judges the record's evidence, states each fact, and never reads the screen\nok 3 #735: its seed gives an approved contract with one form per subproject, each with its dir",
-        "at": "2026-12-05T16:27:59Z",
         "fp": "906bf211bc11cb2a0f0050f8881e5bef5c4d342e1580ecb5d93a091370d1e2c3",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tools/l3-suite.sh changed"
       },
       "tests/l3-wait.bats": {
         "status": "pass",
@@ -105186,19 +105195,19 @@
       "tests/standards-selftest.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 111.5,
+        "seconds": 127.0,
         "tail": "ok 3 process killing is caught\nok 4 the signal-free liveness probe kill -0 passes, any other kill is caught\nok 5 /tmp paths are caught\nok 6 git path listings without -z are caught, with -z pass\nok 7 plugin-root discovery is caught\nok 8 a clean file breaks no rule\nok 9 hooks naming a missing file are caught\nok 10 per-tool-call hooks that start a shell or can exit non-zero are caught\nok 11 per-tool-call hooks: only assignments and [ ] tests may come before jq, and the command must end in || true\nok 12 the vision rule check passes on the repository as it is\nok 13 the vision rule check catches the rule removed from a contributor file\nok 14 the vision rule check catches the rule moved below another rule in AGENTS.md\nok 15 the privacy guard lists the files that hold a word, in any case, and never the word\nok 16 the privacy guard passes a clean tree: comments and blank lines in the list are not words\nok 17 the privacy guard checks nothing, and says so, without a list or without words\nok 18 the privacy guard in tracked mode reads every tracked file of this repository, .vbw/ included\nok 19 the privacy guard refuses bad usage\nok 20 the hook answer check passes on the repository as it is\nok 21 the hook answer check catches a new unpinned answer shape\nok 22 the hook answer check catches a hook that answers allow",
         "fp": "cea597da7e37298b1c50fd07c24fcfcd6ab9c1e90cc14912ac62ec844e47ba39",
-        "at": "2026-12-05T17:46:42Z",
+        "at": "2026-12-05T18:04:49Z",
         "why": "reads the project through git"
       },
       "tests/standards.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 15.8,
+        "seconds": 22.0,
         "tail": "1..18\nok 1 no eval or data-as-code (ledger D108, D139)\nok 2 no bash-4-only features: macOS /bin/bash 3.2 is the floor (K2, ledger D294)\nok 3 never terminates processes (ledger D54, D285–D288)\nok 4 no predictable /tmp paths or writes outside the project (K3, ledger D296)\nok 5 git path listings are NUL-separated (ledger D293)\nok 6 no plugin-root discovery: paths come from ${CLAUDE_PLUGIN_ROOT} substitution or $0 (K4)\nok 7 shell files parse on the minimum bash and pass shellcheck\nok 8 plugin manifests are valid\nok 9 hooks.json is valid and every file a hook names exists in hooks/\nok 10 per-tool-call hooks run jq directly and never exit non-zero (K20)\nok 11 Claude Code's own validator accepts the plugin and the marketplace\nok 12 no brace-literal parameter defaults (a default of {} written inside the expansion): bash 3.2 keeps the backslash (tests and tools too)\nok 13 the vision rule is VBW's first development rule, and every contributor file states it (owner mandate, 2026-10-06)\nok 14 every answer a hook gives Claude Code has a test pinning its meaning, and no hook answers allow (R128)\nok 15 no tracked file, .vbw/ included, names a private project of the owner (owner rule, 2026-10-21; needs the maintainer-local list, skipped without it) # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.2/a_non_prod_docs/private-words.txt): nothing checked\nok 16 no shell code pipes into a quiet grep: grep -q stops early, and under pipefail the producer's SIGPIPE fails the pipeline (tools/check-pipefail-grep.sh)\nok 17 self-test: the pipefail rule refuses each quiet grep after a pipe, whatever the producer, naming its line, and passes every form that reads to the end\nok 18 no committed result file names a home folder: the L3 results and the probes write the checkout as <checkout> and the home folder as ~ (T213)",
         "fp": "48128ae9c3c6ace556f9ed4c4e8858d47e0c4f3b376db805ecb962a8fd1527ba",
-        "at": "2026-12-05T17:46:42Z",
+        "at": "2026-12-05T18:04:49Z",
         "why": "reads the project through git"
       },
       "tests/statusline-step-miss.bats": {
@@ -105249,11 +105258,11 @@
       "tests/test-negations-rule.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 3.3,
+        "seconds": 6.9,
         "tail": "1..3\nok 1 rule: no test file of VBW asserts with a negated command that is not its block's last\nok 2 rule self-test: a negated command before the end of a test, of a helper or of a loop body is caught\nok 3 rule self-test: a negated last command, one with its own failure and here-document text pass",
-        "at": "2026-12-05T17:42:42Z",
         "fp": "8c61ff59230361dbdb436c003e3fb43eb1501c47b194eac97219f68f139b7f49",
-        "reused": true
+        "at": "2026-12-05T18:04:49Z",
+        "why": "tests listing changed"
       },
       "tests/testfiles-forms.bats": {
         "status": "pass",
@@ -105392,19 +105401,19 @@
     "causes": [],
     "full": false,
     "passed": true,
-    "record": "a98bc299615d67e028f17fe53096acd6ad74d5c8eb183759b98bc54a398bd623",
+    "record": "ee0d29de49f37e36196f4c4cbcd2c1c72d4c470f33bbd6cff20f0d97a4c10611",
     "own": {
-      "planning": 15.204,
-      "copies": 6.275,
-      "tracking": 1.439,
-      "saving": 1.598,
-      "record": 6.943,
-      "wall": 192.421,
+      "planning": 17.606,
+      "copies": 10.625,
+      "tracking": 15.22,
+      "saving": 1.858,
+      "record": 7.025,
+      "wall": 268.362,
       "copy_slots": {
-        "claimed": 4,
-        "refreshed": 0,
+        "claimed": 7,
+        "refreshed": 7,
         "made": 0,
-        "refresh": 2.188
+        "refresh": 5.72
       }
     }
   },
