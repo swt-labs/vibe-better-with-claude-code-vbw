@@ -180,6 +180,10 @@ git_log_on() {
   local base t none many
   git tag -d v1.0 light-1 > /dev/null
   git_log_on
+  # Both measured proofs follow a passing proof (the first proof makes the copy and has no
+  # earlier result; a later one claims the kept copy and snapshots the tree), so the counts
+  # differ only by the refs.
+  prove_ok --full
   : > "$GIT_LOG"
   PATH="$TEST_ROOT/logbin:$PATH" prove_ok --full
   none=$(wc -l < "$GIT_LOG")
