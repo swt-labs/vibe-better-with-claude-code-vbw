@@ -1,6 +1,15 @@
 {
   "schema": 16,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261205T175010Z",
+    "kind": "qa",
+    "started_at": "2026-12-05T17:50:10Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 41.833401
+    }
+  },
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -35674,9 +35683,9 @@
       "qa": {
         "result": "pass",
         "tier": "standard",
-        "tree": "f352562de375cad043175df14af62903af3752ca4cf13b8f9400f299001ed4f1",
-        "at": "2026-12-05T16:22:27Z",
-        "note": "16/16 checks"
+        "tree": "8278e25381688d45b6ef53b0a51bc80830aa6a100b5d44210a737b13b25e788f",
+        "at": "2026-12-05T17:51:50Z",
+        "note": "18/18 checks"
       },
       "outcome": {
         "tier": "deep",
@@ -97653,6 +97662,12 @@
       "at": "2026-12-05T17:42:12Z",
       "text": "Contract approved: 298 requirements, 705 checks, 697 plans (d50af568cb03)",
       "plans": []
+    },
+    {
+      "id": "D750",
+      "text": "Keep the changes to plugin/lib/proofcopy.sh made outside any plan",
+      "why": "4c4b1bcf is the lead's test-first fix of QA P240's no-refs note (no update-ref call with nothing to set or drop); red on 43139cc4, proven since",
+      "at": "2026-12-05T17:49:53Z"
     }
   ],
   "commands": {
