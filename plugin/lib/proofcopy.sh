@@ -283,7 +283,9 @@ proofcopy_refs() {
     $1 == "P" { seen[$3] = 1; print "update " $3 " " $2 }
     $1 == "C" { c[++n] = $2 }
     END { for (i = 1; i <= n; i++) if (!(c[i] in seen)) print "delete " c[i] }') || return 1
-  printf '%s\n' "$ops" | proofcopy_git -C "$2" update-ref --stdin || return 1
+  # A project with no ref at all (a detached HEAD, nothing to copy or drop) gives no line:
+  # git update-ref --stdin refuses a blank one.
+  [ -z "$ops" ] || printf '%s\n' "$ops" | proofcopy_git -C "$2" update-ref --stdin || return 1
   br=$(proofcopy_git -C "$1" symbolic-ref -q HEAD) || br=''
   if [ -n "$br" ]; then
     proofcopy_git -C "$2" symbolic-ref HEAD "$br" || return 1
