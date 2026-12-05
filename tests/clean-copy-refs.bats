@@ -212,7 +212,7 @@ git_log_on() {
   prove_ok --full
   t=$(copy_of)
   [ -z "$(git -C "$t" for-each-ref refs/heads refs/tags refs/remotes)" ] || { refs_in "$t"; false; }
-  ! git -C "$t" symbolic-ref -q HEAD > /dev/null
+  ! git -C "$t" symbolic-ref -q HEAD > /dev/null || { echo "the copy is on a branch"; false; }
   [ "$(git -C "$t" rev-parse HEAD)" = "$(code_head)" ]
   bump two
   prove_ok
