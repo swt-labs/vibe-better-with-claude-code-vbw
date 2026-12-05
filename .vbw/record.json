@@ -9687,7 +9687,7 @@
   },
   "milestone": {
     "id": "M61",
-    "title": "Rust upgrade: workspace-wide files one plan at a time, workflow agents see only their task, a context figure that matches /context",
+    "title": "Rust upgrade: workspace-wide files one plan at a time, a context figure that matches /context",
     "status": "active"
   },
   "shipped": [
@@ -98068,6 +98068,24 @@
       "text": "R315: Rust projects are protected automatically (the Rust pack names Cargo.lock and Cargo.toml); any other project by listing its shared files in its spec; no generic lockfile list outside the packs",
       "why": "recommended, taken by the lead under the owner's standing rule: stack knowledge stays in stack packs (docs/packs.md, D685), every project can protect itself today; packs for other stacks go to the backlog",
       "at": "2026-12-05T19:46:02Z"
+    },
+    {
+      "id": "D754",
+      "text": "Wait lines and refusals name the project root as './' (the '<workspace>/' form of the criteria)",
+      "why": "the Lead's recommendation, taken by the lead under the owner's standing rule: one form for every workspace",
+      "at": "2026-12-05T20:06:19Z"
+    },
+    {
+      "id": "D755",
+      "at": "2026-12-05T21:31:29Z",
+      "text": "Contract approved: 300 requirements, 712 checks, 702 plans (53aa83656c01)",
+      "plans": [
+        "P243.1",
+        "P243.2",
+        "P243.3",
+        "P244.1",
+        "P244.2"
+      ]
     }
   ],
   "commands": {
