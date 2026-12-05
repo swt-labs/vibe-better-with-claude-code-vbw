@@ -86227,7 +86227,7 @@
         "plugin/lib/proofcopy.sh"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "planned",
       "role": "dev",
       "tasks": [
         "Copy the refs in one pass: a new function reads the project's tags and branches (local and remote-tracking, loose or packed, through the shared git folder so a worktree project's refs come along) with one git for-each-ref, and writes them into the copy's own git folder with one git update-ref --stdin transaction: each ref set to the same object (an annotated tag keeps its tag object), and every ref the copy has that the project no longer has deleted (a tag or branch a check made in the copy included); never one git process per ref, nothing written under the project's .git",
@@ -86244,8 +86244,7 @@
             "C708": "red"
           }
         }
-      ],
-      "note": "C708 test 5 (R311.8, 'scale') cannot pass from plugin/lib/proofcopy.sh: it compares the git process count of a first --full proof (81) with a second --full proof of the same project (96), asserting <= none+5. The 15 extra calls are vbw_code_tree / write-tree snapshots in plugin/lib/core.sh made by the second proof (a prior passing proof exists), not by the refs code: with the 2000 tags, branch and pack-refs steps removed from the test the count is still 96 vs 81. proofcopy refs code makes the same number of git calls in both runs (one for-each-ref per repo, one update-ref --stdin). Tests 1-4, 6, 7 of C708 pass. Fix is outside this plan: either the check compares two proofs in the same state (a warm proof without tags vs with tags), or core.sh snapshot calls change. Implementation committed as 31447488."
+      ]
     },
     {
       "id": "P240.2",
@@ -96481,6 +96480,12 @@
         "P242.2",
         "P242.3"
       ]
+    },
+    {
+      "id": "D742",
+      "at": "2026-12-05T00:26:31Z",
+      "text": "Contract approved: 298 requirements, 705 checks, 697 plans (405a38800275)",
+      "plans": []
     }
   ],
   "commands": {
