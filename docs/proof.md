@@ -1156,9 +1156,14 @@ Before any unit runs, a claimed copy is brought up to date, so it holds
 exactly what a copy made fresh at that moment would hold:
 
 - the committed code of `HEAD` (each submodule at its own `HEAD`), and nothing
-  uncommitted, untracked or staged from the working folder (`HEAD` detached,
-  then `git reset --hard`: a branch a unit checked out in the copy stays where
-  it is);
+  uncommitted, untracked or staged from the working folder (`git reset --hard`
+  at the project's commit);
+- the project's tags and branches as they are at this proof: a tag or branch
+  added since appears, a moved one names its new commit, a deleted one is gone,
+  and one a unit made in the copy is dropped (each submodule's copy gets its
+  own repository's refs, and `HEAD` goes back onto the project's branch, or
+  stays detached when the project's is). Nothing is written under the project's
+  `.git`;
 - the git-ignored paths as the working folder has them now, less build folders
   and the `## Clean copy` list: a path new to the list is copied in, a path
   gone from it, newly listed under `## Clean copy` or no longer ignored is
@@ -1225,7 +1230,25 @@ git folder, so `git status` in the copy stays clean and VBW still finds the
 submodule. Inside a copy `git status` is clean, `HEAD` is the project's `HEAD`
 (a submodule copy's is the submodule's), and `git ls-files`, `git log` and
 `git diff` work. A commit made inside a copy lands only in the copy's own
-objects; the project's branches and objects do not change. A `vbw` command run
+objects; the project's branches and objects do not change.
+
+The copy carries every tag and every branch of the project, local and
+remote-tracking, each at the same commit (an annotated tag stays the tag
+object, and refs kept only in `packed-refs` come along). So `git tag -l`,
+`git describe`, `git show v1.2.0:path/to/file` and `git log main` give the
+working folder's answers inside a check, and a test that reads an archived
+tag passes in the proof as it does in the working folder. For a project that is
+a git worktree, the copy carries the repository's shared tags and branches
+and the worktree's own branch. Each checked-out submodule's copy carries that
+submodule's own tags and branches. A project with no tags proves as before; the
+refs are set in one git call, so 2000 tags cost no more git processes than none.
+
+Where the copy's `HEAD` stands follows the project's. When the project is on a
+branch (a worktree project: the worktree's own branch), the copy's `HEAD` is on
+that branch at the proof's commit (`git branch --show-current` names it).
+When the project's `HEAD` is detached, the copy's is detached at the same
+commit. A commit a check makes in the copy moves only the copy's branch, never
+the project's. A `vbw` command run
 inside a copy treats it as a project of its own, but reads this clone's
 settings and step history from the project's `.git/vbw`.
 
