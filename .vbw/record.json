@@ -93203,6 +93203,11 @@
       "id": "T308",
       "text": "Status line context share (first item of 2.1.34): since Claude Code 2.1.336 context_window.used_percentage counts against the auto-compact window, not the whole window; plugin/scripts/statusline.jq:145-146 must show the share the user can still use, with a test on both meanings",
       "status": "open"
+    },
+    {
+      "id": "T309",
+      "text": "Maintainer baseline tools: tools/baseline/bench.sh:139 and direct.sh:45 pass --allowedTools \"Bash,Write,Edit\" for current Claude Code -p, and every -p tool reads is_error from the result and fails on it",
+      "status": "open"
     }
   ],
   "decisions": [
