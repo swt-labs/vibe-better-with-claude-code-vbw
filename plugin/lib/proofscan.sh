@@ -33,7 +33,7 @@ proofscan_tool() {
   local lock words leave
   PROOFSCAN_SETUP='' PROOFSCAN_LEAVE=''
   while IFS=$'\t' read -r lock words leave; do
-    [ -n "$(proofcopy_git -C "$1" ls-files -- "$lock" 2> /dev/null)" ] || continue
+    proofcopy_git -C "$1" ls-files -z --error-unmatch -- "$lock" > /dev/null 2>&1 || continue
     PROOFSCAN_SETUP=$words PROOFSCAN_LEAVE=$leave
     return 0
   done < <(proofscan_known)
