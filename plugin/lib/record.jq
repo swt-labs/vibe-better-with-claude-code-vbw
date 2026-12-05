@@ -188,7 +188,7 @@ if type != "object" then ["record must be a JSON object"] else
       | "project.leave_out must be a non-empty array of distinct relative paths, outside .vbw/ and .git/" ),
     ( $r.project.workspace_files? | select(. != null)
       | select((type == "array" and length > 0 and length == (unique | length)
-          and all(.[]; safe_path and (endswith("/") | not) and (test("[*?\\[]") | not)
+          and all(.[]; safe_path and (test("[*?\\[]") | not)
             and (split("/") | .[0] != ".vbw" and .[0] != ".git" and all(.[]; . != "" and . != ".")))) | not)
       | "project.workspace_files must be a non-empty array of distinct relative file paths, outside .vbw/ and .git/, with no glob character and no trailing /" ),
     ( $r.project.declined? | select(. != null)
