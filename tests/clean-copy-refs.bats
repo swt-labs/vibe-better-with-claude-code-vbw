@@ -203,6 +203,24 @@ git_log_on() {
   [ "$many" -le $((none + 5)) ] || { echo "git ran $many times with 2000 tags, $none times with none"; false; }
 }
 
+@test "R311 no refs: a project with no tag, no branch and no remote-tracking ref, on a detached HEAD, proves on a fresh copy and on a kept copy brought up to date, each copy with no ref and detached at the project's commit" {
+  local t
+  git tag -d v1.0 light-1 > /dev/null
+  git checkout -q --detach
+  git for-each-ref --format='delete %(refname)' refs/heads refs/tags refs/remotes | git update-ref --stdin
+  [ -z "$(git for-each-ref refs/heads refs/tags refs/remotes)" ]
+  prove_ok --full
+  t=$(copy_of)
+  [ -z "$(git -C "$t" for-each-ref refs/heads refs/tags refs/remotes)" ] || { refs_in "$t"; false; }
+  ! git -C "$t" symbolic-ref -q HEAD > /dev/null
+  [ "$(git -C "$t" rev-parse HEAD)" = "$(code_head)" ]
+  bump two
+  prove_ok
+  [ "$(counts)" = '{"claimed":1,"refreshed":0,"made":0}' ] || { counts; false; }
+  [ -z "$(git -C "$t" for-each-ref refs/heads refs/tags refs/remotes)" ] || { refs_in "$t"; false; }
+  [ "$(git -C "$t" rev-parse HEAD)" = "$(code_head)" ]
+}
+
 @test "R311 sub: a submodule's copy carries the submodule's own tags and branches" {
   local t
   git init -q "$TEST_ROOT/subsrc"
