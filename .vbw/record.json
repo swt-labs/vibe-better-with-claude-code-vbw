@@ -98769,6 +98769,18 @@
         "P244.1",
         "P244.2"
       ]
+    },
+    {
+      "id": "D756",
+      "text": "R315: a file with no tracked Cargo.lock at or above it counts against its own folder; a root Cargo.toml still holds back the whole project",
+      "why": "the Dev's recommendation (DEVN-02 of P243.2), taken by the lead: every approved test passes, including R261's new crate beside an unrelated file; a new nested crate gets its own Cargo.lock when built; QA judges it against R315.10",
+      "at": "2026-12-05T22:02:17Z"
+    },
+    {
+      "id": "D757",
+      "at": "2026-12-05T22:04:58Z",
+      "text": "Contract approved: 300 requirements, 712 checks, 702 plans (4b8e720fe39b)",
+      "plans": []
     }
   ],
   "commands": {
