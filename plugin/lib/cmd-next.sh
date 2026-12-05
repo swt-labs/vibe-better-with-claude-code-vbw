@@ -193,7 +193,7 @@ next_decide() {
   # Tracked files, and of those the code: outside .vbw/ and not documentation (is_doc).
   # The same listing gives the wave rule's workspace input (R315, lib/workspace.sh): the tracked
   # files that matter, no process of its own.
-  mf=$(next_manifests)
+  mf=$(next_manifests) || return $?
   counts=$(git -C "$VBW_ROOT" ls-files -z 2> /dev/null | jq -Rsc --slurpfile mf <(printf '%s' "$mf") --slurpfile facts <(sed -n 3p "$NP_PASS") "$VBW_JQ_DEFS"'[split("\u0000")[] | select(length > 0)] as $t
     | ws_base($mf; $facts[0].workspace_files) as $b
     | ($t | {tracked: length, code: ([.[] | select((startswith(".vbw/") or is_doc) | not)] | length)}),
