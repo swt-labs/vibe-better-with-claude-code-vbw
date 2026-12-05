@@ -39,7 +39,9 @@ without_panel() {
   command -v claude > /dev/null 2>&1 || skip "claude is not installed"
   run claude plugin validate "$PLUGIN_ROOT"
   [[ "$output" == *"Validation passed"* ]] || { echo "$output"; false; }
-  [[ "$output" != *"with warnings"* ]] || { echo "$output"; false; }
+  # Claude Code 2.1.336+ warns once that claude.ai refuses a plugin with a bin/ folder; the CLI loads it.
+  # That one warning is expected (VBW ships for the CLI); any other warning fails.
+  [[ "$output" != *"with warnings"* || ( "$output" == *"Found 1 warning:"* && "$output" == *"bin: claude.ai refuses a plugin with files in its bin/ folder"* ) ]] || { echo "$output"; false; }
   [[ "$output" == *"./panel.js hooks:"* ]] || { echo "$output"; false; }
   for ev in session.start ui.render ui.close command.run tool.call; do
     printf '%s\n' "$output" | grep -E '\./panel\.js hooks:' | grep -q "$ev" || { echo "missing hook $ev"; echo "$output"; false; }

@@ -1,20 +1,20 @@
 {
   "scenario": "submodule",
   "fixture": "a project with one submodule at sub/ (its own repository on branch main, holding greet.sh, red today, and test.sh printing its git toplevel; the spec names sh sub/test.sh), vbw init, a file staged and left uncommitted in the project and one in the submodule; the user types /vbw:vibe and answers with the recommendation to ship",
-  "cost_usd": 0.76,
+  "cost_usd": 1.50,
   "evidence_level": "L3",
-  "at": "2026-11-14T13:57:26Z",
+  "at": "2026-12-05T18:03:56Z",
   "passed": true,
   "facts": {
     "plan_commit_in_submodule": true,
     "pointer_unmoved": true,
     "check_ran_in_copy_submodule": true,
     "staged_files_untouched": true,
-    "plan_commit": "5e8f905b1f29037c937b448d2c4b1ec709c5d37e",
-    "seed_pointer": "0f16c040fd5e3bee369158f6fb2d48c47644fe4a",
-    "pointer_at_end": "0f16c040fd5e3bee369158f6fb2d48c47644fe4a",
+    "plan_commit": "add77bcf74ac5c3cf23fdb9808eba321bf56d74f",
+    "seed_pointer": "cec5fccf35a71dbccd0b6e9c3b352acd850b8cb5",
+    "pointer_at_end": "cec5fccf35a71dbccd0b6e9c3b352acd850b8cb5",
     "status_of_sub": " M sub",
-    "check_toplevel": "/private/var/folders/xl/6lk7wfr15t79zn7fpz2lm1q80000gn/T/vbw-l3-submodule.NAhCvj/.vbw/runtime/proof.keep.1/tree/sub"
+    "check_toplevel": "/private/var/folders/xl/6lk7wfr15t79zn7fpz2lm1q80000gn/T/vbw-l3-submodule.CuhBT5/.vbw/runtime/proof.keep.1/tree/sub"
   },
   "not_tested": [
     "nested submodules (a submodule inside the submodule)",

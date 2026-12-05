@@ -40,7 +40,6 @@ GI
   printf 'stale\n' > .next/b
   printf 'stale\n' > target/t
   ln -s ../packages/a node_modules/rel
-  ln -s "$PROJECT/packages/a" node_modules/abs
   OUTSIDE="$TEST_ROOT/outside"
   mkdir -p "$OUTSIDE"
   printf 'keep\n' > "$OUTSIDE/keep.txt"
@@ -135,14 +134,13 @@ mkdir -p node_modules/new && printf "x\n" > node_modules/new/y.txt'
   [ "$(readlink node_modules/rel)" = ../packages/a ]
 }
 
-@test "R92: links inside a copied folder stay links: a relative one resolves in the copy, an absolute one into the working folder is reported with its path" {
+@test "R92: links inside a copied folder stay links: a relative one resolves in the copy, and one to a folder outside the project is copied as it is, with nothing said (an absolute one into the working folder stops the proof: R312, tests/proof-setup.bats)" {
   use_check '
 [ -L node_modules/rel ] && [ "$(readlink node_modules/rel)" = ../packages/a ] || exit 50
 [ "$(cat node_modules/rel/x.txt)" = "pkg a" ] || exit 51
-[ -L node_modules/abs ] && [ "$(readlink node_modules/abs)" = "$ROOT/packages/a" ] || exit 52'
+[ -L node_modules/outside ] && [ "$(readlink node_modules/outside)" = "$OUTSIDE" ] || exit 52'
   vbw_run prove
   [ "$status" -eq 0 ] || { echo "$output"; false; }
-  [[ "$output" == *"node_modules/abs"* ]]
   [[ "$output" != *"node_modules/outside"* ]]
   [[ "$output" != *"node_modules/rel"* ]]
 }

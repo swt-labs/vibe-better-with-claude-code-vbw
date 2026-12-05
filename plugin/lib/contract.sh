@@ -231,6 +231,41 @@ commands_approved() {
   printf '%s' "$1" | jq -e 'has("test_files") | not' > /dev/null || consent_has test_files "$(test_files_hash "$1")"
 }
 
+# approve_pending RECORD: the project commands and the test-file form not consented to yet,
+# "name (argv)" each, joined by "; "; empty when every one is approved.
+approve_pending() {
+  local name argv a out=""
+  while IFS= read -r -d '' name; do
+    argv=()
+    while IFS= read -r -d '' a; do argv+=("$a"); done \
+      < <(printf '%s' "$1" | jq -j --arg n "$name" '.commands[$n][] + "\u0000"')
+    consent_has command "$(vbw_sha256_argv ${argv[@]+"${argv[@]}"})" || out="$out${out:+; }$name (${argv[*]+"${argv[*]}"})"
+  done < <(printf '%s' "$1" | jq -j '.commands | keys[] | . + "\u0000"')
+  if printf '%s' "$1" | jq -e 'has("test_files")' > /dev/null && ! consent_has test_files "$(test_files_hash "$1")"; then
+    out="$out${out:+; }test files ($(printf '%s' "$1" | jq -r "$VBW_JQ_DEFS"'if .test_files | type == "object" then "\(.test_files.run | join(" ")); \(.test_files.files | join(" "))"
+      else [tf_forms[] | tf_say] | join("; ") end'))"
+  fi
+  printf '%s' "$out"
+}
+
+# contract_fingerprint RECORD_JSON HASH: what an approval names and vbw approve --hash compares
+# (R313): the contract's hash when no project command or test file form waits, else one hash
+# over the contract's hash and each waiting command's name and words, so a command changed
+# after the question gives a new fingerprint.
+contract_fingerprint() {
+  local pending
+  pending=$(approve_pending "$1")
+  [ -n "$pending" ] || { printf '%s' "$2"; return 0; }
+  printf '%s\n%s\n' "$2" "$pending" | vbw_sha256
+}
+
+# contract_state RECORD_JSON HASH: "approved" or "NOT APPROVED", the one rule vbw show contract
+# and vbw doctor share: the contract's hash consented and every project command and the test
+# file form consented.
+contract_state() {
+  if contract_approved "$2" && commands_approved "$1"; then printf approved; else printf 'NOT APPROVED'; fi
+}
+
 # contract_doc RECORD_JSON: the contract as JSON, for comparing two approvals:
 # requirements, checks and plans by id, and each check file's digest.
 contract_doc() {

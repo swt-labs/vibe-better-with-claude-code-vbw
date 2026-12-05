@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 [ -z "${VBW_LOADED_PROOFCOPY:-}" ] || return 0 # load once per process (R299)
 VBW_LOADED_PROOFCOPY=1
-# The clean copy vbw prove runs on (docs/proof.md): HEAD checked out in a small
+# shellcheck source=proofreuse.sh
+. "$VBW_LIB/proofreuse.sh"
+# The clean copy vbw prove runs on (docs/proof.md): HEAD checked out, with the
+# project's tags and branches as they are at each proof (R311), in a small
 # repository of its own inside the project, so uncommitted changes and untracked
 # files change no proof result (R309). Its files are in the slot's tree/ and its
 # git folder, never named .git, beside tree/ in the same slot: it borrows the
@@ -39,9 +42,12 @@ VBW_LOADED_PROOFCOPY=1
 # vbw_die removes the slots it holds, as a half-used copy is not trusted.
 #
 # A claimed copy is brought up to date before any unit runs (proofcopy_refresh)
-# and then holds what a copy made fresh at that moment would hold: HEAD
-# detached and git reset --hard to the project's HEAD (each submodule to its
-# own; a branch a unit made there never moves); git clean -ffdx, sparing only
+# and then holds what a copy made fresh at that moment would hold: the project's
+# tags and branches as they are at this proof (proofcopy_refs, R311: a tag or
+# branch made inside the copy is dropped, one the project added, moved or
+# deleted shows), HEAD where the project's is, then git reset --hard to the
+# project's HEAD (each submodule to its own refs and HEAD; refs first, so the
+# reset never moves a branch the project did not move); git clean -ffdx, sparing only
 # the ignored paths that are still to be copied in and were copied before; each
 # ignored path new to the list copied in; in one copied before, the entries that
 # changed brought up to date one by one (proofcopy_sync): those of its source
@@ -149,6 +155,10 @@ proofcopy_create_slots() {
   proofcopy_tidy
   PROOF_COPY=${PROOF_COPIES[0]}
   proofcopy_plain_say
+  # The project's setup line, in each copy, before any unit (R312).
+  proofsetup_run
+  # Then the scan: a copied ignored file that still leads back to the working folder stops the command (R312).
+  proofscan_run
 }
 
 # proofcopy_take SLOT: hold SLOT, or return 1. A free slot (no owner, or one
@@ -253,14 +263,45 @@ proofcopy_repo_objects() {
   (cd -P "$c/objects" 2> /dev/null && pwd -P)
 }
 
-# proofcopy_reset COPY SHA: COPY's HEAD detached at SHA, then its index and
-# files reset to it. A branch a unit checked out in the copy stays where it is:
-# reset --hard alone would move it. Fails, so the copy is made fresh, when the
-# commit the copy stands at can no longer be read: the copy borrows the repository's
-# objects and keeps none alive, so a history rewritten and pruned takes them.
+# proofcopy_refs REPO COPY: COPY carries REPO's tags and branches (local and
+# remote-tracking, loose or packed, read through the shared git folder, so a
+# worktree's refs come along) as they are now, then its HEAD where REPO's is (R311).
+# One git for-each-ref in each repository and one git update-ref --stdin
+# transaction in the copy, never a process per ref: each ref is set to the same
+# object (an annotated tag keeps its tag object), and a ref the copy holds that
+# REPO no longer has is deleted (one a check made in the copy included). The copy
+# is detached first, so deleting the branch it stood on leaves no dangling HEAD;
+# then HEAD goes onto REPO's branch when REPO's HEAD is on one, else it stays
+# detached at REPO's commit. Nothing is written under REPO's git folder.
+proofcopy_refs() {
+  local want have ops sha br
+  want=$(proofcopy_git -C "$1" for-each-ref --format='P %(objectname) %(refname)' refs/tags refs/heads refs/remotes) || return 1
+  have=$(proofcopy_git -C "$2" for-each-ref --format='C %(refname)' refs/tags refs/heads refs/remotes) || return 1
+  sha=$(proofcopy_git -C "$1" rev-parse HEAD) || return 1
+  proofcopy_git -C "$2" update-ref --no-deref HEAD "$sha" || return 1
+  ops=$(printf '%s\n%s\n' "$want" "$have" | awk '
+    $1 == "P" { seen[$3] = 1; print "update " $3 " " $2 }
+    $1 == "C" { c[++n] = $2 }
+    END { for (i = 1; i <= n; i++) if (!(c[i] in seen)) print "delete " c[i] }') || return 1
+  # A project with no ref at all (a detached HEAD, nothing to copy or drop) gives no line:
+  # git update-ref --stdin refuses a blank one.
+  [ -z "$ops" ] || printf '%s\n' "$ops" | proofcopy_git -C "$2" update-ref --stdin || return 1
+  br=$(proofcopy_git -C "$1" symbolic-ref -q HEAD) || br=''
+  if [ -n "$br" ]; then
+    proofcopy_git -C "$2" symbolic-ref HEAD "$br" || return 1
+  fi
+}
+
+# proofcopy_reset COPY SHA REPO: COPY takes REPO's refs and HEAD (proofcopy_refs),
+# then its index and files are reset to SHA: the order is refs, then HEAD, then
+# reset --hard, so the reset never moves a branch REPO did not move. A branch or
+# tag a unit made in the copy is dropped. Fails, so the copy is made fresh, when
+# the commit the copy stands at can no longer be read: the copy borrows the
+# repository's objects and keeps none alive, so a history rewritten and pruned
+# takes them.
 proofcopy_reset() {
   proofcopy_git -C "$1" rev-parse --verify -q 'HEAD^{tree}' > /dev/null 2>&1 || return 1
-  proofcopy_git -C "$1" update-ref --no-deref HEAD "$2" > /dev/null 2>&1 \
+  proofcopy_refs "$3" "$1" > /dev/null 2>&1 \
     && proofcopy_git -C "$1" -c submodule.recurse=false reset -q --hard "$2" > /dev/null 2>&1
 }
 
@@ -300,7 +341,7 @@ proofcopy_left_read() {
 
 # proofcopy_make SLOT: a fresh copy in the held, empty slot.
 proofcopy_make() {
-  local d=$1 copy=$1/tree real l p n=0 subs=()
+  local d=$1 copy=$1/tree l p n=0 subs=()
   touch "$d/stamp.next" || vbw_die "cannot write in $d"
   proofcopy_tick "$d/stamp.next"
   l=$(proofcopy_checkout "$VBW_ROOT" "$copy" "$d/git" 2>&1) \
@@ -313,7 +354,6 @@ proofcopy_make() {
     l=$(proofcopy_checkout "$VBW_ROOT/$p" "$copy/$p" "$d/git-$n" 2>&1) \
       || { proofcopy_remove; vbw_die "cannot make a clean copy of the submodule $p's committed code: ${l##*$'\n'}"; }
   done
-  real=$(cd -P "$VBW_ROOT" && pwd -P) || vbw_die "cannot resolve $VBW_ROOT"
   proofcopy_left_read
   proofcopy_paths | jq -j -Rs 'split("\u0000")[:-1][] | ., "\u0000new\u0000"' > "$d/plan" \
     || { proofcopy_remove; vbw_die "cannot list the ignored paths of the project"; }
@@ -323,7 +363,7 @@ proofcopy_make() {
 # proofcopy_refresh SLOT: bring the held slot's kept copy up to date; returns 1,
 # leaving the slot to be emptied, when any step fails.
 proofcopy_refresh() {
-  local d=$1 copy=$1/tree real s p old subs=() owner=() kept=() ex=() i
+  local d=$1 copy=$1/tree s p old subs=() owner=() kept=() ex=() i
   [ -f "$d/stamp" ] && [ -f "$d/done" ] && proofcopy_own "$copy" "$VBW_ROOT" || return 1
   # Until the new manifest is written the slot holds none: a refresh cut short
   # leaves a slot the next claim empties.
@@ -331,13 +371,13 @@ proofcopy_refresh() {
   touch "$d/stamp.next" || return 1
   proofcopy_tick "$d/stamp.next"
   p=$(git -C "$VBW_ROOT" rev-parse HEAD) || return 1
-  proofcopy_reset "$copy" "$p" || return 1
+  proofcopy_reset "$copy" "$p" "$VBW_ROOT" || return 1
   while IFS= read -r -d '' s; do subs+=("$s"); done < <(vbw_subs)
   [ "$(proofcopy_subs_json)" = "$(jq -c '.subs' "$d/manifest.old" 2> /dev/null)" ] || return 1
   for s in ${subs[@]+"${subs[@]}"}; do
     proofcopy_own "$copy/$s" "$VBW_ROOT/$s" || return 1
     p=$(proofcopy_git -C "$VBW_ROOT/$s" rev-parse HEAD) || return 1
-    proofcopy_reset "$copy/$s" "$p" || return 1
+    proofcopy_reset "$copy/$s" "$p" "$VBW_ROOT/$s" || return 1
   done
   proofcopy_left_read
   proofcopy_paths | jq -j -Rs --slurpfile m "$d/manifest.old" '$m[0].paths as $o
@@ -364,7 +404,6 @@ proofcopy_refresh() {
     done
     proofcopy_git -C "$copy${s:+/$s}" -c submodule.recurse=false clean -q -ffdx ${ex[@]+"${ex[@]}"} > /dev/null 2>&1 || return 1
   done
-  real=$(cd -P "$VBW_ROOT" && pwd -P) || return 1
   proofcopy_fill "$d"
   rm -f "$d/manifest.old"
 }
@@ -522,9 +561,9 @@ proofcopy_entry() {
 }
 
 # proofcopy_put P: copy the ignored path P into the copy (the caller's locals:
-# copy, real, first), in place of whatever the copy holds there.
+# copy, first), in place of whatever the copy holds there.
 proofcopy_put() {
-  local p=$1 l t
+  local p=$1
   if [ -e "$copy/$p" ] || [ -L "$copy/$p" ]; then
     chmod -R u+rwx "$copy/$p" 2> /dev/null || true
     rm -rf "${copy:?}/$p"
@@ -532,14 +571,7 @@ proofcopy_put() {
   mkdir -p "$copy/$(dirname "$p")"
   proofcopy_copy "$VBW_ROOT/$p" "$copy/$p" || { proofcopy_remove; vbw_die "cannot copy the ignored path $p into the clean copy (is it readable?)"; }
   [ -z "$first" ] || proofcopy_note "$p"
-  while IFS= read -r -d '' l; do
-    t=$(readlink "$copy/$l")
-    case "$t" in /*) t=$(cd -P "$(dirname "$t")" 2> /dev/null && printf '%s/%s' "$(pwd -P)" "$(basename "$t")") || t=$(readlink "$copy/$l") ;; esac
-    # A link into .vbw (an old proof copy) is the stale-link scan's to report.
-    case "$t" in "$real"/.vbw | "$real"/.vbw/*) ;; "$real" | "$real"/*)
-      vbw_out 'vbw: %s links into the working folder (%s); it is copied as a link\n' "$l" "$(readlink "$copy/$l")" >&2 ;;
-    esac
-  done < <(cd "$copy" && find "$p" -type l -print0)
+  # A link that leads back to the working folder is the scan's to report (proofscan_run).
 }
 
 PROOFCOPY_HOW=''
@@ -656,7 +688,8 @@ proofcopy_sweep_rm() {
 }
 
 # proofcopy_checkout REPO DEST GITDIR: DEST becomes a small repository of its own
-# at REPO's HEAD (R309), its files in DEST and its git folder GITDIR, a folder
+# at REPO's HEAD (R309) carrying REPO's tags and branches (R311, proofcopy_refs:
+# the project's .git is still never written), its files in DEST and its git folder GITDIR, a folder
 # beside DEST's tree in the same slot (never named .git, so the walk up from a
 # copy, vbw_require_project and hooks/project.sh, never takes it for a submodule).
 # Nothing is written under REPO's git folder: GITDIR borrows its objects
@@ -701,7 +734,7 @@ proofcopy_repo() {
   c=${c//\"/\\\"}
   { printf '[include]\n\tpath = "%s"\n' "$q"; cat "$gd/config"; printf '[core]\n\tworktree = "%s"\n' "$c"; } > "$gd/config.new" \
     && mv "$gd/config.new" "$gd/config" || return 1
-  proofcopy_git -C "$dest" update-ref --no-deref HEAD "$(proofcopy_git -C "$repo" rev-parse HEAD)" || return 1
+  proofcopy_refs "$repo" "$dest" || return 1
   proofcopy_git -C "$dest" read-tree HEAD || return 1
   if [ -n "${4:-}" ]; then
     proofcopy_git -C "$dest" ls-files -z -- ':(glob)**/.gitmodules' | proofcopy_git -C "$dest" update-index -z --skip-worktree --stdin || return 1

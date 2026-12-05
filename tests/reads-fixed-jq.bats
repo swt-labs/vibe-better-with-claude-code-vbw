@@ -22,6 +22,9 @@ setup() {
     printf '%s\n' "$i" > "$(printf 'd%03d/f' "$i")"
   done
   git add -A && git commit -q -m "chore(test): folders"
+  # A VBW project, as every proof copy is made in one: the copy step reads the record's setup line (R312).
+  # Left uncommitted, so the copy and its listings hold only the files committed above.
+  "$VBW" init > /dev/null
   REAL_JQ=$(command -v jq)
   mkdir -p "$TEST_ROOT/standin"
   cat > "$TEST_ROOT/standin/jq" << SH

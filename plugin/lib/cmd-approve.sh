@@ -18,7 +18,7 @@ cmd_approve() {
     *) vbw_usage_error "usage: vbw approve [--hash FINGERPRINT]" ;;
   esac
   vbw_require_project
-  local record problems hash
+  local record problems hash fp
   # A record commit the project's hook refused stands in the way (R287): one more try through the
   # hooks, then the same reason as vbw next's step, before anything is written.
   commit_failure_retry
@@ -36,8 +36,9 @@ cmd_approve() {
     exit 1
   fi
   hash=$(contract_hash "$record")
-  [ -z "$want" ] || [ "$want" = "${hash:0:12}" ] \
-    || vbw_die "the contract changed since you were asked (now ${hash:0:12}): review it again (vbw show contract); nothing was approved"
+  fp=$(contract_fingerprint "$record" "$hash")
+  [ -z "$want" ] || [ "$want" = "${fp:0:12}" ] \
+    || vbw_die "the contract changed since you were asked (now ${fp:0:12}): review it again (vbw show contract); nothing was approved"
   approve_record "$record" "$hash" "$(approve_text "$record" "$hash")"
 }
 
@@ -59,8 +60,8 @@ approve_text() {
 approve_record() {
   local record=$1 hash=$2 who="${4:-}" pending changed=null
   if contract_approved "$hash"; then
-    printf 'contract %s is already approved\n' "${hash:0:12}"
     pending=$(approve_pending "$record")
+    [ -n "$pending" ] || printf 'contract %s is already approved\n' "${hash:0:12}"
     [ -z "$pending" ] || approve_decide "Project commands approved${who:+ $who}: $pending" "chore(vbw): approve commands" "the commands are"
   else
     # #705: the plans this approval changes since the last one (their contract part, not their status),
@@ -124,23 +125,6 @@ approve_decide() {
     record_update '.decisions |= map(select(.id != $d))' --arg d "$(printf '%s' "$before" | jq -r '.decisions | (map(.id | ltrimstr("D") | tonumber) | max // 0) + 1 | "D\(.)"')"
     vbw_die "the approval commit failed (reason above); $3 not approved"
   fi
-}
-
-# approve_pending RECORD: the project commands and the test-file form not consented to yet,
-# "name (argv)" each, joined by "; "; empty when every one is approved.
-approve_pending() {
-  local name argv a out=""
-  while IFS= read -r -d '' name; do
-    argv=()
-    while IFS= read -r -d '' a; do argv+=("$a"); done \
-      < <(printf '%s' "$1" | jq -j --arg n "$name" '.commands[$n][] + "\u0000"')
-    consent_has command "$(vbw_sha256_argv ${argv[@]+"${argv[@]}"})" || out="$out${out:+; }$name (${argv[*]+"${argv[*]}"})"
-  done < <(printf '%s' "$1" | jq -j '.commands | keys[] | . + "\u0000"')
-  if printf '%s' "$1" | jq -e 'has("test_files")' > /dev/null && ! consent_has test_files "$(test_files_hash "$1")"; then
-    out="$out${out:+; }test files ($(printf '%s' "$1" | jq -r "$VBW_JQ_DEFS"'if .test_files | type == "object" then "\(.test_files.run | join(" ")); \(.test_files.files | join(" "))"
-      else [tf_forms[] | tf_say] | join("; ") end'))"
-  fi
-  printf '%s' "$out"
 }
 
 # One line per reason the contract cannot be approved yet (empty = ready).

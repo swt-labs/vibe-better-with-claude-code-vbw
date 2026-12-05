@@ -1,5 +1,62 @@
 # Changelog
 
+## [2.1.33] - 2026-12-05
+
+A proof now sees your project's git tags and branches, tests only the committed
+code even through a Python virtual environment, and the approval menu approves a
+change to your commands alone. Thank you @cecilisntmyname: your report in #760
+found all three.
+
+### Fixed
+
+- **Tests that read an old tag or branch pass in the proof as they do in your
+  folder.** The proof's clean copy now carries every tag and branch of your
+  project, local and remote-tracking, at the same commits. `git tag -l`,
+  `git show v1.0:file`, `git describe` and `git log other-branch` answer
+  inside the proof as they do in your working folder. Since 2.1.32 the copy
+  held only the current commit, so a test that read an archived tag failed in
+  the proof only. A kept copy gets your refs again at every proof (a tag you
+  added, moved or deleted shows), each submodule's copy gets the submodule's
+  own refs, and nothing is written under your project's `.git`. The refs are
+  read in one git call and written in one more, so thousands of tags cost no
+  more than none.
+- **A proof never tests your uncommitted files through a git-ignored
+  environment.** The clean copy brings in your git-ignored files, and some of
+  them can point back to your working folder: a Python virtual environment
+  with editable installs imports your working folder's source, not the
+  committed code. Two things handle that:
+  - a new setup line under `## Commands`, for example `- setup: uv sync
+    --locked`, runs in each proof copy before any check, so the environment
+    is rebuilt from the copy itself. It is approved like every command.
+  - after it, VBW looks through the copied ignored files and links. If one
+    still names your working folder, the proof stops before any check, names
+    the file and says what to do (a setup line, or the path left out under
+    `## Clean copy`). For a project with `uv.lock` it suggests the exact lines.
+    `vbw init` writes them for a new uv project.
+- **Approving a change to your commands alone works from the menu.** When only
+  a line under `## Commands` changed, the approval menu's Approve recorded
+  nothing and `vbw next` kept asking. Now `vbw show contract` asks the same
+  question as for any change, Approve records it, and `vbw next` moves on.
+  `vbw doctor` no longer calls such a contract approved.
+- **A project with no tag and no branch, on a detached HEAD, can be proved.**
+  This was found while testing this release, before it shipped.
+
+### Claude Code
+
+- Claude Code 2.1.336 and later report one warning from
+  `claude plugin validate`: claude.ai refuses a plugin with a `bin/` folder.
+  Claude Code itself loads VBW as before; VBW is made for the Claude Code
+  command line.
+
+### For you to do
+
+- Update, then restart Claude Code.
+- A Python project with a virtual environment: if a proof stops and names a
+  file under `.venv`, add the setup line it suggests under `## Commands` in
+  `.vbw/spec.md`, run `vbw spec sync`, then approve it from the menu.
+
+Sizes, for information (file bytes): kernel 985 KB (`plugin/bin/vbw` and `plugin/lib`), mods 364 KB (hooks, panel and status line), workflows 82 KB, prompts 119 KB (agents and skills), packs 5 KB.
+
 ## [2.1.32] - 2026-11-14
 
 Proofs work under Claude Code's sandbox again, and `vbw next` never answers on

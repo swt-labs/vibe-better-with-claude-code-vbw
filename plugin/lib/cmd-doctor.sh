@@ -245,7 +245,12 @@ doctor_project() {
   if jq -e '.lease != null' "$VBW_RECORD" > /dev/null; then
     doctor_line warn "a run is open ($(jq -r .lease.run "$VBW_RECORD"))" "if no VBW workflow is running: vbw run end"
   fi
-  if contract_approved "$(contract_hash "$(cat "$VBW_RECORD")")"; then doctor_line ok "the contract is approved"
+  local rec pend
+  rec=$(cat "$VBW_RECORD")
+  pend=$(approve_pending "$rec")
+  if [ "$(contract_state "$rec" "$(contract_hash "$rec")")" = approved ]; then doctor_line ok "the contract is approved"
+  elif [ -n "$pend" ] && contract_approved "$(contract_hash "$rec")"; then
+    doctor_line info "project commands waiting for approval: $pend (VBW asks with the approval menu)"
   elif jq -e '(.checks | length) > 0' "$VBW_RECORD" > /dev/null; then
     doctor_line info "the contract is not approved (yet, or since it changed): VBW asks with the approval menu after you review it"
   fi

@@ -82,10 +82,11 @@ cmd_show() {
         return 0
       fi
       [ $# -eq 0 ] || vbw_usage_error "usage: vbw show contract [--changes]"
-      local hash state="NOT APPROVED"
+      local hash state fp
       hash=$(contract_hash "$record")
-      contract_approved "$hash" && state="approved"
-      printf 'contract %s (%s)\n' "${hash:0:12}" "$state"
+      state=$(contract_state "$record" "$hash")
+      fp=$(contract_fingerprint "$record" "$hash")
+      printf 'contract %s (%s)\n' "${fp:0:12}" "$state"
       printf '%s' "$record" | jq -r "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
         def express_line($r): $r.phases[] | select(.milestone == $r.milestone.id and .tier == "express") | .id as $p | .reqs as $q
           | "express: \($p) (\(([$q[], ($r.checks[] | select(.req as $c | any($q[]; . == $c)) | .id), ($r.plans[] | select(.phase == $p) | .id)]) | join(", ")))";
@@ -132,7 +133,8 @@ cmd_show() {
         contract_amendments_block "$record"
       fi
       if [ "$state" != approved ]; then
-        printf 'approval question: Approve contract %s?%s\napproval options: Approve, Not yet\n' "${hash:0:12}" "$(contract_question_counts "$record")"
+        printf '%s' "$(approve_pending "$record")" | awk 'BEGIN { RS = "; " } NF { if (!n++) print "commands waiting for approval:"; sub(/\n$/, ""); print "  " $0 }'
+        printf 'approval question: Approve contract %s?%s\napproval options: Approve, Not yet\n' "${fp:0:12}" "$(contract_question_counts "$record")"
       fi
       ;;
     requirements)

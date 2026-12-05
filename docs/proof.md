@@ -315,6 +315,38 @@ and the template of `.vbw/spec.md` gains, after the `## Clean copy` comment:
 <!-- - data/ -->
 ```
 
+#### Copied files that point back to your working folder
+
+After the setup line (or right after the copy, with none), VBW reads the copied git-ignored files for your working folder's path, in each text file's contents and in each link's target. It looks for the physical path and for the path your shell typed. If a file still points back, a check in the copy would read your uncommitted files, so the proof stops before any check:
+
+```text
+the proof did not run: 2 copied git-ignored file(s) point back to the working folder:
+  .venv/lib/python3.12/site-packages/_shop.pth
+  .venv/lib/python3.12/site-packages/__editable__.shop.pth
+A program that reads such a file in the copy would use your uncommitted files, ...
+Two ways out: a setup line under ## Commands in .vbw/spec.md that rebuilds the environment in the copy, or the path left out under ## Clean copy (then vbw spec sync). Nothing was recorded.
+```
+
+- The message names the first five files and how many more. The proof is said not to have run and nothing is recorded.
+- Two ways out: a setup line that rebuilds the environment in the copy, or the path under `## Clean copy` so it is not copied (then `vbw spec sync`). To get past a file that does not matter (a cache that is never read), list it under `## Clean copy`.
+- These do not stop a proof: a path into the copy or into the project's `.vbw` folder, a sibling folder whose name only begins with the working folder's name, a path outside the project, and a binary file (one holding a NUL byte; binary files are not judged).
+- On a kept copy only the entries copied or changed since the last proof and the files the setup wrote are read; a fresh copy is read whole.
+- A project with no such file and no setup line proves as before, with no setup or scan step in its output.
+
+Example, a uv project. A virtual environment's editable install points at the working folder's source, so list `.venv` under `## Clean copy` and add the setup line:
+
+```markdown
+## Commands
+
+- setup: uv sync --locked
+
+## Clean copy
+
+- .venv
+```
+
+VBW suggests exactly this when the project commits a `uv.lock`: the stop message names it, and `vbw init` writes the setup line (not yet approved) and `.venv` into a new spec. With no lock file VBW knows, it names no tool's command. The cost is the install's time at each proof.
+
 ## The contract and approval
 
 The contract is the requirements (id, text, proof, and rules when listed), the checks, the plans
@@ -481,7 +513,21 @@ asks again. Fix the cause (for example, make the hook pass) and approve again.
 Other VBW commits still only warn, with git's reason.
 
 A project command or the test-file form changed after the contract was
-approved is approved on its own, the same way: `vbw approve` records the
+approved is approved on its own, the same way, from the same approval menu
+(a change to one `## Commands` line alone needs no typed `vbw approve`):
+`vbw show contract` reads `contract <12 characters> (NOT APPROVED)`, names the
+command with its new text and prints the question and the options Approve and
+Not yet. **Approve** records the consent and the decision and says the commands
+were approved; **Not yet** records nothing, and `vbw next` keeps answering
+`approve`. A command added is approved like a changed one, and a contract
+change and a command change made together are approved by one Approve.
+While a command or the test-file form waits, the question's fingerprint covers
+it as well, so a command changed again before you answer is refused with
+`changed since you were asked` and nothing is recorded. With nothing waiting,
+the fingerprint is the contract's hash. `vbw show contract`, `vbw next` and
+`vbw doctor` judge "approved" by one rule (the contract, every project command
+and the test-file form consented to), and `vbw doctor` names the commands still
+waiting. `vbw approve` records the
 decision `Project commands approved: name (argv); ...` and its commit
 `chore(vbw): approve commands` before it grants the consent, so the record and
 git say what was approved and when. When that commit fails, the decision is
@@ -566,8 +612,9 @@ repository with several sub-projects it sees only the root, so check them).
 Edit a line to change a command, delete it to stop running it, then
 `vbw spec sync`: the record's commands become exactly that section. A spec
 without the section keeps the commands it has. A command whose exact argv the
-user has not approved makes `vbw next` ask for approval again, and
-`vbw prove` runs only approved commands.
+user has not approved (new or changed) waits for the menu's Approve or
+`vbw approve`, makes `vbw next` ask for approval again, and `vbw doctor` names
+the commands still waiting. `vbw prove` runs only approved commands.
 
 The router chooses `## Commands` from the Tests section of `.vbw/map.md`, and
 prefers a command the map ran and dated (`ran as of <short commit>, <date>`).
@@ -601,6 +648,29 @@ the clean copy's submodule under `.vbw/runtime/proof.*/tree/sub`; and a file sta
 left uncommitted in each repository is still staged and in no commit. Nested
 submodules, a detached submodule, a plan spanning both repositories and the
 `vbw auto` path are not covered.
+
+### The setup line: `- setup:`
+
+A proof tests a clean copy of the committed code, but the copy also brings in
+your git-ignored files. Some of them (a Python virtual environment) can name your
+working folder. The setup line is a command that fixes that inside each copy.
+Write it under `## Commands` like any other command:
+
+```markdown
+## Commands
+
+- test: uv run pytest -q
+- setup: uv sync --locked
+```
+
+- It runs in each proof copy's own folder, after the ignored files are copied in and before any check, project command or test file. It runs at every proof that runs a check, on a fresh copy and on a kept copy.
+- It is approved like every command: new or changed, it waits for the menu's Approve or `vbw approve`. An unapproved setup line never runs; the proof prints `setup: <command> is not approved, so it does not run`. It is never a project command of the proof: it has no result of its own to reuse or record.
+- The proof's output shows `setup: uv sync --locked (2 copies, 3.4 s)`: the command and the seconds it took.
+- A setup line that fails (or runs out of the commands' time limit) stops the proof before any check. The message names the command, its exit status and the last lines of its output, says the proof did not run and records nothing. `vbw prove` exits non-zero.
+- A proof that reuses every result runs no setup. A changed setup line runs every check again, and the proof gives the cause `the setup line changed`.
+- `vbw mutate --run` runs the setup line in its copy before the checks.
+- The setup and the scan below never write your working folder.
+- The cost: the setup runs at each proof that runs a check, so its time is added each time.
 
 ### The time limit of project commands
 
@@ -1156,9 +1226,14 @@ Before any unit runs, a claimed copy is brought up to date, so it holds
 exactly what a copy made fresh at that moment would hold:
 
 - the committed code of `HEAD` (each submodule at its own `HEAD`), and nothing
-  uncommitted, untracked or staged from the working folder (`HEAD` detached,
-  then `git reset --hard`: a branch a unit checked out in the copy stays where
-  it is);
+  uncommitted, untracked or staged from the working folder (`git reset --hard`
+  at the project's commit);
+- the project's tags and branches as they are at this proof: a tag or branch
+  added since appears, a moved one names its new commit, a deleted one is gone,
+  and one a unit made in the copy is dropped (each submodule's copy gets its
+  own repository's refs, and `HEAD` goes back onto the project's branch, or
+  stays detached when the project's is). Nothing is written under the project's
+  `.git`;
 - the git-ignored paths as the working folder has them now, less build folders
   and the `## Clean copy` list: a path new to the list is copied in, a path
   gone from it, newly listed under `## Clean copy` or no longer ignored is
@@ -1225,7 +1300,26 @@ git folder, so `git status` in the copy stays clean and VBW still finds the
 submodule. Inside a copy `git status` is clean, `HEAD` is the project's `HEAD`
 (a submodule copy's is the submodule's), and `git ls-files`, `git log` and
 `git diff` work. A commit made inside a copy lands only in the copy's own
-objects; the project's branches and objects do not change. A `vbw` command run
+objects; the project's branches and objects do not change.
+
+The copy carries every tag and every branch of the project, local and
+remote-tracking, each at the same commit (an annotated tag stays the tag
+object, and refs kept only in `packed-refs` come along). So `git tag -l`,
+`git describe`, `git show v1.2.0:path/to/file` and `git log main` give the
+working folder's answers inside a check, and a test that reads an archived
+tag passes in the proof as it does in the working folder. For a project that is
+a git worktree, the copy carries the repository's shared tags and branches
+and the worktree's own branch. Each checked-out submodule's copy carries that
+submodule's own tags and branches. A project with no tags proves as before; the
+refs are read in one git call and written in one more, so 2000 tags cost no more
+git processes than none.
+
+Where the copy's `HEAD` stands follows the project's. When the project is on a
+branch (a worktree project: the worktree's own branch), the copy's `HEAD` is on
+that branch at the proof's commit (`git branch --show-current` names it).
+When the project's `HEAD` is detached, the copy's is detached at the same
+commit. A commit a check makes in the copy moves only the copy's branch, never
+the project's. A `vbw` command run
 inside a copy treats it as a project of its own, but reads this clone's
 settings and step history from the project's `.git/vbw`.
 

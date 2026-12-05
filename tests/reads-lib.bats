@@ -19,6 +19,9 @@ setup() {
   printf 'node_modules/\n' >> .gitignore
   git add .gitignore src docs
   git commit -q -m "chore(test): files"
+  # A VBW project, as every proof copy is made in one: the copy step reads the record's setup line (R312).
+  # Left uncommitted, so the copy and its listings hold only the files committed above.
+  "$VBW" init > /dev/null
 }
 
 teardown() { vbw_teardown; }
@@ -100,7 +103,6 @@ lib() {
 }
 
 @test "R166: one clean copy per slot, as many as check_jobs allows and the work needs" {
-  "$VBW" init > /dev/null
   "$VBW" config set check_jobs 3 > /dev/null
   run lib 'proofcopy_slots 10; proofcopy_slots 2; proofcopy_slots 0'
   [ "$status" -eq 0 ]
