@@ -93208,6 +93208,11 @@
       "id": "T309",
       "text": "Maintainer baseline tools: tools/baseline/bench.sh:139 and direct.sh:45 pass --allowedTools \"Bash,Write,Edit\" for current Claude Code -p, and every -p tool reads is_error from the result and fails on it",
       "status": "open"
+    },
+    {
+      "id": "T310",
+      "text": "Skills that ask the user (approval menu, interview, triage, suggest, verify) declare background: false (Claude Code 2.1.33x), so Claude Code never runs them in the background where a question cannot reach the user",
+      "status": "open"
     }
   ],
   "decisions": [
