@@ -305,3 +305,61 @@ render_with() { cc_json | NO_COLOR=1 bash "$1"; }
   st=$(cc_json | bash -c 'NO_COLOR=1 bash "$1" | true; echo "${PIPESTATUS[0]}"' _ "$TEST_ROOT/plugin/scripts/vbw-statusline.sh")
   [ "$st" = 0 ] || { echo "fallback render exited $st under a reader that left"; false; }
 }
+
+# R314 (T308, D752; docs/statusline.md): since Claude Code 2.1.336 used_percentage counts
+# against the auto-compact window, as /context does, so the Context line shows that
+# percentage and the tokens used with no window figure: 'Context <bar> <N>% to
+# auto-compact · <T> used'. An earlier Claude Code, or none reported, keeps today's line.
+# The rest of line 3 is unchanged. L1: the renderer on fixture input.
+
+# The fixture's context window: 31% used, 62K of a 200K window, the last request's tokens.
+R314_WINDOW='{"used_percentage": 31, "total_input_tokens": 62000, "context_window_size": 200000,
+  "current_usage": {"input_tokens": 2, "output_tokens": 195, "cache_creation_input_tokens": 3800, "cache_read_input_tokens": 55500}}'
+
+# context_line VERSION [CONTEXT_WINDOW_JSON]: line 3's Context cell and the rest of the line,
+# rendered for Claude Code VERSION (the empty string sends no version; the JSON null sends
+# no context window).
+context_line() {
+  local w="$R314_WINDOW"
+  [ $# -lt 2 ] || w=$2
+  jq -nc --arg d "$PROJECT" --arg v "$1" --argjson w "$w" '{workspace: {project_dir: $d}, cost: {total_cost_usd: 1.4234, total_lines_added: 303, total_lines_removed: 12}}
+    + (if $v == "" then {} else {version: $v} end) + (if $w == null then {} else {context_window: $w} end)' \
+    | NO_COLOR=1 bash "$SL" | grep '^Context '
+}
+
+@test "R314: from Claude Code 2.1.336 the Context line shows the percentage to auto-compact and the tokens used, with no window figure; 2.1.335, older or no version read exactly as before" {
+  "$VBW" init > /dev/null
+  local v old new rest
+  rest=' │ Tokens 2 in 195 out │ Cache 93% hit 3.8K write 55.5K read │ Cost $1.42 │ +303 −12'
+  for v in 2.1.336 2.1.337 2.2.0 3.0.0; do
+    new=$(context_line "$v")
+    [ "$new" = "Context ▓▓▓░░░░░░░ 31% to auto-compact · 62K used$rest" ] || { echo "$v: $new"; false; }
+    [[ "$new" != *"200K"* && "$new" != *"/"* ]] || { echo "$v shows a window figure: $new"; false; }
+  done
+  for v in 2.1.335 2.1.29 2.0.400 ""; do
+    old=$(context_line "$v")
+    [ "$old" = "Context ▓▓▓░░░░░░░ 31% 62K/200K$rest" ] || { echo "${v:-no version}: $old"; false; }
+  done
+}
+
+@test "R314: missing data never breaks the new line: no context window, or a null percentage or token count, reads 0% to auto-compact and 0 used in four lines" {
+  "$VBW" init > /dev/null
+  local w line
+  for w in null '{"used_percentage": null, "total_input_tokens": null, "context_window_size": 200000}' '{"context_window_size": 200000}'; do
+    line=$(context_line 2.1.336 "$w")
+    [[ "$line" == "Context ░░░░░░░░░░ 0% to auto-compact · 0 used │ Cost"* ]] || { echo "$w: $line"; false; }
+  done
+  run bash -c 'jq -nc --arg d "$1" "{workspace: {project_dir: \$d}, version: \"2.1.336\"}" | NO_COLOR=1 bash "$2"' _ "$PROJECT" "$SL"
+  [ "$status" -eq 0 ] && [ "${#lines[@]}" -eq 4 ] || { printf '%s\n' "$output"; false; }
+}
+
+@test "R314 docs: docs/statusline.md shows both Context forms with the Claude Code version that switches them, says the percentage is what /context shows, and that with auto-compact off it counts against the whole window" {
+  local doc="$REPO_ROOT/docs/statusline.md" line3
+  grep -qF 'Context ▓▓▓░░░░░░░ 31% to auto-compact · 62K used' "$doc" || { echo "the new form is not shown"; false; }
+  grep -qF 'Context ▓▓▓░░░░░░░ 31% 62K/200K' "$doc" || { echo "the older form is not shown"; false; }
+  line3=$(awk '/^3\. \*\*Context/ {p=1} p && /^4\. / {exit} p' "$doc" | tr '\n' ' ' | tr -s ' ')
+  [ -n "$line3" ] || { echo "no line-3 description"; false; }
+  printf '%s\n' "$line3" | grep -qF '2.1.336' || { echo "the line-3 description does not name Claude Code 2.1.336: $line3"; false; }
+  printf '%s\n' "$line3" | grep -qF '/context' || { echo "the line-3 description does not say the percentage is what /context shows: $line3"; false; }
+  printf '%s\n' "$line3" | grep -Eqi 'auto-compact (is )?(turned )?off[^.]*whole (context )?window' || { echo "the line-3 description does not say what the percentage counts against with auto-compact off: $line3"; false; }
+}

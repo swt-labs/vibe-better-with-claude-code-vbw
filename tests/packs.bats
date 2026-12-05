@@ -81,12 +81,21 @@ role_names() {
 
 @test "R261 folder: plugin/packs/rust holds a manifest with the pack's name and its two patterns, and one text per role" {
   [ -d "$PACKS/rust" ] || { echo "no plugin/packs/rust"; false; }
-  jq -e '(keys | sort) == ["name", "patterns"] and .name == "rust" and .patterns == ["Cargo.toml", "*.rs"]' "$PACKS/rust/pack.json" \
+  # The workspace key is R315's, pinned below.
+  jq -e '(keys - ["workspace"] | sort) == ["name", "patterns"] and .name == "rust" and .patterns == ["Cargo.toml", "*.rs"]' "$PACKS/rust/pack.json" \
     || { cat "$PACKS/rust/pack.json"; false; }
   local role
   for role in lead dev qa; do
     [ -s "$PACKS/rust/$role.md" ] || { echo "no plugin/packs/rust/$role.md"; false; }
   done
+  [ "$(ls "$PACKS/rust" | LC_ALL=C sort | tr '\n' ' ')" = "dev.md lead.md pack.json qa.md " ] || { ls "$PACKS/rust"; false; }
+}
+
+# R315 (T274, D753): the Rust pack names the files every check of a Rust workspace reads,
+# and what marks a workspace's folder; the kernel's wave rule reads them (tests/contract-waves.bats).
+@test "R315 pack: the Rust pack's manifest names Cargo.lock and Cargo.toml as workspace-wide files and a tracked Cargo.lock as what marks a workspace's folder; the folder still holds its four files" {
+  jq -e '(keys | sort) == ["name", "patterns", "workspace"] and .workspace == {files: ["Cargo.lock", "Cargo.toml"], marker: "Cargo.lock"}' "$PACKS/rust/pack.json" \
+    || { cat "$PACKS/rust/pack.json"; false; }
   [ "$(ls "$PACKS/rust" | LC_ALL=C sort | tr '\n' ' ')" = "dev.md lead.md pack.json qa.md " ] || { ls "$PACKS/rust"; false; }
 }
 

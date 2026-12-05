@@ -533,7 +533,8 @@
     "tests/version-mismatch.bats",
     "tests/vibe-commit-rule.bats",
     "tests/workflow-closing.bats",
-    "tests/workflows-run-end.bats"
+    "tests/workflows-run-end.bats",
+    "tests/workspace-files-spec.bats"
   ],
   "checks": [
     {
@@ -9576,6 +9577,102 @@
         "tests/proof-setup.bats"
       ],
       "timeout": 600
+    },
+    {
+      "id": "C712",
+      "req": "R315",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "tests/workspace-files-spec.bats"
+      ],
+      "files": [
+        "tests/workspace-files-spec.bats"
+      ]
+    },
+    {
+      "id": "C713",
+      "req": "R315",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R315 schema",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C714",
+      "req": "R315",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R315 waves",
+        "tests/contract-waves.bats"
+      ],
+      "files": [
+        "tests/contract-waves.bats"
+      ]
+    },
+    {
+      "id": "C715",
+      "req": "R315",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R315 pack",
+        "tests/packs.bats"
+      ],
+      "files": [
+        "tests/packs.bats"
+      ]
+    },
+    {
+      "id": "C716",
+      "req": "R315",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R315 docs",
+        "tests/packs-docs.bats"
+      ],
+      "files": [
+        "tests/packs-docs.bats"
+      ]
+    },
+    {
+      "id": "C717",
+      "req": "R314",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R314:",
+        "tests/statusline.bats"
+      ],
+      "files": [
+        "tests/statusline.bats"
+      ]
+    },
+    {
+      "id": "C718",
+      "req": "R314",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R314 docs",
+        "tests/statusline.bats"
+      ],
+      "files": [
+        "tests/statusline.bats"
+      ]
     }
   ],
   "project": {
@@ -23374,7 +23471,23 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M61",
-      "rules": []
+      "rules": [
+        {
+          "text": "from Claude Code 2.1.336 the Context line reads 'Context <bar> <N>% to auto-compact · <T> used' from used_percentage and total_input_tokens, with no window figure; 2.1.335, older or no version read exactly as before, and the rest of line 3 is unchanged",
+          "check": "C717",
+          "plan": "P244.1"
+        },
+        {
+          "text": "missing data never breaks the new line: no context window, or a null percentage or token count, reads 0% to auto-compact and 0 used, in four lines",
+          "check": "C717",
+          "plan": "P244.1"
+        },
+        {
+          "text": "docs/statusline.md shows both Context forms with the Claude Code version that switches them, says the percentage is what /context shows, and that with auto-compact off it counts against the whole window",
+          "check": "C718",
+          "plan": "P244.2"
+        }
+      ]
     },
     {
       "id": "R315",
@@ -23382,7 +23495,78 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M61",
-      "rules": []
+      "rules": [
+        {
+          "text": "a project names its own workspace-wide files in a '## Workspace-wide files' section of the spec, one file per line from the project root; vbw spec sync stores them in project.workspace_files and names them, and removes the field when the section is gone",
+          "check": "C712",
+          "plan": "P243.1"
+        },
+        {
+          "text": "vbw spec check and vbw spec sync refuse a malformed entry (absolute, a '.', '..' or empty part, a glob, a folder, under .vbw/ or .git/, a file named twice), naming its line and what to write instead, and leave the record unchanged",
+          "check": "C712",
+          "plan": "P243.1"
+        },
+        {
+          "text": "the list is part of the contract only when present: a contract whose spec has no such section keeps its exact fingerprint; adding it asks for approval again, vbw show contract names it, and an unsynced edit cannot be approved",
+          "check": "C712",
+          "plan": "P243.1"
+        },
+        {
+          "text": "a record holding project.workspace_files is schema 17, the table's top; the validator refuses a malformed list, and a VBW that reads up to schema 16 says the project needs a newer VBW, never that the record is corrupt, and leaves it unchanged",
+          "check": "C713",
+          "plan": "P243.1"
+        },
+        {
+          "text": "the Rust pack names Cargo.lock and Cargo.toml as workspace-wide files and a tracked Cargo.lock as what marks a workspace's folder; the pack folder still holds its four files",
+          "check": "C715",
+          "plan": "P243.2"
+        },
+        {
+          "text": "a plan that changes a workspace-wide file builds in a wave with no other plan of the same workspace: a plan changing the root Cargo.lock and a plan changing only crates/b/src/lib.rs are in different waves, while plans that touch no workspace-wide file keep today's waves",
+          "check": "C714",
+          "plan": "P243.2"
+        },
+        {
+          "text": "a member crate's Cargo.toml counts against the whole workspace (the nearest folder at or above it holding a tracked Cargo.lock), and two plans changing different workspace-wide files of one workspace build apart, whichever of them waits",
+          "check": "C714",
+          "plan": "P243.2"
+        },
+        {
+          "text": "separate workspaces stay parallel: a plan changing the nested crates/pay/Cargo.lock builds beside a plan outside crates/pay/ and apart from a plan inside it",
+          "check": "C714",
+          "plan": "P243.2"
+        },
+        {
+          "text": "a directory entry changes every workspace-wide file it covers: crates/a/ holds back the root workspace, crates/pay/ only its own",
+          "check": "C714",
+          "plan": "P243.2"
+        },
+        {
+          "text": "a file the spec names is workspace-wide for its own folder, on a project with no Rust; a Cargo.toml being created with no Cargo.lock above it holds back the whole project (the project root)",
+          "check": "C714",
+          "plan": "P243.2"
+        },
+        {
+          "text": "vbw next's build, the approval's waves line, vbw show plan and vbw run start build use one wave rule (no second copy), so the same record gives the same waves; vbw run start build refuses two plans of one workspace when one changes its workspace-wide file, naming the file, the workspace folder and the Next step, and changes nothing",
+          "check": "C714",
+          "plan": "P243.2"
+        },
+        {
+          "text": "the approval's waves line and vbw show plan say why a plan waits: '<id> waits for <q> (<p> changes <file>, which every check of <workspace>/ reads)', the project root written ./",
+          "check": "C714",
+          "plan": "P243.2"
+        },
+        {
+          "text": "the Rust pack's Lead text says VBW builds a plan changing Cargo.toml or Cargo.lock in a wave with no other plan of its workspace, and docs/packs.md holds that line word for word, names the manifest's workspace key and says it shapes the waves, not the contract",
+          "check": "C716",
+          "plan": "P243.3"
+        },
+        {
+          "text": "docs/next.md shows the workspace wait line; docs/proof.md describes the Workspace-wide files section (what it is for, its format from the project root, that adding it changes the contract fingerprint); no page outside the packs lists lockfiles of several stacks",
+          "check": "C716",
+          "plan": "P243.3"
+        }
+      ]
     }
   ],
   "phases": [
@@ -35707,6 +35891,72 @@
         "qa_findings": 0,
         "escalations": 0
       }
+    },
+    {
+      "id": "P243",
+      "title": "Workspace-wide files are changed by one plan at a time",
+      "reqs": [
+        "R315"
+      ],
+      "milestone": "M61",
+      "goal": "A plan that changes a file every check of its workspace reads (Cargo.lock or Cargo.toml in a Rust workspace, or a file the project names in its spec) never builds in the same wave as another plan of that workspace, and VBW says why the plan waits.",
+      "criteria": [
+        "The Rust pack (plugin/packs/rust/pack.json) names Cargo.lock and Cargo.toml as workspace-wide files and names what marks a workspace's folder (the folder holding Cargo.lock); the pack folder still holds exactly its four files, and tests/packs.bats pins the new key.",
+        "A project can name its own workspace-wide files in a new spec section (one path per line, written from the project root, as the Clean copy section lists paths); vbw spec check refuses a malformed entry with a message naming the line and what to write instead.",
+        "The new spec section enters the contract fingerprint only when it is present: an approved contract whose spec has no such section keeps its exact hash after the update (a test computes the hash before and after).",
+        "If the section is stored in the record, the record schema is bumped (D710): an older installed VBW meeting the new record asks to be updated instead of calling the record corrupt, and the validator accepts the new key only at the new schema.",
+        "Workspace of a workspace-wide file: the nearest folder at or above it that holds the stack's marker in the committed tree (for Rust a tracked Cargo.lock); when no marker exists above it (a workspace being created), the project root. A file named in the spec section has its own folder as its workspace. A plan belongs to a workspace when any of its files lies in that folder or below it, or covers it (a directory entry, or '*').",
+        "Field case (T274): two open plans P_a (changes Cargo.lock at the project root) and P_b (changes only crates/b/src/lib.rs, no after-link, no shared file): the build action of vbw next --json schedules them in different waves, and vbw run start build P_a P_b refuses with a message naming Cargo.lock, the workspace folder and the 'Next:' step (start one now, the other after it ends).",
+        "A member crate's manifest counts against the whole workspace: a plan changing crates/a/Cargo.toml, with Cargo.lock at the project root, is never in a wave with a plan changing crates/b/src/lib.rs.",
+        "Separate workspaces stay parallel: with a nested workspace crates/pay/ holding its own Cargo.lock, a plan changing crates/pay/Cargo.lock and a plan changing only files outside crates/pay/ (in a different workspace with no workspace-wide change) are scheduled in the same wave.",
+        "A directory entry in a plan's files that covers a workspace-wide file (crates/pay/) counts as changing it; a plan with files '*' changes every workspace-wide file.",
+        "Two plans that change different workspace-wide files of the same workspace (one Cargo.toml, the other Cargo.lock) are in different waves.",
+        "No change where nothing is workspace-wide: on a project with no Rust and no spec section, and on plans that touch no workspace-wide file, waves are exactly what they are today; every existing R102 wave case in tests/contract-waves.bats passes unchanged.",
+        "One rule, one source (D166): the build action of vbw next, the approval's waves line in vbw show contract, the road (lib/road.jq), vbw show plan's ordering and vbw run start build's refusal all use the same wave definition, so a test feeding the same record to each gets the same waves.",
+        "vbw show plan names why a plan waits on this rule, in the existing wait-line form: '<id> waits for <q> (<q> changes <file>, which every check of <workspace>/ reads)', and the build's wave line reflects the extra waves.",
+        "The Rust pack's Lead text (plugin/packs/rust/lead.md) and docs/packs.md say the kernel now enforces the one-plan-at-a-time rule for these files; the docs for the spec section say what it is for, its format, and that adding it changes the contract fingerprint; README/docs mention no generic lockfile list outside the packs (D753).",
+        "Tests for this live in the existing files of the area (tests/contract-waves.bats, tests/packs.bats, tests/packs-docs.bats, tests/check-waiting-line.bats, the spec/contract tests) and each new case fails before the code, under /bin/bash 3.2 and bash 5."
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 20 (503380 bytes)",
+        "files: more than 2 in a repository tracking 1323 files",
+        "risk: none",
+        "breaks: R102, R247, R248, R258, R261, R263, R264, R265, R274, R286, R287",
+        "guarded: R1 (C1), R2 (C2), R10 (C9), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R35 (C31), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R218 (C496), R220 (C500, C501, C502, C503), R221 (C504), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R232 (C534), R236 (C537), R238 (C545), R241 (C546, C547, C548, C549, C550, C560), R244 (C562, C563), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R270 (C631, C632, C633), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R288 (C667, C668, C669), R291 (C675, C676, C677), R292 (C670, C671, C672), R294 (C683), R295 (C684), R296 (C685, C686), R298 (C688), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R307 (C703), R309 (C706), R310 (C707), R311 (C708), R312 (C710, C711), R313 (C709)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P244",
+      "title": "The status line's Context figure matches /context",
+      "reqs": [
+        "R314"
+      ],
+      "milestone": "M61",
+      "goal": "Under Claude Code 2.1.336 and later the status line's Context line shows the same percentage as /context with only token figures that agree with it, and under an earlier Claude Code it reads exactly as before.",
+      "criteria": [
+        "With Claude Code version 2.1.336 or later in the status line input, the Context line reads 'Context <bar> <N>% to auto-compact · <T> used' (D752), where the bar and N are Claude Code's used_percentage and T is total_input_tokens; no '/<context_window_size>' figure or any other ratio against the full window appears on the line.",
+        "With Claude Code 2.1.335 or earlier, or no version reported, the line is byte-identical to today's ('Context <bar> 31% 62K/200K' for the fixture used_percentage 31, total_input_tokens 62000, context_window_size 200000).",
+        "The version gate is tested at the boundary in the existing pattern (tests/statusline.bats:211): 2.1.335 reads the old form; 2.1.336, 2.1.337, 2.2.0 and 3.0.0 read the new form.",
+        "Missing data never breaks the line: with no context_window object, or with used_percentage or total_input_tokens null, the new form prints 0% and 0 used (as the old form prints 0 today) and the line count stays four.",
+        "The other figures on line 3 (the last request's Tokens in/out, Cache hit rate, write and read, Cost, lines changed) are unchanged and are not presented as shares of any window.",
+        "docs/statusline.md shows both forms with the Claude Code version that switches them (the example at :12 and the line-3 description at :58), says the percentage is what /context shows, and says that when auto-compact is turned off Claude Code counts the percentage against the whole window.",
+        "The status line stays within its speed budget in tools/bench-hooks.sh (60 ms nominal) with the new branch."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 2 (26316 bytes)",
+        "risk: none",
+        "breaks: R224, R235",
+        "guarded: R16 (C15), R35 (C31), R48 (C49, C50), R149 (C217, C218, C219, C220, C221, C222), R151 (C231, C232), R173 (C281, C282, C283, C284, C285, C286, C289), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R222 (C505, C506), R240 (C556, C557), R270 (C631, C632, C633), R284 (C673, C674), R291 (C675, C676, C677)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
     }
   ],
   "plans": [
@@ -87531,6 +87781,127 @@
         "Clean copy: after the setup VBW reads the copied ignored files for your working folder's path; one that still points back stops the proof before any check, naming the files and the two ways out; binary files are not judged; how to get past a stop on a file that does not matter (list it under ## Clean copy)",
         "The uv example in plain words: a virtual environment's editable install points at the working folder's source, so list .venv under ## Clean copy and add '- setup: uv sync --locked', which VBW suggests when it finds uv.lock; the cost: the install's time at each proof"
       ]
+    },
+    {
+      "id": "P243.1",
+      "phase": "P243",
+      "title": "A spec section where a project lists its own workspace-wide files",
+      "reqs": [
+        "R315"
+      ],
+      "files": [
+        "plugin/lib/spec.jq",
+        "plugin/lib/cmd-spec.sh",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.jq",
+        "plugin/lib/record.sh",
+        "plugin/lib/contract.sh",
+        "plugin/lib/cmd-approve.sh",
+        "plugin/lib/cmd-show.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Read a '## Workspace-wide files' section in spec.jq the way the Clean copy section is read: each bullet '- <path>' becomes {path, line} in workspace_files (null without the section); refuse, with its line, an absolute path, an empty, '.' or '..' part, a glob character (* ? [), a folder (ending in /), a path under .vbw/ or .git/, a bullet that is not one path, and a path named twice ('named twice'); every refusal shows the entry and says what to write instead, including the text '- path/from/the/project/root'",
+        "vbw spec sync stores the paths as written in project.workspace_files and prints 'workspace-wide files: A, B', removes the field when the section is gone and prints 'removed the workspace-wide files list'; vbw spec check counts them ('N workspace-wide files'); a malformed entry leaves the record unchanged",
+        "Schema 17: one new row in record-schema.jq with the feature text exactly 'project.workspace_files', present when project.workspace_files is not null; VBW_SCHEMA_MAX=17 in record.sh; record.jq validates the field as a non-empty array of distinct relative file paths (no '.', '..' or empty part, no glob, no trailing /, outside .vbw/ and .git/) with a message naming project.workspace_files, and adds no new literal list of strings (the R248 pin in tests/standards.bats is already moved to that exact shape)",
+        "The list is part of the contract only when present: contract_core and the per-key contract view in contract.sh add workspace_files only when the record has it, so a contract without it keeps its exact fingerprint; approve_problems (cmd-approve.sh) reports 'spec.md and the record differ (vbw spec sync)' when the section and the record differ",
+        "vbw show contract prints 'workspace-wide files: A, B' when the list is present, and vbw show contract --changes names the new list and the old one, as it does for the clean copy list"
+      ]
+    },
+    {
+      "id": "P243.2",
+      "phase": "P243",
+      "title": "One wave rule that keeps a workspace-wide file to one plan at a time",
+      "reqs": [
+        "R315"
+      ],
+      "files": [
+        "plugin/packs/rust/pack.json",
+        "plugin/lib/workspace.sh",
+        "plugin/lib/record.sh",
+        "plugin/lib/next.jq",
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/road.jq",
+        "plugin/lib/cmd-show.sh",
+        "plugin/lib/cmd-run.sh",
+        "plugin/lib/cmd-apply.sh"
+      ],
+      "after": [
+        "P243.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "The Rust pack's manifest gains \"workspace\": {\"files\": [\"Cargo.lock\", \"Cargo.toml\"], \"marker\": \"Cargo.lock\"} (file names matched by basename, as patterns are); one kernel helper builds the wave rule's workspace input from the packs' workspace keys, the record's project.workspace_files and the project's tracked files: each workspace-wide file with its workspace (a pack's file: the nearest folder at or above it holding a tracked marker, else the project root './'; a spec file: its own folder). The tracked listing is read only when an open plan's file matches a workspace-wide name or is a directory entry or '*'; vbw next reuses the listing next_decide already makes, so a project with no match runs no extra jq or git process (the R261 jq count stays equal)",
+        "One definition in VBW_JQ_DEFS (record.sh) of whether and why two plans clash: they share a file (today's rule), or one changes a workspace-wide file (directly, or through a directory entry or '*' that covers it) and the other has a file in that workspace's folder or below; wave() and waves() take the workspace input and use it, so plans with no workspace-wide file keep today's waves",
+        "vbw next's build action (next.jq through cmd-next.sh), the road (road.jq) and vbw apply's wave checks (cmd-apply.sh) pass the same workspace input to the one wave rule; no caller keeps its own copy",
+        "The approval's wait lines (vbw show contract) name the workspace reason as '<id> waits for <q> (<p> changes <file>, which every check of <workspace>/ reads)', <p> being whichever of the two plans changes the file and the root written ./, beside today's reasons; vbw show plan prints the plan's wait line in the same form",
+        "vbw run start build uses the shared clash definition instead of its own covers() test: two plans that share a file keep today's message ('more than one plan in this wave writes X ...'), two plans of one workspace get one naming the file and its workspace folder in the same wording and 'Next: start one of them now and the other after it ends (vbw next shows the waves)'; the refused start changes nothing"
+      ]
+    },
+    {
+      "id": "P243.3",
+      "phase": "P243",
+      "title": "The Rust pack text and the docs say VBW now keeps these files to one plan at a time",
+      "reqs": [
+        "R315"
+      ],
+      "files": [
+        "plugin/packs/rust/lead.md",
+        "docs/packs.md",
+        "docs/next.md",
+        "docs/proof.md",
+        "docs/record.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "plugin/packs/rust/lead.md: one new bullet under Cutting plans saying VBW itself builds a plan that changes Cargo.toml or Cargo.lock in a wave with no other plan of its workspace (the folder holding its Cargo.lock), and vbw show plan says why a plan waits; keep every existing sentence word for word (tests/packs-docs.bats pins them)",
+        "docs/packs.md: the Rust pack section holds that bullet word for word; the folder table and the contributing steps name pack.json's optional workspace key (files and marker: what marks a workspace's folder); the 'never touches the contract' section says the workspace files shape the build waves while the contract and the record stay untouched, so a pack update can change the waves of an approved contract",
+        "docs/next.md Build waves: the workspace reason with an example wait line '  P1.2 waits for P1.1 (P1.1 changes Cargo.lock, which every check of ./ reads)', what a workspace is, that vbw show plan and vbw run start build say the same",
+        "docs/proof.md: a '### Workspace-wide files: `## Workspace-wide files`' section beside Clean copy: what it is for (files every check of a folder reads, built by one plan at a time), the format (one file per line, from the project root, with an example block), what is refused, and that adding or changing it changes the contract fingerprint so it is approved again; name no generic list of other stacks' lockfiles (D753)",
+        "docs/record.md: the project.workspace_files field row and the Versioning table's row 17, VBW_SCHEMA_MAX currently 17 and an older VBW meeting a schema-17 record"
+      ]
+    },
+    {
+      "id": "P244.1",
+      "phase": "P244",
+      "title": "Status line: the Context figure matches /context on newer Claude Code",
+      "reqs": [
+        "R314"
+      ],
+      "files": [
+        "plugin/scripts/statusline.jq"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "A version gate beside $slim: Claude Code 2.1.336 or later (the same scan of version numbers; a missing or non-string version reads as older)",
+        "Under the gate the Context cell reads 'Context <bar> <N>% to auto-compact · <T> used' from used_percentage and total_input_tokens, with no window size or other ratio; the older form stays byte for byte",
+        "Missing data under the new form prints 0% and 0 used and keeps four lines; the rest of line 3 (Tokens, Cache, Cost, lines) is unchanged"
+      ]
+    },
+    {
+      "id": "P244.2",
+      "phase": "P244",
+      "title": "Status line docs: both Context forms and when each shows",
+      "reqs": [
+        "R314"
+      ],
+      "files": [
+        "docs/statusline.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "The example at the top shows the new Context form ('Context ▓▓▓░░░░░░░ 31% to auto-compact · 62K used') and the older one ('Context ▓▓▓░░░░░░░ 31% 62K/200K') is shown with the Claude Code version that switches them",
+        "The line-3 description names Claude Code 2.1.336, says the percentage is what /context shows, and says that with auto-compact turned off Claude Code counts it against the whole window, so 'to auto-compact' is then inexact"
+      ]
     }
   ],
   "fixes": [
@@ -97685,6 +98056,18 @@
       "id": "D751",
       "at": "2026-12-05T18:09:17Z",
       "text": "Shipped M60 Proof copies with the project's refs and no path back to the working folder; command-only approval from the menu (#760): 3 requirements proven or accepted"
+    },
+    {
+      "id": "D752",
+      "text": "R314: the Context line shows the percentage and the tokens used, with no limit figure (e.g. 'Context ▓▓▓▓░ 40% to auto-compact · 62K used') under Claude Code 2.1.336 and later; older Claude Code reads as today",
+      "why": "recommended, taken by the lead under the owner's standing rule: every number exact and matching /context; Claude Code sends no auto-compact window size and an integer percentage, so any limit figure would be a guess",
+      "at": "2026-12-05T19:46:00Z"
+    },
+    {
+      "id": "D753",
+      "text": "R315: Rust projects are protected automatically (the Rust pack names Cargo.lock and Cargo.toml); any other project by listing its shared files in its spec; no generic lockfile list outside the packs",
+      "why": "recommended, taken by the lead under the owner's standing rule: stack knowledge stays in stack packs (docs/packs.md, D685), every project can protect itself today; packs for other stacks go to the backlog",
+      "at": "2026-12-05T19:46:02Z"
     }
   ],
   "commands": {
@@ -110472,6 +110855,17 @@
         "ended": "2026-12-05T19:45:46Z",
         "cost": {
           "usd": 2.41278
+        }
+      },
+      {
+        "id": "plan-20261205T194610Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M61",
+        "started": "2026-12-05T19:46:10Z",
+        "ended": "2026-12-05T20:05:57Z",
+        "cost": {
+          "usd": 6.857973
         }
       }
     ],
