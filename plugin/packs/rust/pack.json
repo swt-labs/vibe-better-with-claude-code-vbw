@@ -1,1 +1,1 @@
-{"name": "rust", "patterns": ["Cargo.toml", "*.rs"]}
+{"name": "rust", "patterns": ["Cargo.toml", "*.rs"], "workspace": {"files": ["Cargo.lock", "Cargo.toml"], "marker": "Cargo.lock"}}
