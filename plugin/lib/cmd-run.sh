@@ -11,6 +11,8 @@ VBW_LEASE_HOURS=24
 . "$VBW_LIB/steps.sh"
 # shellcheck source=sessions.sh
 . "$VBW_LIB/sessions.sh"
+# shellcheck source=workspace.sh
+. "$VBW_LIB/workspace.sh"
 
 # run_id KIND AT: the id of a run of KIND started at AT (the time, to the
 # second): KIND-20260101T120000Z, unique among the runs the record holds. A
@@ -174,8 +176,9 @@ cmd_run() {
     build|fix) [ "$ids" != "[]" ] || vbw_usage_error "usage: vbw run start $kind IDS..." ;;
     *) vbw_usage_error "run kind must be plan, build, fix, qa or map" ;;
   esac
-  local problem
-  problem=$(printf '%s' "$record" | jq -r --arg k "$kind" --argjson ids "$ids" "$VBW_JQ_DEFS"'[
+  local problem ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
+  [ "$kind" != build ] || ws=$(printf '%s' "$record" | workspace_input)
+  problem=$(printf '%s' "$record" | jq -r --arg k "$kind" --argjson ids "$ids" --argjson ws "$ws" "$VBW_JQ_DEFS"'[
     if $k == "build" then
       (.plans | map(select(.status == "done") | .id)) as $done
       | $ids[] as $i | [.plans[] | select(.id == $i)][0] as $p
@@ -183,14 +186,16 @@ cmd_run() {
         elif ($p.status | IN("planned", "building") | not) then "\($i) is \($p.status), not ready to build. Next: build a plan that is planned (vbw next shows which)"
         elif any($p.after[]; . as $a | any($done[]; . == $a) | not) then "\($i) waits for \($p.after | join(", ")). Next: build those first, or run vbw next"
         else empty end,
-      # Builders share one working tree: one wave never shares a file (a
-      # directory entry shares every file under it).
-      ([.plans[] | select(.id as $i | any($ids[]; . == $i)) | {id, files}]) as $w
+      # Builders share one working tree: one wave never shares a file (a directory entry shares
+      # every file under it) and never holds a workspace-wide file with another plan of its
+      # workspace: the wave rule'"'"'s own clash definition (record.sh, R315).
+      ([.plans[] | select(.id as $i | any($ids[]; . == $i)) | ws_plan($ws)]) as $w
       | ([range(0; $w | length) as $a | range($a + 1; $w | length) as $b
-          | $w[$a].files[] as $x | $w[$b].files[] as $y
-          | select(($x | covers($y)) or ($y | covers($x))) | if ($x | length) <= ($y | length) then $x else $y end]
+          | ([shared_file($w[$a].files; $w[$b].files)][0]) as $sf | clash_ws($w[$a]; $w[$b]) as $cw
+          | if $sf != null then {file: $sf} elif $cw != null then $cw else empty end]
          | unique[]
-         | "more than one plan in this wave writes \(.): build them in separate waves. Next: start one of them now and the other after it ends (vbw next shows the waves)")
+         | if has("ws") then "more than one plan of workspace \(.ws) in this wave: \(.plan) changes \(.file), which every check of \(.ws) reads: build them in separate waves. Next: start one of them now and the other after it ends (vbw next shows the waves)"
+           else "more than one plan in this wave writes \(.file): build them in separate waves. Next: start one of them now and the other after it ends (vbw next shows the waves)" end)
     elif $k == "fix" then
       $ids[] as $i | [.fixes[] | select(.id == $i)][0] as $f
       | if $f == null then "unknown fix \($i). Next: check the id with vbw status" elif $f.status != "open" then "\($i) is \($f.status), not open. Next: start only fixes that are open (vbw status lists them)" else empty end
