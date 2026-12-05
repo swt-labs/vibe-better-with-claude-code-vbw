@@ -12,14 +12,14 @@
 # each one's lines print together when it ends.
 #
 # Scenarios: greenfield, reject, resume, change, convert, balanced, docs, qafix,
-# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep. A user
+# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread. A user
 # answers every question with VBW's recommendation unless the scenario says otherwise.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 l3() { bash "$ROOT/tools/l3.sh" "$@"; }
 VBW="$ROOT/plugin/bin/vbw"
-ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep"
+ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread"
 RESULTS="$ROOT/tools/l3-results"
 STEPS=60
 # The status line's end time since d7f73771: 'until around HH:MM', with a day word when the end is not today;
@@ -2938,6 +2938,67 @@ scenario_leaveout() {
       "$(jq -n --argjson n "$named" --argjson l "$leave" --argjson p "$proof" --argjson w "$without" --arg k "$disk" --argjson m "$matches" \
         '{contract_names_path: $n, leave_out: $l, proof_passed: $p, copy_without_data: $w, disk_kind: $k, suggestion_matches_disk: $m}')" \
       '["a listed path that is a folder whose files alone are ignored (tests/clean-copy-proof.bats holds it)","a clone without the data folder","the fix, mutate and fix-done copies (tests/clean-copy-proof.bats holds them)","the approval question as drawn on screen","a data folder of real size, or a disk without instant clones"]'
+  }
+}
+
+# tagread_seed: greet.sh to build, an old file kept only in a commit tagged v1.0 (annotated),
+# and one approved requirement whose check also reads that file through the tag and asks git
+# describe for it, as a project's tests read an archived release (#760). Approved, nothing built.
+tagread_seed() {
+  printf 'archived\n' > old.txt
+  git add old.txt && git commit -qm "feat: the old file" || return 1
+  git tag -a v1.0 -m "release 1.0" || return 1
+  git rm -q old.txt && git commit -qm "chore: drop the old file" || return 1
+  printf '# Greetings\n\n## Requirements\n\n- R1 [auto] ./greet.sh Ana prints "Hello, Ana!"\n' > .vbw/spec.md
+  "$VBW" spec sync > /dev/null || return 1
+  # The probe is written only from inside a proof's clean copy, as in leaveout_seed.
+  cat > test_greet.sh <<'SH'
+probe=
+case "$PWD" in */.vbw/runtime/proof.*/tree | */.vbw/runtime/proof.*/tree/*) probe="${PWD%%/.vbw/runtime/proof.*}/.vbw/runtime/tagread-probe" ;; esac
+old=$(git show v1.0:old.txt 2> /dev/null || echo missing)
+desc=$(git describe --tags --abbrev=0 2> /dev/null || echo none)
+[ -z "$probe" ] || printf 'old=%s describe=%s\n' "$old" "$desc" > "$probe"
+[ "$old" = archived ] && [ "$desc" = v1.0 ] && [ "$(sh greet.sh Ana)" = "Hello, Ana!" ]
+SH
+  printf '%s' '{"phases": [{"id": "P1", "title": "Greet", "reqs": ["R1"]}],
+    "plans": [{"id": "P1.1", "phase": "P1", "title": "greet.sh", "reqs": ["R1"], "files": ["greet.sh"], "after": [], "tasks": ["greet.sh prints Hello, NAME!"]}],
+    "checks": [{"id": "C1", "req": "R1", "run": ["sh", "test_greet.sh"], "files": ["test_greet.sh"]}],
+    "rules": [{"req": "R1", "text": "a name is greeted", "check": "C1"}]}' \
+    | "$VBW" apply > /dev/null || return 1
+  git add -A && git commit -qm "chore: plan" || return 1
+  "$VBW" approve > /dev/null || return 1
+}
+
+# tagread (R311, #760): the project's check reads a file kept only in an old tagged commit and
+# asks git describe for the tag; the build runs to the end under the sandbox. Judged in the
+# record (the proof passed, C1 passed), in a probe the check writes from inside the clean copy
+# (the tag's file and git describe answered as in the project) and in the project's git folder
+# (VBW's own .git/vbw consent survives the sandbox), never on screen.
+scenario_tagread() {
+  new_project
+  (cd "$dir" && "$VBW" init > /dev/null && "$VBW" config rigor auto > /dev/null && tagread_seed) \
+    || { say "setup failed: could not seed the project with a tagged old file"; return 1; }
+  fixture="greet.sh to build; old.txt kept only in a commit tagged v1.0 (annotated); one requirement, approved by the user before the session, its check reading v1.0:old.txt and git describe --tags from inside the proof's clean copy; rigor auto; the user types /vbw:vibe and the build runs to the end"
+  start="/vbw:vibe"
+  checks() {
+    local passed=true r="$dir/.vbw/record.json" proof=false c1=false probe="" read_tag=false consent=false gd
+    jq -e '.evidence.passed == true' "$r" > /dev/null 2>&1 && proof=true
+    jq -e '.evidence.checks.C1.status == "pass"' "$r" > /dev/null 2>&1 && c1=true
+    probe=$(cat "$dir/.vbw/runtime/tagread-probe" 2> /dev/null || true)
+    [ "$probe" = "old=archived describe=v1.0" ] && read_tag=true
+    gd=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2> /dev/null || true)
+    [ -n "$gd" ] && [ -s "$gd/vbw/consent.json" ] && jq -e 'type == "object"' "$gd/vbw/consent.json" > /dev/null 2>&1 && consent=true
+    say "proof passed: $proof; C1 passed: $c1; probe: ${probe:-none}; .git/vbw/consent.json kept: $consent"
+    common_checks
+    expect "the proof passed ($proof)" [ "$proof" = true ]
+    expect "the check that reads the tag passed ($c1)" [ "$c1" = true ]
+    expect "inside the clean copy the tag's file and git describe answered as in the project ($probe)" [ "$read_tag" = true ]
+    expect "VBW's consent in .git/vbw survived the session ($consent)" [ "$consent" = true ]
+    [ "$failed" -eq 0 ] || passed=false
+    result_write tagread "$fixture" "${cost_usd:-0}" "$passed" \
+      "$(jq -n --argjson p "$proof" --argjson c "$c1" --argjson t "$read_tag" --argjson k "$consent" \
+        '{proof_passed: $p, check_passed: $c, copy_reads_tag: $t, consent_kept: $k}')" \
+      '["branches and remote-tracking refs in the copy (tests/clean-copy-refs.bats holds them)","a kept copy refreshed after a tag moves","a project with thousands of tags","a submodule with tags of its own","the approval question as drawn on screen"]'
   }
 }
 
