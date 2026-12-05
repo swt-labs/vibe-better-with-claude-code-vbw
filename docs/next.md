@@ -302,6 +302,21 @@ change any file (`*`) reads `either may change any file`. Only the wave just
 before a plan is named, because that wave is what holds it back; a plan of the
 first wave has no line.
 
+A plan also waits when it, or a plan before it, changes a file every check of a
+workspace reads (a lockfile). A workspace is the folder that holds that file's
+lockfile, or the project root (`./`) when there is none. Such a plan builds in a
+wave with no other plan of the same workspace, so no check fails on another
+plan's half-made edit of the lockfile. The wait line names the file and the
+workspace:
+
+```text
+  P1.2 waits for P1.1 (P1.1 changes Cargo.lock, which every check of ./ reads)
+```
+
+The stack pack names these files for its stack, and the spec can name more
+(`## Workspace-wide files`, docs/proof.md). `vbw show plan` and
+`vbw run start build` say the same thing, because all of them use one wave rule.
+
 The count follows row 5: the same rule that picks each wave when `vbw next`
 schedules the build. A plan waits until every plan in its `after` is built.
 Two plans that share a file never run in the same wave, and a directory in
