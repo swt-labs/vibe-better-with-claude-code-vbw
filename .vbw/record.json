@@ -35576,7 +35576,22 @@
           "to": "deep",
           "reason": "Dev blocked P240.2: R311.1 (and by the same reasoning R311.2-9): C708 (tests/clean-copy-refs.bats) runs the code, not docs/proof.md, so a false sentence in the docs leaves it green (mutation survived: annotated tag stays the tag object -> becomes a plain commit pointer). Strengthening needs a docs-reading case in tests/clean-copy-refs.bats, a file outside this plan's files (docs/proof.md and proofcopy libs). Docs commit 9f9a9133 is final and the break is edited out."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "74ca2985bd2999beccf518046a5d0569db23f24293f763ab6ee14ae4402bc05d",
+        "at": "2026-12-05T16:23:05Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 2
+      }
     },
     {
       "id": "P241",
