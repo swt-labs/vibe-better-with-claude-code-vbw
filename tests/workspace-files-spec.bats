@@ -109,6 +109,7 @@ refused() {
   # The fingerprint itself moves, with the list in it.
   [ "$(vbw_contract_hash)" != b07b87d7c25b79b53be30ec9868858538fab88ec08b30d72347d8679d37c3abf ] || { echo "the fingerprint ignores the list"; false; }
   "$VBW" show contract | grep -qx 'workspace-wide files: web/package-lock.json' || { "$VBW" show contract; false; }
+  "$VBW" show contract --changes | grep -qF 'workspace-wide files: web/package-lock.json (was none)' || { "$VBW" show contract --changes; false; }
   # Edited and not synced: the record and the spec differ, so approval is refused.
   spec '- web/package-lock.json
 - Cargo.lock'
