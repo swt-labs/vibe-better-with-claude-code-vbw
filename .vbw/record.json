@@ -35435,7 +35435,15 @@
         "guarded: R12 (C11), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R218 (C496), R220 (C500, C501, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R238 (C545), R246 (C566, C567), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R274 (C643, C644, C645), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-05T00:06:35Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P240.1: C708 test 5 (R311.8, 'scale') cannot pass from plugin/lib/proofcopy.sh: it compares the git process count of a first --full proof (81) with a second --full proof of the same project (96), asserting <= none+5. The 15 extra calls are vbw_code_tree / write-tree snapshots in plugin/lib/core.sh made by the second proof (a prior passing proof exists), not by the refs code: with the 2000 tags, branch and pack-refs steps removed from the test the count is still 96 vs 81. proofcopy refs code makes the same number of git calls in both runs (one for-each-ref per repo, one update-ref --stdin). Tests 1-4, 6, 7 of C708 pass. Fix is outside this plan: either the check compares two proofs in the same state (a warm proof without tags vs with tags), or core.sh snapshot calls change. Implementation committed as 31447488."
+        }
+      ]
     },
     {
       "id": "P241",
@@ -86219,14 +86227,25 @@
         "plugin/lib/proofcopy.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "Copy the refs in one pass: a new function reads the project's tags and branches (local and remote-tracking, loose or packed, through the shared git folder so a worktree project's refs come along) with one git for-each-ref, and writes them into the copy's own git folder with one git update-ref --stdin transaction: each ref set to the same object (an annotated tag keeps its tag object), and every ref the copy has that the project no longer has deleted (a tag or branch a check made in the copy included); never one git process per ref, nothing written under the project's .git",
         "Put the copy's HEAD where the project's is: after the refs, git symbolic-ref onto the project's branch when the project's HEAD (a worktree's own HEAD) is on one, else detached at the commit; on a kept copy the order is refs, then HEAD, then reset --hard, so the reset never moves a branch the project did not move",
         "Call it from proofcopy_repo (a fresh copy) and proofcopy_reset (a kept copy claimed again), and for every checked-out submodule's copy with that submodule's own refs (the loops in proofcopy_make and proofcopy_refresh)",
         "Update the header comment and the comments of proofcopy_checkout and proofcopy_reset: the copy carries the project's refs as they are at each proof, refs made inside the copy are dropped at the next claim, and the project's .git is still never written"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-05T00:01:02Z",
+          "head": "e53ec51f0fa880a3c11ca3603d454faf219bb209",
+          "first": true,
+          "checks": {
+            "C708": "red"
+          }
+        }
+      ],
+      "note": "C708 test 5 (R311.8, 'scale') cannot pass from plugin/lib/proofcopy.sh: it compares the git process count of a first --full proof (81) with a second --full proof of the same project (96), asserting <= none+5. The 15 extra calls are vbw_code_tree / write-tree snapshots in plugin/lib/core.sh made by the second proof (a prior passing proof exists), not by the refs code: with the 2000 tags, branch and pack-refs steps removed from the test the count is still 96 vs 81. proofcopy refs code makes the same number of git calls in both runs (one for-each-ref per repo, one update-ref --stdin). Tests 1-4, 6, 7 of C708 pass. Fix is outside this plan: either the check compares two proofs in the same state (a warm proof without tags vs with tags), or core.sh snapshot calls change. Implementation committed as 31447488."
     },
     {
       "id": "P240.2",
@@ -86265,13 +86284,223 @@
         "plugin/hooks/approve-answer.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "contract.sh: one shared rule, approved = the contract's hash consented and every project command and the test file form consented; and the approval fingerprint: the contract's hash when nothing else waits, otherwise one hash over the contract's hash and each waiting command's name and words (and a waiting test file form), so a command changed after the question gives a new fingerprint",
         "vbw show contract: its first line's state and fingerprint come from that rule, the screen names each waiting command with its new text, and the approval question and options are printed whenever anything waits",
         "vbw approve --hash compares the approval fingerprint, so 'the contract changed since you were asked' also refuses a command changed between the question and the answer; when only commands wait, approve_record says which commands it approved instead of 'already approved', and approve-answer.sh tells the user the commands were approved",
         "vbw next and vbw doctor use the same rule: next answers approve while a command waits and moves on once it is approved; doctor names the commands still waiting for approval instead of saying the contract is approved"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-05T00:00:49Z",
+          "head": "e53ec51f0fa880a3c11ca3603d454faf219bb209",
+          "first": true,
+          "checks": {
+            "C709": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R313",
+            "k": 5
+          },
+          "what": "fingerprint ignores waiting commands",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C709": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:10:44Z",
+          "head": "314474886a62c2fbd309714ace147734c247f4f7",
+          "tree": "6ffaf3e08aa7a2d911c2628c64498b606a4d8300",
+          "contract": "fbab8bef04593fabc4832218eec1aca250885b458dce4906cd0295191baaac11",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "97ee38629ee078061b1cb236b2009df65d1c583c2e99d2985c4aa918851c8bff"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R313",
+            "k": 6
+          },
+          "what": "contract_state ignores waiting commands",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C709": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:10:47Z",
+          "head": "314474886a62c2fbd309714ace147734c247f4f7",
+          "tree": "6ffaf3e08aa7a2d911c2628c64498b606a4d8300",
+          "contract": "fbab8bef04593fabc4832218eec1aca250885b458dce4906cd0295191baaac11",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "b149b578800fe98359c7080e15378eb4a39ebe222f48e39ec6b2b0390aa0c0e8"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R313",
+            "k": 7
+          },
+          "what": "fingerprint is not the contract hash when nothing waits",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C709": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:10:52Z",
+          "head": "314474886a62c2fbd309714ace147734c247f4f7",
+          "tree": "6ffaf3e08aa7a2d911c2628c64498b606a4d8300",
+          "contract": "fbab8bef04593fabc4832218eec1aca250885b458dce4906cd0295191baaac11",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "09226cfaf0ef3b4c4e65bbcab6a993360f6d9f13eba788aa9f69c0c8c4002611"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R313",
+            "k": 1
+          },
+          "what": "show no longer names waiting commands",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C709": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-05T00:14:37Z",
+          "head": "314474886a62c2fbd309714ace147734c247f4f7",
+          "tree": "6ffaf3e08aa7a2d911c2628c64498b606a4d8300",
+          "contract": "fbab8bef04593fabc4832218eec1aca250885b458dce4906cd0295191baaac11",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "600678487ce24c17f14d2b39c605b9c5d64773491ee98dd12b9db480e8483e23"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R313",
+            "k": 2
+          },
+          "what": "approve says already approved even when commands wait",
+          "files": [
+            "plugin/lib/cmd-approve.sh"
+          ],
+          "checks": {
+            "C709": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:14:40Z",
+          "head": "314474886a62c2fbd309714ace147734c247f4f7",
+          "tree": "6ffaf3e08aa7a2d911c2628c64498b606a4d8300",
+          "contract": "fbab8bef04593fabc4832218eec1aca250885b458dce4906cd0295191baaac11",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-approve.sh",
+              "sha256": "a437cc864e3a3cb572d8e618851c619d397a277b724c04abe71f6a8f309f0e63"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R313",
+            "k": 3
+          },
+          "what": "Not yet is taken as Approve",
+          "files": [
+            "plugin/hooks/approve-answer.sh"
+          ],
+          "checks": {
+            "C709": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:14:44Z",
+          "head": "314474886a62c2fbd309714ace147734c247f4f7",
+          "tree": "6ffaf3e08aa7a2d911c2628c64498b606a4d8300",
+          "contract": "fbab8bef04593fabc4832218eec1aca250885b458dce4906cd0295191baaac11",
+          "digests": [
+            {
+              "file": "plugin/hooks/approve-answer.sh",
+              "sha256": "def8334a1b5a5c288e8919f7ee0ff80126950704e0efee82ccd3bd3974acf806"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R313",
+            "k": 4
+          },
+          "what": "commands are not approved together with a contract change",
+          "files": [
+            "plugin/lib/cmd-approve.sh"
+          ],
+          "checks": {
+            "C709": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:14:47Z",
+          "head": "314474886a62c2fbd309714ace147734c247f4f7",
+          "tree": "6ffaf3e08aa7a2d911c2628c64498b606a4d8300",
+          "contract": "fbab8bef04593fabc4832218eec1aca250885b458dce4906cd0295191baaac11",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-approve.sh",
+              "sha256": "6ad317ac89edf940f3c25320483144bc07fe04b4646db61e957923dce4499e2d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R313",
+            "k": 1
+          },
+          "what": "show no longer names waiting commands",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C709": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:21:07Z",
+          "head": "2446d794d1f61fed776a68f57bb68c7c93ac00e8",
+          "tree": "f517822815c2157a3587a0153fbf412c2d0b3c54",
+          "contract": "93da45cb15db38845c13a25ae58b97c273f2505fc79d3f754ccd970cfe2ad150",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "600678487ce24c17f14d2b39c605b9c5d64773491ee98dd12b9db480e8483e23"
+            }
+          ],
+          "strengthened": [
+            "tests/approve-commands-menu.bats"
+          ],
+          "pending": [
+            "tests/approve-commands-menu.bats"
+          ]
+        }
       ]
     },
     {
@@ -108844,6 +109073,17 @@
         "ended": "2026-12-04T23:57:06Z",
         "cost": {
           "usd": 8.16043
+        }
+      },
+      {
+        "id": "build-20261204T235928Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-04T23:59:28Z",
+        "ended": "2026-12-05T00:21:41Z",
+        "cost": {
+          "usd": 1.462701
         }
       }
     ],
