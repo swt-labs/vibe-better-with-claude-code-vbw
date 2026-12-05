@@ -481,7 +481,21 @@ asks again. Fix the cause (for example, make the hook pass) and approve again.
 Other VBW commits still only warn, with git's reason.
 
 A project command or the test-file form changed after the contract was
-approved is approved on its own, the same way: `vbw approve` records the
+approved is approved on its own, the same way, from the same approval menu
+(a change to one `## Commands` line alone needs no typed `vbw approve`):
+`vbw show contract` reads `contract <12 characters> (NOT APPROVED)`, names the
+command with its new text and prints the question and the options Approve and
+Not yet. **Approve** records the consent and the decision and says the commands
+were approved; **Not yet** records nothing, and `vbw next` keeps answering
+`approve`. A command added is approved like a changed one, and a contract
+change and a command change made together are approved by one Approve.
+While a command or the test-file form waits, the question's fingerprint covers
+it as well, so a command changed again before you answer is refused with
+`changed since you were asked` and nothing is recorded. With nothing waiting,
+the fingerprint is the contract's hash. `vbw show contract`, `vbw next` and
+`vbw doctor` judge "approved" by one rule (the contract, every project command
+and the test-file form consented to), and `vbw doctor` names the commands still
+waiting. `vbw approve` records the
 decision `Project commands approved: name (argv); ...` and its commit
 `chore(vbw): approve commands` before it grants the consent, so the record and
 git say what was approved and when. When that commit fails, the decision is
@@ -566,8 +580,9 @@ repository with several sub-projects it sees only the root, so check them).
 Edit a line to change a command, delete it to stop running it, then
 `vbw spec sync`: the record's commands become exactly that section. A spec
 without the section keeps the commands it has. A command whose exact argv the
-user has not approved makes `vbw next` ask for approval again, and
-`vbw prove` runs only approved commands.
+user has not approved (new or changed) waits for the menu's Approve or
+`vbw approve`, makes `vbw next` ask for approval again, and `vbw doctor` names
+the commands still waiting. `vbw prove` runs only approved commands.
 
 The router chooses `## Commands` from the Tests section of `.vbw/map.md`, and
 prefers a command the map ran and dated (`ran as of <short commit>, <date>`).
