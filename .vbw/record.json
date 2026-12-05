@@ -87800,7 +87800,7 @@
         "plugin/lib/cmd-show.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Read a '## Workspace-wide files' section in spec.jq the way the Clean copy section is read: each bullet '- <path>' becomes {path, line} in workspace_files (null without the section); refuse, with its line, an absolute path, an empty, '.' or '..' part, a glob character (* ? [), a folder (ending in /), a path under .vbw/ or .git/, a bullet that is not one path, and a path named twice ('named twice'); every refusal shows the entry and says what to write instead, including the text '- path/from/the/project/root'",
@@ -87808,6 +87808,221 @@
         "Schema 17: one new row in record-schema.jq with the feature text exactly 'project.workspace_files', present when project.workspace_files is not null; VBW_SCHEMA_MAX=17 in record.sh; record.jq validates the field as a non-empty array of distinct relative file paths (no '.', '..' or empty part, no glob, no trailing /, outside .vbw/ and .git/) with a message naming project.workspace_files, and adds no new literal list of strings (the R248 pin in tests/standards.bats is already moved to that exact shape)",
         "The list is part of the contract only when present: contract_core and the per-key contract view in contract.sh add workspace_files only when the record has it, so a contract without it keeps its exact fingerprint; approve_problems (cmd-approve.sh) reports 'spec.md and the record differ (vbw spec sync)' when the section and the record differ",
         "vbw show contract prints 'workspace-wide files: A, B' when the list is present, and vbw show contract --changes names the new list and the old one, as it does for the clean copy list"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-05T21:32:23Z",
+          "head": "1cea56e2f5d8dc175e8883b9cf8892607b01d88f",
+          "first": true,
+          "checks": {
+            "C712": "red",
+            "C713": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R315",
+            "k": 1
+          },
+          "what": "changed the removal message",
+          "files": [
+            "plugin/lib/cmd-spec.sh"
+          ],
+          "checks": {
+            "C712": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:35:06Z",
+          "head": "4455a94e979dbd8870149fe2508782612bdee088",
+          "tree": "590158519f5750da2ecdc6b827f5bd557a89808e",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-spec.sh",
+              "sha256": "10bcb85b694d58e74f5c6d3264448fb67086eb71baa8cf8a543cc418f8c7da59"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 2
+          },
+          "what": "duplicate file no longer refused",
+          "files": [
+            "plugin/lib/spec.jq"
+          ],
+          "checks": {
+            "C712": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:35:08Z",
+          "head": "4455a94e979dbd8870149fe2508782612bdee088",
+          "tree": "590158519f5750da2ecdc6b827f5bd557a89808e",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "plugin/lib/spec.jq",
+              "sha256": "a06617a6529a7593d2371cc37dcb0b1b6ceb1ec62afb54c5fa50a02b144dcb43"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 3
+          },
+          "what": "list left out of the contract hash",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C712": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-05T21:35:11Z",
+          "head": "4455a94e979dbd8870149fe2508782612bdee088",
+          "tree": "590158519f5750da2ecdc6b827f5bd557a89808e",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "70c88b274dd5b0a6c1bc968dce825e498e883d46789e3995713d52f18b809882"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 4
+          },
+          "what": "validator accepts a trailing slash",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C713": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-05T21:35:13Z",
+          "head": "4455a94e979dbd8870149fe2508782612bdee088",
+          "tree": "590158519f5750da2ecdc6b827f5bd557a89808e",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "e9d983d58acc31aa84ab2fc958f3b876b7dccebb4881f6bf894a865e621d7135"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 4
+          },
+          "what": "validator accepts a glob character",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C713": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:37:40Z",
+          "head": "e1516eb2b095266eeba96eaf7a92a9d16cbf1f7d",
+          "tree": "5567de736b9918179cab3ccbc36606f2cb399d85",
+          "contract": "ae7de748d223db7b1b5d1c215fb39b28e6c789be4fa3efea07b8d5b3d30124a4",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "00e66ce4ac9a6023591dc248ea28ff7e6b9e59e27b1c3daf9617de695d437a4b"
+            }
+          ],
+          "strengthened": [
+            "tests/workspace-files-spec.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 3
+          },
+          "what": "list left out of the contract hash",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C712": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:37:43Z",
+          "head": "e1516eb2b095266eeba96eaf7a92a9d16cbf1f7d",
+          "tree": "5567de736b9918179cab3ccbc36606f2cb399d85",
+          "contract": "ae7de748d223db7b1b5d1c215fb39b28e6c789be4fa3efea07b8d5b3d30124a4",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "7a941c122a1c5f0ab826ffc5d3e8cf10eb08072d50d062e71fb01c71f7298bcd"
+            }
+          ],
+          "strengthened": [
+            "tests/workspace-files-spec.bats"
+          ],
+          "pending": [
+            "tests/workspace-files-spec.bats"
+          ]
+        },
+        {
+          "task": 5,
+          "what": "changes line dropped",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C712": "green",
+            "C713": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-05T21:38:19Z",
+          "head": "e1516eb2b095266eeba96eaf7a92a9d16cbf1f7d",
+          "tree": "5567de736b9918179cab3ccbc36606f2cb399d85",
+          "contract": "ae7de748d223db7b1b5d1c215fb39b28e6c789be4fa3efea07b8d5b3d30124a4",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "a893008f3c70ad4189bb28e763fa49ebc9d2323c32067a567b4b2a0f33b1a86c"
+            }
+          ]
+        },
+        {
+          "task": 5,
+          "what": "changes line dropped",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C712": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:39:23Z",
+          "head": "f3d519fd132b8da304d519d198897e9a50edccb7",
+          "tree": "3b756dd2c9e88066e811decd034da6eb9b7f5274",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "a893008f3c70ad4189bb28e763fa49ebc9d2323c32067a567b4b2a0f33b1a86c"
+            }
+          ],
+          "strengthened": [
+            "tests/workspace-files-spec.bats"
+          ],
+          "pending": [
+            "tests/workspace-files-spec.bats"
+          ]
+        }
       ]
     },
     {
@@ -87856,7 +88071,7 @@
         "docs/record.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "plugin/packs/rust/lead.md: one new bullet under Cutting plans saying VBW itself builds a plan that changes Cargo.toml or Cargo.lock in a wave with no other plan of its workspace (the folder holding its Cargo.lock), and vbw show plan says why a plan waits; keep every existing sentence word for word (tests/packs-docs.bats pins them)",
@@ -87864,6 +88079,56 @@
         "docs/next.md Build waves: the workspace reason with an example wait line '  P1.2 waits for P1.1 (P1.1 changes Cargo.lock, which every check of ./ reads)', what a workspace is, that vbw show plan and vbw run start build say the same",
         "docs/proof.md: a '### Workspace-wide files: `## Workspace-wide files`' section beside Clean copy: what it is for (files every check of a folder reads, built by one plan at a time), the format (one file per line, from the project root, with an example block), what is refused, and that adding or changing it changes the contract fingerprint so it is approved again; name no generic list of other stacks' lockfiles (D753)",
         "docs/record.md: the project.workspace_files field row and the Versioning table's row 17, VBW_SCHEMA_MAX currently 17 and an older VBW meeting a schema-17 record"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R315",
+            "k": 13
+          },
+          "what": "removed the Rust line from docs/packs.md",
+          "files": [
+            "docs/packs.md"
+          ],
+          "checks": {
+            "C716": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:33:31Z",
+          "head": "fc85f32492a7a79e2532f850110897333fef68e5",
+          "tree": "36b3bce75380e10af37bf22609cfa9fffb6f9972",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "docs/packs.md",
+              "sha256": "2717382ade4eec9557b6566638da3cf44a33efc6bee9d48fe0e1aa56c892d32f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 14
+          },
+          "what": "cut the workspace wait line's reason from docs/next.md",
+          "files": [
+            "docs/next.md"
+          ],
+          "checks": {
+            "C716": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:33:48Z",
+          "head": "9ed56597c2f9fe9877a7d1cc203be241e0350566",
+          "tree": "20fcadc7fabcda47c82f26879eab4c9654e62ffd",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "docs/next.md",
+              "sha256": "8cf500b5a88b97a8c2a32e49f9e08ef53c3e35f77390a7384640f1c3992d9c97"
+            }
+          ]
+        }
       ]
     },
     {
@@ -87877,12 +88142,72 @@
         "plugin/scripts/statusline.jq"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "A version gate beside $slim: Claude Code 2.1.336 or later (the same scan of version numbers; a missing or non-string version reads as older)",
         "Under the gate the Context cell reads 'Context <bar> <N>% to auto-compact · <T> used' from used_percentage and total_input_tokens, with no window size or other ratio; the older form stays byte for byte",
         "Missing data under the new form prints 0% and 0 used and keeps four lines; the rest of line 3 (Tokens, Cache, Cost, lines) is unchanged"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-05T21:32:20Z",
+          "head": "1cea56e2f5d8dc175e8883b9cf8892607b01d88f",
+          "first": true,
+          "checks": {
+            "C717": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R314",
+            "k": 2
+          },
+          "what": "no zero default for tokens in new form",
+          "files": [
+            "plugin/scripts/statusline.jq"
+          ],
+          "checks": {
+            "C717": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:33:17Z",
+          "head": "6a3ae5bc791f7f03c0fa7b8720f8b3e4b5190d94",
+          "tree": "7d410dfbe313270ec88a0dfcaac705a604becd8a",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "plugin/scripts/statusline.jq",
+              "sha256": "ef61ebc8fcd56244f3f16d6fb856d833a56f6b568933dd7846bf13125144bddc"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R314",
+            "k": 1
+          },
+          "what": "gate moved to 2.1.337",
+          "files": [
+            "plugin/scripts/statusline.jq"
+          ],
+          "checks": {
+            "C717": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:33:34Z",
+          "head": "fc85f32492a7a79e2532f850110897333fef68e5",
+          "tree": "36b3bce75380e10af37bf22609cfa9fffb6f9972",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "plugin/scripts/statusline.jq",
+              "sha256": "22043313848994c0ab5292e1faec62429ce7935c6fbb5a98c0382803ddc45c5b"
+            }
+          ]
+        }
       ]
     },
     {
@@ -87896,11 +88221,37 @@
         "docs/statusline.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "The example at the top shows the new Context form ('Context ▓▓▓░░░░░░░ 31% to auto-compact · 62K used') and the older one ('Context ▓▓▓░░░░░░░ 31% 62K/200K') is shown with the Claude Code version that switches them",
         "The line-3 description names Claude Code 2.1.336, says the percentage is what /context shows, and says that with auto-compact turned off Claude Code counts it against the whole window, so 'to auto-compact' is then inexact"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R314",
+            "k": 3
+          },
+          "what": "line-3 version changed to 2.1.999",
+          "files": [
+            "docs/statusline.md"
+          ],
+          "checks": {
+            "C718": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:32:39Z",
+          "head": "f64690027cfbd27e4a9c7759b52640da7907e0ea",
+          "tree": "96a343e8c8023e13fd9942d9d35470651bbc5d43",
+          "contract": "53aa83656c0103eee5c8cfebeb72d2d0ed688f1839b24a2ea846140bfa85d1e4",
+          "digests": [
+            {
+              "file": "docs/statusline.md",
+              "sha256": "8658b4916706646f0388458de0b4cb421fff5ef5a902d29ba9c4254cda92a96b"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -110884,6 +111235,17 @@
         "ended": "2026-12-05T20:05:57Z",
         "cost": {
           "usd": 6.857973
+        }
+      },
+      {
+        "id": "build-20261205T213157Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M61",
+        "started": "2026-12-05T21:31:57Z",
+        "ended": "2026-12-05T21:39:48Z",
+        "cost": {
+          "usd": 1.870437
         }
       }
     ],
