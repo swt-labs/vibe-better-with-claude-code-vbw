@@ -1,6 +1,17 @@
 {
   "schema": 16,
-  "lease": null,
+  "lease": {
+    "run": "plan-20261205T194012Z",
+    "kind": "plan",
+    "started_at": "2026-12-05T19:40:12Z",
+    "files": [
+      ".vbw/"
+    ],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 51.794589
+    }
+  },
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -23367,6 +23378,22 @@
           "plan": "P241.1"
         }
       ]
+    },
+    {
+      "id": "R314",
+      "text": "The status line's Context line agrees with Claude Code's own /context: its bar and percentage are Claude Code's used_percentage, and every token figure printed beside them is counted against the same window, so the line never shows a percentage and a token ratio that disagree; under Claude Code 2.1.336 and later, where that window is the auto-compact window, the line says so, and under an earlier Claude Code it reads as before (T308: since Claude Code 2.1.336 used_percentage counts against the auto-compact window, while the status line printed total_input_tokens over the whole context_window_size beside it)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M61",
+      "rules": []
+    },
+    {
+      "id": "R315",
+      "text": "A file that every check of a workspace reads (Cargo.lock and Cargo.toml in a Rust workspace, package-lock.json and the like: the stack pack names them for its stack, and a project can name its own in the spec) is changed by at most one plan at a time: a plan that changes such a file is built in a wave with no other plan of the same workspace, so no check of a plan building in parallel fails on another plan's uncommitted edit of it, and vbw show plan or the build's wave line says why the plan waits (T274, field report 3 of the Rust project, 2026-11-09: cargo test --locked failed on a lockfile error while another plan of the same wave had added a dependency; the Rust pack's Lead rule did not stop the wave)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M61",
+      "rules": []
     }
   ],
   "phases": [
@@ -92783,7 +92810,7 @@
     {
       "id": "T232",
       "text": "Prompt leak probe (field report 2026-11-03): on a real project, three Devs and the run's confirmer answered a question the operator had typed in the main chat mid-turn, so the building workflow's agents saw the chat's latest user message. building.js composes prompts from the plan, the profile and the project folder only, so the text reached them another way (the Workflow tool or the Agent spawn). Probe with a marker message and a tiny workflow whose agent is asked to repeat any user text it sees; if the harness adds it, strip it or report it upstream; the agents must receive only the plan",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T233",
