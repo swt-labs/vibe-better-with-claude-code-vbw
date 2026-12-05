@@ -372,6 +372,9 @@ leaks() {
   "$VBW" decide "the shop lists its workspace-wide files" > /dev/null
   jq -e '.schema == 17' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 17"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
+  # The kernel reads the stored list: vbw next builds its waves from it (R315.6).
+  run "$VBW" next --json < /dev/null
+  [ "$status" -eq 0 ] && printf '%s' "$output" | jq -e 'has("action")' > /dev/null || { echo "vbw next failed on a record with workspace-wide files: $output"; false; }
   local bad
   for bad in '[]' '["Cargo.lock", "Cargo.lock"]' '["/Cargo.lock"]' '["../Cargo.lock"]' '["./Cargo.lock"]' '["web/"]' '["*.lock"]' '[".vbw/spec.md"]' '[".git/config"]' '"Cargo.lock"' '[1]'; do
     run validate <(jq --argjson b "$bad" '.project.workspace_files = $b' .vbw/record.json)
