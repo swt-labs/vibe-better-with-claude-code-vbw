@@ -1,71 +1,6 @@
 {
   "schema": 16,
-  "lease": {
-    "run": "fix-20261205T114812Z",
-    "kind": "fix",
-    "started_at": "2026-12-05T11:48:12Z",
-    "files": null,
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "editable": [
-      "tests/approve-choice-docs.bats",
-      "tests/approve-choice-guard.bats",
-      "tests/approve-choice-hook.bats",
-      "tests/approve-choice-kernel.bats",
-      "tests/big-record-commands.bats",
-      "tests/big-record-docs.bats",
-      "tests/big-record-helper.bash",
-      "tests/big-record-hooks.bats",
-      "tests/big-record-scratch.bats",
-      "tests/big-record-writes.bats",
-      "tests/check-alone-contract.bats",
-      "tests/check-alone-docs.bats",
-      "tests/check-alone-runner.bats",
-      "tests/fix-many-docs.bats",
-      "tests/fix-many.bats",
-      "tests/fix-reuse-docs.bats",
-      "tests/fix-reuse.bats",
-      "tests/interview-once.bats",
-      "tests/interview-store.bats",
-      "tests/kernel-approval.bats",
-      "tests/kernel-qafresh.bats",
-      "tests/l3-approval.bats",
-      "tests/l3-greenfield-report.bats",
-      "tests/l3-recheck.bats",
-      "tests/machine-bookkeeping-docs.bats",
-      "tests/machine-bookkeeping.bats",
-      "tests/machine-tracking.bats",
-      "tests/measure-proof-speed.bats",
-      "tests/measure-two-proofs.bats",
-      "tests/next-proof-cache.bats",
-      "tests/panel-steps.bats",
-      "tests/panel/big-record.test.mjs",
-      "tests/panel/estimate.test.mjs",
-      "tests/panel/glance.test.mjs",
-      "tests/profile-levels.bats",
-      "tests/proof-plan-batch.bats",
-      "tests/proof-speed-after.bats",
-      "tests/proof-speed-before.bats",
-      "tests/proof-speed-docs.bats",
-      "tests/proof-speed-timed.bats",
-      "tests/prove-clean.bats",
-      "tests/prove-own-work.bats",
-      "tests/qa-recheck-deps.bats",
-      "tests/qa-recheck-scope.bats",
-      "tests/qa-recheck-why.bats",
-      "tests/reads-fixed-jq.bats",
-      "tests/reads-written-store.bats",
-      "tests/record-args-rule.bats",
-      "tests/record-compat.bats",
-      "tests/rigor-config.bats",
-      "tests/rigor-escalation.bats",
-      "tests/rigor-express.bats",
-      "tests/rigor-floor.bats",
-      "tests/rigor-prediction.bats"
-    ],
-    "cost": {
-      "usd": 33.917788
-    }
-  },
+  "lease": null,
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -91140,175 +91075,175 @@
       "id": "F462",
       "req": "R10",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C9 timeout"
     },
     {
       "id": "F463",
       "req": "R12",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C11 timeout"
     },
     {
       "id": "F464",
       "req": "R23",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C20 timeout"
     },
     {
       "id": "F465",
       "req": "R24",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C23 timeout"
     },
     {
       "id": "F466",
       "req": "R25",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C24 timeout"
     },
     {
       "id": "F467",
       "req": "R27",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C21 timeout"
     },
     {
       "id": "F468",
       "req": "R28",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C25 timeout"
     },
     {
       "id": "F469",
       "req": "R31",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C27 timeout"
     },
     {
       "id": "F470",
       "req": "R32",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C28 timeout"
     },
     {
       "id": "F471",
       "req": "R35",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C31 timeout"
     },
     {
       "id": "F472",
       "req": "R38",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C33 timeout, C34 timeout"
     },
     {
       "id": "F473",
       "req": "R39",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C36 timeout"
     },
     {
       "id": "F474",
       "req": "R40",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C37 timeout"
     },
     {
       "id": "F475",
       "req": "R43",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C42 timeout"
     },
     {
       "id": "F476",
       "req": "R44",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C44 timeout"
     },
     {
       "id": "F477",
       "req": "R45",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C39 timeout, C40 timeout"
     },
     {
       "id": "F478",
       "req": "R46",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C46 timeout"
     },
     {
       "id": "F479",
       "req": "R47",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C47 timeout"
     },
     {
       "id": "F480",
       "req": "R48",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C49 fail (exit 1)"
     },
     {
       "id": "F481",
       "req": "R49",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C48 timeout"
     },
     {
       "id": "F482",
       "req": "R58",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C63 timeout"
     },
     {
       "id": "F483",
       "req": "R61",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C73 timeout, C74 timeout"
     },
     {
       "id": "F484",
       "req": "R149",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C217 fail (exit 1), C220 fail (exit 1), C221 fail (exit 1)"
     },
     {
       "id": "F485",
       "req": "R202",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C437 fail (exit 1), C438 fail (exit 1)"
     },
     {
       "id": "F486",
       "command": "test",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "test fail"
     }
   ],
@@ -110315,6 +110250,17 @@
         "ended": "2026-12-05T01:58:27Z",
         "cost": {
           "usd": 0.48836
+        }
+      },
+      {
+        "id": "fix-20261205T114812Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-05T11:48:12Z",
+        "ended": "2026-12-05T16:15:50Z",
+        "cost": {
+          "usd": 3.732352
         }
       }
     ],
