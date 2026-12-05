@@ -332,3 +332,7 @@ VBW is a Claude Code plugin that makes it build software properly: the user agre
 
 - tools/l3-results/
 - tools/baseline/results/
+
+## Clean copy
+
+- a_non_prod_docs/

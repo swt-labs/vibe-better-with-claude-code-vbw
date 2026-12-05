@@ -9583,6 +9583,9 @@
     "results": [
       "tools/l3-results/",
       "tools/baseline/results/"
+    ],
+    "leave_out": [
+      "a_non_prod_docs/"
     ]
   },
   "milestone": {
@@ -97253,6 +97256,12 @@
       "text": "P241.2 (docs for R313) closed from the main session after a human read of the diff against R313.1 to R313.7, as D743",
       "why": "the Docs agent's R313.3 doc break survived C709, which tests code: the T300 gap again; every rule's wording matches",
       "at": "2026-12-05T01:55:38Z"
+    },
+    {
+      "id": "D745",
+      "at": "2026-12-05T09:58:19Z",
+      "text": "Contract approved: 298 requirements, 705 checks, 697 plans (5814eaf49ef5)",
+      "plans": []
     }
   ],
   "commands": {
