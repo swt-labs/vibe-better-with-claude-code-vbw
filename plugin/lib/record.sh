@@ -589,7 +589,7 @@ def ws_need($ws): (($ws.names | length) + ($ws.spec | length)) > 0
   and any(.plans[]? | select(.status != "done" and .status != "blocked") | .files[]?; . == "*" or endswith("/") or ws_name(.; $ws));
 def ws_dir: split("/") | if length == 1 then "./" else (.[:-1] | join("/")) + "/" end;
 def ws_of($f; $ws): if ($ws.spec | index($f)) != null then ($f | ws_dir)
-  else ([$ws.tracked[] | select(ws_marker(.; $ws)) | ws_dir | . as $d | select($d == "./" or ($f | startswith($d)))] | sort_by(length) | last // "./") end;
+  else ([$ws.tracked[] | select(ws_marker(.; $ws)) | ws_dir | . as $d | select($d == "./" or ($f | startswith($d)))] | sort_by(length) | last // ($f | ws_dir)) end;
 def ws_entries($files; $ws):
   ([$files[] | select(. != "*" and (endswith("/") | not) and ws_name(.; $ws))]
    + (if any($files[]; . == "*" or endswith("/")) then

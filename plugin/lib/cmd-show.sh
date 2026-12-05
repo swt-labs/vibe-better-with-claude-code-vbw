@@ -443,18 +443,20 @@ def plan_state($r): . as $p | if .status == "done"
 # wait_line($r; $w; $ws; $k; $id): why plan $id, in wave $k after the first, waits: the plans of the wave
 # before it that hold it back, each with its reasons: planned after it, a file both change, or a
 # workspace-wide file one of them changes (the wave rule in record.sh, R315). The plan and the
-# approval'"'"'s waves line print it.
-def wait_line($r; $w; $ws; $k; $id): ([$r.plans[] | select(.id == $id)][0]) as $p
+# approval'"'"'s waves line prints it for every plan that waits; vbw show plan prints it only for a
+# plan that waits for a workspace reason ($only_ws), as it names no other reason today.
+def wait_line($r; $w; $ws; $k; $id; $only_ws): ([$r.plans[] | select(.id == $id)][0]) as $p
   | ($p | ws_plan($ws)) as $pw
   | [$w[$k - 1][] as $q | ([$r.plans[] | select(.id == $q)][0]) as $o
       | ([shared_file($p.files; $o.files)][0]) as $sf
       | (clash_ws($pw; $o | ws_plan($ws))) as $cw
+      | ($cw != null and $cw.file != $sf) as $by_ws
       | [if any(($p.after // [])[]; . == $q) then "planned after it" else empty end,
          (if $sf == null then empty elif $sf == "*" then "either may change any file" else "both change \($sf)" end),
-         (if $cw != null and $cw.file != $sf then "\($cw.plan) changes \($cw.file), which every check of \($cw.ws) reads" else empty end)]
-      | select(length > 0) | "\($q) (\(join(", ")))"]
+         (if $by_ws then "\($cw.plan) changes \($cw.file), which every check of \($cw.ws) reads" else empty end)]
+      | select(length > 0 and (($only_ws | not) or $by_ws)) | "\($q) (\(join(", ")))"]
   | select(length > 0) | "\($id) waits for \(join(", "))";
-def wait_lines($r; $w; $ws): range(1; $w | length) as $k | $w[$k][] as $id | wait_line($r; $w; $ws; $k; $id) | "  " + .;
+def wait_lines($r; $w; $ws): range(1; $w | length) as $k | $w[$k][] as $id | wait_line($r; $w; $ws; $k; $id; false) | "  " + .;
 def argv_line: map(if test("^[A-Za-z0-9_./:=@%+-]+$") then . else @sh end) | join(" ");
 # A rule is shown by its address Rn.k, its place among the requirement'"'"'s rules (T168).
 # Under it, the breaks recorded against the rule by its place (R258), retired ones included.
@@ -554,15 +556,17 @@ show_work() {
            requirements: [$p.reqs[] as $q | $r.requirements[] | select(.id == $q) | {id, text, proof,
              other_open_plans: [$r.plans[] | select(.id != $p.id and .status != "done" and any(.reqs[]; . == $q)) | .id]}],
            rules: $rl,
-           waits: (if $p.status == "done" or $p.status == "blocked" then [] else
-             ($r | waves([$r.phases[] | select(.id == $p.phase)][0].milestone; $ws)) as $wv
-             | [range(1; $wv | length) as $k | $wv[$k][] | select(. == $p.id) | wait_line($r; $wv; $ws; $k; $p.id)] end),
            tier: ([$r.phases[] | select(.id == $p.phase)][0].tier // null),
            checks: (checks_for($p.reqs) | map(.id as $c
              | ([$rl[] | select(.check == $c)]) as $pts
              | . + {own: (($pts | length) == 0 or any($pts[]; .own))}
              | if .own then . else . + {plans: ([$pts[] | select(.own | not) | .plan] | unique)} end)),
-           commands: $r.commands} end
+           commands: $r.commands}
+           # Why the plan waits for a workspace-wide file (R315); no key when it does not.
+           + ((if $p.status == "done" or $p.status == "blocked" then [] else
+                ($r | waves([$r.phases[] | select(.id == $p.phase)][0].milestone; $ws)) as $wv
+                | [range(1; $wv | length) as $k | $wv[$k][] | select(. == $p.id) | wait_line($r; $wv; $ws; $k; $p.id; true)] end)
+              | if length > 0 then {waits: .} else {} end) end
       else
         [.fixes[] | select(.id == $id)][0] as $f
         | if $f == null then null else
