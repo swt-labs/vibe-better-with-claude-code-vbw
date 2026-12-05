@@ -86787,7 +86787,7 @@
         "P241.1",
         "P240.2"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "'The contract and approval': approved means the contract and every project command and the test file form, the same answer in vbw show contract, vbw next and vbw doctor",
@@ -86819,8 +86819,7 @@
             }
           ]
         }
-      ],
-      "note": "R313.3 docs break (Not yet records the consent) survived C709: C709 tests code and never reads docs/proof.md (the T300 gap, as D743 for P240.2); wording committed and checked by reading; needs main-session close"
+      ]
     },
     {
       "id": "P242.1",
@@ -92901,6 +92900,11 @@
       "id": "T306",
       "text": "Deleting a ## Commands line asks for no approval (M60 planning, 2026-12-04): commands_approved checks only the commands present, so removing the test command weakens the proof without the user being asked; a removed command should change what needs approval like a changed one",
       "status": "open"
+    },
+    {
+      "id": "T307",
+      "text": "R312 scan follow-up (P242.2 Dev, 2026-12-05): a copied link whose relative target climbs out of the copy back into the working folder (../../../../packages/a from .vbw/runtime/proof.keep.N/tree/node_modules) is not caught; the scan reads literal targets only. Resolve each link target against its own folder and judge the resolved path",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -97243,6 +97247,12 @@
       "text": "P240.2 (docs for R311) closed from the main session after a human read of the diff against proofcopy_refs and the C708 cases, as D732 did for P238.2",
       "why": "the Docs agent's R311.1 break survived C708, which tests code and never reads docs: the T300 gap (a docs plan whose rules are judged by code checks has no mutation path); the wording was checked by reading and one phrase corrected",
       "at": "2026-12-05T01:37:35Z"
+    },
+    {
+      "id": "D744",
+      "text": "P241.2 (docs for R313) closed from the main session after a human read of the diff against R313.1 to R313.7, as D743",
+      "why": "the Docs agent's R313.3 doc break survived C709, which tests code: the T300 gap again; every rule's wording matches",
+      "at": "2026-12-05T01:55:38Z"
     }
   ],
   "commands": {
