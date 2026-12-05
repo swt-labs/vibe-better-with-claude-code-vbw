@@ -87340,7 +87340,7 @@
         "P242.2",
         "P241.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "Project commands: the setup line (- setup: ...), approved like every command; it runs in each proof copy after the ignored files are copied and before any check, at every proof that runs a check, and not when every result is reused; a failing setup stops the proof as not run; a changed setup line runs every check again",
@@ -109889,6 +109889,17 @@
         "ended": "2026-12-05T01:53:55Z",
         "cost": {
           "usd": 1.41056
+        }
+      },
+      {
+        "id": "build-20261205T015556Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-05T01:55:56Z",
+        "ended": "2026-12-05T01:58:27Z",
+        "cost": {
+          "usd": 0.48836
         }
       }
     ],
