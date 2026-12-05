@@ -88046,7 +88046,7 @@
       "after": [
         "P243.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "The Rust pack's manifest gains \"workspace\": {\"files\": [\"Cargo.lock\", \"Cargo.toml\"], \"marker\": \"Cargo.lock\"} (file names matched by basename, as patterns are); one kernel helper builds the wave rule's workspace input from the packs' workspace keys, the record's project.workspace_files and the project's tracked files: each workspace-wide file with its workspace (a pack's file: the nearest folder at or above it holding a tracked marker, else the project root './'; a spec file: its own folder). The tracked listing is read only when an open plan's file matches a workspace-wide name or is a directory entry or '*'; vbw next reuses the listing next_decide already makes, so a project with no match runs no extra jq or git process (the R261 jq count stays equal)",
@@ -88054,6 +88054,338 @@
         "vbw next's build action (next.jq through cmd-next.sh), the road (road.jq) and vbw apply's wave checks (cmd-apply.sh) pass the same workspace input to the one wave rule; no caller keeps its own copy",
         "The approval's wait lines (vbw show contract) name the workspace reason as '<id> waits for <q> (<p> changes <file>, which every check of <workspace>/ reads)', <p> being whichever of the two plans changes the file and the root written ./, beside today's reasons; vbw show plan prints the plan's wait line in the same form",
         "vbw run start build uses the shared clash definition instead of its own covers() test: two plans that share a file keep today's message ('more than one plan in this wave writes X ...'), two plans of one workspace get one naming the file and its workspace folder in the same wording and 'Next: start one of them now and the other after it ends (vbw next shows the waves)'; the refused start changes nothing"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-05T21:40:39Z",
+          "head": "5a6d375d13d1b5b3555863e45cebe8de63571e95",
+          "first": true,
+          "checks": {
+            "C714": "red",
+            "C715": "red",
+            "C716": "green"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R315",
+            "k": 1
+          },
+          "what": "show contract passes an undefined workspace variable to wait_lines",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C712": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:30Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "005650a09b20fddfa404f1ad077ecb7157c7caa0e1b410950b40d79f6615d52e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 2
+          },
+          "what": "show contract waves read an undefined workspace variable",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C712": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:33Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "1fbaf67ce06fe612bbbf5a4f9ca405bd960d4cb618198ed0a0d94752c534f85d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 3
+          },
+          "what": "the contract view calls the list workspace files",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C712": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:35Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "b3afe911286289c9e10a8e522a154d4e7e4d1a6ec34f3035ae73733f74706d63"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 4
+          },
+          "what": "vbw next's build wave reads an undefined workspace variable",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C713": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-05T21:59:38Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "3e082086dcab826134acfc392f8c62f67cef73ca4d2f7d0131b596d1839de0cc"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 5
+          },
+          "what": "the pack's marker names the wrong file",
+          "files": [
+            "plugin/packs/rust/pack.json"
+          ],
+          "checks": {
+            "C715": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:41Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/packs/rust/pack.json",
+              "sha256": "61a9d6960092489fd8777280bf2c871a8f6efd75aca511b2c57d153fa16f1eb6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 6
+          },
+          "what": "the project root workspace holds back no plan",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C714": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:43Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "6588e447a4e9a3f248a67b7a8bd4f31977fb2a9db1541fe694d06166b8f1e0a7"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 7
+          },
+          "what": "a pack's file name matches only at the root, not by basename",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C714": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:46Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "e2c085f05d74c03b46ab50601fe1932d9d1a5a62db4c8164dc91b41fa713b590"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 8
+          },
+          "what": "a file takes the outermost marker folder, not the nearest",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C714": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:49Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "34d69f6b0ea3ab648f8c7bd3d105c213efcc44a9585b039d2997bd3bc2cce8c3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 9
+          },
+          "what": "a directory entry covers no workspace-wide file",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C714": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:52Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "ca4e88a3c4e10f03e36d3a2378ea175819b4efebe3a3f4c3fe9975cf72504925"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 10
+          },
+          "what": "a spec-named file holds back the whole project, not its own folder",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C714": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:54Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "49c56f501eadd325cb7da6ed5aeea332949f17dd356ad1a37d71f61b134650b1"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 11
+          },
+          "what": "vbw run start build never refuses two plans of one workspace",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C714": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T21:59:57Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "1a3b9bff5c4027eb3eafa868b0843251a5ddc7a8da81fd688cdec3fb5cb58816"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 12
+          },
+          "what": "the wait line says each check instead of every check",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C714": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T22:00:00Z",
+          "head": "0df93d988d32eae5a5e45f695969eb2748c5c692",
+          "tree": "342179090ab4672fd710f1a3bef8b99c9c90daa6",
+          "contract": "947b90f50cca24f8b37e5cf97675c6a5e3e9f44d16710185548b2c22f3948e6b",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "6b39e7b51a764b4854ac1be99d40994489a4b030f2d65c83f08dc3618fe4d3cd"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R315",
+            "k": 4
+          },
+          "what": "vbw next's build wave reads an undefined workspace variable",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C713": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T22:00:58Z",
+          "head": "3d57068f59efb431c6661b954c2c322136c8c71d",
+          "tree": "671dad7192d0f5f66b5b6c5f5bc2d3a3d97d458f",
+          "contract": "4b8e720fe39b623b3ac94c8787230502845884138ac4bb2506771283e43b041d",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "3e082086dcab826134acfc392f8c62f67cef73ca4d2f7d0131b596d1839de0cc"
+            }
+          ],
+          "strengthened": [
+            "tests/record-schema.bats"
+          ],
+          "pending": [
+            "tests/record-schema.bats"
+          ]
+        }
       ]
     },
     {
@@ -111246,6 +111578,17 @@
         "ended": "2026-12-05T21:39:48Z",
         "cost": {
           "usd": 1.870437
+        }
+      },
+      {
+        "id": "build-20261205T214007Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M61",
+        "started": "2026-12-05T21:40:07Z",
+        "ended": "2026-12-05T22:01:57Z",
+        "cost": {
+          "usd": 2.55848
         }
       }
     ],
