@@ -122,7 +122,8 @@ cmd_show() {
           (.test_files // empty | if type == "object" then "  test file form: \(.run | join(" ")) (one test file per run; test files: \(.files | join(" ")))"
             else .[] | "  test file form \(.name // "unnamed")\(if .dir == null then "" else " (in \(.dir)/)" end): \(.run | join(" ")) (one test file per run; test files: \(.files | join(" ")))" end),
           (.project.results // empty | "saved test results folders: \(join(", "))"),
-          (.project.leave_out // empty | "clean copy leaves out: \(join(", "))")'
+          (.project.leave_out // empty | "clean copy leaves out: \(join(", "))"),
+          (.project.workspace_files // empty | "workspace-wide files: \(join(", "))")'
       printf '%s' "$record" | jq -r '[.requirements[] | select(.queued) | "  \(.id) [\(.proof)] \(.text)"]
         | if length > 0 then "queued (not in the approved contract):", .[] else empty end'
       # The screen the user approves lists what changed, an added-to check file with the diff
@@ -388,7 +389,9 @@ contract_change_lines() {
         (select($old.results != $new.results)
           | "saved test results folders: \(($new.results // []) | if length == 0 then "none" else join(", ") end) (was \(($old.results // []) | if length == 0 then "none" else join(", ") end))"),
         (select(($old.leave_out // []) != ($new.leave_out // []))
-          | "clean copy leaves out: \(($new.leave_out // []) | if length == 0 then "none" else join(", ") end) (was \(($old.leave_out // []) | if length == 0 then "none" else join(", ") end))") ]
+          | "clean copy leaves out: \(($new.leave_out // []) | if length == 0 then "none" else join(", ") end) (was \(($old.leave_out // []) | if length == 0 then "none" else join(", ") end))"),
+        (select(($old.workspace_files // []) != ($new.workspace_files // []))
+          | "workspace-wide files: \(($new.workspace_files // []) | if length == 0 then "none" else join(", ") end) (was \(($old.workspace_files // []) | if length == 0 then "none" else join(", ") end))") ]
   '
 }
 
