@@ -71,6 +71,7 @@ next_action() { "$VBW" next --json < /dev/null | jq -r .action; }
   [ "$status" -eq 0 ]
   [[ "${lines[0]}" =~ ^contract\ [0-9a-f]{12}\ \(NOT\ APPROVED\)$ ]] || { echo "$output"; false; }
   [[ "$output" == *"test: sh tests/run.sh --all"* ]] || { echo "$output"; false; }
+  [[ "$output" == *"commands waiting for approval:"$'\n'"  test (sh tests/run.sh --all)"$'\n'* ]] || { echo "$output"; false; }
   [[ "$output" == *"approval question: Approve contract $(shown_fp)?"* ]] || { echo "$output"; false; }
   [[ "$output" == *"approval options: Approve, Not yet"* ]] || { echo "$output"; false; }
 }
