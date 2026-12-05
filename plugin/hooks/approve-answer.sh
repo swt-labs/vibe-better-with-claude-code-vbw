@@ -34,6 +34,8 @@ fi
 if out=$(cd "$root" && "$vbw" approve --hash "$fp" 2>&1 < /dev/null); then
   case "$out" in
     *"already approved"*) say "Contract $fp was already approved." "$out" ;;
+    *"approved contract"*) say "Approved contract $fp." "Contract $fp is approved by the user's answer. $out" ;;
+    *"approved command"*|*"approved test file"*) say "Project commands approved." "The user's answer approved the project commands waiting for approval. $out" ;;
     *) say "Approved contract $fp." "Contract $fp is approved by the user's answer. $out" ;;
   esac
 fi
