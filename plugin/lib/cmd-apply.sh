@@ -67,6 +67,8 @@
 . "$VBW_LIB/cmd-spec.sh"
 # shellcheck source=cmd-approve.sh
 . "$VBW_LIB/cmd-approve.sh"
+# shellcheck source=workspace.sh
+. "$VBW_LIB/workspace.sh"
 
 # foreign_reqs: the refusals --add and the full apply share. Only phases of other
 # milestones count as covering (a new phase may cover a requirement of this
@@ -658,7 +660,7 @@ cmd_apply() {
     || apply_internal "cannot merge the plan into the record"
   # Judged on the merged record: a mixed requirement (R212) and a check owned by two plans not yet
   # built, one after the other (R211) or beside each other in a wave (R215); all leave the record unchanged.
-  problem=$(jq -r "$VBW_JQ_DEFS"'.milestone.id as $m
+  problem=$(jq -r --argjson ws "$(workspace_input < "$merged")" "$VBW_JQ_DEFS"'.milestone.id as $m
     | ([.phases[] | select(.milestone == $m) | .id]) as $mine
     | [.plans[] | select(.phase as $p | any($mine[]; . == $p))] as $plans
     | ([.requirements[] | select(.milestone == $m) | . as $q | ([(.rules // [])[] | select(has("retired") | not)]) as $live
@@ -667,7 +669,7 @@ cmd_apply() {
     # up($id): the plans $id builds after, directly or through a chain.
     | def up($id): reduce range(0; $plans | length) as $_ ([$id]; . + [.[] | . as $i | $plans[] | select(.id == $i) | (.after // [])[]] | unique) | map(select(. != $id));
     # The waves of the merged record as vbw next would place them with no plan blocked: a blocked plan builds again.
-    ((.plans |= map(if .status == "blocked" then .status = "planned" else . end)) | waves($m)) as $wv
+    ((.plans |= map(if .status == "blocked" then .status = "planned" else . end)) | waves($m; $ws)) as $wv
     | def widx($i): [range(0; $wv | length) | select(any($wv[.][]; . == $i))][0];
     ([.requirements[] | select(.milestone == $m) | (.rules // [])[] | select((has("retired") | not) and has("plan")) | {check, plan}] | unique) as $owned
     | ([[$owned[].check] | unique | .[] | . as $c
