@@ -18,7 +18,6 @@ def contract_core: {requirements: [.requirements[] | select(.queued | not) | {id
                     checks: [.checks[] | del(.amendments)], plans: [.plans[] | del(.status, .note, .mutations, .amendments, .awaits, .red_runs)]}
                    + (if .project.results then {results: .project.results} else {} end)
                    + (if .project.leave_out then {leave_out: .project.leave_out} else {} end)
-    + (if .project.workspace_files then {workspace_files: .project.workspace_files} else {} end)
                    + (if .project.workspace_files then {workspace_files: .project.workspace_files} else {} end)
                    + (if .test_files then {test_files} else {} end);
 def contract_files: [.checks[].files // [] | .[]] | unique;
@@ -286,6 +285,7 @@ contract_doc() {
     commands: .commands,
     files: $files} + (if .project.results then {results: .project.results} else {} end)
     + (if .project.leave_out then {leave_out: .project.leave_out} else {} end)
+    + (if .project.workspace_files then {workspace_files: .project.workspace_files} else {} end)
     + (if .test_files then {test_files} else {} end)'
 }
 
