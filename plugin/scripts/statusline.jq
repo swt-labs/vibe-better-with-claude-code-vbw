@@ -89,6 +89,9 @@ def progress($done; $total): (if $total > 0 then $done * 100 / $total else 0 end
 # Claude Code 2.1.287 and later shows the working agents and the team in its own
 # panes, so line 2 is left out there; older (or unreported) versions keep it.
 | (($cc.version // "") | if type == "string" then [scan("[0-9]+") | tonumber][0:3] >= [2, 1, 287] else false end) as $slim
+# Claude Code 2.1.336 and later counts used_percentage against the auto-compact
+# window, as /context does, so the Context cell names that and prints no window.
+| (($cc.version // "") | if type == "string" then [scan("[0-9]+") | tonumber][0:3] >= [2, 1, 336] else false end) as $compact
 
 # A proof's note names its process first: the script checks it lives.
 | ( select($step != null and $step.kind == "proof" and ($step.pid | type) == "number") | {step_pid: $step.pid} | tojson ),
@@ -142,8 +145,9 @@ def progress($done; $total): (if $total > 0 then $done * 100 / $total else 0 end
 
 # Line 3: context, tokens, prompt cache and cost
   ( ($cc.context_window // {}) as $w
-    | "Context " + bar($w.used_percentage) + " \($w.used_percentage // 0 | floor)% "
-      + ((($w.total_input_tokens // 0)) | tokens) + "/" + ($w.context_window_size | tokens)
+    | "Context " + bar($w.used_percentage) + " \($w.used_percentage // 0 | floor)%"
+      + (if $compact then " to auto-compact · " + (($w.total_input_tokens // 0) | tokens) + " used"
+         else " " + (($w.total_input_tokens // 0) | tokens) + "/" + ($w.context_window_size | tokens) end)
       + (($w.current_usage // null) as $u | if $u == null then "" else
           (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)) as $all
           | sep + "Tokens \($u.input_tokens // 0 | tokens) in \($u.output_tokens // 0 | tokens) out"
