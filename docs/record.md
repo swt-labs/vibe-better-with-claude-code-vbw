@@ -111,6 +111,7 @@ The fix: remove that line, or change it to .vbw/runtime/
 | `project.declined` | optional: the suggestions the user declined, `[{ "text", "at" }]`, each a non-empty `text` and an ISO-8601 UTC time `at`; no other keys. `vbw suggest decline TEXT` appends one (a text equal to an existing one, ignoring case and spacing, is not added again); `vbw suggest list` prints them and `vbw next --json` returns the texts as `declined`. They are never offered again in the project (docs/interview.md). Absent until something is declined. Added within schema 1: a record without it stays valid, so the schema stays 1 |
 | `project.results` | optional: the folders of saved test results named in the spec's `## Test results` section, a non-empty array of unique relative folder paths, each ending in `/`, with no `.` or `..` parts and outside `.vbw/`. `vbw spec sync` writes it and removes it when the spec names none; it is part of the contract, so a change needs approval (docs/proof.md). A passed phase is not checked by QA again for changes only inside these folders. Absent when the spec names none. Added within schema 1: a record without it stays valid, so the schema stays 1 |
 | `project.leave_out` | optional: the git-ignored paths a clean copy leaves out, the spec's `## Clean copy` list: a non-empty array of unique relative paths as written in the spec, with no `.` or `..` parts, not absolute, outside `.vbw/` and `.git/`. `vbw spec sync` writes it and removes it when the spec lists none; it is part of the contract, so a change needs approval (docs/proof.md). Absent when the spec lists none. Added within schema 4: a record without it stays valid, so the schema stays 4 |
+| `project.workspace_files` | optional: the files every check of a folder reads, the spec's `## Workspace-wide files` list: a non-empty array of unique file paths from the project root, with no `.`, `..` or empty part, not absolute, no glob, outside `.vbw/` and `.git/`. `vbw spec sync` writes it and removes it when the spec lists none; it is part of the contract, so a change needs approval (docs/proof.md). A record holding it is schema 17. Absent when the spec lists none |
 | `milestone` | the current milestone: `id` `M<n>`, non-empty `title`, `status` `active`, `shipped` or `parked` (the loop gave the milestone up, docs/loop.md). `vbw milestone start TITLE` opens the next one after shipping or parking; `vbw milestone rename TITLE` names the current one until it ships |
 | `shipped` | the shipped milestones, in order: `{ "id", "title", "at" }`. The current milestone is in this list exactly when its status is `shipped`. Shipped requirements, plans and checks stay in the record, and their checks keep running in every proof as regression guards |
 | `parked` | optional: the milestones the loop gave up, in order: `{ "id", "title", "at", "reason", "ids"? }`, with `at` an ISO-8601 UTC time, a non-empty `reason` and `ids` the phase, requirement and fix ids (`P<n>`, `R<n>`, `F<n>`) the park freed, no other keys. The next phase, requirement and fix number count past `ids`, since the parked commits keep them in their trailers. The current milestone is in this list exactly when its status is `parked`. A parked milestone's work is reverted by `git revert` commits and removed from `requirements`, `phases`, `plans`, `checks` and `fixes`; its cost is frozen as a ship freezes it. Written only by `vbw loop park` |
@@ -154,6 +155,7 @@ one asks to be updated instead of calling the record corrupt. One table gives it
 | a rule's `--none` entry marked `git` (`plans[].mutations[].git`, only `true`: its check reads the project through git) | 14 |
 | a break whose digests are a list (`plans[].mutations[].digests` as `[{file, sha256}]`), or a plan's red-first runs (`plans[].red_runs`) | 15 |
 | a test file form with a filter, rest or join line (`test_files` forms with `filter`, `rest` or `join`) | 16 |
+| a list of workspace-wide files (`project.workspace_files`) | 17 |
 
 A new key or allowed value of the record needs a schema bump (a key list or enum in `record.jq`, an interview value): a new table row, with `VBW_SCHEMA_MAX` and this page moved with it. `tools/check-record-shape.sh` enforces it against the digest pinned in `tests/standards.bats`. "Added within schema N: a record without it stays valid, so the schema stays N" is not used for new keys from this change on; the rows above that describe past additions keep their history.
 
@@ -165,10 +167,10 @@ The rule:
   next write (D582), as a record of schema 1 to 3 already is.
 - A record above its content is corrupt; the message names the feature that
   schema is only for.
-- A VBW reads every schema up to its own (`VBW_SCHEMA_MAX`, currently 16), which is
+- A VBW reads every schema up to its own (`VBW_SCHEMA_MAX`, currently 17), which is
   the table's top. A newer record makes it ask to be updated: an older kernel
   refuses a schema-9 record as newer (M51).
-- An older VBW that meets a schema-16 record refuses it with the "needs a newer VBW" line, never calling it corrupt, and leaves it unchanged: update it (`/vbw:update`) and restart Claude Code.
+- An older VBW that meets a schema-17 record refuses it with the "needs a newer VBW" line, never calling it corrupt, and leaves it unchanged: update it (`/vbw:update`) and restart Claude Code.
 - A schema 13 or 14 record's object digests become the list on its first write.
 - There is no migration command.
 - A break that still names its rule by text (`{req, text}`, written before schema 12) stays readable; the first write converts each to `{req, k}`, k being the place of the rule with that text (retired rules counted), and raises the schema to 12. A break whose text matches no rule is kept as it is.
