@@ -86227,7 +86227,7 @@
         "plugin/lib/proofcopy.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Copy the refs in one pass: a new function reads the project's tags and branches (local and remote-tracking, loose or packed, through the shared git folder so a worktree project's refs come along) with one git for-each-ref, and writes them into the copy's own git folder with one git update-ref --stdin transaction: each ref set to the same object (an annotated tag keeps its tag object), and every ref the copy has that the project no longer has deleted (a tag or branch a check made in the copy included); never one git process per ref, nothing written under the project's .git",
@@ -86243,6 +86243,237 @@
           "checks": {
             "C708": "red"
           }
+        },
+        {
+          "at": "2026-12-05T00:30:41Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "first": false,
+          "checks": {
+            "C708": "green"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 4,
+          "none": "comment-only task: nothing executable to break",
+          "at": "2026-12-05T00:34:51Z"
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 1
+          },
+          "what": "annotated tags peeled to the commit",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:17Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "c06d9460ac978641e5a38d71765e08654b678436700d59eb68642e7f51c001b4"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 2
+          },
+          "what": "tags not copied",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:24Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "a61bf4a0e726cc692348ad9825922b4e6fc8652605d280b260b08faa6c2f2a7c"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 3
+          },
+          "what": "remote-tracking branches not copied",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:30Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "71f2fc8f8ca73b5369c61695050ded2420ed1bf1c32f7bd4fa30a20aae6db5b6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 4
+          },
+          "what": "HEAD never put on the branch",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:36Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "a5f5ca1545d7b3ba8c4b5f646221a67a7be80ce0096f542a336afa80c39c3f8e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 5
+          },
+          "what": "refs the project lacks are not deleted",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:39Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "eabcd656d71204280a48aac9e53678b00e019615b7f4ce31981079af6bf3bb6f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 6
+          },
+          "what": "worktree HEAD read from the main checkout",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:44Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "40ec2f09736a08f1c2227311453435722d45cb2f510e027e9c1012fa16c1d5f3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 7
+          },
+          "what": "submodule refresh takes the parent's refs",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:48Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "7baf813acc64a4a6b184516415e009775106dbc22cd6c6a8740fa720926137ca"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 8
+          },
+          "what": "one git process per ref",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:52Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "9339bd66b8e31aaad523cdec1b701301f69b84c06c7219ab212bdcd63fb79ad2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R311",
+            "k": 9
+          },
+          "what": "pack-refs writes the project git folder",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C708": "red"
+          },
+          "result": "red",
+          "at": "2026-12-05T00:57:56Z",
+          "head": "d6a430c7b0084f919941f418deb4e02a096e378e",
+          "tree": "863f1d7317bd57af08c74908c114fa6c2f23845e",
+          "contract": "405a388002755db5fa41e3d37128e2141fb5bbe8cd3e841a0d6c722901c095ff",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "f7920b834f2d6e165a87a048882441eb9586eb39a42896b1fb0a30bbefb26b83"
+            }
+          ]
         }
       ]
     },
@@ -109089,6 +109320,17 @@
         "ended": "2026-12-05T00:21:41Z",
         "cost": {
           "usd": 1.462701
+        }
+      },
+      {
+        "id": "build-20261205T002705Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M60",
+        "started": "2026-12-05T00:27:05Z",
+        "ended": "2026-12-05T00:58:34Z",
+        "cost": {
+          "usd": 0.917008
         }
       }
     ],
