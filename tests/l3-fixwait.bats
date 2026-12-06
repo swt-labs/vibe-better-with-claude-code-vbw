@@ -29,3 +29,9 @@ body() { sed -n "/^scenario_$1()/,/^}/p" "$SUITE"; }
   body fixwait | grep -qF '"fixed"' || { echo "the fixes' record is not judged"; false; }
   body fixwait | grep -q 'result_write fixwait ' || { echo "no result is written"; false; }
 }
+
+@test "R316: the scripted closing-step tool no longer offers the fix round scenarios fixwait replaces, and their results are gone" {
+  local tool="$REPO_ROOT/tools/close-haiku-run.sh" res="$REPO_ROOT/tools/baseline/results/close-haiku"
+  ! grep -qwE 'fixing|long-fix' "$tool" || { grep -nwE 'fixing|long-fix' "$tool"; false; }
+  [ ! -e "$res/fixing.json" ] && [ ! -e "$res/long-fix.json" ]
+}
