@@ -68,6 +68,10 @@ teardown() {
   touch "$BAR/go" 2> /dev/null || true
   # A job still running is waited for (one bounded wait), so the folder is not removed under it.
   "$VBW" fix done --wait < /dev/null > /dev/null 2>&1 || true
+  # A unit left by a job whose process was killed ends on its own once released and may still be
+  # writing into the folder: removing it is retried until the unit has gone.
+  local i
+  for ((i = 0; i < 100; i++)); do rm -rf "$TEST_ROOT" 2> /dev/null && break; sleep 0.1; done
   vbw_teardown
 }
 teardown_file() { fixture_teardown; }
