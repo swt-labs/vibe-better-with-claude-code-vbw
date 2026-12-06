@@ -92444,7 +92444,7 @@
       "req": "R315",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "The road is worked out without the workspace rule on one of its two paths. vbw next (cmd-next.sh next_decide) passes --argjson ws to road.jq, but road_compute in plugin/lib/road.sh (reached by step_road in steps.sh: the live step's note when a step starts or updates, and loop_item_rebudget in loop-step.sh) passes no ws, so road.jq line 79 falls back to ws_none. For a record with P_a changing Cargo.lock and P_b changing only crates/b/src/lib.rs, vbw next counts two build waves while the road stored in a running step's note counts one, so the milestone's expected time and a loop item's budget are too short. The promise is that the road uses the same wave definition as vbw next, show plan and run start (D166, R315.11). A regression test should feed the T274 record (tests/contract-waves.bats rust fixture) to road_compute (or step_road) and to vbw next --json, and require the same build waves (two, not one); it must fail while road.sh passes no ws.",
       "phase": "P243"
     }
@@ -98856,6 +98856,12 @@
       "at": "2026-12-05T22:04:58Z",
       "text": "Contract approved: 300 requirements, 712 checks, 702 plans (4b8e720fe39b)",
       "plans": []
+    },
+    {
+      "id": "D758",
+      "text": "F491: road_compute takes the workspace input from the record, as show contract and run start do, with a regression test (QA option a)",
+      "why": "QA's recommendation, taken by the lead under the owner's standing rule: one wave rule in one place (D166); option b (an error on a missing input) only hides the callers' gap",
+      "at": "2026-12-06T01:32:07Z"
     }
   ],
   "commands": {
@@ -111730,6 +111736,17 @@
         "ended": "2026-12-06T01:31:42Z",
         "cost": {
           "usd": 1.879612
+        }
+      },
+      {
+        "id": "fix-20261206T015216Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M61",
+        "started": "2026-12-06T01:52:16Z",
+        "ended": "2026-12-06T03:04:52Z",
+        "cost": {
+          "usd": 4.760359
         }
       }
     ],
