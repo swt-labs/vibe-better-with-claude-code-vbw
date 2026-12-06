@@ -251,3 +251,12 @@ all_done() {
   printf '%s' "$fix" | grep -qF 'vbw fix done --wait' || { echo "$fix"; false; }
   printf '%s' "$runstep" | grep -qF 'detail.fixdone' || { echo "$runstep"; false; }
 }
+
+@test "R316 round: an answer that is not finished but carries closed fixes closes none of them, and the round is not complete" {
+  local s r
+  s=$(jq -nc '{job: "J1", fixes: ["F1"], state: "gone", closed: ["F1"], open: [], approval: [], recorded: {F1: true}, slice: 300, next: "vbw fix done --start F1"} | tojson')
+  r=$(jq -nc --argjson d "$DONE" --argjson s "$(answer "$s")" --argjson k "$(closing '{"F1":true}')" '{"F1": $d, "fix done": $s, "close run": $k}')
+  run wf '{"groups":[["F1"]],"session":"s1"}' "$r"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s' "$output" | jq -e '.result.complete == false and .result.fixdone.closed == [] and .result.fixdone.open[0].fix == "F1"' > /dev/null || { echo "$output"; false; }
+}
