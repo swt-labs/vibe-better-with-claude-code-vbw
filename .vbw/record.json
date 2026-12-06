@@ -9859,7 +9859,7 @@
   "milestone": {
     "id": "M62",
     "title": "Fix rounds that finish: a long fix check outlives its agent (T314, T302), a fix reaches the files its finding needs (T315, T301), the lockfile rule never skipped on a read failure (T313)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -10161,6 +10161,11 @@
       "id": "M61",
       "title": "Rust upgrade: workspace-wide files one plan at a time, a context figure that matches /context",
       "at": "2026-12-06T03:24:20Z"
+    },
+    {
+      "id": "M62",
+      "title": "Fix rounds that finish: a long fix check outlives its agent (T314, T302), a fix reaches the files its finding needs (T315, T301), the lockfile rule never skipped on a read failure (T313)",
+      "at": "2026-12-06T19:50:08Z"
     }
   ],
   "requirements": [
@@ -101544,6 +101549,11 @@
       "text": "keep tools/l3-suite.sh as changed by 931d75e0",
       "why": "the fixwait scenario's hold moved beside the project so the clean copy a fix done runs in sees it; the first L3 run never held the re-check; reruns pass with 2 waits and a 25 s re-check",
       "at": "2026-12-06T19:46:06Z"
+    },
+    {
+      "id": "D766",
+      "at": "2026-12-06T19:50:08Z",
+      "text": "Shipped M62 Fix rounds that finish: a long fix check outlives its agent (T314, T302), a fix reaches the files its finding needs (T315, T301), the lockfile rule never skipped on a read failure (T313): 3 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -120388,6 +120398,10 @@
             "usd": 1.2,
             "at": "2026-12-06T13:16:14Z"
           }
+        },
+        "total": {
+          "usd": 37.233481,
+          "sessions": 49
         }
       }
     }
