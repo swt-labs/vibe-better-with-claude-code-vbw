@@ -36,7 +36,7 @@ fi
 grep -qx paid src/pay.txt
 SH
   printf 'echo run >> "$RUNS/C2"\ngrep -qx sent src/receipt.txt\n' > tests/receipt.sh
-  printf 'echo run >> "$RUNS/C3"\ngrep -qx refunded src/refund.txt\n' > tests/refund.sh
+  printf 'echo run >> "$RUNS/C3"\ngrep -qx refunded src/refund.txt || { echo "the refund is missing"; exit 1; }\n' > tests/refund.sh
   jq -n '{phases: [{id: "P1", title: "Checkout", reqs: ["R1", "R2"], tier: "standard"},
                    {id: "P2", title: "After sales", reqs: ["R3"], tier: "standard"}],
     plans: [{id: "P1.1", phase: "P1", title: "Pay", reqs: ["R1"], files: ["src/pay.txt", "src/ledger.txt"]},

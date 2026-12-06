@@ -40,8 +40,9 @@ testcmd_project() {
   "$VBW" init > /dev/null
   mkdir -p src tests
   printf 'a\n' > src/a.txt
+  printf 'ok\n' > src/b.txt
   printf '[ ! -e "$FAILDIR/a" ] || { echo "t_a broken"; exit 1; }\n' > tests/t_a.sh
-  printf '[ ! -e "$FAILDIR/b" ] || { echo "t_b broken"; exit 1; }\n' > tests/t_b.sh
+  printf '! grep -qx broken src/b.txt || { echo "t_b broken"; exit 1; }\n' > tests/t_b.sh
   printf 'grep -q . src/a.txt\n' > tests/c1.sh
   printf 'true\n' > tests/all.sh
   printf '# Shop\n\n## Requirements\n\n- R1 [auto] A customer can pay\n\n## Commands\n\n- test: sh tests/all.sh\n\n## Test files\n\n- run: sh {file}\n- files: tests/t_*.sh\n' > .vbw/spec.md
@@ -135,7 +136,7 @@ two_reqs() {
 @test "R317 finding: a fix the proof opens for the test command records the failing test files it named, also one no check names, and the next failing proof renews them" {
   fixture_copy testcmd
   [ "$(fix_files "$FIX")" = '["tests/t_a.sh"]' ] || { echo "$FIX: $(fix_files "$FIX")"; jq -c .fixes .vbw/record.json; false; }
-  : > "$FAILDIR/b"
+  printf 'broken\n' > src/b.txt && git commit -q -m "chore: b breaks" -- src/b.txt
   "$VBW" prove > /dev/null 2>&1 || true
   [ "$(fix_files "$FIX")" = '["tests/t_a.sh","tests/t_b.sh"]' ] || { echo "$FIX: $(fix_files "$FIX")"; false; }
 }
