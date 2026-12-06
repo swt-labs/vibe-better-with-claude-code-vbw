@@ -105,6 +105,14 @@ finish() {
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s' "$output" | jq -e '.state == "running" and (.units.total | type == "number" and . >= 1) and (.units.done | type == "number")
     and .units.done < .units.total' > /dev/null || { echo "$output"; false; }
+  # The progress is the job's own count of finished units (proofsteps' file for its pid): one more
+  # finished unit shows as one more done.
+  local pid
+  pid=$(printf '%s' "$ANSWER" | jq -r .pid)
+  [ -f ".vbw/runtime/proofsteps.$pid.count" ] || { echo "no count file for the job's pid $pid"; ls .vbw/runtime; false; }
+  printf '2\n' > ".vbw/runtime/proofsteps.$pid.count"
+  output=$(VBW_FIX_WAIT_SECONDS=0 "$VBW" fix done --wait "$JOB" < /dev/null)
+  printf '%s' "$output" | jq -e '.units.done == 2' > /dev/null || { echo "$output"; false; }
   finish
   printf '%s' "$ANSWER" | jq -e '(.closed | sort) == ["F1", "F2"] and .open == [] and .approval == [] and .exit == 0
     and .recorded == {"F1": true, "F2": true}' > /dev/null || { echo "$ANSWER"; false; }
@@ -139,6 +147,10 @@ finish() {
   printf '%s' "$output" | jq -e '.state == "finished" and .slice == 300' > /dev/null || { echo "$output"; false; }
   run env VBW_FIX_WAIT_SECONDS=7 "$VBW" fix done --wait "$job" < /dev/null
   printf '%s' "$output" | jq -e '.slice == 7' > /dev/null || { echo "$output"; false; }
+  run env VBW_FIX_WAIT_SECONDS=301 "$VBW" fix done --wait "$job" < /dev/null
+  printf '%s' "$output" | jq -e '.slice == 300' > /dev/null || { echo "$output"; false; }
+  run env VBW_FIX_WAIT_SECONDS=1000 "$VBW" fix done --wait "$job" < /dev/null
+  printf '%s' "$output" | jq -e '.slice == 300' > /dev/null || { echo "$output"; false; }
   run env VBW_FIX_WAIT_SECONDS=soon "$VBW" fix done --wait "$job" < /dev/null
   printf '%s' "$output" | jq -e '.slice == 300' > /dev/null || { echo "$output"; false; }
 }
