@@ -130,7 +130,7 @@ Test files edited during the build wait for one approval just before proof (`det
 args `{"plans": <detail.plans>, "docs": <detail.docs>, "models": ..., "rigor": ...}` Returns: one line per plan (quote blockers, notes), anything not recorded, then `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw prove`.
 
 **fix**: `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw run start fix <detail.fixes>`, Workflow `vbw:fixing` with args
-`{"groups": <detail.groups>, "models": ..., "rigor": ...}` Returns: anything not recorded, then `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw prove`.
+`{"groups": <detail.groups>, "models": ..., "rigor": ...}` Returns: anything not recorded. When its result says the re-check did not finish, run the command it names (`vbw fix done --wait JOB`, the kernel's `next`) until the kernel says it finished, then `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw prove`.
 
 **prove**: `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw prove --full` when `detail.full` is true, else `vbw prove`; report what passed and failed, then follow the proof's line that starts with Next: (never a commit of your own).
 
@@ -138,7 +138,7 @@ args `{"plans": <detail.plans>, "docs": <detail.docs>, "models": ..., "rigor": .
 `{"phases": <detail.phases>, "tier": <detail.tier>, "round": <the whole `round` object of vbw next --json (tiers, suite, focus), never a number>, "models": ..., "rigor": ...}`. `vbw next --json` carries `round` before and after `vbw run start qa`. Report verdicts, failed checks, anything not recorded.
 A delivered file that changed or went missing outside VBW (the proof's deviations) is never repaired by you: the **deviations** step puts it to the user before QA.
 
-**run**: a run is open. This session's workflow still running: wait. Else
+**run**: a run is open. When `detail.fixdone` is present, run its next command first (`vbw fix done --wait JOB` while running, `vbw fix done --start <its fixes>` when gone) until it finishes. This session's workflow still running: wait. Else
 interrupted: `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw run end`, continue.
 Another session's run: never end it. Ask once (AskUserQuestion): "Still running: wait" (Recommended), or "That session is closed" →
 `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw run end --owner-closed`, continue.
