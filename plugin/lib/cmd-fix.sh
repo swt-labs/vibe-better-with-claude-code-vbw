@@ -19,14 +19,18 @@
 # shellcheck source=fixjob.sh
 . "$VBW_LIB/fixjob.sh"
 
-# cmd_fix_files RECORD ID: the files the fix's requirement may touch, NUL-separated.
+# cmd_fix_files RECORD ID: the files the fix may touch, NUL-separated: those of the plans
+# serving its requirement and the files its finding or its proof recorded on it (R317).
 cmd_fix_files() {
   printf '%s' "$1" | jq -j --arg f "$2" '
-    [.fixes[] | select(.id == $f)][0].req as $q
-    | select($q != null) | [.plans[] | select(any(.reqs[]; . == $q)) | .files[]] | unique[] | . + "\u0000"'
+    [.fixes[] | select(.id == $f)][0] as $x
+    | select($x != null) | ($x.req) as $q
+    | select($q != null or ($x.files // []) != [])
+    | ((if $q == null then [] else [.plans[] | select(any(.reqs[]; . == $q)) | .files[]] end) + ($x.files // [])) | unique[] | . + "\u0000"'
 }
 
-# cmd_fix_checks RECORD ID: the checks of the finished requirements the fix's files serve.
+# cmd_fix_checks RECORD ID: the checks the fix's files serve: those of the finished requirements
+# a plan of which lists one, and those that list one themselves (R317).
 cmd_fix_checks() {
   local files=() f
   while IFS= read -r -d '' f; do files+=("$f"); done < <(cmd_fix_files "$1" "$2")
@@ -36,7 +40,7 @@ cmd_fix_checks() {
     | [.requirements[] | .id as $q | [$r.plans[] | select(any(.reqs[]; . == $q))] as $ps
        | select(($ps | length) > 0 and all($ps[]; .status == "done")
                 and any($ps[].files[]; . as $x | any($files[]; . == $x))) | $q] as $reqs
-    | .checks[] | select(.req as $q | any($reqs[]; . == $q)) | .id'
+    | .checks[] | select((.req as $q | any($reqs[]; . == $q)) or any((.files // [])[]; . as $x | any($files[]; . == $x))) | .id'
 }
 
 # cmd_fix_finished_checks RECORD: the checks of every finished requirement (it
