@@ -36549,6 +36549,12 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P246.1: C724 test 3 (R317.3) cannot pass with this plan's files. Tasks 1, 2, 4 are done and committed (C725 passes; C724 tests 1 and 2 pass). Task 3 is done and records the failing test files on creation and on every later failing proof (prove.jq). The test then does ': > $FAILDIR/b' (a file outside the project) and expects the next failing proof to also name tests/t_b.sh. That proof only re-runs tests/t_a.sh (last result failed) and reuses t_b's earlier pass ('tests/t_b.sh pass reused'), because the proof's read list cannot see an existence test on a path outside the project. So t_b never fails and the fix correctly names only tests/t_a.sh. Fixing it needs either the test changed (make t_b read a file inside the project, or touch a project file) or a change to the proof's reuse rule (plugin/lib/proofreuse.sh / cmd-prove.sh), neither in this plan's files."
+        },
+        {
+          "at": "2026-12-06T15:47:25Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P246.3: C727 cannot go green: the 'R317 fix: vbw next groups' case in tests/fix-files.bats (line 233) copies the 'shared' fixture, whose shared_road commits lib/road.sh AFTER the proof. That makes the evidence stale, so vbw next answers 'prove' (reprove of the proof fix F1), never 'fix'. The first half (two fixes naming lib/road.sh in one group, shop fixture) passes with my next.jq change; the test-command half fails on the fixture, not on the code. Fix needs a change to the protected check file (e.g. prove again after the road commit in shared_road, or hand-add F1 and F2 with a fresh evidence tree). Tasks 1-3 are committed (2dc08f1e, e79d451a, d1e11189); the other C727 cases pass."
         }
       ]
     },
@@ -90548,13 +90554,24 @@
         "P245.2",
         "P246.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "cmd_fix_files adds the fix's recorded files, so an uncommitted change to one stops the fix naming it; cmd_fix_checks counts every check that lists a recorded file and the checks of a finished requirement whose plan lists one",
         "next.jq fix_files adds a requirement fix's recorded files, so fixes naming the same file land in one group; a test command fix still groups as any file",
         "cmd-show.sh: vbw show fix prints 'opened for this fix: <files>' and \"check files this fix may edit, each edit waiting for the user's approval: <files>\" (its own exclusive check files and its recorded protected ones) beside the plan files; --json carries opened and editable; a fix with no recorded files prints no opened line"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T15:42:52Z",
+          "head": "7a813216a8174ddc34c7a6fe3c25cd7a2cdca16b",
+          "first": true,
+          "checks": {
+            "C727": "red"
+          }
+        }
+      ],
+      "note": "C727 cannot go green: the 'R317 fix: vbw next groups' case in tests/fix-files.bats (line 233) copies the 'shared' fixture, whose shared_road commits lib/road.sh AFTER the proof. That makes the evidence stale, so vbw next answers 'prove' (reprove of the proof fix F1), never 'fix'. The first half (two fixes naming lib/road.sh in one group, shop fixture) passes with my next.jq change; the test-command half fails on the fixture, not on the code. Fix needs a change to the protected check file (e.g. prove again after the road commit in shared_road, or hand-add F1 and F2 with a fresh evidence tree). Tasks 1-3 are committed (2dc08f1e, e79d451a, d1e11189); the other C727 cases pass."
     },
     {
       "id": "P246.4",
@@ -114002,6 +114019,17 @@
         "ended": "2026-12-06T15:41:25Z",
         "cost": {
           "usd": 0.945955
+        }
+      },
+      {
+        "id": "build-20261206T154147Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T15:41:47Z",
+        "ended": "2026-12-06T15:47:42Z",
+        "cost": {
+          "usd": 0.540519
         }
       }
     ],
