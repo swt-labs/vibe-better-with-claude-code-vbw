@@ -9688,7 +9688,7 @@
   "milestone": {
     "id": "M61",
     "title": "Rust upgrade: workspace-wide files one plan at a time, a context figure that matches /context",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -9985,6 +9985,11 @@
       "id": "M60",
       "title": "Proof copies with the project's refs and no path back to the working folder; command-only approval from the menu (#760)",
       "at": "2026-12-05T18:09:17Z"
+    },
+    {
+      "id": "M61",
+      "title": "Rust upgrade: workspace-wide files one plan at a time, a context figure that matches /context",
+      "at": "2026-12-06T03:24:20Z"
     }
   ],
   "requirements": [
@@ -98869,6 +98874,11 @@
       "text": "F491: road_compute takes the workspace input from the record, as show contract and run start do, with a regression test (QA option a)",
       "why": "QA's recommendation, taken by the lead under the owner's standing rule: one wave rule in one place (D166); option b (an error on a missing input) only hides the callers' gap",
       "at": "2026-12-06T01:32:07Z"
+    },
+    {
+      "id": "D759",
+      "at": "2026-12-06T03:24:20Z",
+      "text": "Shipped M61 Rust upgrade: workspace-wide files one plan at a time, a context figure that matches /context: 2 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -117243,6 +117253,10 @@
             "usd": 0,
             "at": "2026-12-05T19:37:03Z"
           }
+        },
+        "total": {
+          "usd": 37.595531,
+          "sessions": 49
         }
       }
     }
