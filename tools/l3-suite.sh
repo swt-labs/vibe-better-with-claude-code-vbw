@@ -3045,11 +3045,12 @@ scenario_lockwave() {
   wait_line=$(cd "$dir" && "$VBW" show contract 2> /dev/null | grep -E 'waits for P1\.[12] \(P1\.1 changes Cargo\.lock, which every check of \./ reads\)' || true)
   context_row=""
   start="/vbw:vibe"
-  on_idle() {
+  # Read after every turn (done_yet runs then): the build can run to the end in one turn.
+  done_yet() {
     local row
     row=$(screen | grep -E '^ *Context ' | tail -1 || true)
     [ -z "$row" ] || context_row=$row
-    return 1
+    shipped
   }
   checks() {
     local passed=true r="$dir/.vbw/record.json" two=false told=false apart=false proof=false auto=false
