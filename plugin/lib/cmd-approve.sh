@@ -137,7 +137,8 @@ approve_problems() {
         and ($p.commands == null or .commands == $p.commands)
         and ((.test_files // null) == $p.test_files)
         and ((.project.results // null) == ($p.results // null))
-        and ((.project.leave_out // null) == (($p.leave_out // null) | if . == null then null else map(.path) end))' > /dev/null; then
+        and ((.project.leave_out // null) == (($p.leave_out // null) | if . == null then null else map(.path) end))
+        and ((.project.workspace_files // null) == (($p.workspace_files // null) | if . == null then null else map(.path) end))' > /dev/null; then
     printf 'spec.md and the record differ (vbw spec sync)\n'
   fi
   printf '%s' "$1" | jq -r "$VBW_JQ_DEFS"'

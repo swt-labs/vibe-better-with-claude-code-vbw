@@ -6,6 +6,7 @@ Read this when the project has Rust (a tracked Cargo.toml or *.rs file). It adds
 
 - A plan names every file it changes in a crate. Two plans may share a crate when their file lists have no file in common.
 - A change to Cargo.toml or a lockfile goes in one plan at a time.
+- VBW itself builds a plan that changes Cargo.toml or Cargo.lock in a wave with no other plan of its workspace (the folder holding its Cargo.lock), and `vbw show plan` says why a plan waits.
 - A file many plans would touch (a module list in lib.rs or mod.rs, a shared enum, a manifest, a lockfile) is set up once in an early skeleton plan, or split so each later plan owns its own module file.
 - A later plan that needs a dependency the skeleton did not add waits (an `after` entry) on the plan that adds it, and the plan states it.
 - When a dependency is added or moved between crates, including one reached through a path dependency (the other workspace's manifest never names it), list every affected lockfile (each workspace's Cargo.lock) in the plan's files, because each lock changes in the same commit.

@@ -1,0 +1,21 @@
+{
+  "scenario": "lockwave",
+  "fixture": "a two-crate Cargo workspace with a tracked root Cargo.lock; two requirements and two approved plans with no order between them, P1.1 changing Cargo.lock and P1.2 changing only crates/b/src/lib.rs, each checked by a shell script; rigor standard; the user types /vbw:vibe and the build runs to the end",
+  "cost_usd": 0.74,
+  "evidence_level": "L3",
+  "at": "2026-12-06T02:05:12Z",
+  "passed": true,
+  "facts": {
+    "two_waves": true,
+    "wait_line_names_lockfile": true,
+    "built_apart": true,
+    "proof_passed": true,
+    "context_to_auto_compact": true
+  },
+  "not_tested": [
+    "a nested workspace (crates/pay/Cargo.lock), tests/contract-waves.bats holds it",
+    "a project naming its own files under ## Workspace-wide files",
+    "cargo itself: the checks are shell scripts",
+    "the status line under a Claude Code older than 2.1.336"
+  ]
+}

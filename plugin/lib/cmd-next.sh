@@ -18,6 +18,8 @@
 . "$VBW_LIB/sessions.sh"
 # shellcheck source=cmd-check.sh
 . "$VBW_LIB/cmd-check.sh"
+# shellcheck source=workspace.sh
+. "$VBW_LIB/workspace.sh"
 
 # next_holder RECORD: the display name of the lease's session, empty without a lease session.
 next_holder() {
@@ -104,7 +106,7 @@ def record_work:
 . as $r
 | ($r | contract_core | canon | tojson),
   (if any($r.checks[]; has("fix")) then ($r | without_fix | contract_core | canon | tojson) else "" end),
-  ({files: ($r | contract_files), next_phase: ($r | next_phase_number)} | tojson),
+  ({files: ($r | contract_files), next_phase: ($r | next_phase_number), workspace_files: ($r.project.workspace_files // [])} | tojson),
   ($r | record_work | tojson),
   ($r | record_slim | tojson),
   ([$r | qa_listing(null)] | tojson),
@@ -165,7 +167,7 @@ next_road_input() {
 # are worked out in one run over the working record.
 next_decide() {
   local core shape="" added="[]" effort record slim hash counts approved=false changed=false legacy=false next qa waiting profile problems="" holder prev=/dev/null adoc=/dev/null
-  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE out digests cache wok=0
+  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE out digests cache wok=0 mf ws
   record=$NP_WORK slim=$NP_SLIM
   # The contract's hash, and its shape while the hash is not approved, from the pass's core lines.
   core=$(sed -n 1p "$NP_PASS") || return $?
@@ -189,8 +191,15 @@ next_decide() {
   # A VBW 1 plan not yet converted (docs/convert.md).
   [ -d "$VBW_ROOT/.vbw-planning" ] && ! printf '%s' "$slim" | jq -e 'has("converted") or .project.legacy.choice == "fresh"' > /dev/null && legacy=true
   # Tracked files, and of those the code: outside .vbw/ and not documentation (is_doc).
-  counts=$(git -C "$VBW_ROOT" ls-files -z 2> /dev/null | jq -Rs "$VBW_JQ_DEFS"'[split("\u0000")[] | select(length > 0)]
-    | {tracked: length, code: ([.[] | select((startswith(".vbw/") or is_doc) | not)] | length)}') || return $?
+  # The same listing gives the wave rule's workspace input (R315, lib/workspace.sh): the tracked
+  # files that matter, no process of its own.
+  mf=$(next_manifests) || return $?
+  counts=$(git -C "$VBW_ROOT" ls-files -z 2> /dev/null | jq -Rsc --slurpfile mf <(printf '%s' "$mf") --slurpfile facts <(sed -n 3p "$NP_PASS") "$VBW_JQ_DEFS"'[split("\u0000")[] | select(length > 0)] as $t
+    | ws_base($mf; $facts[0].workspace_files) as $b
+    | ($t | {tracked: length, code: ([.[] | select((startswith(".vbw/") or is_doc) | not)] | length)}),
+      ($b + {tracked: [$t[] | ws_keep($b)]})') || return $?
+  ws=${counts#*$'\n'}
+  counts=${counts%%$'\n'*}
   # The profile's effort table; a wrong table stops here, before any answer.
   effort=$(effort_table "$(printf '%s' "$slim" | jq -r '.settings.profile')" "$(printf '%s' "$slim" | jq -c '.settings.efforts // null')") || exit 1
   profile=$(interview_effective "$slim") || return $?
@@ -212,8 +221,8 @@ next_decide() {
   hist=$(step_history_file) || return $?
   runs=""
   [ -z "$hist" ] || runs="$(dirname "$hist")/run-times.json"
-  out=$(printf '%s' "$record" | jq -c --argjson commit_failed "$(commit_failure_json)" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
-    --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --slurpfile ch <(printf '%s' "$cache") --argjson fpv "$QA_FP_VERSION" --argjson profile "$profile" --arg session "$(vbw_session)" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(next_manifests) \
+  out=$(printf '%s' "$record" | jq -c --argjson commit_failed "$(commit_failure_json)" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson ws "$ws" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
+    --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --slurpfile ch <(printf '%s' "$cache") --argjson fpv "$QA_FP_VERSION" --argjson profile "$profile" --arg session "$(vbw_session)" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(printf '%s' "$mf") \
     --argjson want_step "${NP_WANT_STEP:-0}" --argjson want_road "${NP_WANT_ROAD:-0}" --slurpfile note <(printf '%s' "$note") \
     --slurpfile h <(jq -c 'select(type == "object" and (.steps | type) == "array")' "$hist" 2> /dev/null) \
     --slurpfile runs <(jq -c 'select(type == "object" and (.runs | type) == "object")' "$runs" 2> /dev/null) \
@@ -253,14 +262,6 @@ NEXT_PACKS_DEFS='def pack_rx: split("*") | map(gsub("(?<c>[^A-Za-z0-9_])"; "\\\(
   def packs_of($files): [$mf[] | select(.patterns as $ps | any($files[]; . as $f | ($f | split("/") | last) as $b | any($ps[]; . as $p | (if contains("/") then $f else $b end) | test($p | pack_rx)))) | .name];
   def plan_packs: [.plans[]? | {id, phase, p: packs_of(.files // [])} | select(.p | length > 0)];
 '
-
-# next_manifests: every pack's manifest in the plugin; nothing when it holds no pack folder.
-next_manifests() {
-  local f
-  for f in "$VBW_PLUGIN"/packs/*/pack.json; do
-    [ ! -f "$f" ] || cat "$f"
-  done
-}
 
 # next_tracked NEXT: the project's tracked files (git ls-files -z) at the plan action, where no
 # plan exists yet for the Lead's pack; nothing otherwise. The answer's text is a cheap

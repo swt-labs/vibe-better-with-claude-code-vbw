@@ -9,10 +9,13 @@ the user disabled them on purpose.
 ```
 [VBW] expenses │ M1 First milestone │ ▓▓▓▓▓▓▓░░░ 4/6 done │ ● working: building P1.2, P2.1 · 1 of 2 · 8 min, until around 14:20 │ ⟳ auto 3/25
 Agents ● dev P1.2 sonnet  ● dev P2.1 sonnet
-Context ▓▓▓░░░░░░░ 31% 62K/200K │ Tokens 2 in 195 out │ Cache 93% hit 3.8K write 55.5K read │ Cost $1.42 │ +303 −12
+Context ▓▓▓░░░░░░░ 31% to auto-compact · 62K used │ Tokens 2 in 195 out │ Cache 93% hit 3.8K write 55.5K read │ Cost $1.42 │ +303 −12
 Limits 5h ▓▓░░░░░░░░ 23% (resets 2h13m) │ 7d ▓▓▓▓░░░░░░ 41% (resets 3d)
-Sonnet 5.5 │ 10m22s (API 5m55s) │ main │ VBW 2.0.6 │ CC 2.1.286
+Sonnet 5.5 │ 10m22s (API 5m55s) │ main │ VBW 2.0.6 │ CC 2.1.336
 ```
+
+Before Claude Code 2.1.336 the Context part reads
+`Context ▓▓▓░░░░░░░ 31% 62K/200K`.
 
 1. **VBW:** the project, the milestone, a progress bar of requirements proven
    or accepted, and one state, in the colours of Mission Control's Now tab:
@@ -57,7 +60,12 @@ Sonnet 5.5 │ 10m22s (API 5m55s) │ main │ VBW 2.0.6 │ CC 2.1.286
    when it is missing, the line stays.
 3. **Context, tokens, prompt cache and cost:** the context used, the last
    request's tokens, the prompt cache hit rate with what was written and read,
-   the session cost and the lines it changed.
+   the session cost and the lines it changed. The Context bar and percentage
+   are what `/context` shows (Claude Code's `used_percentage`). From Claude Code
+   2.1.336 that percentage counts against the auto-compact window, so the line
+   reads `31% to auto-compact · 62K used`, with no window size; earlier versions
+   read `31% 62K/200K`. With auto-compact turned off, Claude Code counts the
+   percentage against the whole window, so "to auto-compact" is then inexact.
 4. **Plan limits** (5-hour and 7-day), for Pro and Max accounts.
 5. **Model, time, git branch, versions.**
 

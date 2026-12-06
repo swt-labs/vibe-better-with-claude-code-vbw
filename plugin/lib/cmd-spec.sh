@@ -25,7 +25,8 @@ cmd_spec() {
       printf '%s' "$parsed" | jq -r '(.requirements
         | "spec.md: \(length) requirements (\(map(select(.proof == "auto")) | length) auto, \(map(select(.proof == "human")) | length) human)")
         + (if .commands == null then "" else ", \(.commands | length) command\(if (.commands | length) == 1 then "" else "s" end)" end)
-        + (if .leave_out == null then "" else ", \(.leave_out | length) path\(if (.leave_out | length) == 1 then "" else "s" end) left out of the clean copy" end)'
+        + (if .leave_out == null then "" else ", \(.leave_out | length) path\(if (.leave_out | length) == 1 then "" else "s" end) left out of the clean copy" end)
+        + (if .workspace_files == null then "" else ", \(.workspace_files | length) workspace-wide file\(if (.workspace_files | length) == 1 then "" else "s" end)" end)'
       spec_gone_notes "$parsed"
       ;;
     sync) spec_sync "$parsed" ;;
@@ -114,6 +115,7 @@ spec_sync() {
   spec_sync_results "$(printf '%s' "$1" | jq -c '.results')"
   spec_sync_test_files "$(printf '%s' "$1" | jq -c '.test_files')"
   spec_sync_leave_out "$(printf '%s' "$1" | jq -c '(.leave_out // null) | if . == null then null else map(.path) end')"
+  spec_sync_workspace_files "$(printf '%s' "$1" | jq -c '(.workspace_files // null) | if . == null then null else map(.path) end')"
   printf 'record has %s requirements\n' "$(jq '.requirements | length' "$VBW_RECORD")"
 }
 
@@ -186,6 +188,18 @@ spec_sync_leave_out() {
   vbw_scratch lf "$1"
   record_update '$f_l[0] as $l | if $l == null then .project |= del(.leave_out) else .project.leave_out = $l end' --slurpfile f_l "$lf"
   vbw_guard_drop "$lf"
+}
+
+# The record's project.workspace_files becomes the spec's Workspace-wide files, as written,
+# and goes when the spec has no such section. A changed list needs the user's approval.
+spec_sync_workspace_files() {
+  local wf
+  record_read | jq -r --slurpfile f_w <(printf '%s' "$1") '$f_w[0] as $l | (.project.workspace_files // null) as $o
+    | select($o != $l)
+    | if $l == null then "removed the workspace-wide files list" else "workspace-wide files: \($l | join(", "))" end'
+  vbw_scratch wf "$1"
+  record_update '$f_w[0] as $l | if $l == null then .project |= del(.workspace_files) else .project.workspace_files = $l end' --slurpfile f_w "$wf"
+  vbw_guard_drop "$wf"
 }
 
 # The record's commands become exactly the spec's Commands section; a spec

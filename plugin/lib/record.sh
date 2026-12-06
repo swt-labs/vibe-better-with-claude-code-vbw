@@ -34,7 +34,7 @@ record_violation() {
 # the one definition (R247), so an older VBW says the project needs a newer VBW instead
 # of calling the record corrupt. Records of schemas 1 to 3 written by an older VBW
 # are read and become format 4 on their next write.
-VBW_SCHEMA_MAX=16
+VBW_SCHEMA_MAX=17
 
 # The schema of the record at FILE when it is a number above the highest this
 # VBW reads (written by a newer VBW); empty and status 1 otherwise. A
@@ -553,8 +553,8 @@ record_commit() {
 # shellcheck disable=SC2016,SC2034 # jq text, not shell; used by the cmd-*.sh files
 # covers($p): a plan file entry covers PATH: the same path, or a directory
 # entry (ending in /) with PATH under it; two file lists overlap when either
-# covers the other ("*" is any file). wave($done): of these plans, the next
-# build wave: those whose after-plans are all in $done, no two sharing a file.
+# covers the other ("*" is any file). wave($done; $ws): of these plans, the next
+# build wave: those whose after-plans are all in $done, no two clashing (see clash).
 # vbw next and the approval's waves line both use it (D166).
 VBW_JQ_DEFS='def next_id($p): (([.[]?.id | ltrimstr($p) | tonumber?] | max) // 0) + 1 | "\($p)\(.)";
 def next_fix_id: (.fixes + [(.parked // [])[].ids[]? | select(startswith("F")) | {id: .}]) | next_id("F");
@@ -575,16 +575,51 @@ def overlaps($a; $b): any($a[], $b[]; . == "*") or any($a[]; . as $x | any($b[];
 def proof_complete: (.evidence.commands // {}) as $m | .evidence.full != false
   or ((($m | has("quick")) and $m.quick.status != "skipped" and ($m | has("test") | not)) | not)
      and all($m | to_entries[] | select(.key != "quick"); .value.status != "skipped");
-def wave($done): [.[] | select(all((.after // [])[]; . as $a | any($done[]; . == $a)))]
-  | reduce .[] as $p ({ids: [], files: []}; if overlaps(.files; $p.files) then . else .ids += [$p.id] | .files += $p.files end) | .ids;
-# waves($m): on the record, the milestone'"'"'s build waves as vbw next schedules them
+# The workspace input of the wave rule (R315, lib/workspace.sh): the names a pack or the spec gives
+# to the files every check of a workspace reads, and the tracked files that matter. ws_entries($files; $ws):
+# the workspace-wide files a plan changes, each with its workspace: the nearest folder at or above
+# it holding a tracked marker (a pack'"'"'s file; the project root ./ when none), or its own folder (a
+# spec file). A directory entry or "*" changes every tracked workspace-wide file it covers.
+def ws_none: {names: [], markers: [], spec: [], tracked: []};
+def ws_base($mf; $spec): {names: ([$mf[] | (.workspace.files // [])[]] | unique), markers: ([$mf[] | .workspace.marker | strings] | unique), spec: ($spec // []), tracked: []};
+def ws_name($f; $ws): ($ws.spec | index($f)) != null or ($ws.names | index($f | split("/") | last)) != null;
+def ws_marker($f; $ws): ($ws.markers | index($f | split("/") | last)) != null;
+def ws_keep($ws): select(ws_name(.; $ws) or ws_marker(.; $ws));
+def ws_need($ws): (($ws.names | length) + ($ws.spec | length)) > 0
+  and any(.plans[]? | select(.status != "done" and .status != "blocked") | .files[]?; . == "*" or endswith("/") or ws_name(.; $ws));
+def ws_dir: split("/") | if length == 1 then "./" else (.[:-1] | join("/")) + "/" end;
+def ws_of($f; $ws): if ($ws.spec | index($f)) != null then ($f | ws_dir)
+  else ([$ws.tracked[] | select(ws_marker(.; $ws)) | ws_dir | . as $d | select($d == "./" or ($f | startswith($d)))] | sort_by(length) | last // ($f | ws_dir)) end;
+def ws_entries($files; $ws):
+  ([$files[] | select(. != "*" and (endswith("/") | not) and ws_name(.; $ws))]
+   + (if any($files[]; . == "*" or endswith("/")) then
+        [$ws.tracked[] | select(ws_name(.; $ws)) | . as $t | select(any($files[]; . as $f | $f == "*" or (($f | endswith("/")) and ($t | startswith($f)))))]
+      else [] end))
+  | unique | map({file: ., ws: ws_of(.; $ws)});
+# Two plans clash (never build in one wave) when they share a file (today'"'"'s rule), or one changes a
+# workspace-wide file and the other has a file in that workspace'"'"'s folder or below, or covers it.
+# ws_plan($ws): a plan as {id, files, wsf}; clash_ws: the workspace-wide file that makes two such plans
+# clash, {file, ws, plan} (plan: the one that changes it), null when none; shared_file($a; $b): the
+# file two plans would both change, the more specific entry where a directory covers a file, "*"
+# when either may change any file. vbw next, the approval'"'"'s waves line, vbw show plan, the road,
+# vbw apply and vbw run start build all use these (D166, R315).
+def ws_plan($ws): {id, files, wsf: ws_entries(.files; $ws)};
+def ws_hit($qf; $e): any($qf[]; . as $f | $f == "*" or $e.ws == "./" or ($f | startswith($e.ws)) or (($f | endswith("/")) and ($e.ws | startswith($f))));
+def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b.files; .)) | . + {plan: $a.id}), ($b.wsf[] | select(ws_hit($a.files; .)) | . + {plan: $b.id}), null);
+def clash($a; $b): overlaps($a.files; $b.files) or clash_ws($a; $b) != null;
+def shared_file($a; $b): first(($a[], $b[] | select(. == "*")),
+  ($a[] as $x | $b[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
+def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[]; . == $a)))]
+  | map(ws_plan($ws))
+  | reduce .[] as $p ({ids: [], acc: []}; if any(.acc[]; clash(.; $p)) then . else .ids += [$p.id] | .acc += [$p] end) | .ids;
+# waves($m; $ws): on the record, the milestone'"'"'s build waves as vbw next schedules them
 # (blocked plans are skipped): the ids of the plans each wave runs, in wave order.
 # The approval'"'"'s waves line (vbw show contract) and the road (lib/road.jq) both use it.
-def waves($m): . as $r
+def waves($m; $ws): . as $r
   | {done: [.plans[] | select(.status == "done") | .id],
      left: [.plans[] | select(.status != "done" and .status != "blocked" and (.phase as $p | any($r.phases[]; .id == $p and .milestone == $m)))], w: []}
   | until(.left | length == 0; .done as $d
-      | (.left | wave($d)) as $ids
+      | (.left | wave($d; $ws)) as $ids
       | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)
   | .w;
 # own_rules($p): on the record, the one definition of a plan'"'"'s own rules (R209), as

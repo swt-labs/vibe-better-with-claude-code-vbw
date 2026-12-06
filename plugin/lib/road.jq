@@ -76,7 +76,7 @@ $rec[0] as $r
           | if ($phases | length) == 0 and $n == 0 and $next.action != "spec" and $next.action != "convert" then []
             else [{kind: "plan", size: {reqs: $n}, mult: 1, label: "planning steps"}] end
         else
-          ($r | waves($m)) as $waves
+          ($r | waves($m; ($ARGS.named.ws // ws_none))) as $waves
             | [$waves[] | . as $ids | {kind: "build", ids: $ids, mult: 1, label: "plans",
                 size: [$ids[] as $i | ([$r.plans[] | select(.id == $i)][0]) as $p
                   | {id: $i, tier: ([$phases[] | select(.id == $p.phase)][0] | tier_name), tasks: (($p.tasks // []) | length),

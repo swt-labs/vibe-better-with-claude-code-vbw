@@ -87,22 +87,9 @@ cmd_show() {
       state=$(contract_state "$record" "$hash")
       fp=$(contract_fingerprint "$record" "$hash")
       printf 'contract %s (%s)\n' "${fp:0:12}" "$state"
-      printf '%s' "$record" | jq -r "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
+      printf '%s' "$record" | jq -r --argjson ws "$(printf '%s' "$record" | workspace_input)" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
         def express_line($r): $r.phases[] | select(.milestone == $r.milestone.id and .tier == "express") | .id as $p | .reqs as $q
           | "express: \($p) (\(([$q[], ($r.checks[] | select(.req as $c | any($q[]; . == $c)) | .id), ($r.plans[] | select(.phase == $p) | .id)]) | join(", ")))";
-        # shared_file($a; $b): the file two plans would both change, the more specific
-        # entry where a directory covers a file; "*" when either may change any file.
-        def shared_file($a; $b): first(($a[], $b[] | select(. == "*")),
-          ($a[] as $x | $b[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
-        # wait_lines($r; $w): one line per plan after the first wave, naming the plans of
-        # the wave before it that hold it back and why (the wave rule in record.sh).
-        def wait_lines($r; $w): range(1; $w | length) as $k | $w[$k][] as $id
-          | ([$r.plans[] | select(.id == $id)][0]) as $p
-          | [$w[$k - 1][] as $q | ([$r.plans[] | select(.id == $q)][0]) as $o
-              | [if any(($p.after // [])[]; . == $q) then "planned after it" else empty end,
-                 (shared_file($p.files; $o.files) | if . == "*" then "either may change any file" else "both change \(.)" end)]
-              | select(length > 0) | "\($q) (\(join(", ")))"]
-          | select(length > 0) | "  \($id) waits for \(join(", "))";
         . as $r
         | "requirements:",
           (.requirements[] | select(.queued | not) | . as $q | "  \(.id) [\(.proof)] \(.text)",
@@ -113,16 +100,17 @@ cmd_show() {
           (express_line($r) | "  " + .),
           "plans:",
           (.plans[] | "  \(.id) \(.title): \(.files | join(", "))\(if (.after | length) > 0 then " (after \(.after | join(", ")))" else "" end)"),
-          (waves($r.milestone.id) as $w
+          (waves($r.milestone.id; $ws) as $w
             | ($w | map(length) | select(length > 0)
                 | "build waves: \(length) (the widest runs \(max) plan\(if max == 1 then "" else "s" end) at once)"),
-              wait_lines($r; $w)),
+              wait_lines($r; $w; $ws)),
           "project commands:",
           (.commands | to_entries[] | "  \(.key): \(.value | argv_line)"),
           (.test_files // empty | if type == "object" then "  test file form: \(.run | join(" ")) (one test file per run; test files: \(.files | join(" ")))"
             else .[] | "  test file form \(.name // "unnamed")\(if .dir == null then "" else " (in \(.dir)/)" end): \(.run | join(" ")) (one test file per run; test files: \(.files | join(" ")))" end),
           (.project.results // empty | "saved test results folders: \(join(", "))"),
-          (.project.leave_out // empty | "clean copy leaves out: \(join(", "))")'
+          (.project.leave_out // empty | "clean copy leaves out: \(join(", "))"),
+          (.project.workspace_files // empty | "workspace-wide files: \(join(", "))")'
       printf '%s' "$record" | jq -r '[.requirements[] | select(.queued) | "  \(.id) [\(.proof)] \(.text)"]
         | if length > 0 then "queued (not in the approved contract):", .[] else empty end'
       # The screen the user approves lists what changed, an added-to check file with the diff
@@ -388,7 +376,9 @@ contract_change_lines() {
         (select($old.results != $new.results)
           | "saved test results folders: \(($new.results // []) | if length == 0 then "none" else join(", ") end) (was \(($old.results // []) | if length == 0 then "none" else join(", ") end))"),
         (select(($old.leave_out // []) != ($new.leave_out // []))
-          | "clean copy leaves out: \(($new.leave_out // []) | if length == 0 then "none" else join(", ") end) (was \(($old.leave_out // []) | if length == 0 then "none" else join(", ") end))") ]
+          | "clean copy leaves out: \(($new.leave_out // []) | if length == 0 then "none" else join(", ") end) (was \(($old.leave_out // []) | if length == 0 then "none" else join(", ") end))"),
+        (select(($old.workspace_files // []) != ($new.workspace_files // []))
+          | "workspace-wide files: \(($new.workspace_files // []) | if length == 0 then "none" else join(", ") end) (was \(($old.workspace_files // []) | if length == 0 then "none" else join(", ") end))") ]
   '
 }
 
@@ -450,6 +440,23 @@ def phase_status($r): .id as $id | [$r.plans[] | select(.phase == $id) | .status
 def plan_state($r): . as $p | if .status == "done"
   then ([(.awaits // [])[] | select(($r.evidence.checks[.].status // "") != "pass")] | if length > 0 then "built, awaiting \(join(", "))" else $p.status end)
   else .status end;
+# wait_line($r; $w; $ws; $k; $id): why plan $id, in wave $k after the first, waits: the plans of the wave
+# before it that hold it back, each with its reasons: planned after it, a file both change, or a
+# workspace-wide file one of them changes (the wave rule in record.sh, R315). The plan and the
+# approval'"'"'s waves line prints it for every plan that waits; vbw show plan prints it only for a
+# plan that waits for a workspace reason ($only_ws), as it names no other reason today.
+def wait_line($r; $w; $ws; $k; $id; $only_ws): ([$r.plans[] | select(.id == $id)][0]) as $p
+  | ($p | ws_plan($ws)) as $pw
+  | [$w[$k - 1][] as $q | ([$r.plans[] | select(.id == $q)][0]) as $o
+      | ([shared_file($p.files; $o.files)][0]) as $sf
+      | (clash_ws($pw; $o | ws_plan($ws))) as $cw
+      | ($cw != null and $cw.file != $sf) as $by_ws
+      | [if any(($p.after // [])[]; . == $q) then "planned after it" else empty end,
+         (if $sf == null then empty elif $sf == "*" then "either may change any file" else "both change \($sf)" end),
+         (if $by_ws then "\($cw.plan) changes \($cw.file), which every check of \($cw.ws) reads" else empty end)]
+      | select(length > 0 and (($only_ws | not) or $by_ws)) | "\($q) (\(join(", ")))"]
+  | select(length > 0) | "\($id) waits for \(join(", "))";
+def wait_lines($r; $w; $ws): range(1; $w | length) as $k | $w[$k][] as $id | wait_line($r; $w; $ws; $k; $id; false) | "  " + .;
 def argv_line: map(if test("^[A-Za-z0-9_./:=@%+-]+$") then . else @sh end) | join(" ");
 # A rule is shown by its address Rn.k, its place among the requirement'"'"'s rules (T168).
 # Under it, the breaks recorded against the rule by its place (R258), retired ones included.
@@ -493,7 +500,7 @@ show_commits_for_req() {
 show_work() {
   # A fix names the kept output of each failing check and project command
   # (R118): its path when the file exists, else null.
-  local json dir='' have='[]' names='{}' fids='{}' f
+  local json dir='' have='[]' names='{}' fids='{}' f ws
   if [ "$2" = fix ]; then
     # shellcheck source=checks.sh
     . "$VBW_LIB/checks.sh"
@@ -514,7 +521,10 @@ show_work() {
       done
     fi
   fi
-  json=$(printf '%s' "$1" | jq -c --arg kind "$2" --arg id "$3" --arg dir "$dir" --argjson have "$have" --argjson names "$names" --argjson fids "$fids" "$VBW_JQ_DEFS"'
+  # The wave rule's workspace input (R315): the waves a plan's rules are ordered by, and its wait line.
+  ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
+  [ "$2" != plan ] || ws=$(printf '%s' "$1" | workspace_input)
+  json=$(printf '%s' "$1" | jq -c --arg kind "$2" --arg id "$3" --arg dir "$dir" --argjson have "$have" --argjson names "$names" --argjson fids "$fids" --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
     . as $r
     | def kept($file): if any($have[]; . == $file) then "\($dir)/\($file)" else null end;
       def tests($file): $names[$file] // [];
@@ -536,7 +546,7 @@ show_work() {
                  ([$r.plans[] | select(.id == $x.plan)][0].status // "open") as $qs
                  | . + {order: (if $qs == "done" then "done" elif $qs == "blocked" then "blocked"
                      elif $p.status == "done" or $p.status == "blocked" then "after"
-                     else ($r | waves([$r.phases[] | select(.id == $p.phase)][0].milestone)) as $w
+                     else ($r | waves([$r.phases[] | select(.id == $p.phase)][0].milestone; $ws)) as $w
                        | ([$w | to_entries[] | select(any(.value[]; . == $p.id)) | .key][0]) as $mine
                        | ([$w | to_entries[] | select(any(.value[]; . == $x.plan)) | .key][0]) as $theirs
                        | if $theirs == null or $mine == null or $theirs > $mine then "after"
@@ -551,7 +561,12 @@ show_work() {
              | ([$rl[] | select(.check == $c)]) as $pts
              | . + {own: (($pts | length) == 0 or any($pts[]; .own))}
              | if .own then . else . + {plans: ([$pts[] | select(.own | not) | .plan] | unique)} end)),
-           commands: $r.commands} end
+           commands: $r.commands}
+           # Why the plan waits for a workspace-wide file (R315); no key when it does not.
+           + ((if $p.status == "done" or $p.status == "blocked" then [] else
+                ($r | waves([$r.phases[] | select(.id == $p.phase)][0].milestone; $ws)) as $wv
+                | [range(1; $wv | length) as $k | $wv[$k][] | select(. == $p.id) | wait_line($r; $wv; $ws; $k; $p.id; true)] end)
+              | if length > 0 then {waits: .} else {} end) end
       else
         [.fixes[] | select(.id == $id)][0] as $f
         | if $f == null then null else
@@ -590,6 +605,7 @@ show_work() {
       "files: \(.plan.files | join(", "))",
       (if .plan.tasks then "tasks:", (.plan.tasks | to_entries[] | "  \(.key + 1). \(.value)") else empty end),
       (if (.plan.after | length) > 0 then "after: \(.plan.after | join(", "))" else empty end),
+      (.waits[]?),
       "requirements:", (.requirements[] | "  \(.id) [\(.proof)] \(.text)"),
       (if (.rules | length) > 0 then "rules:", (.rules[] | "  \(.n) \(.text) -> \(.check)"
         + (if .own then "" else " [\(.plan)\u0027s, \({done: "done", blocked: "blocked", before: "built before this plan", after: "built after this plan", beside: "built beside this plan"}[.order])]" end)) else empty end),

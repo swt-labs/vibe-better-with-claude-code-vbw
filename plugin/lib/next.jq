@@ -7,6 +7,7 @@
 # $commit_failed: null, or {at, files, say} while a record commit the project's hook refused stands (lib/commit-failure.sh, R287).
 # $problems: why the contract cannot be approved yet, one per line ("" when it can; lib/cmd-approve.sh).
 # $tracked (the number of files git tracks, for the early tier).
+# $ws: the workspace input of the wave rule (lib/workspace.sh, R315).
 # $profile: interview_effective (lib/interview.sh); next fills unanswered ones with the neutral middle choice.
 # $qa (slurped: [state]; lib/qa.jq's answer, handed over a file so the command line stays short).
 # $tiers (slurped: [table]; lib/tiers.json: profile -> tier -> cell).
@@ -52,7 +53,7 @@ def red_first_round($ids): . as $r
 | [.requirements[] | select(.milestone == $m)] as $current
 | (.plans | map(select(.status == "done") | .id)) as $done
 | . as $r
-| ([.plans[] | select(.status != "done" and .status != "blocked")] | wave($done)) as $ready
+| ([.plans[] | select(.status != "done" and .status != "blocked")] | wave($done; $ws)) as $ready
 | ([.plans[] | select(.status == "blocked") | .id]) as $blocked
 | ([.plans[] | select(.status == "blocked") | {id, note: (.note // "")}]) as $blocked_why
 | ($blocked_why | map(if .note == "" then .id else "\(.id) (\(.note))" end) | join(", ")) as $blocked_text
