@@ -39,7 +39,14 @@ $ev[0] as $ev
 # serving the requirement, or every plan for a project command, is done: before
 # that a failure is work in progress, not a defect); count a failed attempt
 # after work.
-| reduce ($req_results + $cmd_results)[] as $t (.;
+#
+# The test command's fix names the test files this proof saw fail (R317), so the fix round
+# may edit one no check names; each later failing proof renews them, and a proof that
+# named none leaves the fix's files as they were (never an empty list).
+| ([($ev.test_files // {}) | to_entries[] | select(.value | ok | not) | .key] | sort) as $failing
+| def with_files($i; $t):
+    if $t.key == "command" and $t.target == "test" and ($failing | length) > 0 then .fixes[$i].files = $failing else . end;
+  reduce ($req_results + $cmd_results)[] as $t (.;
     # QA's findings (source "qa") are QA's to close, and a restore its file's: passing
     # checks do not settle a deviation from the plan.
     ([.fixes | to_entries[] | select(.value[$t.key] == $t.target and (.value.source // "") != "qa" and (.value | has("restore") | not)
@@ -48,14 +55,16 @@ $ev[0] as $ev
         (if $i != null then .fixes[$i].status = "closed" else . end)
       elif $i == null and ($t.built | not) then .
       elif $i == null then
-        .fixes += [{id: next_fix_id, ($t.key): $t.target, attempts: 0, status: "open", note: $t.note}]
+        .fixes += [{id: next_fix_id, ($t.key): $t.target, attempts: 0, status: "open", note: $t.note}
+          + (if $t.key == "command" and $t.target == "test" and ($failing | length) > 0 then {files: $failing} else {} end)]
       elif .fixes[$i].status == "fixed" then
         .fixes[$i].attempts += 1
         | .fixes[$i].note = $t.note
+        | with_files($i; $t)
         | .fixes[$i].status = (if .fixes[$i].attempts >= $cap then "escalated" else "open" end)
         | .fixes[$i] as $fx
         | escalate_phases([.phases[] | select($fx.req != null and (.reqs | index($fx.req))) | .id]; null; "fix \($fx.id) needs a second round"; $at)
-      else .fixes[$i].note = $t.note end)
+      else .fixes[$i].note = $t.note | with_files($i; $t) end)
 
 # A restore (vbw fix restore) closes once its file is as its plan left it; one a fix
 # round worked whose file still deviates counts a failed attempt and opens again.
