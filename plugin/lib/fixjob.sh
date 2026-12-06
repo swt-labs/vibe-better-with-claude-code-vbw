@@ -21,6 +21,9 @@
 # another session answers "Operation not permitted", which counts as alive). JSON only
 # through jq.
 
+[ -z "${VBW_LOADED_FIXJOB:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_FIXJOB=1
+
 FIXJOB_KEEP=10
 FJ_ID=
 FJ_DIR=
