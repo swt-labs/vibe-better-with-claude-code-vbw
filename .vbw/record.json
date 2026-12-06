@@ -89225,7 +89225,7 @@
         "plugin/bin/vbw"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "L2 sandbox probe first: in a throwaway project under .vbw/runtime/scratch, a headless claude -p session with the sandbox on runs a Bash call that starts a process the way the job will (its own process group through bash job control, stdin from /dev/null, output to a file under .vbw/runtime); record whether it outlives the Bash call and the session with vbw decide \"R316 sandbox probe (L2, Claude Code X.Y.Z, sandbox on): ...\" before building the job; if it does not survive, block the plan with the evidence instead of building another way",
@@ -89252,7 +89252,472 @@
           }
         }
       ],
-      "note": "Built and committed (fixjob.sh, cmd-fix.sh, cmd-run.sh, bin/vbw; C719 passes 9 of 10 tests in its R316 job filter under bash 5 and /bin/bash 3.2), but R316.11's test cannot pass: tests/fix-done-job.bats 'R316 job kept: a check the job ran that fails keeps its whole output' asserts [ -s kept ] on .vbw/runtime/output/C3.log, and its fixture check tests/refund.sh (line 39: 'grep -qx refunded src/refund.txt') prints nothing when it fails, so the kept file is correctly empty (0 bytes, the same as the plain vbw fix done keeps it). The fixture check must print on failure, e.g. grep -qx refunded src/refund.txt || { echo \"the refund is missing\"; exit 1; }. The check file is protected (guard: never edited during a build), so the main session needs vbw apply --patch for that line and the user's approval; then re-run P245.1 (only vbw check C719 and the mutation step remain)."
+      "mutations": [
+        {
+          "task": 1,
+          "none": "task 1 is the sandbox probe: it writes a decision, no code to break; R316.12's check judges it",
+          "at": "2026-12-06T15:07:11Z"
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 12
+          },
+          "what": "job store keeps no jobs",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-06T15:09:40Z",
+          "head": "bd9887f51a7c7db0ff9653ba06e031794bfdda27",
+          "tree": "8b5ee35be1e332a39544b4593e4f1b249dc1a188",
+          "contract": "ab915905d603786c7e63d8638885fd3e950b00db080e95c5807d4117ac3414da",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "75d7e4ff82209d59eb934b5ce4538a9eb3f3e80d81eac0215607fbad34696f91"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 1
+          },
+          "what": "answer state started instead of running",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:32Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "ccf75ec243f2cab6a9d28be053cb1c1f16231e642c7540294d4d2e4d1b02b1ce"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 2
+          },
+          "what": "no own process group",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:35Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "9243f230369a4debdc35550b494a4e4c503c2422b9fbc26ff021a74dbd8a88d2"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 3
+          },
+          "what": "slice cap 3000",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-06T15:19:38Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "58f514345e08b9a760b9823b61a42c3d0de24364a268bc4ec2b69f79040cd70a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 4
+          },
+          "what": "units done always 0",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-06T15:19:41Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "a2291c68f0a8bb5f01b4f20c33b53f34c955416fa466467cb50a6e1ef0bfed4f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 5
+          },
+          "what": "finished exit always 0",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:44Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "439a2aa928d899e2784f7c6d3740769e837ac2899406a8e79197745edc2c7a69"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 6
+          },
+          "what": "hold never refuses a live owner",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:46Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "990272ede8ce90a77909de2be3185b77db107eb0f942fd5f0debfa690943f877"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 7
+          },
+          "what": "gone shown as running",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:49Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "c577b4e348df910b9e428c96fe0beea42528718324dd9bb6518a613f9979c733"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 8
+          },
+          "what": "run state never carries fixdone",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:52Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "ea902e7a95dbaa25d91fbf373034b33758792cccb285141fd4387ca05f16a9d8"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 9
+          },
+          "what": "run end ignores running job",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:55Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "5c86820d0a587c8c99d0eb8eeee5b1bb0b67c95860a91e9d95fc55a49799e7b6"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 10
+          },
+          "what": "job output discarded",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:19:58Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "ff684e3346b09015773f4461ab6ea14f5193284caf08683dd59d2de89293ba79"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 11
+          },
+          "what": "job stderr discarded",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:20:01Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "e01e1d5403a5d8f36fb2891f336dabd866a19597349d184de3aed64601ee5762"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 12
+          },
+          "what": "job start no longer ignores hangup",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:20:04Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "ed682ee3827c85cf5e0e4704ed96dcfbc4a49d1d6e1696b2f2bfbdb63d8e02b8"
+            }
+          ],
+          "strengthened": [
+            "tests/fix-done-job.bats"
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 1
+          },
+          "what": "answer state started instead of running",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:31:49Z",
+          "head": "c3818f1e6420ebc1bf8c5ae9d33bcd9a96dc0d32",
+          "tree": "ce8b74481a769dc5837114eee07e5c149dfb6d99",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "ccf75ec243f2cab6a9d28be053cb1c1f16231e642c7540294d4d2e4d1b02b1ce"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 3
+          },
+          "what": "slice cap 3000",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:31:52Z",
+          "head": "c3818f1e6420ebc1bf8c5ae9d33bcd9a96dc0d32",
+          "tree": "ce8b74481a769dc5837114eee07e5c149dfb6d99",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "58f514345e08b9a760b9823b61a42c3d0de24364a268bc4ec2b69f79040cd70a"
+            }
+          ],
+          "strengthened": [
+            "tests/fix-done-job.bats"
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 4
+          },
+          "what": "units done always 0",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:31:55Z",
+          "head": "c3818f1e6420ebc1bf8c5ae9d33bcd9a96dc0d32",
+          "tree": "ce8b74481a769dc5837114eee07e5c149dfb6d99",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "a2291c68f0a8bb5f01b4f20c33b53f34c955416fa466467cb50a6e1ef0bfed4f"
+            }
+          ],
+          "strengthened": [
+            "tests/fix-done-job.bats"
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 12
+          },
+          "what": "job start no longer ignores hangup",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C719": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:31:58Z",
+          "head": "c3818f1e6420ebc1bf8c5ae9d33bcd9a96dc0d32",
+          "tree": "ce8b74481a769dc5837114eee07e5c149dfb6d99",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "ed682ee3827c85cf5e0e4704ed96dcfbc4a49d1d6e1696b2f2bfbdb63d8e02b8"
+            }
+          ],
+          "pending": [
+            "tests/fix-done-job.bats"
+          ]
+        }
+      ]
     },
     {
       "id": "P245.2",
@@ -89678,7 +90143,7 @@
         "docs/record.md"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "schema 18: a row {schema: 18, feature: \"a fix that names its files\", present: any fix has files} in record-schema.jq, VBW_SCHEMA_MAX=18, and \"files\" added to the fixes field list in record.jq (the only list change, so the shape digest pinned in tests/standards.bats holds); the validator refuses files that are not a non-empty list of unique project-relative paths outside .vbw/",
@@ -89695,9 +90160,163 @@
             "C724": "red",
             "C725": "red"
           }
+        },
+        {
+          "at": "2026-12-06T15:04:15Z",
+          "head": "f6ad6026c3c7cc601c1a867424dbf099529c20e3",
+          "first": false,
+          "checks": {
+            "C724": "green",
+            "C725": "green"
+          }
         }
       ],
-      "note": "C724 test 3 (R317.3) cannot pass with this plan's files. Tasks 1, 2, 4 are done and committed (C725 passes; C724 tests 1 and 2 pass). Task 3 is done and records the failing test files on creation and on every later failing proof (prove.jq). The test then does ': > $FAILDIR/b' (a file outside the project) and expects the next failing proof to also name tests/t_b.sh. That proof only re-runs tests/t_a.sh (last result failed) and reuses t_b's earlier pass ('tests/t_b.sh pass reused'), because the proof's read list cannot see an existence test on a path outside the project. So t_b never fails and the fix correctly names only tests/t_a.sh. Fixing it needs either the test changed (make t_b read a file inside the project, or touch a project file) or a change to the proof's reuse rule (plugin/lib/proofreuse.sh / cmd-prove.sh), neither in this plan's files."
+      "mutations": [
+        {
+          "rule": {
+            "req": "R317",
+            "k": 6
+          },
+          "what": "newer schema not recognised",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C725": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:08:36Z",
+          "head": "09f47305ce96cd3e28eef9444fa8e38c8bcec12b",
+          "tree": "7099975e9b3b873ee597dad8e121aabc930d6029",
+          "contract": "8fd5a254820c1df2f27bf80ebf436f2942397703eb5329b2c5f0de5f875e5d9f",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "a3f83f8e4e31694a644887730c3953642dff4836d0f5846e3a8b2c0a98cfce1e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 2
+          },
+          "what": "a path into .vbw is accepted (alone)",
+          "files": [
+            "plugin/lib/cmd-qa.sh"
+          ],
+          "checks": {
+            "C724": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:08:39Z",
+          "head": "09f47305ce96cd3e28eef9444fa8e38c8bcec12b",
+          "tree": "7099975e9b3b873ee597dad8e121aabc930d6029",
+          "contract": "8fd5a254820c1df2f27bf80ebf436f2942397703eb5329b2c5f0de5f875e5d9f",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-qa.sh",
+              "sha256": "a9d93ecfb2b6524bfeb72a9fa8156fdd0d22629625b337bff82e67064284b0f8"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 1
+          },
+          "what": "qa finding never stores files",
+          "files": [
+            "plugin/lib/cmd-qa.sh"
+          ],
+          "checks": {
+            "C724": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:11:27Z",
+          "head": "bd9887f51a7c7db0ff9653ba06e031794bfdda27",
+          "tree": "8b5ee35be1e332a39544b4593e4f1b249dc1a188",
+          "contract": "ab915905d603786c7e63d8638885fd3e950b00db080e95c5807d4117ac3414da",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-qa.sh",
+              "sha256": "ef48fe2627f078141042b27f12d47fe2f20a48d776c59747022646648502658f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 3
+          },
+          "what": "later failing proofs do not renew the files",
+          "files": [
+            "plugin/lib/prove.jq"
+          ],
+          "checks": {
+            "C724": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:11:30Z",
+          "head": "bd9887f51a7c7db0ff9653ba06e031794bfdda27",
+          "tree": "8b5ee35be1e332a39544b4593e4f1b249dc1a188",
+          "contract": "ab915905d603786c7e63d8638885fd3e950b00db080e95c5807d4117ac3414da",
+          "digests": [
+            {
+              "file": "plugin/lib/prove.jq",
+              "sha256": "0cd7f13502edd1728d2b594597b23595adfc046565b501fd2c44e6e401256562"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 4
+          },
+          "what": "any fix raises the schema to 18",
+          "files": [
+            "plugin/lib/record-schema.jq"
+          ],
+          "checks": {
+            "C725": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:11:33Z",
+          "head": "bd9887f51a7c7db0ff9653ba06e031794bfdda27",
+          "tree": "8b5ee35be1e332a39544b4593e4f1b249dc1a188",
+          "contract": "ab915905d603786c7e63d8638885fd3e950b00db080e95c5807d4117ac3414da",
+          "digests": [
+            {
+              "file": "plugin/lib/record-schema.jq",
+              "sha256": "ab2a2e00e8b2c04f6486bbfd809d43e6a0e56253d0e242470662651fc8dedbc5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 5
+          },
+          "what": "duplicate files accepted",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C725": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:11:35Z",
+          "head": "bd9887f51a7c7db0ff9653ba06e031794bfdda27",
+          "tree": "8b5ee35be1e332a39544b4593e4f1b249dc1a188",
+          "contract": "ab915905d603786c7e63d8638885fd3e950b00db080e95c5807d4117ac3414da",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "751e724908e7a5649ab12127ea61fb98af20a912f51fd027aa3837362b18bdf2"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "P246.2",
@@ -89765,12 +90384,96 @@
       "after": [
         "P245.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "qa.md: the finding form becomes `vbw qa finding <phase> <requirement> \"<what is wrong, with evidence>\" --file <path>` with when to name a file (one the fix must change that no plan of the phase lists, or a failing test file)",
         "fixing.js Dev brief: vbw show fix names the files opened for this fix; commit them with vbw commit --fix FIX MSG FILE...; keep the sentence 'full output and the failing test names with vbw show fix'",
         "dev.md Fix line: an opened file is committed with vbw commit --fix, like the requirement's own check files"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T15:04:06Z",
+          "head": "f6ad6026c3c7cc601c1a867424dbf099529c20e3",
+          "first": true,
+          "checks": {
+            "C728": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R317",
+            "k": 16
+          },
+          "what": "fixing.js brief no longer names the opened files or --fix commit",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C728": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:07:33Z",
+          "head": "09f47305ce96cd3e28eef9444fa8e38c8bcec12b",
+          "tree": "7099975e9b3b873ee597dad8e121aabc930d6029",
+          "contract": "8fd5a254820c1df2f27bf80ebf436f2942397703eb5329b2c5f0de5f875e5d9f",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "06e6d8b14a07673e68401984ede75c5dcf99849ea99780b82b0ba34880b8abde"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "dev.md Fix line loses --fix",
+          "files": [
+            "plugin/agents/dev.md"
+          ],
+          "checks": {
+            "C728": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-06T15:09:40Z",
+          "head": "bd9887f51a7c7db0ff9653ba06e031794bfdda27",
+          "tree": "8b5ee35be1e332a39544b4593e4f1b249dc1a188",
+          "contract": "ab915905d603786c7e63d8638885fd3e950b00db080e95c5807d4117ac3414da",
+          "digests": [
+            {
+              "file": "plugin/agents/dev.md",
+              "sha256": "571d396639009e480b141b64a4e0779116262d083b1143e4ad26e517e30fe1a2"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "dev.md Fix line loses --fix",
+          "files": [
+            "plugin/agents/dev.md"
+          ],
+          "checks": {
+            "C728": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:12:26Z",
+          "head": "df7fd7a6a121b2f6c3c318c521f07c83dff3255f",
+          "tree": "dfd29d94cf9fc45f470f73b26f0aee79ef5bc46e",
+          "contract": "7bae119bf71977ac787dff7b67f428f18ba3c00d2941e3c5e4db252154f12dbd",
+          "digests": [
+            {
+              "file": "plugin/agents/dev.md",
+              "sha256": "571d396639009e480b141b64a4e0779116262d083b1143e4ad26e517e30fe1a2"
+            }
+          ],
+          "strengthened": [
+            "tests/fix-files.bats"
+          ],
+          "pending": [
+            "tests/fix-files.bats"
+          ]
+        }
       ]
     },
     {
@@ -89787,11 +90490,67 @@
       "after": [
         "P245.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md: QA names a fix's files with vbw qa finding --file; a test command fix records its failing test files, recorded on the fix; vbw show fix lists them as opened for this fix",
         "docs/workflows.md: the fix run opens the recorded files (a protected check file waits for the user's approval) and the Dev commits them with vbw commit --fix"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R317",
+            "k": 17
+          },
+          "what": "proof.md no longer says test files are recorded on the fix",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C729": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-06T15:06:15Z",
+          "head": "f6ad6026c3c7cc601c1a867424dbf099529c20e3",
+          "tree": "04d49d264a2073bd26c410f63f25aa1f0db7163f",
+          "contract": "8fd5a254820c1df2f27bf80ebf436f2942397703eb5329b2c5f0de5f875e5d9f",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "ad1b08850b38783e899007b17032b7a9367c66c2a8f2939dbde8478af480ef18"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 17
+          },
+          "what": "proof.md no longer says test files are recorded on the fix",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C729": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:08:28Z",
+          "head": "bd9887f51a7c7db0ff9653ba06e031794bfdda27",
+          "tree": "8b5ee35be1e332a39544b4593e4f1b249dc1a188",
+          "contract": "ab915905d603786c7e63d8638885fd3e950b00db080e95c5807d4117ac3414da",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "ad1b08850b38783e899007b17032b7a9367c66c2a8f2939dbde8478af480ef18"
+            }
+          ],
+          "strengthened": [
+            "tests/fix-files.bats"
+          ],
+          "pending": [
+            "tests/fix-files.bats"
+          ]
+        }
       ]
     },
     {
@@ -113034,6 +113793,17 @@
         "ended": "2026-12-06T14:57:21Z",
         "cost": {
           "usd": 4.35404
+        }
+      },
+      {
+        "id": "build-20261206T150255Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T15:02:55Z",
+        "ended": "2026-12-06T15:32:30Z",
+        "cost": {
+          "usd": 1.828634
         }
       }
     ],
