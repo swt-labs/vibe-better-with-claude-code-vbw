@@ -70,6 +70,7 @@ fixjob_jobs() {
 }
 
 # fixjob_latest [FIX]: the newest job (of FIX when named); empty when there is none.
+# shellcheck disable=SC2120 # the fix argument is passed by cmd-run.sh
 fixjob_latest() {
   local j last=''
   while IFS= read -r j; do
@@ -133,10 +134,18 @@ fixjob_keep() {
   vbw_guard_forget "$FJ_DIR"
 }
 
+# fixjob_marker FIX: the hold's file; empty for a name that cannot be a file's name (it is no
+# fix: it holds nothing, and the body says so).
+fixjob_marker() {
+  case "$1" in '' | *[!A-Za-z0-9._-]*) return 0 ;; esac
+  printf '%s/hold.%s' "$(fixjob_root)" "$1"
+}
+
 # fixjob_hold FIX: take the hold of FIX for this process, or refuse naming the job that holds it.
 fixjob_hold() {
   local marker owner job since i
-  marker="$(fixjob_root)/hold.$1"
+  marker=$(fixjob_marker "$1")
+  [ -n "$marker" ] || return 0
   for ((i = 0; i < 50; i++)); do
     if vbw_lock_create "$marker"; then
       vbw_guard_add lock "$marker"
@@ -167,7 +176,8 @@ fixjob_hand_over() {
   local pid="$1" f marker tmp
   shift
   for f in "$@"; do
-    marker="$(fixjob_root)/hold.$f"
+    marker=$(fixjob_marker "$f")
+    [ -n "$marker" ] || continue
     [ "$(vbw_lock_holder "$marker")" = "$$" ] || continue
     tmp="$marker.$$"
     printf '%s\n' "$pid" > "$tmp" && mv -f "$tmp" "$marker"
@@ -178,13 +188,13 @@ fixjob_hand_over() {
 # fixjob_adopt ID...: the detached job owns the holds the starter handed over; they go with it.
 fixjob_adopt() {
   local f
-  for f in "$@"; do vbw_guard_add lock "$(fixjob_root)/hold.$f"; done
+  for f in "$@"; do [ -z "$(fixjob_marker "$f")" ] || vbw_guard_add lock "$(fixjob_marker "$f")"; done
 }
 
 # fixjob_release ID...: give the holds back.
 fixjob_release() {
   local f
-  for f in "$@"; do vbw_guard_drop "$(fixjob_root)/hold.$f"; done
+  for f in "$@"; do [ -z "$(fixjob_marker "$f")" ] || vbw_guard_drop "$(fixjob_marker "$f")"; done
 }
 
 # fixjob_open FIX REASON: the fix stays open, for the reason the command printed.
@@ -267,7 +277,7 @@ fixjob_start() {
   # Its own process group (bash job control), no hangup, no input: killing the starter's
   # group, or the shell it ran in, leaves the job running.
   set -m
-  ( trap '' HUP; exec "$VBW_PLUGIN/bin/vbw" fix done --job "$FJ_ID" "$@" < /dev/null > "$out" 2>&1 ) &
+  ( trap '' HUP; exec "$VBW_PLUGIN/bin/vbw" fix "done" --job "$FJ_ID" "$@" < /dev/null > "$out" 2>&1 ) &
   pid=$!
   set +m
   printf '%s\n' "$pid" > "$FJ_DIR/pid"

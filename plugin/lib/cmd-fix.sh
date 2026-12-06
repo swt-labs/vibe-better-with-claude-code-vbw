@@ -16,6 +16,9 @@
 # fails the fixes whose files serve it (every named fix when it serves none), and a fix that cannot close is named while the
 # others still close; the exit code is non-zero when any could not.
 
+# shellcheck source=fixjob.sh
+. "$VBW_LIB/fixjob.sh"
+
 # cmd_fix_files RECORD ID: the files the fix's requirement may touch, NUL-separated.
 cmd_fix_files() {
   printf '%s' "$1" | jq -j --arg f "$2" '
@@ -115,12 +118,63 @@ cmd_fix_restore() {
   jq -r --argjson fs "$files" '.fixes[] | select(.status == "open" and (.restore | IN($fs[]))) | "\(.id) opened for \(.req): restore \(.restore)"' "$VBW_RECORD"
 }
 
+# cmd_fix_done_run [--job JOB] ID...: vbw fix done as a job (R316, fixjob.sh). The plain command
+# registers a job of its own, takes the hold of each fix (a fix a running job holds refuses it,
+# naming the job) and runs here; the detached job (--job, started by --start) finds its job and
+# its holds made. Either way the body below runs, and the job's end is recorded once.
+cmd_fix_done_run() {
+  local rc=0 job='' id ids=() seen=" "
+  if [ "${1:-}" = "--job" ]; then job="$2"; shift 2; fi
+  for id in "$@"; do
+    case "$seen" in *" $id "*) continue ;; esac
+    seen="$seen$id "
+    ids+=("$id")
+  done
+  if [ -n "$job" ]; then
+    [ -d "$(fixjob_root)/$job" ] || vbw_die "unknown job $job"
+    # shellcheck disable=SC2034 # the job's state, read by fixjob.sh
+    FJ_ID=$job
+    FJ_DIR="$(fixjob_root)/$job"
+    # shellcheck disable=SC2034 # read by fixjob_finish
+    FJ_FIXES=$(cat "$FJ_DIR/fixes")
+    fixjob_adopt ${ids[@]+"${ids[@]}"}
+  else
+    fixjob_new ${ids[@]+"${ids[@]}"}
+    fixjob_hold_all ${ids[@]+"${ids[@]}"}
+    fixjob_keep
+  fi
+  VBW_DIE_HOOK=fixjob_died
+  cmd_fix_done_body ${ids[@]+"${ids[@]}"} || rc=$?
+  # shellcheck disable=SC2034 # read by vbw_die
+  VBW_DIE_HOOK=
+  fixjob_finish "$rc"
+  fixjob_release ${ids[@]+"${ids[@]}"}
+  return "$rc"
+}
+
 cmd_fix() {
   local mode="${1:-}"
   [ "$mode" != check ] || { shift; cmd_fix_check "$@"; return; }
   [ "$mode" != restore ] || { shift; cmd_fix_restore "$@"; return; }
-  { [ "$mode" = "done" ] && [ $# -ge 2 ]; } || { [ "$mode" = retry ] && [ $# -eq 2 ]; } \
-    || vbw_usage_error "usage: vbw fix done ID [ID...] | fix retry ID | fix check FIX < CHECK | fix restore FILE [FILE...]"
+  if [ "$mode" = "done" ] && [ "${2:-}" = "--start" ] && [ $# -ge 3 ]; then
+    vbw_require_project
+    shift 2
+    fixjob_start "$@"
+    return
+  fi
+  if [ "$mode" = "done" ] && [ "${2:-}" = "--wait" ] && [ $# -le 3 ]; then
+    vbw_require_project
+    fixjob_wait_for "${3:-}"
+    return
+  fi
+  if [ "$mode" = "done" ] && [ "${2:-}" = "--job" ] && [ $# -ge 4 ]; then
+    vbw_require_project
+    shift
+    cmd_fix_done_run "$@"
+    return
+  fi
+  { [ "$mode" = "done" ] && [ $# -ge 2 ] && [ "${2#--}" = "$2" ]; } || { [ "$mode" = retry ] && [ $# -eq 2 ]; } \
+    || vbw_usage_error "usage: vbw fix done ID [ID...] | fix done --start ID... | fix done --wait [JOB] | fix retry ID | fix check FIX < CHECK | fix restore FILE [FILE...]"
   shift
   vbw_require_project
   local record id
@@ -135,7 +189,13 @@ cmd_fix() {
     printf '%s reopened for one more attempt\n' "$id"
     return 0
   fi
+  cmd_fix_done_run "$@"
+}
 
+# cmd_fix_done_body ID...: the round's re-check and the judging of each fix (the body of
+# vbw fix done, unchanged by its being a job); notes what stays open and why for fixjob.sh.
+cmd_fix_done_body() {
+  local record id
   # The checks of every finished requirement are the candidates; the one reuse
   # rule of vbw prove picks which run, on clean copies, and their read lists are kept.
   # shellcheck source=checks.sh
@@ -165,11 +225,13 @@ cmd_fix() {
     case "$seen" in *" $id "*) continue ;; esac
     seen="$seen$id "
     if ! printf '%s' "$record" | jq -e --arg f "$id" 'any(.fixes[]; .id == $f)' > /dev/null; then
+      fixjob_open "$id" "unknown fix $id"
       printf 'vbw: unknown fix %s\n' "$id" >&2
       bad=1
       continue
     fi
     if ! printf '%s' "$record" | jq -e --arg f "$id" 'any(.fixes[]; .id == $f and .status == "open")' > /dev/null; then
+      fixjob_open "$id" "$id is not open"
       printf 'vbw: %s is not open\n' "$id" >&2
       bad=1
       continue
@@ -178,6 +240,7 @@ cmd_fix() {
     while IFS= read -r -d '' f; do fl+=("$f"); done < <(cmd_fix_files "$record" "$id")
     dirty=$(vbw_dirty_files ${fl[@]+"${fl[@]}"})
     if [ -n "$dirty" ]; then
+      fixjob_open "$id" "$id has uncommitted changes in: $dirty (commit them with vbw commit PLAN \"fix(scope): ...\")"
       printf 'vbw: %s has uncommitted changes in: %s (commit them with vbw commit PLAN "fix(scope): ...")\n' "$id" "$dirty" >&2
       bad=1
       continue
@@ -205,7 +268,9 @@ cmd_fix() {
     if [ -n "$wait_files" ]; then
       # A file is named only where a check these fixes serve reads it.
       mine=$(printf '%s' "$wait_files" | jq -R . | jq -rs --argjson served "$served" --slurpfile rec <(printf '%s' "$record") \
-        'map(select(length > 0)) | map(select(. as $f | any($rec[0].checks[]; (.id as $i | $served | index($i)) and ((.files // []) | index($f))))) | join(", ")')
+        'map(select(length > 0)) | map(select(. as $f | any($rec[0].checks[]; (.id as $i | $served | index($i)) and ((.files // []) | index($f))))) | join("\n")')
+      while IFS= read -r wf; do [ -z "$wf" ] || fixjob_approval "$wf"; done <<< "$mine"
+      mine=$(printf '%s' "$mine" | jq -Rrs 'split("\n") | map(select(length > 0)) | join(", ")')
       printf 'check files are waiting for approval, so no check runs before it%s\n' "${mine:+: $mine}"
       printf 'the user approves them first (vbw next asks); then vbw prove runs every check\n'
     fi
@@ -230,12 +295,13 @@ cmd_fix() {
         vbw_out '%s waits for the user'"'"'s approval (a check %s added: %s); vbw next asks, then vbw prove runs it\n' "$c" \
           "$(printf '%s' "$record" | jq -r --arg c "$c" '.checks[] | select(.id == $c) | .fix')" \
           "$(printf '%s' "$record" | jq -r --arg c "$c" '.checks[] | select(.id == $c) | .files | join(", ")')"
+        while IFS= read -r wf; do [ -z "$wf" ] || fixjob_approval "$wf"; done < <(printf '%s' "$record" | jq -r --arg c "$c" '.checks[] | select(.id == $c) | .files[]')
         continue
       fi
       mine=''
       while IFS= read -r wf; do
         [ -n "$wf" ] || continue
-        printf '%s' "$record" | jq -e --arg c "$c" --arg f "$wf" 'any(.checks[]; .id == $c and ((.files // []) | index($f)))' > /dev/null && mine="$mine${mine:+, }$wf"
+        printf '%s' "$record" | jq -e --arg c "$c" --arg f "$wf" 'any(.checks[]; .id == $c and ((.files // []) | index($f)))' > /dev/null && mine="$mine${mine:+, }$wf" && fixjob_approval "$wf"
       done <<< "$wait_files"
       if [ -n "$mine" ]; then
         vbw_out '%s reads %s, waiting for approval; vbw next asks, then vbw prove runs it\n' "$c" "$mine"
@@ -292,6 +358,7 @@ cmd_fix() {
     proofcopy_create_slots "$(proofcopy_slots "$c")"
     prooftime_step copies
     slots_release vbw:copies
+    fixjob_total "$((${#todo[@]} + ${#TF_TODO[@]}))"
     proofsteps_begin "$((${#todo[@]} + ${#TF_TODO[@]}))" "$({
       for c in ${todo[@]+"${todo[@]}"}; do printf 'check:%s\n' "$c"; done
       for c in ${TF_TODO[@]+"${TF_TODO[@]}"}; do printf 'file:%s\n' "$c"; done
@@ -333,6 +400,7 @@ cmd_fix() {
   for id in ${ids[@]+"${ids[@]}"}; do
     if [ -n "$tfbad" ] && printf '%s' "$record" | jq -e --arg f "$id" 'any(.fixes[]; .id == $f and .command == "test")' > /dev/null; then
       ebuf="$ebuf$(printf 'vbw: %s: these test files still do not pass: %s\n' "$id" "$tfbad")"$'\n'
+      fixjob_open "$id" "$id: these test files still do not pass: $tfbad"
       bad=1
       continue
     fi
@@ -340,6 +408,7 @@ cmd_fix() {
       '$mine[0] as $mine | [to_entries[] | select(.value.status != "pass" and (.key as $k | ($mine | index($k)) or (($all | index($k)) | not))) | "\(.key) \(.value.status)"] | join(", ")')
     if [ -n "$failed" ]; then
       ebuf="$ebuf$(printf 'vbw: %s broke finished work: these checks of finished requirements do not pass: %s\n' "$id" "$failed")"$'\n'
+      fixjob_open "$id" "$id broke finished work: these checks of finished requirements do not pass: $failed"
       bad=1
       continue
     fi
@@ -352,6 +421,8 @@ cmd_fix() {
     fi
     closed+=("$id")
   done
+  # shellcheck disable=SC2034 # read by fixjob_finish
+  FJ_CLOSED=$(printf '%s\n' ${closed[@]+"${closed[@]}"} | jq -R . | jq -sc 'map(select(length > 0))')
   [ ${#closed[@]} -eq 0 ] || record_update '. as $r | (.fixes[] | select(.id as $i | $fixed | index($i))).status = "fixed"
       | (.fixes[] | select(.id as $i | $humans | index($i))).status = "closed"
       | (.requirements[] | select(.id as $q | any($r.fixes[]; (.id as $i | $humans | index($i)) and .req == $q))).status = "open"' \
