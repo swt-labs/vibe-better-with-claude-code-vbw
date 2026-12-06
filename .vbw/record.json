@@ -101418,6 +101418,12 @@
       "text": "R316 sandbox probe (L2, Claude Code 2.1.337, sandbox on): in a throwaway project under .vbw/runtime/scratch with sandbox.enabled, a headless claude -p session (haiku) ran a Bash call that started a 20 s process the way the job will (subshell in bash job control set -m, HUP ignored, exec, stdin /dev/null, output to a file under .vbw/runtime, its own process group). It outlived the Bash call and the session (wrote its end marker 20 s after start, 3 runs). kill -0 on it from a later sandboxed session answers 'Operation not permitted' (the sandbox hides it), which vbw_lock_alive already counts as alive; a gone pid answers 'No such process'. The job is therefore built as planned.",
       "why": "build the job as the plan says; the alive test must read the kill -0 message, not only its status",
       "at": "2026-12-06T14:29:19Z"
+    },
+    {
+      "id": "D762",
+      "at": "2026-12-06T16:08:55Z",
+      "text": "Contract approved: 303 requirements, 724 checks, 713 plans (d7d796cd41b9)",
+      "plans": []
     }
   ],
   "commands": {
