@@ -232,17 +232,20 @@ cmd_run() {
      elif $k == "fix" then
        ([.fixes[] | select(.id as $i | any($ids[]; . == $i))]) as $fx
        | if any($fx[]; has("command")) then null
-         else [$fx[].req as $q | .plans[] | select(any(.reqs[]; . == $q)) | .files[]] | unique end
+         else ([$fx[].req as $q | .plans[] | select(any(.reqs[]; . == $q)) | .files[]] + [$fx[] | (.files // [])[]]) | unique end
      elif $k == "qa" or $k == "map" then []
      else [".vbw/"] end) as $files
-    | (if $k == "fix" and any(.fixes[] | select(.id as $i | any($ids[]; . == $i)); has("req") and .req != null) then
+    | ([.fixes[] | select($k == "fix" and (.id as $i | any($ids[]; . == $i))) | (.files // [])[]] | unique) as $rec
+    | ((.protected // []) as $pr | [$rec[] | select(. as $p | $pr | index($p) != null)]) as $recprot
+    | (if $k == "fix" and (any(.fixes[] | select(.id as $i | any($ids[]; . == $i)); has("req") and .req != null) or ($recprot | length) > 0) then
          # A requirement fix, whatever its source (R194): the Dev may edit the
          # check files of the fixes requirements that no other requirement
          # uses. When a fix of the run comes from QA (R160) it may also add test files.
+         # A check file a fix records (R317) is editable too, under the same approval rules.
          ([.fixes[] | select(.id as $i | any($ids[]; . == $i)) | .req | select(. != null)] | unique) as $qs
          | ([$qs[] as $q | [.checks[] | select(.req == $q) | (.files // [])[]] as $mine
             | [.checks[] | select(.req != $q) | (.files // [])[]] as $others
-            | ($mine - $others)[]] | unique) as $own
+            | ($mine - $others)[]] + $recprot | unique) as $own
          | (if any(.fixes[] | select(.id as $i | any($ids[]; . == $i)); .source == "qa") then {new_tests: true} else {} end)
            + {editable: $own}
        else {} end) as $qa
