@@ -28,6 +28,12 @@ shared_road() {
   printf 'echo road\n' > lib/road.sh
   git add lib/road.sh
   git commit -q -m "chore: the road script"
+  # A proof after the road commit, so the evidence is of this commit and vbw next answers
+  # fix, not prove; F1 and F2 stay open exactly as fix_project made them.
+  jq -c .fixes .vbw/record.json > "$TEST_ROOT/fixes.json"
+  "$VBW" prove > /dev/null 2>&1 || true
+  jq --slurpfile f "$TEST_ROOT/fixes.json" '.fixes = $f[0]' .vbw/record.json > "$TEST_ROOT/edit.json" && cp "$TEST_ROOT/edit.json" .vbw/record.json
+  rm -f .vbw/runtime/glance.json
 }
 
 shop_project() { fix_project shop; }
