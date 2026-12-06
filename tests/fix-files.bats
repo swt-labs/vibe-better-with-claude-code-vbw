@@ -270,4 +270,5 @@ two_reqs() {
   [[ "$text" == *'vbw qa finding'*'--file'* ]] || { echo "no vbw qa finding --file in the docs"; false; }
   [[ "$text" == *'opened for this fix'* ]] || { echo "the docs do not name the files opened for a fix"; false; }
   [[ "$text" == *'failing test files'*'recorded on the fix'* ]] || { echo "the docs do not say a test command fix records its failing test files"; false; }
+  [[ "$text" == *'failing test files that proof named are recorded on the fix'* ]] || { echo "the docs do not say the failing test files that proof named are recorded on the fix"; false; }
 }
