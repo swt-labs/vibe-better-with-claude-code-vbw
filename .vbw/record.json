@@ -36587,7 +36587,22 @@
           "to": "deep",
           "reason": "Dev blocked P246.3: C727 cannot go green: the 'R317 fix: vbw next groups' case in tests/fix-files.bats (line 233) copies the 'shared' fixture, whose shared_road commits lib/road.sh AFTER the proof. That makes the evidence stale, so vbw next answers 'prove' (reprove of the proof fix F1), never 'fix'. The first half (two fixes naming lib/road.sh in one group, shop fixture) passes with my next.jq change; the test-command half fails on the fixture, not on the code. Fix needs a change to the protected check file (e.g. prove again after the road commit in shared_road, or hand-add F1 and F2 with a fresh evidence tree). Tasks 1-3 are committed (2dc08f1e, e79d451a, d1e11189); the other C727 cases pass."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "555af3ca74dbc1d8d40963ef00e5ea496636bd644dce0b5284e9092bd40efc6a",
+        "at": "2026-12-06T19:06:25Z",
+        "note": "32/32 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 2
+      }
     },
     {
       "id": "P247",
