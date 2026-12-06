@@ -191,7 +191,7 @@ const closed = doneIds.filter(id => closedByJob.includes(id) && !open.some(o => 
 const unrecorded = job ? doneIds.filter(id => !closed.includes(id) && !open.some(o => o.fix === id)) : []
 unrecorded.forEach(id => {
   open.push({ fix: id, reason: finished ? 'the kernel has not recorded it as done' : 'the kernel has not finished the re-check' })
-  log(`${id} is not done: the kernel has not recorded it${job && job.by ? `; run by hand: ${job.by}` : ''}`)
+  log(`${id} is not done: the kernel has not recorded it; run by hand: ${(job && job.by) || fixCmd}`)
 })
 open.forEach(o => log(`${o.fix} stays open: ${o.reason}`))
 // T174: check files waiting for the user's approval stop the round's re-check at once; the
