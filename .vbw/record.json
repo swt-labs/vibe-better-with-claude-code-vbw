@@ -97066,6 +97066,13 @@
       "sort": "later",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T317",
+      "text": "The panel hook (plugin/hooks/panel-intent.js) shows vbw fix done --wait JOB as 'recording JOB fixed'; name it as waiting for the re-check (QA note, M62, cosmetic)",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
