@@ -36539,7 +36539,22 @@
           "to": "deep",
           "reason": "Dev blocked P245.1: Built and committed (fixjob.sh, cmd-fix.sh, cmd-run.sh, bin/vbw; C719 passes 9 of 10 tests in its R316 job filter under bash 5 and /bin/bash 3.2), but R316.11's test cannot pass: tests/fix-done-job.bats 'R316 job kept: a check the job ran that fails keeps its whole output' asserts [ -s kept ] on .vbw/runtime/output/C3.log, and its fixture check tests/refund.sh (line 39: 'grep -qx refunded src/refund.txt') prints nothing when it fails, so the kept file is correctly empty (0 bytes, the same as the plain vbw fix done keeps it). The fixture check must print on failure, e.g. grep -qx refunded src/refund.txt || { echo \"the refund is missing\"; exit 1; }. The check file is protected (guard: never edited during a build), so the main session needs vbw apply --patch for that line and the user's approval; then re-run P245.1 (only vbw check C719 and the mutation step remain)."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "177300b45ff6c8965b93d2fa2ab0a522c1dce82307c81b6305774d0bde0ca24e",
+        "at": "2026-12-06T19:07:43Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 0,
+        "escalations": 1
+      }
     },
     {
       "id": "P246",
