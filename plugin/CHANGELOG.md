@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.1.34] - 2026-12-06
+
+In a Rust workspace, a plan that changes `Cargo.lock` or `Cargo.toml` now builds
+with no other plan of that workspace beside it, and the status line's Context
+figure matches Claude Code's own `/context` again.
+
+### Fixed
+
+- **A lockfile edit never breaks another plan's checks mid-build.** When two
+  plans build at the same time and one adds a dependency, the other plan's
+  `cargo test --locked` could fail on the half-done `Cargo.lock` (seen in a field
+  report from a large Rust workspace). VBW now keeps a file that every check of a
+  workspace reads to one plan at a time: a plan that changes it builds in a wave
+  with no other plan of the same workspace. The Rust pack names `Cargo.lock` and
+  `Cargo.toml`; a workspace is the nearest folder holding a tracked `Cargo.lock`,
+  so separate workspaces still build in parallel. The approval and
+  `vbw show plan` say why a plan waits, for example
+  `P1.2 waits for P1.1 (P1.1 changes Cargo.lock, which every check of ./ reads)`,
+  and `vbw run start build` refuses such a pair. Any other project can list its
+  own shared files in a new `## Workspace-wide files` section of the spec.
+- **The status line's Context figure matches `/context`.** Since Claude Code
+  2.1.336 the percentage it hands to status lines counts toward the point where
+  Claude Code compacts the conversation, while VBW printed the tokens against the
+  whole window beside it, so the two disagreed. With Claude Code 2.1.336 and
+  later the line now reads `Context ▓░░░░░░░░░ 8% to auto-compact · 80K used`;
+  older Claude Code shows the line as before.
+
+### For you to do
+
+- Update, then restart Claude Code.
+- Not a Rust project, but several plans share a lockfile or another file every
+  check reads? List it under `## Workspace-wide files` in `.vbw/spec.md`, one
+  path per line from the project root, then `vbw spec sync` and approve.
+
+Sizes, for information (file bytes): kernel 996 KB (`plugin/bin/vbw` and `plugin/lib`), mods 364 KB (hooks, panel and status line), workflows 82 KB, prompts 119 KB (agents and skills), packs 5 KB.
+
 ## [2.1.33] - 2026-12-05
 
 A proof now sees your project's git tags and branches, tests only the committed
