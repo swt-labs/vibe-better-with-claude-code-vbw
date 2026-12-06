@@ -1,6 +1,15 @@
 {
   "schema": 16,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261206T012740Z",
+    "kind": "qa",
+    "started_at": "2026-12-06T01:27:40Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 75.304259
+    }
+  },
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -35978,7 +35987,22 @@
         "guarded: R16 (C15), R35 (C31), R48 (C49, C50), R149 (C217, C218, C219, C220, C221, C222), R151 (C231, C232), R173 (C281, C282, C283, C284, C285, C286, C289), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R222 (C505, C506), R240 (C556, C557), R270 (C631, C632, C633), R284 (C673, C674), R291 (C675, C676, C677)",
         "tests: project test command"
       ],
-      "predicted": "standard"
+      "predicted": "standard",
+      "qa": {
+        "result": "pass",
+        "tier": "quick",
+        "tree": "f43a29ed15ebe3a59013890df8df18307d869887fae8968c5580139d2c9d4924",
+        "at": "2026-12-06T01:28:46Z",
+        "note": "8/8 checks"
+      },
+      "outcome": {
+        "tier": "standard",
+        "predicted": "standard",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 0
+      }
     }
   ],
   "plans": [
