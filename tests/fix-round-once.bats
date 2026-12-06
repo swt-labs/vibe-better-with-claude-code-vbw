@@ -131,7 +131,7 @@ all_done() {
 
 @test "R182: when no Dev reported done, no vbw fix done starts" {
   run wf '{"groups":[["F1"],["F2"]],"session":"s1"}' \
-    "$(jq -nc --argjson b "$BLOCKED" '{"F1": $b, "F2": $b, "close run": {ended: true, recorded: false, report: "F1, F2 not recorded", refused: [], state: "{\"open\":false,\"recorded\":{\"F1\":false,\"F2\":false}}"}}')"
+    "$(jq -nc --argjson b "$BLOCKED" --arg s '{"open":false,"recorded":{"F1":false,"F2":false}}' '{"F1": $b, "F2": $b, "close run": {ended: true, recorded: false, report: "F1, F2 not recorded", refused: [], state: $s}}')"
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s' "$output" | jq -e "$COMMANDS"' == [] and ([.calls[] | select(.opts.label | startswith("fix done"))] | length == 0)' > /dev/null || { echo "$output"; false; }
   printf '%s' "$output" | jq -e '(.result.fixdone.left_out | length) == 2 and .result.complete == false' > /dev/null || { echo "$output"; false; }

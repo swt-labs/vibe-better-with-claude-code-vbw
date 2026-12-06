@@ -73,7 +73,7 @@ teardown() { vbw_teardown; }
   local out job
   job=$(jq -nc '{job: "J1", fixes: ["F1"], state: "finished", exit: 0, closed: ["F1"], open: [], approval: ["tests/c1.sh"], recorded: {F1: true}, output: ".vbw/runtime/fixdone/J1/out", slice: 300} | tojson')
   out=$(node "$RUN" "$WF" '{"groups":[["F1"]],"session":"s1"}' \
-    "$(jq -nc --arg j "$job" '{"F1":{"status":"done","summary":"s","notes":[]},"fix done":{"state":$j,"refused":[]},"close run":{"ended":true,"recorded":true,"report":"all recorded; run ended","refused":[],"state":"{\"open\":false,\"recorded\":{\"F1\":true}}"}}')")
+    "$(jq -nc --arg j "$job" --arg s '{"open":false,"recorded":{"F1":true}}' '{"F1":{"status":"done","summary":"s","notes":[]},"fix done":{"state":$j,"refused":[]},"close run":{"ended":true,"recorded":true,"report":"all recorded; run ended","refused":[],"state":$s}}')")
   printf '%s' "$out" | jq -e '.result.fixdone.approval == ["tests/c1.sh"] and .result.complete == true' || { printf '%s' "$out" | jq .result; false; }
   printf '%s' "$out" | jq -e 'any(.logs[]; test("approval") and test("tests/c1.sh") and test("vbw next"))' || { printf '%s' "$out" | jq .logs; false; }
 }
