@@ -90905,7 +90905,7 @@
         "P246.2",
         "P246.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "workspace.sh: next_manifests fails on any manifest it cannot read, saying 'vbw: cannot read the stack pack manifest <path>' and 'Next: fix the file's permissions so VBW can read it, or reinstall VBW (/vbw:update)'; workspace_input passes the failure on and prints nothing",
@@ -90913,6 +90913,234 @@
         "cmd-show.sh: vbw show contract and vbw show plan read the workspace input into a variable whose status stops the command (no $(...) inside --argjson)",
         "cmd-apply.sh: vbw apply reads the workspace input first and stops before the record changes; cmd-next.sh: next_with_root reads the manifests into a variable whose status stops vbw next (no process substitution)",
         "keep every call on one line with its '|| return', '|| exit' or '|| vbw_die' (or in an if), as the structure test reads; road_compute alone keeps its degradation to no road"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T16:01:19Z",
+          "head": "f8adbb159f604ef06324b4274cc0081fc5b5b2f2",
+          "first": true,
+          "checks": {
+            "C730": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R318",
+            "k": 1
+          },
+          "what": "next_manifests returns 0 on unreadable",
+          "files": [
+            "plugin/lib/workspace.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:16Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/workspace.sh",
+              "sha256": "399e50cdefe9c59030f2ab57b945f2e08e03a82de5d5c6928b8be594aab5b187"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 2
+          },
+          "what": "workspace_input ignores failure",
+          "files": [
+            "plugin/lib/workspace.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:19Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/workspace.sh",
+              "sha256": "f89f99d607ad526b66001b4b58f4931535c6097516b8d93e4baeb3c9219f05a5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 3
+          },
+          "what": "Next wording changed",
+          "files": [
+            "plugin/lib/workspace.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:22Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/workspace.sh",
+              "sha256": "74f14e98ef0f90031640c9efb5dabc3c1567e663acaae445a51af785700d0f20"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 4
+          },
+          "what": "run start ignores failure",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:24Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "60b0a36340bd73c7be6e3ef9590dc31df0f1b269e28292077994b3c43e00a595"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 5
+          },
+          "what": "show plan ignores failure",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:27Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "b695f0a2313ba10636fab7eb43263b6e0ec7acca2c9d3772284f493a1543df4d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 6
+          },
+          "what": "apply ignores failure",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:30Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "4ff415acd661d1b3a1205527522370ec1329ba499db1c78a42ce3f101b124b0c"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 7
+          },
+          "what": "next ignores failure",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:33Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "90f9bdfd43c153329900e34e700d273d076205b73b4add6d40381fc2d71bed78"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 9
+          },
+          "what": "show contract call unchecked",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:36Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "76f730d325104b9b926caec3173be6d361134f0fdac3b90a88f535ea175d561b"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R318",
+            "k": 8
+          },
+          "what": "workspace_input goes on with no manifests (road counted without them)",
+          "files": [
+            "plugin/lib/workspace.sh"
+          ],
+          "checks": {
+            "C730": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T16:06:38Z",
+          "head": "7d8d79715bf96e0c44f749c21007cf6b8d952a9f",
+          "tree": "cbcddd9c9924f5e639fb734f2517738a9475ee14",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/workspace.sh",
+              "sha256": "372505186605e113792119ddbf105689787670a61947ea6f9e1fbff2e5b00c7e"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -114170,6 +114398,17 @@
         "ended": "2026-12-06T16:00:18Z",
         "cost": {
           "usd": 0.384558
+        }
+      },
+      {
+        "id": "build-20261206T160041Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T16:00:41Z",
+        "ended": "2026-12-06T16:07:29Z",
+        "cost": {
+          "usd": 0.499441
         }
       }
     ],
