@@ -82,12 +82,13 @@ cmd_show() {
         return 0
       fi
       [ $# -eq 0 ] || vbw_usage_error "usage: vbw show contract [--changes]"
-      local hash state fp
+      local hash state fp ws
       hash=$(contract_hash "$record")
       state=$(contract_state "$record" "$hash")
       fp=$(contract_fingerprint "$record" "$hash")
+      ws=$(printf '%s' "$record" | workspace_input) || return $?
       printf 'contract %s (%s)\n' "${fp:0:12}" "$state"
-      printf '%s' "$record" | jq -r --argjson ws "$(printf '%s' "$record" | workspace_input)" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
+      printf '%s' "$record" | jq -r --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
         def express_line($r): $r.phases[] | select(.milestone == $r.milestone.id and .tier == "express") | .id as $p | .reqs as $q
           | "express: \($p) (\(([$q[], ($r.checks[] | select(.req as $c | any($q[]; . == $c)) | .id), ($r.plans[] | select(.phase == $p) | .id)]) | join(", ")))";
         . as $r
@@ -523,7 +524,7 @@ show_work() {
   fi
   # The wave rule's workspace input (R315): the waves a plan's rules are ordered by, and its wait line.
   ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
-  [ "$2" != plan ] || ws=$(printf '%s' "$1" | workspace_input)
+  [ "$2" != plan ] || ws=$(printf '%s' "$1" | workspace_input) || return $?
   json=$(printf '%s' "$1" | jq -c --arg kind "$2" --arg id "$3" --arg dir "$dir" --argjson have "$have" --argjson names "$names" --argjson fids "$fids" --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
     . as $r
     | def kept($file): if any($have[]; . == $file) then "\($dir)/\($file)" else null end;
