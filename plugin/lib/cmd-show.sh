@@ -584,7 +584,13 @@ show_work() {
              | "file-\($fids[.key] // "").log" as $file
              | {path: .key, status: .value.status, kept: kept($file)}
              | . + {failing_tests: (if .kept then tests($file) else [] end)}],
-           plans: [$r.plans[] | select($f.req != null and any(.reqs[]; . == $f.req)) | {id, title, files}]} end
+           plans: [$r.plans[] | select($f.req != null and any(.reqs[]; . == $f.req)) | {id, title, files}],
+           # R317: the files opened to this fix beyond its plans, and the check files its Dev may
+           # edit (as in vbw run start fix): its own exclusive ones and its recorded protected ones.
+           opened: ($f.files // []),
+           editable: ((if $f.req == null then [] else
+               [$r.checks[] | select(.req == $f.req) | (.files // [])[]] - [$r.checks[] | select(.req != $f.req) | (.files // [])[]] end)
+             + [($f.files // [])[] | select(. as $p | (($r.protected // []) | index($p)) != null)] | unique)} end
       end')
   [ "$json" != null ] || vbw_die "unknown $2 $3"
   if [ "${4:-}" = --json ]; then
@@ -635,6 +641,8 @@ show_work() {
       ((.command.name // null) as $n | [.commands[] | select(.name != $n)]
         | if length > 0 then "failing project commands:", (.[] | "  \(.name) — last: \(.status)", full_output) else empty end),
       (if (.test_files | length) > 0 then "failing test files:", (.test_files[] | "  \(.path) — last: \(.status)", full_output) else empty end),
-      (if (.plans | length) > 0 then "files (plans serving the requirement):", (.plans[] | "  \(.id): \(.files | join(", "))") else empty end)
+      (if (.plans | length) > 0 then "files (plans serving the requirement):", (.plans[] | "  \(.id): \(.files | join(", "))") else empty end),
+      (if (.opened | length) > 0 then "opened for this fix: \(.opened | join(", "))" else empty end),
+      (if (.editable | length) > 0 then "check files this fix may edit, each edit waiting for the user\u0027s approval: \(.editable | join(", "))" else empty end)
     end'
 }
