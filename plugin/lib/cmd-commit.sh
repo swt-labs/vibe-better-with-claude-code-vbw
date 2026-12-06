@@ -112,6 +112,8 @@ cmd_commit_fix() {
     f="${f#./}"
     case "/$f/" in /.vbw/* | */../*) vbw_die "$f: .vbw/ and paths outside the project cannot be committed by a fix" ;; esac
     [ -z "$req" ] && continue
+    # A file the fix records (R317) is its own to commit, a check file or not.
+    printf '%s' "$record" | jq -e --arg x "$fix" --arg p "$f" 'any(.fixes[]; .id == $x and any((.files // [])[]; . == $p))' > /dev/null && continue
     printf '%s' "$record" | jq -e --arg q "$req" --arg p "$f" 'any(.checks[]; .req == $q and any(.files[]?; . == $p))' > /dev/null && continue
     local other
     other=$(printf '%s' "$record" | jq -r --arg q "$req" --arg p "$f" '[.checks[] | select(.req != $q and any(.files[]?; . == $p)) | .req] | unique | join(", ")')
