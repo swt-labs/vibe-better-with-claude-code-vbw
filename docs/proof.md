@@ -525,6 +525,28 @@ approval options: Approve, Not yet
 The approval is by content: if the test changes again, it waits for a new
 approval. See docs/guards.md for what the fix run may write.
 
+### Files a fix needs that no plan lists
+
+A fix sometimes needs a file that no plan of the milestone lists, or a test file
+that no check names. QA names such files when it records the finding:
+
+```
+vbw qa finding P1 R1 "pay() accepts zero" --file src/pay.sh --file tests/pay.bats
+```
+
+`--file` repeats, and takes a project-relative path (an absolute path inside the
+project works too). A path outside the project, or inside `.vbw/`, is refused
+and nothing is recorded. Without `--file` the fix has no extra files.
+
+When a fix is opened for a failing project command (the test command), the
+failing test files that proof named are recorded on the fix, even a file no
+check names. Each later failing proof renews them.
+
+`vbw show fix` lists them as `opened for this fix: <files>`. A recorded file that
+is a protected check file is editable in the fix run, and the edit waits for
+your approval like any other check change. A record that holds a fix with
+files is schema 18; an older VBW says the project needs a newer VBW.
+
 ### An approval whose commit fails
 
 `vbw approve` commits the approval record. When that commit fails (a project
