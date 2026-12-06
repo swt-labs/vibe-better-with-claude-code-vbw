@@ -109,12 +109,17 @@ finish() {
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s' "$output" | jq -e '.state == "running" and (.units.total | type == "number" and . >= 1) and (.units.done | type == "number")
     and .units.done < .units.total' > /dev/null || { echo "$output"; false; }
-  # The progress is the job's own count of finished units (proofsteps' file for its pid): one more
-  # finished unit shows as one more done.
-  local pid
+  # The progress is the job's own count of finished units (proofsteps' file for its pid): once C2
+  # and C3 have finished while C1 is held, the answer says 2 done. The count is never written by
+  # the test: the job adds to what the file holds, so a number written while C2 or C3 still ran
+  # was counted on (2026-12-06, under /bin/bash: 3 done of 3 with C1 still held).
+  local pid i
   pid=$(printf '%s' "$ANSWER" | jq -r .pid)
-  [ -f ".vbw/runtime/proofsteps.$pid.count" ] || { echo "no count file for the job's pid $pid"; ls .vbw/runtime; false; }
-  printf '2\n' > ".vbw/runtime/proofsteps.$pid.count"
+  for ((i = 0; i < 600; i++)); do
+    [ "$(cat ".vbw/runtime/proofsteps.$pid.count" 2> /dev/null)" = 2 ] && break
+    sleep 0.1
+  done
+  [ "$(cat ".vbw/runtime/proofsteps.$pid.count" 2> /dev/null)" = 2 ] || { echo "C2 and C3 never finished: $(cat ".vbw/runtime/proofsteps.$pid.count" 2>&1)"; ls .vbw/runtime; false; }
   output=$(VBW_FIX_WAIT_SECONDS=0 "$VBW" fix done --wait "$JOB" < /dev/null)
   printf '%s' "$output" | jq -e '.units.done == 2' > /dev/null || { echo "$output"; false; }
   finish
