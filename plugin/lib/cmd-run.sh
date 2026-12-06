@@ -196,7 +196,7 @@ cmd_run() {
     *) vbw_usage_error "run kind must be plan, build, fix, qa or map" ;;
   esac
   local problem ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
-  [ "$kind" != build ] || ws=$(printf '%s' "$record" | workspace_input)
+  [ "$kind" != build ] || ws=$(printf '%s' "$record" | workspace_input) || exit $?
   problem=$(printf '%s' "$record" | jq -r --arg k "$kind" --argjson ids "$ids" --argjson ws "$ws" "$VBW_JQ_DEFS"'[
     if $k == "build" then
       (.plans | map(select(.status == "done") | .id)) as $done
