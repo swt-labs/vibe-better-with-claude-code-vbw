@@ -1,0 +1,23 @@
+{
+  "scenario": "fixwait",
+  "fixture": "greet.sh built and proven, then broken by a user commit so the proof opened F1; C1's test script counts its runs and holds 25 seconds once the seed is done (its hold kept beside the project, so the clean copy a re-check runs in sees it); the wait is shortened to 10 seconds with VBW_FIX_WAIT_SECONDS; the user types /vbw:vibe",
+  "cost_usd": 0.4699,
+  "evidence_level": "L3",
+  "at": "2026-12-06T19:36:03Z",
+  "passed": true,
+  "facts": {
+    "fixes_recorded": true,
+    "run_ended": true,
+    "recheck_held": true,
+    "recheck_jobs": 1,
+    "start_calls": 1,
+    "wait_calls": 2,
+    "plain_fix_done_calls": 0
+  },
+  "not_tested": [
+    "a re-check of about 30 minutes (the wait is shortened to 10 seconds)",
+    "the starter killed during its wait (tests/fix-done-job.bats holds the process group case)",
+    "a project larger than the greet.sh fixture",
+    "the wording of what VBW tells the user (read by a person)"
+  ]
+}
