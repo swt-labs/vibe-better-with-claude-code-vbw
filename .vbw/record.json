@@ -90554,7 +90554,7 @@
         "P245.2",
         "P246.1"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd_fix_files adds the fix's recorded files, so an uncommitted change to one stops the fix naming it; cmd_fix_checks counts every check that lists a recorded file and the checks of a finished requirement whose plan lists one",
@@ -90569,9 +90569,138 @@
           "checks": {
             "C727": "red"
           }
+        },
+        {
+          "at": "2026-12-06T15:51:04Z",
+          "head": "48aded03736069cf8ded734377ce57d47db009f5",
+          "first": false,
+          "checks": {
+            "C727": "green"
+          }
         }
       ],
-      "note": "C727 cannot go green: the 'R317 fix: vbw next groups' case in tests/fix-files.bats (line 233) copies the 'shared' fixture, whose shared_road commits lib/road.sh AFTER the proof. That makes the evidence stale, so vbw next answers 'prove' (reprove of the proof fix F1), never 'fix'. The first half (two fixes naming lib/road.sh in one group, shop fixture) passes with my next.jq change; the test-command half fails on the fixture, not on the code. Fix needs a change to the protected check file (e.g. prove again after the road commit in shared_road, or hand-add F1 and F2 with a fresh evidence tree). Tasks 1-3 are committed (2dc08f1e, e79d451a, d1e11189); the other C727 cases pass."
+      "mutations": [
+        {
+          "rule": {
+            "req": "R317",
+            "k": 12
+          },
+          "what": "cmd_fix_files drops the recorded files",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C727": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:55:51Z",
+          "head": "48aded03736069cf8ded734377ce57d47db009f5",
+          "tree": "d541dd9151707c61f915ecf17978fad9cf6dd0b3",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "d8347ad429c1a1dcbbdd8933ae698cc3c071d3a89677c2011bb281c910522581"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 13
+          },
+          "what": "next.jq groups without recorded files",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C727": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:55:54Z",
+          "head": "48aded03736069cf8ded734377ce57d47db009f5",
+          "tree": "d541dd9151707c61f915ecf17978fad9cf6dd0b3",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "c9843120a391c43acfe203efa9b9572e9ace2471908d3fb75bb088fccf100078"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 14
+          },
+          "what": "opened line printed even when empty",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C727": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:55:57Z",
+          "head": "48aded03736069cf8ded734377ce57d47db009f5",
+          "tree": "d541dd9151707c61f915ecf17978fad9cf6dd0b3",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "4d543093b2cc05d5cbe4c75c64a94576b267d4368bfbfdcb6239301556cd4a22"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 15
+          },
+          "what": "no own exclusive check files editable",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C727": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:56:00Z",
+          "head": "48aded03736069cf8ded734377ce57d47db009f5",
+          "tree": "d541dd9151707c61f915ecf17978fad9cf6dd0b3",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "0f2e889d0c1375231bc3bfac3190d8d15ec3547d803fd0b27b39219eee374734"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 11
+          },
+          "what": "vbw fix done ignores uncommitted files",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C727": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:58:29Z",
+          "head": "48aded03736069cf8ded734377ce57d47db009f5",
+          "tree": "d541dd9151707c61f915ecf17978fad9cf6dd0b3",
+          "contract": "d7d796cd41b9f9b3e4ec60629924f95c8346e1a0a87b96b163281629c0912ef2",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "52eaf8d98e2d7bdd6d942c7104b6398a77aecd942456086c84ca1a304d8ce183"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "P246.4",
@@ -114030,6 +114159,17 @@
         "ended": "2026-12-06T15:47:42Z",
         "cost": {
           "usd": 0.540519
+        }
+      },
+      {
+        "id": "build-20261206T154953Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T15:49:53Z",
+        "ended": "2026-12-06T16:00:18Z",
+        "cost": {
+          "usd": 0.384558
         }
       }
     ],
