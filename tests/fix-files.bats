@@ -257,6 +257,7 @@ two_reqs() {
 @test "R317 brief: QA's specification names the --file form of vbw qa finding, and the fixing Dev's brief points to the files vbw show fix opens and their commit" {
   local qa="$PLUGIN_ROOT/agents/qa.md"
   grep -qF 'vbw qa finding <phase> <requirement> "<what is wrong, with evidence>" --file <path>' "$qa" || { grep -n 'qa finding' "$qa"; false; }
+  grep -qF 'files opened for this fix: commit one with `vbw commit --fix F1 "<msg>" FILE...`' "$PLUGIN_ROOT/agents/dev.md" || { grep -n 'Fix:' "$PLUGIN_ROOT/agents/dev.md"; false; }
   command -v node > /dev/null 2>&1 || skip "node is not installed"
   run node "$RUN" "$PLUGIN_ROOT/workflows/fixing.js" '{"groups":[["F1"]],"session":"s1"}' '{}'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
