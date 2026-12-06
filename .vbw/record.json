@@ -1,6 +1,15 @@
 {
   "schema": 16,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261206T032203Z",
+    "kind": "qa",
+    "started_at": "2026-12-06T03:22:03Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 85.608038
+    }
+  },
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -35952,12 +35961,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
         "tree": "5fe0732ad32db496e61a5a36db7d934d6ea4f82e280e9ead79a766bb1ea2ee39",
-        "at": "2026-12-06T01:31:07Z",
-        "note": "22/24 checks",
-        "rounds": 1
+        "at": "2026-12-06T03:23:41Z",
+        "note": "8/8 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -92444,7 +92460,7 @@
       "req": "R315",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "The road is worked out without the workspace rule on one of its two paths. vbw next (cmd-next.sh next_decide) passes --argjson ws to road.jq, but road_compute in plugin/lib/road.sh (reached by step_road in steps.sh: the live step's note when a step starts or updates, and loop_item_rebudget in loop-step.sh) passes no ws, so road.jq line 79 falls back to ws_none. For a record with P_a changing Cargo.lock and P_b changing only crates/b/src/lib.rs, vbw next counts two build waves while the road stored in a running step's note counts one, so the milestone's expected time and a loop item's budget are too short. The promise is that the road uses the same wave definition as vbw next, show plan and run start (D166, R315.11). A regression test should feed the T274 record (tests/contract-waves.bats rust fixture) to road_compute (or step_road) and to vbw next --json, and require the same build waves (two, not one); it must fail while road.sh passes no ws.",
       "phase": "P243"
     }
