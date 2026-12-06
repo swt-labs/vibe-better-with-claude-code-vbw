@@ -97058,7 +97058,7 @@
     {
       "id": "T315",
       "text": "A QA finding whose fix needs a file outside the run's lease (F491: plugin/lib/road.sh, no plan listed it) leaves the fixing Dev no way in (T301 again); vbw run start fix should open the files a finding names, or the finding should say which plan's files it needs",
-      "status": "open"
+      "status": "done"
     }
   ],
   "decisions": [
