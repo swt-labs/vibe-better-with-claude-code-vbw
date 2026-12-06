@@ -12,14 +12,14 @@
 # each one's lines print together when it ends.
 #
 # Scenarios: greenfield, reject, resume, change, convert, balanced, docs, qafix,
-# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave. A user
+# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, fixwait. A user
 # answers every question with VBW's recommendation unless the scenario says otherwise.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 l3() { bash "$ROOT/tools/l3.sh" "$@"; }
 VBW="$ROOT/plugin/bin/vbw"
-ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave"
+ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave fixwait"
 RESULTS="$ROOT/tools/l3-results"
 STEPS=60
 # The status line's end time since d7f73771: 'until around HH:MM', with a day word when the end is not today;
@@ -3947,6 +3947,84 @@ scenario_commitstep() {
   }
 }
 
+# fixwait_seed: greet.sh (R1) built and proven, then a commit by the user breaks the no-name case, so
+# the proof fails C1 and opens F1. C1's test script counts its runs in $fw/runs and, once $fw/hold
+# exists (made last, after the seed's own runs), holds 25 seconds before it judges, so a vbw fix done of
+# F1 outlasts a wait of 10 seconds and the round needs more than one. $fw is a folder beside the project,
+# not in it: a proof and a fix done run the check in a clean copy of the committed tree, which holds
+# nothing of .vbw/runtime, so a hold kept there would never reach the re-check (2026-12-06: it did not,
+# the re-check took 0 s and the round needed no wait). The session's sandbox reads $fw but keeps its
+# writes out, so $fw/runs counts the seed's runs only; the re-check's hold is judged from its output.
+fixwait_seed() {
+  greet_plan_seed 'echo run >> "'"$fw"'/runs"; if [ -f "'"$fw"'/hold" ]; then sleep 25; fi; [ "$(sh greet.sh Ana)" = "Hello, Ana!" ] && [ "$(sh greet.sh)" = "Hello, world!" ]' || return 1
+  printf '#!/bin/sh\necho "Hello, ${1:-world}!"\n' > greet.sh && chmod +x greet.sh
+  "$VBW" commit P1.1 "feat(P1.1): greet.sh" > /dev/null || return 1
+  # shellcheck disable=SC1010 # "plan done" is a vbw subcommand
+  "$VBW" plan done P1.1 > /dev/null || return 1
+  "$VBW" prove --full > /dev/null || return 1
+  printf '#!/bin/sh\necho "Hello, $1!"\n' > greet.sh
+  git commit -qm "chore: greet.sh greets the name it is given" -- greet.sh || return 1
+  # The proof fails C1 and opens the fix: its exit status is the failure.
+  "$VBW" prove > /dev/null 2>&1 || true
+  : > "$fw/hold"
+  # The session's own settings carry the shortened wait; the file stays out of git.
+  mkdir -p .claude
+  printf '{"env": {"VBW_FIX_WAIT_SECONDS": "10"}}\n' > .claude/settings.local.json
+  printf '.claude/settings.local.json\n' >> .git/info/exclude
+}
+
+# fixwait (R316): a fix round whose re-check outlasts the kernel's wait. F1 (greet.sh broken by a user
+# commit) is open; its check is held 25 seconds and the wait is shortened to 10 seconds with
+# VBW_FIX_WAIT_SECONDS, so vbw fix done --start returns while the check runs and the round needs more
+# than one vbw fix done --wait. The user types /vbw:vibe. Judged in the record, the job store and the
+# session's transcripts, never on screen: every fix recorded fixed or closed, the run ended (no lease),
+# one re-check job for the round (one vbw fix done --start, no plain vbw fix done) and at least one
+# vbw fix done --wait, and the job's output shows C1 held its 25 seconds.
+scenario_fixwait() {
+  new_project
+  fw="$dir.fixwait" && mkdir -p "$fw" && : > "$fw/runs"
+  export VBW_FIX_WAIT_SECONDS=10
+  (cd "$dir" && "$VBW" init > /dev/null && "$VBW" config rigor standard > /dev/null && fixwait_seed) \
+    || { say "setup failed: could not seed the broken greet.sh and its open fix"; return 1; }
+  fixture="greet.sh built and proven, then broken by a user commit so the proof opened F1; C1's test script counts its runs and holds 25 seconds once the seed is done (its hold kept beside the project, so the clean copy a re-check runs in sees it); the wait is shortened to 10 seconds with VBW_FIX_WAIT_SECONDS; the user types /vbw:vibe"
+  seed_runs=$(wc -l < "$fw/runs" | tr -d ' ')
+  seed_open=$(jq -c '[.fixes[] | select(.status == "open") | .id]' "$dir/.vbw/record.json" 2> /dev/null || echo '[]')
+  start="/vbw:vibe"
+  # Done when every fix is recorded and the run has ended.
+  done_yet() {
+    jq -e '(.fixes | length) > 0 and all(.fixes[]; .status | IN("fixed", "closed")) and .lease == null' "$dir/.vbw/record.json" > /dev/null 2>&1
+  }
+  # calls PATTERN: how many Bash calls of the session and its agents ran a command matching PATTERN.
+  calls() {
+    transcripts | xargs cat 2> /dev/null | jq -s --arg p "$1" '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+      | select((.input.command // "") | test($p))] | length' 2> /dev/null || echo -1
+  }
+  checks() {
+    local passed=true r="$dir/.vbw/record.json" jobs held=false recorded=false ended=false waits starts plain
+    grep -qE '^C1 pass (2[5-9]|[3-9][0-9]|[0-9]{3,})s' "$dir"/.vbw/runtime/fixdone/*/output 2> /dev/null && held=true
+    jobs=$(find "$dir/.vbw/runtime/fixdone" -mindepth 1 -maxdepth 1 -type d 2> /dev/null | wc -l | tr -d ' ')
+    jq -e '(.fixes | length) > 0 and all(.fixes[]; .status | IN("fixed", "closed"))' "$r" > /dev/null 2>&1 && recorded=true
+    jq -e '.lease == null' "$r" > /dev/null 2>&1 && ended=true
+    waits=$(calls 'vbw[^|;&]* fix done --wait')
+    starts=$(calls 'vbw[^|;&]* fix done --start')
+    plain=$(calls 'vbw[^|;&]* fix done( +[A-Z][0-9]+)+ *($|[|;&])')
+    say "open before: $seed_open; fixes now: $(jq -c '[.fixes[] | {id, status}]' "$r" 2> /dev/null); re-check jobs: $jobs; start calls: $starts; wait calls: $waits; plain fix done calls: $plain; held re-check: $held; seed runs of C1: $seed_runs"
+    expect "a fix was open before the session ($seed_open)" jq -en --argjson s "$seed_open" '$s | length > 0'
+    expect "every fix is recorded fixed or closed" [ "$recorded" = true ]
+    expect "the run ended (no lease)" [ "$ended" = true ]
+    expect "the round ran one re-check job ($jobs)" [ "$jobs" -eq 1 ]
+    expect "the session started the re-check once ($starts)" [ "$starts" -eq 1 ]
+    expect "the session never ran a plain vbw fix done ($plain)" [ "$plain" -eq 0 ]
+    expect "the re-check ran held: C1 took 25 seconds or more in the job ($held)" [ "$held" = true ]
+    expect "the re-check outlasted the wait: the session waited on it ($waits)" [ "$waits" -ge 1 ]
+    [ "$failed" -eq 0 ] || passed=false
+    result_write fixwait "$fixture" "${cost_usd:-0}" "$passed" \
+      "$(jq -n --argjson f "$recorded" --argjson e "$ended" --argjson h "$held" --argjson j "$jobs" --argjson s "$starts" --argjson w "$waits" --argjson p "$plain" \
+        '{fixes_recorded: $f, run_ended: $e, recheck_held: $h, recheck_jobs: $j, start_calls: $s, wait_calls: $w, plain_fix_done_calls: $p}')" \
+      '["a re-check of about 30 minutes (the wait is shortened to 10 seconds)","the starter killed during its wait (tests/fix-done-job.bats holds the process group case)","a project larger than the greet.sh fixture","the wording of what VBW tells the user (read by a person)"]'
+  }
+}
+
 failed=0
 # shellcheck disable=SC2086 # the default list splits on purpose
 [ $# -gt 0 ] || set -- $ALL
@@ -3991,7 +4069,7 @@ for scenario in "$@"; do
   # Each scenario's result reflects its own checks; the suite's exit, all of them.
   suite_failed=$failed failed=0
   unset -f on_question on_idle done_yet checks idle
-  unset L3_STATUSLINE L3_MODE L3_TREE L3_INSTALLED_BIN
+  unset L3_STATUSLINE L3_MODE L3_TREE L3_INSTALLED_BIN VBW_FIX_WAIT_SECONDS
   idle() { default_idle; }
   on_question() { return 1; }
   on_idle() { return 1; }

@@ -369,6 +369,7 @@ The stack pack already names these files for its stack. List your own under
 - A line is refused, with its line number and what to write instead, when it is an absolute path, has a `.`, `..` or empty part, holds a glob, names a folder, sits under `.vbw/` or `.git/`, or repeats a file. `vbw spec check` and `vbw spec sync` refuse it and leave the record unchanged.
 - `vbw spec sync` copies the list into the record (`project.workspace_files`, docs/record.md) and names it. It removes the field when the section is gone.
 - The list is part of the contract. A spec without the section keeps its contract fingerprint; adding the section changes the fingerprint, so `vbw show contract` reads NOT APPROVED and the approval question is asked again. An edit not yet synced cannot be approved.
+- When VBW cannot read a stack pack's manifest (its `pack.json`), every step that needs the list stops with `vbw: cannot read the stack pack manifest FILE` and what to do (fix the file's permissions, or reinstall VBW): `vbw next`, `vbw run start build`, `vbw show contract`, `vbw show plan` and `vbw apply`. It never goes on as if the project had no workspace-wide files.
 
 ## The contract and approval
 
@@ -524,6 +525,28 @@ approval options: Approve, Not yet
 
 The approval is by content: if the test changes again, it waits for a new
 approval. See docs/guards.md for what the fix run may write.
+
+### Files a fix needs that no plan lists
+
+A fix sometimes needs a file that no plan of the milestone lists, or a test file
+that no check names. QA names such files when it records the finding:
+
+```
+vbw qa finding P1 R1 "pay() accepts zero" --file src/pay.sh --file tests/pay.bats
+```
+
+`--file` repeats, and takes a project-relative path (an absolute path inside the
+project works too). A path outside the project, or inside `.vbw/`, is refused
+and nothing is recorded. Without `--file` the fix has no extra files.
+
+When a fix is opened for a failing project command (the test command), the
+failing test files that proof named are recorded on the fix, even a file no
+check names. Each later failing proof renews them.
+
+`vbw show fix` lists them as `opened for this fix: <files>`. A recorded file that
+is a protected check file is editable in the fix run, and the edit waits for
+your approval like any other check change. A record that holds a fix with
+files is schema 18; an older VBW says the project needs a newer VBW.
 
 ### An approval whose commit fails
 
@@ -1872,6 +1895,40 @@ that the user's own rejections opened (`vbw req reject ID NOTE`). A fix that QA
 opened (`source: "qa"`) stays open after acceptance and closes only on a passing
 QA verdict (below).
 
+### The fix round's re-check runs as a job
+
+```
+vbw fix done --start F8 F9   # starts the job, answers after one wait
+vbw fix done --wait JOB      # waits again; repeat while it answers running
+```
+
+The fixing workflow starts the round's `vbw fix done` as a job the kernel owns,
+so a long re-check is not tied to an agent's shell and its tool limit. The job
+keeps running if the process that started it ends, and records every fix it
+closes. `--start` and `--wait` each wait 300 seconds at most and answer one JSON
+line. `VBW_FIX_WAIT_SECONDS` can only shorten the wait (a whole number below
+300); any other value is ignored. The answer states the bound as `slice`.
+
+- **While it runs:** the answer gives the job, its fixes, its pid, its progress
+  as units done of the total, and `next: vbw fix done --wait JOB`.
+- **When it ends:** the answer gives `exit`, `closed`, `open` (each fix with its
+  reason), `approval`, `recorded` per fix and the output file, as the plain
+  `vbw fix done` judges each fix. The exit is non-zero when a fix could not close.
+- **One job per fix at a time:** a second `--start` for a fix of a running job,
+  or a plain `vbw fix done` of it, is refused with `Next: wait for it: vbw fix
+  done --wait JOB`. No check runs twice.
+- **A job whose process is gone:** if the process ends before it recorded its end,
+  `vbw fix done --wait` and `vbw run state` answer `gone`, with next `vbw fix done
+  --start` and its fixes. The fixes stay open and that command runs them again.
+- **`vbw run end`** refuses while the run's job is running, names the job and its
+  wait, and keeps the lease. After the job ends, it ends the run.
+- `vbw run state` carries `fixdone` (the latest job of a named fix, answered
+  without waiting) and `vbw next` carries it as `detail.fixdone`.
+
+The job runs the units at low priority, writes its output under `.vbw/runtime`
+(one line per check and both count lines), and keeps the whole output of a failed
+check. The next proof reuses what it ran.
+
 ### Skip for now: judging a `[human]` requirement later
 
 When you cannot judge a `[human]` requirement yet, answer "Skip for now". The
@@ -1999,7 +2056,7 @@ work matches the plan that was agreed. After a passing proof, VBW 1's QA agent
 verifies each built phase goal-backward, at the profile's tier, against its goal
 and criteria (the Architect's) and its plans' tasks (the Lead's): test gaps and
 every deviation from the plan are failures. Each failure is recorded with
-`vbw qa finding PHASE REQ TEXT` (the phase whose QA found it; a finding given
+`vbw qa finding PHASE REQ TEXT [--file PATH]...` (the phase whose QA found it; a finding given
 without the phase is adopted by that phase's fail verdict), a fix item with
 `source: "qa"` that a proof never closes; the verdict with `vbw qa record PHASE
 pass|fail TIER`, against the phase's inputs (see "Which phases QA checks

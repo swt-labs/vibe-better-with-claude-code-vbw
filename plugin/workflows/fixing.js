@@ -55,24 +55,19 @@ if (groups.length === 0) return reply({ results: [], error: 'no fix groups given
 
 const STATE_PROP = {
   type: 'string',
-  description: 'What vbw run state printed, exactly as printed (one JSON line)',
+  description: 'What the command printed, exactly as printed (one JSON line)',
 }
-const FIXDONE_PROPS = {
-  refused: REFUSED,
-  fixdone: { type: 'string', enum: ['ran', 'failed'] },
-  closed: { type: 'array', items: { type: 'string' } },
-  open: { type: 'array', items: { type: 'object', required: ['fix', 'reason'], properties: { fix: { type: 'string' }, reason: { type: 'string' } } } },
-  approval: { type: 'array', items: { type: 'string' } },
+// R316: a start or wait agent returns the kernel's answer to vbw fix done --start or --wait, as printed.
+const JOB_RESULT = {
+  type: 'object',
+  required: ['state', 'refused'],
+  properties: { state: STATE_PROP, refused: REFUSED },
 }
+// The closing Lead runs vbw run confirm, vbw run end and vbw run state.
 const CLOSE_RESULT = {
   type: 'object',
-  required: ['fixdone', 'closed', 'open', 'approval', 'ended', 'recorded', 'report', 'state', 'refused'],
-  properties: Object.assign({ state: STATE_PROP, ended: { type: 'boolean' }, recorded: { type: 'boolean' }, report: { type: 'string' } }, FIXDONE_PROPS),
-}
-const ALONE_RESULT = {
-  type: 'object',
-  required: ['fixdone', 'closed', 'open', 'approval', 'report', 'state', 'refused'],
-  properties: Object.assign({ state: STATE_PROP, report: { type: 'string' } }, FIXDONE_PROPS),
+  required: ['ended', 'recorded', 'report', 'state', 'refused'],
+  properties: { refused: REFUSED, state: STATE_PROP, ended: { type: 'boolean' }, recorded: { type: 'boolean' }, report: { type: 'string' } },
 }
 
 const FIX_RESULT = {
@@ -87,36 +82,67 @@ const FIX_RESULT = {
 }
 
 // The round's one vbw fix done (R182), run after every Dev has returned, for the fixes whose Dev
-// reported done. It may outlast one shell command's 10-minute limit.
+// reported done. R316: it runs as a job the kernel owns: vbw fix done --start answers after one
+// bounded wait, vbw fix done --wait JOB waits again, each in an agent of its own, until the kernel
+// says the job finished. Only the kernel's answers say what closed.
 const session = (args && args.session) || ''
 const sh = c => (session ? `VBW_SESSION_ID=${session} ${c}` : c)
-const WAIT = 'It may run past one shell command\'s 10-minute limit: if Claude Code moves it to the background, wait for it to finish and read its whole output (it ends with the two count lines) before anything else.'
-const FIXDONE_ANSWER = 'Answer fixdone ("ran" when it ran, "failed" when it stopped with an error), closed (the fix ids it closed), open (each fix it left open: {fix, reason}) and approval (the check files it said are waiting for approval, so that no check ran: the user approves them before the proof; [] when it said none)'
-// The run's own last step (R78, R81): the round's vbw fix done, then confirm what the agents
-// recorded, say plainly what was not, and end the run. Only when the router passed args.session.
+// The kernel's own answer, as an agent returned it (state). Null when it is missing or is not a JSON
+// object with a state.
+const jobAnswer = r => {
+  try {
+    let s = JSON.parse(r && r.state)
+    if (typeof s === 'string') s = JSON.parse(s) // a model may hand the line back quoted once
+    return s && typeof s === 'object' && !Array.isArray(s) && typeof s.state === 'string' ? s : null
+  } catch (e) { return null }
+}
 // R306 (T275, T288): the kernel's own answer, vbw run state as the closing agent returned it, never
 // the agent's word. Null when it is missing or is not the JSON {open, recorded}.
 const kernelState = done => {
   try {
     let s = JSON.parse(done && done.state)
-    if (typeof s === 'string') s = JSON.parse(s) // a model may hand the line back quoted once
+    if (typeof s === 'string') s = JSON.parse(s)
     return s && typeof s.open === 'boolean' && s.recorded && typeof s.recorded === 'object' && !Array.isArray(s.recorded) ? s : null
   } catch (e) { return null }
 }
-const closeRun = async (ids, fixCmd) => {
+const jobAgent = (cmd, label) => ask(`Run ${cmd} (your own instructions, Close a run, allow it) and return what it printed exactly as printed in state. Change nothing else.${voice}`,
+  Object.assign({ agentType: 'vbw:lead', label, schema: JOB_RESULT }, { model: CLOSE_MODEL }, effortOf('lead', 'close')))
+// Starts the round's re-check and waits for the kernel's finished answer. Returns {answer, by}: the
+// last readable kernel answer (null when none) and the command that finishes the round when it did not finish.
+const runFixDone = async ids => {
+  const startCmd = sh(`vbw fix done --start ${ids.join(' ')}`)
+  let r = await jobAgent(startCmd, 'fix done')
+  let answer = jobAnswer(r)
+  if (!answer) { log(`the fix done agent gave no readable answer: run by hand: ${startCmd}`); return { answer: null, by: startCmd } }
+  let n = 0
+  while (answer.state === 'running') {
+    n += 1
+    const waitCmd = sh(`vbw fix done --wait ${answer.job}`)
+    r = await jobAgent(waitCmd, `fix done wait ${n}`)
+    const next = jobAnswer(r)
+    if (!next) { log(`the fix done wait agent gave no readable answer: run by hand: ${waitCmd}`); return { answer, by: waitCmd } }
+    answer = next
+  }
+  if (answer.state === 'finished') return { answer, by: '' }
+  const by = typeof answer.next === 'string' && answer.next ? sh(answer.next) : startCmd
+  log(`the re-check did not finish (the kernel says ${answer.state}): run by hand: ${by}`)
+  return { answer, by }
+}
+// The run's own last step (R78, R81): confirm what the agents recorded, say plainly what was not,
+// and end the run. Only when the router passed args.session.
+const closeRun = async ids => {
   const confirm = sh(`vbw run confirm ${ids.join(' ')}`)
   const end = sh('vbw run end')
   const state = sh(`vbw run state ${ids.join(' ')}`)
-  const first = fixCmd ? `First run ${fixCmd}. ${WAIT} ` : ''
-  const done = await ask(`Close this VBW run (your own instructions, Close a run, allow it). ${first}Then run ${confirm} (it exits 1 when some fixes were not recorded), then, whatever it said, run ${end}, then run ${state} and return its output exactly as printed in state. ${FIXDONE_ANSWER}${fixCmd ? '' : ' (no fix is to be closed: answer "ran" with empty lists)'}, ended (run end succeeded), recorded (confirm exited 0), state and report (the lines for what was not recorded, else "all recorded; run ended"). Change nothing else.${voice}`,
+  const done = await ask(`Close this VBW run (your own instructions, Close a run, allow it). Run ${confirm} (it exits 1 when some fixes were not recorded), then, whatever it said, run ${end}, then run ${state} and return its output exactly as printed in state. Answer ended (run end succeeded), recorded (confirm exited 0), state and report (the lines for what was not recorded, else "all recorded; run ended"). Change nothing else.${voice}`,
     Object.assign({ agentType: 'vbw:lead', label: 'close run', schema: CLOSE_RESULT }, { model: CLOSE_MODEL }, effortOf('lead', 'close')))
-  if (!done) { log(`the closing agent stopped: run by hand: ${fixCmd ? fixCmd + ' ; then ' : ''}${confirm} ; then ${end}`); return done }
+  if (!done) { log(`the closing agent stopped: run by hand: ${confirm} ; then ${end}`); return done }
   // The kernel decides: ended and recorded come from vbw run state, whatever the agent said.
   const k = kernelState(done)
   done.ended = Boolean(k) && k.open === false
   done.recorded = Boolean(k) && ids.every(id => k.recorded[id] === true)
   if (!k && done.report) log(done.report)
-  if (!k) log(`the closing agent gave no readable vbw run state, so nothing is taken as done: run by hand: ${fixCmd ? fixCmd + ' ; then ' : ''}${confirm} ; then ${end} ; then vbw run state ${ids.join(' ')}`)
+  if (!k) log(`the closing agent gave no readable vbw run state, so nothing is taken as done: run by hand: ${confirm} ; then ${end} ; then vbw run state ${ids.join(' ')}`)
   else {
     if (!done.recorded || !done.ended) log(done.report)
     if (!done.recorded) log(`not everything was recorded: check by hand with ${confirm}`)
@@ -124,17 +150,9 @@ const closeRun = async (ids, fixCmd) => {
   }
   return done
 }
-// Without a session there is no closing Lead: an agent of its own runs the round's vbw fix done.
-const fixDoneAlone = async (fixCmd, ids) => {
-  const stateCmd = sh(`vbw run state ${ids.join(' ')}`)
-  const done = await ask(`Close the fixes of this VBW round (your own instructions, Close a run, allow it). Run ${fixCmd}. ${WAIT} Then run ${stateCmd} and return its output exactly as printed in state. ${FIXDONE_ANSWER}, state and report (what it printed for fixes left open). Change nothing else.${voice}`,
-    Object.assign({ agentType: 'vbw:lead', label: 'fix done', schema: ALONE_RESULT }, { model: CLOSE_MODEL }, effortOf('lead', 'close')))
-  if (!done) log(`the fix done agent stopped: run by hand: ${fixCmd}`)
-  return done
-}
 
 phase('Fix')
-const NO_SUITE = ' Read the full output and the failing test names with vbw show fix instead of rerunning the suite. Do not run the project\'s test command or its quick command: run only your fixes\' checks (vbw check). Commit your fix (a requirement fix commits its own requirement\'s check files with vbw commit --fix FIX MSG FILE..., and they wait for one approval by the user; code goes through its plan with vbw commit PLAN), check it with vbw check, then return. Do not run vbw fix done: the workflow runs it once for the round, after every Dev returns. The whole test command runs once, in the proof after this round. If your fix is for a failure of the test command itself, run only the failing tests you need to fix.'
+const NO_SUITE = ' Read the full output and the failing test names with vbw show fix instead of rerunning the suite. vbw show fix also names the files opened for this fix ("opened for this fix"): edit them as needed and commit them with vbw commit --fix FIX MSG FILE... Do not run the project\'s test command or its quick command: run only your fixes\' checks (vbw check). Commit your fix (a requirement fix commits its own requirement\'s check files with vbw commit --fix FIX MSG FILE..., and they wait for one approval by the user; code goes through its plan with vbw commit PLAN), check it with vbw check, then return. Do not run vbw fix done: the workflow runs it once for the round, after every Dev returns. The whole test command runs once, in the proof after this round. If your fix is for a failure of the test command itself, run only the failing tests you need to fix.'
 // T123: a decision recorded after the approval may correct the plan the fix serves; the brief names them.
 // #705: the fix ids, so an approval that left their plans as they were hides no decision from them.
 const SINCE = ids => `vbw show decisions --since-approval ${ids.join(' ')} (decisions recorded since the contract was last approved with a change to the plans these fixes serve: where one differs from the plan, the decision wins).`
@@ -155,28 +173,31 @@ if (interrupted > 0) log(`${interrupted} fixer(s) stopped before reporting; thei
 const doneIds = out.filter(r => r.status === 'done').flatMap(r => r.fixes)
 const leftOut = out.filter(r => r.status !== 'done').flatMap(r => r.fixes.map(fix => ({ fix, status: r.status })))
 leftOut.forEach(l => log(`${l.fix} is left open: its Dev ${l.status}`))
-const fixCmd = doneIds.length ? sh(`vbw fix done ${doneIds.join(' ')}`) : ''
+const fixCmd = doneIds.length ? sh(`vbw fix done --start ${doneIds.join(' ')}`) : ''
+let job = null
+if (doneIds.length) job = await runFixDone(doneIds)
+const answer = job ? job.answer : null
+const finished = Boolean(answer) && answer.state === 'finished'
+const failed = Boolean(job) && !finished
 let confirmation = null
-let fd = null
-if (session) { confirmation = await closeRun(groups.flat(), fixCmd); fd = confirmation }
-else if (fixCmd) fd = await fixDoneAlone(fixCmd, doneIds)
-const failed = Boolean(fixCmd) && (!fd || fd.fixdone === 'failed')
-if (failed) log(`vbw fix done did not finish: run by hand: ${fixCmd}`)
-// R306: a fix is closed only when the kernel's answer (vbw run state) records it. One the agent calls
-// closed that the kernel has not recorded, or any of them when that answer is missing, is not done.
-const kernel = fd && fixCmd ? kernelState(fd) : null
-const open = fd && fixCmd && Array.isArray(fd.open) ? fd.open.slice() : []
-const closed = doneIds.filter(id => fd && kernel && kernel.recorded[id] === true && !open.some(o => o && o.fix === id))
-const unrecorded = fd ? doneIds.filter(id => !closed.includes(id) && !open.some(o => o && o.fix === id)) : []
+// While the kernel says the job runs, vbw run end would refuse: the run stays open for the command logged above.
+if (session && !(answer && answer.state === 'running')) confirmation = await closeRun(groups.flat())
+// R316: a fix is closed only when the kernel says so: the finished job's answer, and, with a session,
+// vbw run state. Nothing an agent says about a job the kernel has not finished counts.
+const kernel = confirmation ? kernelState(confirmation) : null
+const open = finished && Array.isArray(answer.open) ? answer.open.filter(o => o && typeof o.fix === 'string').map(o => ({ fix: o.fix, reason: String(o.reason) })) : []
+const closedByJob = finished && Array.isArray(answer.closed) ? answer.closed : []
+const closed = doneIds.filter(id => closedByJob.includes(id) && !open.some(o => o.fix === id) && (!session || (Boolean(kernel) && kernel.recorded[id] === true)))
+const unrecorded = job ? doneIds.filter(id => !closed.includes(id) && !open.some(o => o.fix === id)) : []
 unrecorded.forEach(id => {
-  open.push({ fix: id, reason: kernel ? 'the kernel has not recorded it as done' : 'the kernel did not confirm it (no readable vbw run state)' })
-  log(`${id} is not done: the kernel has not recorded it; run by hand: ${sh(`vbw fix done ${id}`)}`)
+  open.push({ fix: id, reason: finished ? 'the kernel has not recorded it as done' : 'the kernel has not finished the re-check' })
+  log(`${id} is not done: the kernel has not recorded it; run by hand: ${(job && job.by) || fixCmd}`)
 })
 open.forEach(o => log(`${o.fix} stays open: ${o.reason}`))
 // T174: check files waiting for the user's approval stop the round's re-check at once; the
 // approval is the next step (vbw next asks), and the proof after it runs every check.
-const approval = fd && fixCmd && Array.isArray(fd.approval) ? fd.approval.filter(f => typeof f === 'string') : []
+const approval = finished && Array.isArray(answer.approval) ? answer.approval.filter(f => typeof f === 'string') : []
 if (approval.length) log(`the user's approval comes next: check files wait for it (${approval.join(', ')}), so vbw fix done ran no check; vbw next asks, then vbw prove runs every check`)
-const fixdone = { command: fixCmd || null, closed, open, left_out: leftOut, approval }
+const fixdone = { command: fixCmd || null, job: answer && answer.job ? answer.job : null, closed, open, left_out: leftOut, approval }
 const complete = interrupted === 0 && !failed && unrecorded.length === 0 && (!session || Boolean(confirmation && confirmation.recorded && confirmation.ended))
 return reply(confirmation ? { results: out, complete, fixdone, confirmation } : { results: out, complete, fixdone })

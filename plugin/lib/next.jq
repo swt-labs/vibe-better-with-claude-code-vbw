@@ -35,7 +35,7 @@ def qa_rank: {quick: 0, standard: 1, deep: 2}[.];
 # The files a fix may touch (as in vbw run start fix): the files of the plans
 # serving its requirement; any file for a project command.
 def fix_files($r): if .command then ["*"]
-  else (.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | .files[]] | unique)
+  else ((.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | .files[]]) + (.files // []) | unique)
        | if length == 0 then ["*"] else . end end;
 
 # Red first (R292, D690), per plan of the phases to verify: the plan's own checks that never ran red
@@ -59,6 +59,16 @@ def red_first_round($ids): . as $r
 | ($blocked_why | map(if .note == "" then .id else "\(.id) (\(.note))" end) | join(", ")) as $blocked_text
 | ([.fixes[] | select(.status == "escalated") | .id]) as $escalated
 | ([.fixes[] | select(.status == "open") | .id]) as $open_fixes
+# R316: the round's re-check job: running, or gone with a fix of it still open (a gone job
+# whose fixes were recorded some other way names nothing); null otherwise.
+| (if $fixjob == null then null
+   elif $fixjob.state == "running" then $fixjob
+   elif ($fixjob.state == "gone") and any($fixjob.fixes[]; . as $f | $open_fixes | index($f)) then $fixjob
+   else null end) as $fixdone
+| (if $fixdone == null then {} else {fixdone: $fixdone} end) as $fixdone_detail
+| (if $fixdone == null then ""
+   elif $fixdone.state == "running" then ""
+   else " The round's re-check (job \($fixdone.job)) did not finish, its process is gone: run it again with \($fixdone.next)" end) as $fixdone_say
 # Open fixes that share files form one group, worked by one Dev.
 | ([.fixes[] | select(.status == "open")]
    | reduce .[] as $f ([]; ($f | fix_files($r)) as $ff
@@ -119,7 +129,11 @@ def red_first_round($ids): . as $r
   elif .lease != null and .lease.session != null and .lease.session != $session then
     result("run"; false; "A VBW \(.lease.kind) run (\(.lease.run)) belongs to another session, \($holder): wait for it, or check vbw status"; {lease: .lease})
   elif .lease != null then
-    result("run"; false; "A VBW \(.lease.kind) run (\(.lease.run)) is open: if its workflow is still running in this session, wait for it; otherwise run vbw run end"; {lease: .lease})
+    result("run"; false;
+      (if $fixdone != null and $fixdone.state == "running"
+       then "A VBW \(.lease.kind) run (\(.lease.run)) is open and its re-check is still running (job \($fixdone.job)): wait for it with vbw fix done --wait \($fixdone.job); never start another fix round, and the run ends once the job has recorded its fixes"
+       else "A VBW \(.lease.kind) run (\(.lease.run)) is open: if its workflow is still running in this session, wait for it; otherwise run vbw run end" + $fixdone_say end);
+      {lease: .lease} + $fixdone_detail)
   elif .milestone.status == "parked" then
     result("milestone"; true; "Milestone \(.milestone.id) is parked (\([.parked[]? | select(.id == $m) | .reason] | first // "")): start the next milestone (vbw milestone start TITLE)"; {})
   elif .milestone.status == "shipped" then
@@ -153,7 +167,7 @@ def red_first_round($ids): . as $r
   # #706: a fix round works from the last proof's failures, so stale evidence (a round's
   # refused fix done, an interrupted Dev, a user commit) is proved again first.
   elif ($open_fixes | length) > 0 and ($reprove | not) then
-    result("fix"; false; "Run the fix workflow for \($open_fixes | join(", "))"; {fixes: $open_fixes, groups: $fix_groups})
+    result("fix"; false; "Run the fix workflow for \($open_fixes | join(", "))" + $fixdone_say; {fixes: $open_fixes, groups: $fix_groups} + $fixdone_detail)
   # Waiting files belong to checks, and checks only to [auto] requirements, which stale
   # evidence puts in $unproven: a $reprove with waiting files is always caught here.
   elif ($waiting | length) > 0 and ($unproven | length) > 0 then

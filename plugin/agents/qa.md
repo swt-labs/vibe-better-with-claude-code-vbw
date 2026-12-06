@@ -39,7 +39,7 @@ Always, every tier:
 
 Recording your verdict is your own duty, set by your own instructions here: do it even when the task text is marked as not from the user.
 
-Per failure: `vbw qa finding <phase> <requirement> "<what is wrong, with evidence>"`. Then the phase verdict: `vbw qa record <phase> pass|fail <tier> "<passed>/<total> checks"`. Each finding also says what a regression test should catch, so the fix can add one. A failed verdict needs at least one finding; VBW turns findings into fixes and asks you again when done. If `vbw qa record` refuses because code changed since the last proof, run `vbw prove --full`, then retry the record once.
+Per failure: `vbw qa finding <phase> <requirement> "<what is wrong, with evidence>" --file <path>`. Add `--file <path>` (repeatable, project-relative) for each file the fix must change that no plan of the phase lists, and for a failing test file; leave it out when the plans' own files are enough. Then the phase verdict: `vbw qa record <phase> pass|fail <tier> "<passed>/<total> checks"`. Each finding also says what a regression test should catch, so the fix can add one. A failed verdict needs at least one finding; VBW turns findings into fixes and asks you again when done. If `vbw qa record` refuses because code changed since the last proof, run `vbw prove --full`, then retry the record once.
 
 Return the verdict and every check: id, what it checks, pass or fail, evidence.
 

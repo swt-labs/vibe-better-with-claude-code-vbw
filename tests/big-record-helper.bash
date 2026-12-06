@@ -156,12 +156,12 @@ in_twins() {
 
 # leftovers DIR: what a command left in DIR's .vbw/runtime and in its git
 # directory's vbw folder beyond VBW's kept state, one entry per line. The kept
-# state includes proof-units.json, the proof's unit list vbw next keeps
+# state includes the fix round's job store (fixdone/, the last 10 jobs, R316) and proof-units.json, the proof's unit list vbw next keeps
 # (docs/next.md); its temporary file (proof-units.json.PID) is a leftover.
 leftovers() {
   local gd
   (cd "$1/.vbw/runtime" && find . -mindepth 1 -path ./output -prune -o -print) | sed 's|^\./||' \
-    | grep -vxE 'approved-contract\.json|writer\.json|next\.json|step\.json|glance\.json|holder\.json|validated\.json|run-open|auto\.[A-Za-z0-9_-]+\.json|proof-units\.json|git-excuses-seen\.json|gate|output|proof\.keep\.[0-9]+(/(tree|reads|manifest|stamp|done|scanned|git|git-[0-9]+)(/.*)?)?' || true
+    | grep -vxE 'approved-contract\.json|writer\.json|next\.json|step\.json|glance\.json|holder\.json|validated\.json|run-open|auto\.[A-Za-z0-9_-]+\.json|proof-units\.json|fixdone(/.*)?|git-excuses-seen\.json|gate|output|proof\.keep\.[0-9]+(/(tree|reads|manifest|stamp|done|scanned|git|git-[0-9]+)(/.*)?)?' || true
   gd=$(git -C "$1" rev-parse --git-common-dir)
   case "$gd" in /*) ;; *) gd="$1/$gd" ;; esac
   [ ! -d "$gd/vbw" ] || (cd "$gd/vbw" && find . -mindepth 1 -print) | sed 's|^\./||' | grep -vE '^[A-Za-z0-9_-]+\.json$' || true

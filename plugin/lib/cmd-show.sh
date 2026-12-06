@@ -82,12 +82,13 @@ cmd_show() {
         return 0
       fi
       [ $# -eq 0 ] || vbw_usage_error "usage: vbw show contract [--changes]"
-      local hash state fp
+      local hash state fp ws
       hash=$(contract_hash "$record")
       state=$(contract_state "$record" "$hash")
       fp=$(contract_fingerprint "$record" "$hash")
+      ws=$(printf '%s' "$record" | workspace_input) || return $?
       printf 'contract %s (%s)\n' "${fp:0:12}" "$state"
-      printf '%s' "$record" | jq -r --argjson ws "$(printf '%s' "$record" | workspace_input)" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
+      printf '%s' "$record" | jq -r --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
         def express_line($r): $r.phases[] | select(.milestone == $r.milestone.id and .tier == "express") | .id as $p | .reqs as $q
           | "express: \($p) (\(([$q[], ($r.checks[] | select(.req as $c | any($q[]; . == $c)) | .id), ($r.plans[] | select(.phase == $p) | .id)]) | join(", ")))";
         . as $r
@@ -523,7 +524,7 @@ show_work() {
   fi
   # The wave rule's workspace input (R315): the waves a plan's rules are ordered by, and its wait line.
   ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
-  [ "$2" != plan ] || ws=$(printf '%s' "$1" | workspace_input)
+  [ "$2" != plan ] || ws=$(printf '%s' "$1" | workspace_input) || return $?
   json=$(printf '%s' "$1" | jq -c --arg kind "$2" --arg id "$3" --arg dir "$dir" --argjson have "$have" --argjson names "$names" --argjson fids "$fids" --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
     . as $r
     | def kept($file): if any($have[]; . == $file) then "\($dir)/\($file)" else null end;
@@ -584,7 +585,13 @@ show_work() {
              | "file-\($fids[.key] // "").log" as $file
              | {path: .key, status: .value.status, kept: kept($file)}
              | . + {failing_tests: (if .kept then tests($file) else [] end)}],
-           plans: [$r.plans[] | select($f.req != null and any(.reqs[]; . == $f.req)) | {id, title, files}]} end
+           plans: [$r.plans[] | select($f.req != null and any(.reqs[]; . == $f.req)) | {id, title, files}],
+           # R317: the files opened to this fix beyond its plans, and the check files its Dev may
+           # edit (as in vbw run start fix): its own exclusive ones and its recorded protected ones.
+           opened: ($f.files // []),
+           editable: ((if $f.req == null then [] else
+               [$r.checks[] | select(.req == $f.req) | (.files // [])[]] - [$r.checks[] | select(.req != $f.req) | (.files // [])[]] end)
+             + [($f.files // [])[] | select(. as $p | (($r.protected // []) | index($p)) != null)] | unique)} end
       end')
   [ "$json" != null ] || vbw_die "unknown $2 $3"
   if [ "${4:-}" = --json ]; then
@@ -635,6 +642,8 @@ show_work() {
       ((.command.name // null) as $n | [.commands[] | select(.name != $n)]
         | if length > 0 then "failing project commands:", (.[] | "  \(.name) — last: \(.status)", full_output) else empty end),
       (if (.test_files | length) > 0 then "failing test files:", (.test_files[] | "  \(.path) — last: \(.status)", full_output) else empty end),
-      (if (.plans | length) > 0 then "files (plans serving the requirement):", (.plans[] | "  \(.id): \(.files | join(", "))") else empty end)
+      (if (.plans | length) > 0 then "files (plans serving the requirement):", (.plans[] | "  \(.id): \(.files | join(", "))") else empty end),
+      (if (.opened | length) > 0 then "opened for this fix: \(.opened | join(", "))" else empty end),
+      (if (.editable | length) > 0 then "check files this fix may edit, each edit waiting for the user\u0027s approval: \(.editable | join(", "))" else empty end)
     end'
 }

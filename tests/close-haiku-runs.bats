@@ -5,11 +5,12 @@
 # Lead model that is not Haiku, and writes what happened to
 # tools/baseline/results/close-haiku/<scenario>.json: the closing agent's model,
 # the effort the workflow sent it, its answer, the commands it ran in order,
-# whether a run was still open afterwards and, in a fix round, each fix's state
-# in the record. Scenarios: building, fixing, and long-fix (a vbw fix done
-# longer than one shell command's 10-minute limit). These tests do not run
-# Claude Code (L1): they hold the tool's shape and the committed results,
-# written by the runs, not by a person.
+# whether a run was still open afterwards. Scenario: building. A fix round's
+# closing step runs no vbw fix done since R316 (the round starts it as a kernel
+# job), so the fixing and long-fix scenarios are gone; the fixwait real-user
+# scenario (tools/l3-suite.sh, tests/l3-fixwait.bats) covers a fix round now.
+# These tests do not run Claude Code (L1): they hold the tool's shape and the
+# committed results, written by the runs, not by a person.
 
 load helper
 
@@ -30,15 +31,6 @@ COMMON='def at($p): (.commands | map(test($p)) | index(true));
   and at("vbw run confirm") != null and at("vbw run end") != null and at("vbw run confirm") < at("vbw run end")
   and (.not_tested | type == "array" and length > 0)'
 
-# The fix round's own checks: fix done first, and the fixes it reports closed and open are the record's.
-FIXES='def at($p): (.commands | map(test($p)) | index(true));
-  at("vbw fix done") != null and at("vbw fix done") < at("vbw run confirm")
-  and .close.answer.fixdone == "ran"
-  and (.fixes | type == "array" and length > 0 and all(.[]; (.id | type == "string") and (.status | type == "string")))
-  and ((.fixes | map({(.id): .status}) | add) as $s
-    | all(.close.answer.closed[]; $s[.] == "fixed") and all(.close.answer.open[]; $s[.fix] == "open"))
-  and ((.close.answer.closed + [.close.answer.open[].fix]) | sort) == ([.fixes[].id] | sort)'
-
 # result SCENARIO: the committed result file, or a failure naming the run to do.
 result() {
   [ -f "$RESULTS/$1.json" ] || {
@@ -47,11 +39,11 @@ result() {
   }
 }
 
-@test "R186: the tool names its three scenarios, builds its project in .vbw/runtime/scratch and never in /tmp" {
+@test "R186: the tool names its one scenario, building, builds its project in .vbw/runtime/scratch and never in /tmp; the fix round scenarios R316 replaced are gone with their results" {
   [ -f "$TOOL" ]
   sed -n '1,30p' "$TOOL" | grep -qw building
-  sed -n '1,30p' "$TOOL" | grep -qw fixing
-  sed -n '1,30p' "$TOOL" | grep -qw long-fix
+  ! grep -qwE 'long-fix|scenario_fixing|fixing\)' "$TOOL" || { grep -nwE 'long-fix|scenario_fixing|fixing\)' "$TOOL"; false; }
+  [ ! -e "$RESULTS/fixing.json" ] && [ ! -e "$RESULTS/long-fix.json" ] || { ls "$RESULTS"; false; }
   grep -q '\.vbw/runtime/scratch' "$TOOL"
   grep -q 'tools/baseline/results/close-haiku' "$TOOL"
   ! grep -qE '(^|[^A-Za-z_])/tmp' "$TOOL"
@@ -70,20 +62,6 @@ result() {
   result building
   jq -e --slurpfile e "$EFFORTS" "$COMMON"' and .scenario == "building"
     and (.commands | any(test("vbw fix done")) | not)' "$RESULTS/building.json" || { cat "$RESULTS/building.json"; false; }
-}
-
-@test "R186: a scripted fixing run: on Haiku, fix done, then confirm, then run end; the fixes it reports match the record" {
-  result fixing
-  jq -e --slurpfile e "$EFFORTS" "$COMMON"' and .scenario == "fixing"' "$RESULTS/fixing.json" || { cat "$RESULTS/fixing.json"; false; }
-  jq -e "$FIXES" "$RESULTS/fixing.json" || { cat "$RESULTS/fixing.json"; false; }
-}
-
-@test "R186: a long fix round on Haiku: a vbw fix done past 10 minutes moved to the background is waited for, read whole, then confirm and run end" {
-  result long-fix
-  jq -e --slurpfile e "$EFFORTS" "$COMMON"' and .scenario == "long-fix"
-    and (.fixdone.seconds | type == "number" and . > 600) and .fixdone.backgrounded == true' "$RESULTS/long-fix.json" \
-    || { cat "$RESULTS/long-fix.json"; false; }
-  jq -e "$FIXES" "$RESULTS/long-fix.json" || { cat "$RESULTS/long-fix.json"; false; }
 }
 
 @test "R186: the tool header's dollar range holds every committed result's cost_usd" {

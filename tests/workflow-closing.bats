@@ -17,6 +17,14 @@ PASS='{"verdict":"pass","checks":[]}'
 state_of() { jq -nc --argjson o "$1" --argjson r "$2" '{open: $o, recorded: $r} | tojson'; }
 OK=$(jq -nc --arg s "$(state_of false '{"P1":true,"P1.1":true,"P1.2":true,"F1":true,"F2":true}')" \
   '{ended: true, recorded: true, report: "all recorded; run ended", state: $s}')
+# R316: a fix round's vbw fix done runs as a kernel job; the agent that starts it (label "fix
+# done") returns the job's state as printed. job_of CLOSED OPEN: a finished job's state as text,
+# CLOSED the ids it recorded, OPEN the ids it left open.
+job_of() {
+  jq -nc --argjson c "$1" --argjson o "$2" '{job: "J1", fixes: (($c + $o) | sort), state: "finished", exit: (if ($o | length) > 0 then 1 else 0 end),
+    closed: $c, open: [$o[] | {fix: ., reason: "it could not close"}], approval: [], recorded: ([$c[] | {(.): true}] + [$o[] | {(.): false}] | add // {}), slice: 300} | tojson'
+}
+FD_F1=$(jq -nc --arg s "$(job_of '["F1"]' '[]')" '{state: $s, refused: []}')
 
 setup() { command -v node > /dev/null 2>&1 || skip "node is not installed"; }
 
@@ -39,7 +47,7 @@ wf() { node "$RUN" "$WF/$1.js" "$2" "$3"; }
 @test "R95: a workflow whose agents all recorded reports complete: build, fix and QA" {
   run wf building '{"plans":["P1.1"],"session":"s"}' "$(jq -nc --argjson d "$DONE" --argjson k "$OK" '{"dev P1.1": $d, "close run": $k}')"
   printf '%s' "$output" | jq -e '.result.complete == true' || { echo "$output"; false; }
-  run wf fixing '{"groups":[["F1"]],"session":"s"}' "$(jq -nc --argjson d "$DONE" --argjson k "$OK" '{"F1": $d, "close run": $k}')"
+  run wf fixing '{"groups":[["F1"]],"session":"s"}' "$(jq -nc --argjson d "$DONE" --argjson f "$FD_F1" --argjson k "$OK" '{"F1": $d, "fix done": $f, "close run": $k}')"
   printf '%s' "$output" | jq -e '.result.complete == true' || { echo "$output"; false; }
   run wf verifying '{"phases":["P1"],"session":"s"}' "$(jq -nc --argjson d "$PASS" --argjson k "$OK" '{"qa P1": $d, "close run": $k}')"
   printf '%s' "$output" | jq -e '.result.complete == true' || { echo "$output"; false; }
@@ -133,12 +141,12 @@ claim() {
   printf '%s' "$output" | jq -e '.result.complete == false and (.logs | any(contains("VBW_SESSION_ID=s1 vbw run end")))' || { echo "$output"; false; }
 }
 
-@test "R306: a fix the closing agent calls closed but the kernel has not recorded is reported not done, with vbw fix done for it" {
+@test "R306: a fix the agents call closed but the kernel has not recorded is reported not done, with the vbw fix done that finishes it" {
   local st
   st=$(state_of false '{"F1":false}')
-  run wf fixing '{"groups":[["F1"]],"session":"s1"}' "$(jq -nc --argjson d "$DONE" --argjson k "$(claim "$st")" '{"F1": $d, "close run": $k}')"
+  run wf fixing '{"groups":[["F1"]],"session":"s1"}' "$(jq -nc --argjson d "$DONE" --argjson f "$FD_F1" --argjson k "$(claim "$st")" '{"F1": $d, "fix done": $f, "close run": $k}')"
   printf '%s' "$output" | jq -e '.result.complete == false and ((.result.fixdone.closed | index("F1")) == null)
-    and any(.result.fixdone.open[]; .fix == "F1") and (.logs | any(contains("F1") and contains("VBW_SESSION_ID=s1 vbw fix done F1")))' || { echo "$output"; false; }
+    and any(.result.fixdone.open[]; .fix == "F1") and (.logs | any(contains("F1") and contains("VBW_SESSION_ID=s1 vbw fix done --start F1")))' || { echo "$output"; false; }
 }
 
 @test "R306: a closing answer without the kernel's answer, or with one that is not its JSON, is never taken as done: not complete, with the commands to run by hand" {
@@ -148,17 +156,16 @@ claim() {
     printf '%s' "$output" | jq -e '.result.complete == false and (.logs | any(contains("VBW_SESSION_ID=s1 vbw run end")))' || { echo "$output"; false; }
     run wf fixing '{"groups":[["F1"]],"session":"s1"}' "$(jq -nc --argjson d "$DONE" --argjson k "$k" '{"F1": $d, "close run": $k}')"
     printf '%s' "$output" | jq -e '.result.complete == false and ((.result.fixdone.closed | index("F1")) == null)
-      and (.logs | any(contains("VBW_SESSION_ID=s1 vbw fix done F1")))' || { echo "$output"; false; }
+      and (.logs | any(contains("VBW_SESSION_ID=s1 vbw fix done --start F1")))' || { echo "$output"; false; }
     run wf verifying '{"phases":["P1"],"session":"s1"}' "$(jq -nc --argjson d "$PASS" --argjson k "$k" '{"qa P1": $d, "close run": $k}')"
     printf '%s' "$output" | jq -e '.result.complete == false and (.logs | any(contains("VBW_SESSION_ID=s1 vbw run end")))' || { echo "$output"; false; }
   done
 }
 
 @test "R306: without a session, the fix done agent's closed fixes are also taken from the kernel's answer" {
-  local st k
-  st=$(state_of false '{"F1":false}')
-  k=$(jq -nc --arg s "$st" '{fixdone: "ran", closed: ["F1"], open: [], report: "all closed", state: $s}')
+  local k
+  k=$(jq -nc --arg s "$(job_of '[]' '[]')" '{fixdone: "ran", closed: ["F1"], open: [], report: "all closed", state: $s, refused: []}')
   run wf fixing '{"groups":[["F1"]]}' "$(jq -nc --argjson d "$DONE" --argjson k "$k" '{"F1": $d, "fix done": $k}')"
   printf '%s' "$output" | jq -e '((.result.fixdone.closed | index("F1")) == null) and any(.result.fixdone.open[]; .fix == "F1")
-    and (.logs | any(contains("vbw fix done F1")))' || { echo "$output"; false; }
+    and (.logs | any(contains("vbw fix done --start F1")))' || { echo "$output"; false; }
 }

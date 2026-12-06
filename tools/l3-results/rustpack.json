@@ -1,9 +1,9 @@
 {
   "scenario": "rustpack",
   "fixture": "a two-crate Cargo workspace (crates/textkit, crates/countkit, both lib.rs empty) and a spec of two requirements, one per crate, with no plan; rigor standard, because express plans in the main session with no Lead; the user types /vbw:vibe and the Lead plans",
-  "cost_usd": 2.99,
+  "cost_usd": 2.44,
   "evidence_level": "L3",
-  "at": "2026-12-06T01:45:55Z",
+  "at": "2026-12-06T19:25:23Z",
   "passed": true,
   "facts": {
     "lead_planned": true,

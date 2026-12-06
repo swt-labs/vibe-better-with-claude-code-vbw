@@ -61,7 +61,9 @@ def schema_features: [
   {schema: 16, feature: "a test file form with a filter, rest or join line",
    present: ((.test_files | type) == "array" and any(.test_files[]; type == "object" and (has("filter") or has("rest") or has("join"))))},
   {schema: 17, feature: "project.workspace_files",
-   present: ((.project | type) == "object" and (.project.workspace_files // null) != null)}
+   present: ((.project | type) == "object" and (.project.workspace_files // null) != null)},
+  {schema: 18, feature: "a fix that names its files",
+   present: ((.fixes | type) == "array" and any(.fixes[]; type == "object" and has("files")))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;

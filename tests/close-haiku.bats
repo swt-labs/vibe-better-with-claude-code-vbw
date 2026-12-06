@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # R186 (docs/workflows.md, workflow part, L1): the step that closes each run
 # (the agent labelled "close run", and the fixing workflow's own "fix done"
-# agent when no session is given) runs on Haiku in every profile, whatever
+# agent, which starts the round's vbw fix done job, R316) runs on Haiku in every profile, whatever
 # args.models.lead says, while every other Lead job keeps the Lead's model. The
 # closing step is otherwise unchanged: agent type, label, answer format, the
 # profile's lead.close effort and the order of its commands. When it stops, the
@@ -121,13 +121,14 @@ closes_on_haiku() {
         and (.schema.required | index("ended") != null and index("recorded") != null and index("report") != null))' \
       || { echo "$w: $out"; false; }
   done
+  # R316: in a fix round the round's vbw fix done is a kernel job its own agent starts ("fix done",
+  # with or without a session); that agent returns the kernel's answer as printed (state).
   out=$(wf fixing "$(jq -nc --argjson t "$TABLE" '{effort: $t}')")
-  printf '%s' "$out" | jq -e '[.calls[] | select(.opts.label == "close run")][0].opts.schema.required
-    | index("fixdone") != null and index("closed") != null and index("open") != null' || { echo "$out"; false; }
+  printf '%s' "$out" | jq -e '[.calls[] | select(.opts.label == "close run")][0].opts.schema.required | index("state") != null' || { echo "$out"; false; }
   out=$(node "$RUN" "$WF/fixing.js" "$(jq -nc --argjson t "$TABLE" '{groups: [["F1"]], effort: $t}')" "$(responses "$OK")")
   printf '%s' "$out" | jq -e '[.calls[] | select(.opts.label == "fix done")][0].opts
     | .agentType == "vbw:lead" and .effort == "lead.close" and .model == "haiku"
-      and (.schema.required | index("fixdone") != null and index("closed") != null and index("open") != null and index("report") != null)' \
+      and (.schema.required | index("state") != null and index("refused") != null)' \
     || { echo "$out"; false; }
 }
 
@@ -144,13 +145,14 @@ closes_on_haiku() {
   done
 }
 
-@test "R186: the closing step runs the same commands in the same order: fix done, then run confirm, then run end" {
+@test "R186: the closing step runs the same commands in the same order: run confirm, then run end; a fix round starts its vbw fix done before it" {
   local out
   out=$(wf fixing '{"models":{"lead":"opus"}}')
   printf '%s' "$out" | jq -e '[.calls[] | select(.opts.label == "close run")][0].prompt
-    | (index("VBW_SESSION_ID=s vbw fix done F1 F2")) as $f | (index("VBW_SESSION_ID=s vbw run confirm F1 F2")) as $c
-    | (index("VBW_SESSION_ID=s vbw run end")) as $e
-    | $f != null and $c != null and $e != null and $f < $c and $c < $e' || { echo "$out"; false; }
+    | (index("VBW_SESSION_ID=s vbw run confirm F1 F2")) as $c | (index("VBW_SESSION_ID=s vbw run end")) as $e
+    | $c != null and $e != null and $c < $e and (contains("vbw fix done") | not)' || { echo "$out"; false; }
+  printf '%s' "$out" | jq -e '[.calls[] | .opts.label] as $l | ($l | index("fix done")) != null and ($l | index("fix done")) < ($l | index("close run"))
+    and ([.calls[] | select(.opts.label == "fix done")][0].prompt | contains("VBW_SESSION_ID=s vbw fix done --start F1 F2"))' || { echo "$out"; false; }
   local w
   for w in building verifying; do
     out=$(wf "$w" '{"models":{"lead":"opus"}}')
@@ -167,13 +169,13 @@ closes_on_haiku() {
   out=$(wf verifying '{"models":{"lead":"opus"}}' null)
   printf '%s' "$out" | jq -e '(.logs | join("\n")) | contains("VBW_SESSION_ID=s vbw run confirm P1") and contains("VBW_SESSION_ID=s vbw run end")' || { echo "$out"; false; }
   out=$(wf fixing '{"models":{"lead":"opus"}}' null)
-  printf '%s' "$out" | jq -e '[.logs[] | select(contains("run by hand"))] | any(.[];
-    (index("VBW_SESSION_ID=s vbw fix done F1 F2")) as $f | (index("VBW_SESSION_ID=s vbw run confirm F1 F2")) as $c
-    | (index("VBW_SESSION_ID=s vbw run end")) as $e | $f != null and $c != null and $e != null and $f < $c and $c < $e)' || { echo "$out"; false; }
+  printf '%s' "$out" | jq -e '[.logs[] | select(contains("run by hand"))] | any(.[]; contains("VBW_SESSION_ID=s vbw fix done --start F1 F2"))
+    and any(.[]; (index("VBW_SESSION_ID=s vbw run confirm F1 F2")) as $c | (index("VBW_SESSION_ID=s vbw run end")) as $e
+      | $c != null and $e != null and $c < $e)' || { echo "$out"; false; }
   out=$(wf planning '{"models":{"lead":"opus"}}' null)
   printf '%s' "$out" | jq -e '.logs | any(contains("run by hand: VBW_SESSION_ID=s vbw run end"))' || { echo "$out"; false; }
   out=$(node "$RUN" "$WF/fixing.js" '{"groups":[["F1"]],"models":{"lead":"opus"}}' "$(responses null)")
-  printf '%s' "$out" | jq -e '.logs | any(contains("run by hand: vbw fix done F1"))' || { echo "$out"; false; }
+  printf '%s' "$out" | jq -e '.logs | any(contains("run by hand: vbw fix done --start F1"))' || { echo "$out"; false; }
 }
 
 @test "R186: a closing agent that wrongly says everything was recorded changes nothing: vbw next asks for the missing plan again" {

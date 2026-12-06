@@ -11,7 +11,7 @@ standard: what good output is. Every write to the plan of record goes through
 |---|---|---|---|
 | `vbw:planning` | `vbw next` says `plan` | Architect (decide) → Architect (scope) → Lead | `needs_decisions` (up to 4 questions for the user, each with options, trade-offs and a recommendation; the router asks them, records the answers with `vbw decide`, and runs the workflow again with `decided: true` and the reply's `research`), or phases with goals and criteria, plans with tasks and checks in the record, test files written and failing, the Lead's own `choices` and the Architect's scope `notes`. Each stage hands the next what it verified in the code (`research`, `path:line — fact`): decide to scope, scope to the Lead with its `notes`, so no stage researches the same code again (#720) |
 | `vbw:building` | `build` (one wave: the ready plans, no two sharing a file) | one Dev for every plan (Docs for documentation plans), all at the same time; VBW sets no limit | each plan `done` (one commit per task, its checks green) or `blocked` with a reason |
-| `vbw:fixing` | `fix` (`detail.groups`: open fixes that share files, grouped) | one Dev for every group, all at the same time; after every Dev returns, one `vbw fix done` for every fix whose Dev reported done | each fix `fixed` (verified, committed) or its plan `blocked` |
+| `vbw:fixing` | `fix` (`detail.groups`: open fixes that share files, grouped) | one Dev for every group, all at the same time; after every Dev returns, the workflow starts one `vbw fix done --start` job for every fix whose Dev reported done and waits with `vbw fix done --wait`; the closing Lead then confirms and ends the run | each fix `fixed` (verified, committed) or its plan `blocked` |
 | `vbw:verifying` | `qa` (built phases not yet verified on the proven code) | one QA agent for every phase, all at the same time | each phase's verdict recorded (`vbw qa record`), its findings as fixes (`vbw qa finding`) |
 | `vbw:mapping` | `spec` or `plan` on existing code without `.vbw/map.md` | Scouts, one per angle, then one merge | the map, saved to `.vbw/map.md` by `vbw run end --map` in the map run's record commit; a test or lint result in it is a snapshot marked with its commit and date, and no advice in the map rests on one; every test or lint command in its Tests section carries one of two marks, `ran as of <short commit>, <date>: <what happened, how long it took>` when a scout ran it, or `Not run` when none did, and the router chooses the spec's `## Commands` from them (#733; pinned at L1 by wording checks, at L3 only by the `mapnotrun` scenario of `tools/l3-suite.sh` once it has run); its Tests section names, per test framework, the command that runs one test file (run once while mapping) and what a new test file needs, so the Lead does not work it out while planning (#721) |
 | `vbw:researching` | the user runs `/vbw:research` | four Scouts (sources, practice, current state, this project), then one answer | a sourced answer with a recommendation |
@@ -71,10 +71,13 @@ nothing and the router ends the run as before. With it:
   each result's record from that answer only, never from the agent's own
   `ended`, `recorded` or `closed`: a run the answer shows still open, or an
   answer that is missing or is not its JSON, counts as not done, and the log
-  gives the command to run by hand (`vbw run end`, `vbw fix done F1`). In
-  `vbw:fixing` the Lead first runs one `vbw fix done` for the fixes whose Dev
-  reported done, and waits for it to end, before `vbw run confirm`. Without
-  `args.session`, `vbw:fixing` still runs it, with an agent of its own. A fix
+  gives the command to run by hand (`vbw run end`, `vbw fix done --wait JOB`). In
+  `vbw:fixing` the workflow starts the round's `vbw fix done` as a kernel job
+  with `vbw fix done --start` (agent `fix done`) and, while the kernel says
+  `running`, waits with `vbw fix done --wait JOB` (one agent per wait, `fix done
+  wait N`) until it says finished. The closing Lead then confirms and ends the
+  run, and the router follows `detail.fixdone`. Without `args.session`,
+  `vbw:fixing` still starts and waits with agents of its own. A fix
   whose Dev was blocked or stopped is left out and named with its status. The
   result's `fixdone` field says which fixes closed and which stayed open, and
   `fixdone.approval` names the check files that `vbw fix done` said wait for
@@ -124,7 +127,7 @@ therefore puts the recording duty in each agent's own instructions
 (`plugin/agents/*.md`), which are VBW's: a Dev or Docs agent runs
 `vbw plan done` or `vbw plan block` before it returns; a fixing Dev commits its
 fix and runs `vbw check` on its own fixes' checks, and never runs `vbw fix
-done`: the Lead runs the round's `vbw fix done` once, after every Dev returns; QA runs
+done`: the workflow starts the round's `vbw fix done --start` once, after every Dev returns; QA runs
 `vbw qa finding` and `vbw qa record`; the Lead runs `vbw apply` and the closing
 step. The Scout changes nothing and never closes a run.
 
@@ -138,7 +141,8 @@ did not end, the workflow writes the commands to its log and sets `complete` to
 `false`. Run them from the project, with the session of the run:
 
 ```
-vbw fix done F8 F9                                   # fix rounds only: the done fixes
+vbw fix done --start F8 F9                           # fix rounds only: start the re-check of the done fixes
+vbw fix done --wait JOB                              # repeat while it answers running
 VBW_SESSION_ID=<session> vbw run confirm P1.1 P1.2   # names anything unrecorded
 VBW_SESSION_ID=<session> vbw run end
 vbw run state P1.1 P1.2                              # the kernel's answer the workflow reads
@@ -148,7 +152,7 @@ The log lines read `the closing agent stopped: run by hand: ...`, `the closing
 agent gave no readable vbw run state, so nothing is taken as done: ...`, `not
 everything was recorded: check by hand with ...`, `the run is still open: run
 by hand: ...` and `F1 is not done: the kernel has not recorded it; run by
-hand: ... vbw fix done F1`. A planning run logs only the `vbw run end` line.
+hand: ... vbw fix done --start F1` (or `vbw fix done --wait JOB` while the job runs). A planning run logs only the `vbw run end` line.
 
 The router's own `vbw next` stays the final word: it reads the record and asks
 for anything still missing, whatever a workflow reported.
@@ -217,7 +221,7 @@ reason (which uses the glance's stored name alone, else 8 characters of the id).
 
 `files` holds the paths the
 run's agents may write: the plans' files for `build`; for `fix`, the files of
-every plan that serves a fixed requirement; `[".vbw/"]` for `plan` (planning
+every plan that serves a fixed requirement and the files recorded on the fix (`vbw qa finding --file`, or the failing test files of a test command fix); `[".vbw/"]` for `plan` (planning
 agents write VBW's own files, and also test files, which no plan owns yet: a
 path in a `tests/`, `test/`, `spec/` or `__tests__/` folder, a `.t` file under
 `t/`, or named `*.test.*`, `*_test.*`, `*.spec.*`, `*_spec.*` or `test_*.py`); `[]` for `qa` and `map` (their agents
@@ -276,7 +280,8 @@ merely contains `--help` (for example a todo) is still text. The test is
 | `vbw commit P1.2 "feat(x): ..." [FILE...]` | Dev | commit the plan's changed files with provenance trailers. After a mutation survivor it also commits a check file that a check of the plan's own rules names, shared with other requirements or not; a check file no check of the plan's own rules names, or any before a survivor, is refused by name |
 | `vbw commit --fix F1 "fix(x): ..." FILE...` | Dev | commit the named changed files of an open fix. For a requirement fix of any source (QA finding or failing test), the files are check files of its own requirement; the commit carries `VBW-Fix: F1` and `VBW-Req` trailers, and the files wait for one approval before the proof. Code goes through its plan with `vbw commit PLAN`. A check file of another requirement, a code file and `.vbw/` files are refused. For a failing project command, the named changed files commit even when no plan lists them, with the `VBW-Fix` trailer |
 | `vbw plan done P1.2` / `vbw plan block P1.2 "reason"` | Dev | the plan's outcome. `done` is verified: none of the plan's files has uncommitted changes, and the checks of the requirements it completes pass. It also prints one line, `Red first: ...`, naming the plan's own checks that never ran red (`vbw check --expect-red`, kept in the plan's evidence) before the plan's first code commit, or saying every one did; a check another plan owns counts that plan's red run, and a plan with no own checks prints none. Red first never refuses `done`: a check of behaviour that already exists is green from its first run. `vbw next` hands QA each such check, and QA judges it as a deviation from test first in its notes, not as a failure. The plan also needs a commit with its `VBW-Plan` trailer (`vbw commit`); without one, every file must be committed in `HEAD` (for example by the approval commit) and a check of its requirements must pass, or `done` is refused and names the failing check. A blocked plan stops only the plans that depend on it (docs/next.md). `block` refuses a plan that is already done, says so, and changes nothing; reset the plan first if it must be built again |
-| `vbw fix done F1` or `vbw fix done F8 F9` | Lead (the fix round's closing step, run by the workflow) | verified (several fixes in one command run the checks they serve once; one that cannot close is named, the others still close, and the exit code is non-zero): no uncommitted changes in the files it may touch, and the checks of every finished requirement those files serve pass; then awaiting proof. While check files wait for the user's approval it runs no check: it names them, and the fixes await the proof after the approval |
+| `vbw commit --fix F1 "fix(x): ..." FILE...` for a recorded file | Dev | a file recorded on the fix (`vbw show fix` lists it as `opened for this fix`) commits the same way, even when another plan delivered it. A recorded protected check file is editable in the fix run and waits for your approval afterwards; `vbw fix done` stops while a recorded file has an uncommitted change |
+| `vbw fix done F1` or `vbw fix done F8 F9` | the workflow (the fix round's re-check, started as a kernel job by `vbw fix done --start`) | verified (several fixes in one command run the checks they serve once; one that cannot close is named, the others still close, and the exit code is non-zero): no uncommitted changes in the files it may touch, and the checks of every finished requirement those files serve pass; then awaiting proof. While check files wait for the user's approval it runs no check: it names them, and the fixes await the proof after the approval |
 | `vbw run state ID...` | Lead (the closing step, after `vbw run end`) | the kernel's answer a workflow takes the run's end and each result's record from: `{"open": ..., "recorded": {ID: ...}}`; writes nothing, refuses an unknown ID |
 | `vbw fix check F1 < check.json` | Dev | in a fix that QA opened: register the regression test as a check of the finding's requirement. The JSON has `run` and `files`, and optionally `exit`, `output`, `timeout`, `alone`. It waits for the user's approval before the proof (docs/proof.md) |
 | `vbw apply < plan.json` | Lead | replace phases, plans and checks, and set each `auto` requirement's rules, in one validated write (a plan row may carry `awaits`, check ids of the plan's own requirements, judged as `--amend` judges them and kept when a later apply leaves them out; refused while a build or fix run is open; a plan that has started must come back unchanged and keeps its status, note and breaks across every `vbw apply`; a requirement that another milestone owns or that a phase of another milestone already covers is refused with the `vbw apply --add` message, and nothing is written) |
@@ -924,7 +929,7 @@ no deviation gets no such sentence.
 
 ## One test run per fix round
 
-In a fix round (`vbw:fixing`) each Dev commits its fix and runs `vbw check` on its own fixes' checks. The Lead runs the round's `vbw fix done` once, after every Dev returns. They never run the project's test command or its quick command. The project's test command runs once, in the proof after the round. A fix for a failing test command runs only the failing tests it needs.
+In a fix round (`vbw:fixing`) each Dev commits its fix and runs `vbw check` on its own fixes' checks. The workflow starts the round's `vbw fix done --start` once, after every Dev returns. They never run the project's test command or its quick command. The project's test command runs once, in the proof after the round. A fix for a failing test command runs only the failing tests it needs.
 
 ## Rigor
 

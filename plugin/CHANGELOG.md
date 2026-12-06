@@ -1,5 +1,43 @@
 # Changelog
 
+## [2.1.35] - 2026-12-06
+
+A fix round now finishes however long its re-check takes, a fix can reach every
+file it needs, and a stack pack file VBW cannot read stops the step instead of
+being skipped.
+
+### Fixed
+
+- **A long re-check after a fix no longer dies halfway.** After the Devs fix
+  what failed, VBW re-runs the affected checks (`vbw fix done`). On a big
+  project that can take longer than the 10 minutes an agent's command may run,
+  and the re-check died with the agent: once at 290 of 409 checks, the round
+  lost and started over. The re-check now runs as a background job that VBW
+  itself owns: `vbw fix done --start` starts it and `vbw fix done --wait` checks
+  on it for at most 5 minutes at a time, until it ends. The fix workflow learns
+  the round's end from VBW, never from an agent, and the same re-check is never
+  started twice. If the job's process is gone, `vbw next` says so and gives the
+  one command that runs it again. `vbw run end` refuses while the job runs and
+  names the command that waits for it, so its result is never lost.
+- **A fix reaches the files its problem is in.** A QA finding can now name the
+  files its fix needs (`vbw qa finding ... --file PATH`), and a failing test run
+  records the test files that failed. The fix run opens exactly those files to
+  the fixing Dev, `vbw show fix` lists them under "opened for this fix", and
+  `vbw commit --fix` commits them. Before, a fix whose file no plan listed could
+  not be made by the Dev at all. A protected check file still waits for your
+  approval.
+- **An unreadable stack pack file stops the step.** If VBW cannot read a stack
+  pack's file list (its `pack.json`), every step that needs it now stops,
+  names the file and says what to do. Before, one place went on as if the
+  project had no workspace-wide files, which could let two plans that change
+  `Cargo.lock` build side by side.
+
+### For you to do
+
+- Update, then restart Claude Code.
+
+Sizes, for information (file bytes): kernel 1020 KB (`plugin/bin/vbw` and `plugin/lib`), mods 364 KB (hooks, panel and status line), workflows 83 KB, prompts 120 KB (agents and skills), packs 5 KB.
+
 ## [2.1.34] - 2026-12-06
 
 In a Rust workspace, a plan that changes `Cargo.lock` or `Cargo.toml` now builds
