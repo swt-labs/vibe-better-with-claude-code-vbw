@@ -94442,6 +94442,11 @@
       "id": "T313",
       "text": "workspace_input in plugin/lib/workspace.sh reads mf=$(next_manifests) without '|| return $?' (the same line R310 fixed in next_decide, F490); guard it and widen the R310 structure test past next_decide",
       "status": "open"
+    },
+    {
+      "id": "T314",
+      "text": "The fixing workflow's closer runs vbw fix done in its own background shell; on 2026-12-06 the closer gave up after the 10-minute tool limit and the fix done died with it at 290 of 409 units, so the round had to start over (T302 seen worse). The closer must hand a long fix done back to the session (or wait on it with a Monitor), never end with it still running",
+      "status": "open"
     }
   ],
   "decisions": [
