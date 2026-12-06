@@ -94986,35 +94986,35 @@
       "id": "F492",
       "req": "R149",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C217 fail (exit 1)"
     },
     {
       "id": "F493",
       "req": "R176",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C278 fail (exit 1)"
     },
     {
       "id": "F494",
       "req": "R299",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C689 fail (exit 1)"
     },
     {
       "id": "F495",
       "req": "R306",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C702 fail (exit 1)"
     },
     {
       "id": "F496",
       "req": "R316",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C720 fail (exit 1)"
     }
   ],
@@ -114607,6 +114607,17 @@
         "ended": "2026-12-06T16:07:29Z",
         "cost": {
           "usd": 0.499441
+        }
+      },
+      {
+        "id": "fix-20261206T173115Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T17:31:15Z",
+        "ended": "2026-12-06T17:44:25Z",
+        "cost": {
+          "usd": 0.776056
         }
       }
     ],
