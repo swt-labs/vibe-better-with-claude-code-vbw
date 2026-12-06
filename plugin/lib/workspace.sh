@@ -6,10 +6,15 @@
 # tracked files (lib/cmd-next.sh), every other caller through workspace_input.
 
 # next_manifests: every pack's manifest in the plugin; nothing when it holds no pack folder.
+# A manifest that exists and cannot be read stops the read with its reason (R318): a caller
+# that went on without it would take the project for one with no workspace-wide files.
 next_manifests() {
   local f
   for f in "$VBW_PLUGIN"/packs/*/pack.json; do
-    [ ! -f "$f" ] || cat "$f"
+    [ ! -f "$f" ] || cat "$f" 2> /dev/null || {
+      vbw_out 'vbw: cannot read the stack pack manifest %s\nNext: fix the file'"'"'s permissions so VBW can read it, or reinstall VBW (/vbw:update)\n' "$f" >&2
+      return 1
+    }
   done
 }
 
@@ -19,7 +24,7 @@ next_manifests() {
 # entry or "*" (ws_need), and only the ones that matter are kept (ws_keep).
 workspace_input() {
   local mf base need
-  mf=$(next_manifests)
+  mf=$(next_manifests) || return $?
   base=$(jq -c --slurpfile mf <(printf '%s' "$mf") "$VBW_JQ_DEFS"'ws_base($mf; .project.workspace_files) as $b | {b: $b, need: ws_need($b)}') || return $?
   need=$(printf '%s' "$base" | jq -r '.need') || return $?
   base=$(printf '%s' "$base" | jq -c '.b') || return $?
