@@ -20,6 +20,8 @@
 . "$VBW_LIB/cmd-check.sh"
 # shellcheck source=workspace.sh
 . "$VBW_LIB/workspace.sh"
+# shellcheck source=fixjob.sh
+. "$VBW_LIB/fixjob.sh"
 
 # next_holder RECORD: the display name of the lease's session, empty without a lease session.
 next_holder() {
@@ -161,13 +163,27 @@ next_road_input() {
   out=$(next_decide 2> /dev/null) && printf '%s' "$out" | jq -c '.next' 2> /dev/null || echo '{}'
 }
 
+# next_fixdone: the state of the round's re-check job (R316), answered without waiting: the
+# running job, else the latest one when its process is gone; JSON null when there is none or
+# it finished (a finished job's fixes are recorded, nothing is left to name).
+next_fixdone() {
+  local j
+  j=$(fixjob_running)
+  [ -n "$j" ] || j=$(fixjob_latest)
+  if [ -n "$j" ] && [ "$(fixjob_state "$j")" != finished ]; then
+    fixjob_answer "$j" 0
+  else
+    printf 'null'
+  fi
+}
+
 # next_decide: the answer next_prepare's record gives (see next_answer). Everything it
 # judges besides the answer itself comes from the pass: the slim record, QA's listing and
 # closure and the passed phases; the answer and QA's judgment of the phases (lib/qa.jq, lib/next.jq)
 # are worked out in one run over the working record.
 next_decide() {
   local core shape="" added="[]" effort record slim hash counts approved=false changed=false legacy=false next qa waiting profile problems="" holder prev=/dev/null adoc=/dev/null
-  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE out digests cache wok=0 mf ws
+  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE fixdone out digests cache wok=0 mf ws
   record=$NP_WORK slim=$NP_SLIM
   # The contract's hash, and its shape while the hash is not approved, from the pass's core lines.
   core=$(sed -n 1p "$NP_PASS") || return $?
@@ -221,7 +237,8 @@ next_decide() {
   hist=$(step_history_file) || return $?
   runs=""
   [ -z "$hist" ] || runs="$(dirname "$hist")/run-times.json"
-  out=$(printf '%s' "$record" | jq -c --argjson commit_failed "$(commit_failure_json)" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson ws "$ws" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
+  fixdone=$(next_fixdone) || return $?
+  out=$(printf '%s' "$record" | jq -c --argjson fixjob "$fixdone" --argjson commit_failed "$(commit_failure_json)" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson ws "$ws" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
     --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --slurpfile ch <(printf '%s' "$cache") --argjson fpv "$QA_FP_VERSION" --argjson profile "$profile" --arg session "$(vbw_session)" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(printf '%s' "$mf") \
     --argjson want_step "${NP_WANT_STEP:-0}" --argjson want_road "${NP_WANT_ROAD:-0}" --slurpfile note <(printf '%s' "$note") \
     --slurpfile h <(jq -c 'select(type == "object" and (.steps | type) == "array")' "$hist" 2> /dev/null) \
