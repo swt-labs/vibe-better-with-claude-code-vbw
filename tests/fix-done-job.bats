@@ -228,6 +228,13 @@ finish() {
 @test "R316 job probe: the L2 sandbox probe of a job that outlives its starter is recorded as a decision" {
   jq -e 'any(.decisions[]; .text | test("^R316 sandbox probe \\(L2, Claude Code [0-9]+\\.[0-9]+\\.[0-9]+"))' "$REPO_ROOT/.vbw/record.json" > /dev/null \
     || { echo "no decision starting: R316 sandbox probe (L2, Claude Code X.Y.Z, ...): ..."; false; }
+  # The job starts the way the probe measured it: its own process group (job control), hangup
+  # ignored, no input, output to a file.
+  local start want
+  start=$(sed -n '/^fixjob_start()/,/^}/p' "$REPO_ROOT/plugin/lib/fixjob.sh")
+  for want in 'set -m' "trap '' HUP" '< /dev/null > "$out" 2>&1'; do
+    case "$start" in *"$want"*) ;; *) echo "the job's start no longer has: $want"; false ;; esac
+  done
 }
 
 @test "R316 next: while the job runs, vbw next names it and its wait, never another fix round or vbw run end" {
