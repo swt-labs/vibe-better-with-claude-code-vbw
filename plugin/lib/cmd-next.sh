@@ -292,7 +292,9 @@ next_tracked() {
 # next_decide's answer, holding the plans' packs; no record reaches this call. A pack file is
 # read only for its manifest. A project with no match gets neither packs nor packs_root.
 next_with_root() {
-  printf '%s\n' "$1" | jq -c --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(next_manifests) --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
+  local mf
+  mf=$(next_manifests) || return $?
+  printf '%s\n' "$1" | jq -c --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(printf '%s' "$mf") --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
     "$NEXT_PACKS_DEFS"'($o[0].packs // []) as $pl
     | . + {root: $root}
     | (if .action == "plan" then packs_of($tracked | split("\u0000") | map(select(. != ""))) else [] end) as $tp

@@ -340,7 +340,7 @@ cmd_apply() {
     apply_amend "$(cat)"
     return 0
   fi
-  local brought doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr
+  local ws brought doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr
   doc=$(cat)
   if printf '%s' "$doc" | jq -e 'type == "object" and has("test_files")' > /dev/null 2>&1; then
     form=$(printf '%s' "$doc" | jq -c '.test_files')
@@ -660,7 +660,8 @@ cmd_apply() {
     || apply_internal "cannot merge the plan into the record"
   # Judged on the merged record: a mixed requirement (R212) and a check owned by two plans not yet
   # built, one after the other (R211) or beside each other in a wave (R215); all leave the record unchanged.
-  problem=$(jq -r --argjson ws "$(workspace_input < "$merged")" "$VBW_JQ_DEFS"'.milestone.id as $m
+  ws=$(workspace_input < "$merged") || exit $?
+  problem=$(jq -r --argjson ws "$ws" "$VBW_JQ_DEFS"'.milestone.id as $m
     | ([.phases[] | select(.milestone == $m) | .id]) as $mine
     | [.plans[] | select(.phase as $p | any($mine[]; . == $p))] as $plans
     | ([.requirements[] | select(.milestone == $m) | . as $q | ([(.rules // [])[] | select(has("retired") | not)]) as $live
