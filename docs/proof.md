@@ -1836,6 +1836,40 @@ checks: 1 ran, 1 reused
 test files: 1 ran, 1 reused
 ```
 
+### The fix round's re-check runs as a job
+
+```
+vbw fix done --start F8 F9   # starts the job, answers after one wait
+vbw fix done --wait JOB      # waits again; repeat while it answers running
+```
+
+The fixing workflow starts the round's `vbw fix done` as a job the kernel owns,
+so a long re-check is not tied to an agent's shell and its tool limit. The job
+keeps running if the process that started it ends, and records every fix it
+closes. `--start` and `--wait` each wait 300 seconds at most and answer one JSON
+line. `VBW_FIX_WAIT_SECONDS` can only shorten the wait (a whole number below
+300); any other value is ignored. The answer states the bound as `slice`.
+
+- **While it runs:** the answer gives the job, its fixes, its pid, its progress
+  as units done of the total, and `next: vbw fix done --wait JOB`.
+- **When it ends:** the answer gives `exit`, `closed`, `open` (each fix with its
+  reason), `approval`, `recorded` per fix and the output file, as the plain
+  `vbw fix done` judges each fix. The exit is non-zero when a fix could not close.
+- **One job per fix at a time:** a second `--start` for a fix of a running job,
+  or a plain `vbw fix done` of it, is refused with `Next: wait for it: vbw fix
+  done --wait JOB`. No check runs twice.
+- **A job whose process is gone:** if the process ends before it recorded its end,
+  `vbw fix done --wait` and `vbw run state` answer `gone`, with next `vbw fix done
+  --start` and its fixes. The fixes stay open and that command runs them again.
+- **`vbw run end`** refuses while the run's job is running, names the job and its
+  wait, and keeps the lease. After the job ends, it ends the run.
+- `vbw run state` carries `fixdone` (the latest job of a named fix, answered
+  without waiting) and `vbw next` carries it as `detail.fixdone`.
+
+The job runs the units at low priority, writes its output under `.vbw/runtime`
+(one line per check and both count lines), and keeps the whole output of a failed
+check. The next proof reuses what it ran.
+
 Before its first unit runs, `vbw fix done` prints the same opening line as
 `vbw prove` (see "Before the first unit runs" above),
 from the same function and over this round's plan, so a long round says how many
