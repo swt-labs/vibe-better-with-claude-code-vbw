@@ -94437,6 +94437,11 @@
       "id": "T312",
       "text": "vbw status during vbw fix done shows the estimate of the step that started the fix lease (2026-12-05: 'until around 11:51' for a fix done started 15:03); the now line must follow the running proof's own estimate",
       "status": "open"
+    },
+    {
+      "id": "T313",
+      "text": "workspace_input in plugin/lib/workspace.sh reads mf=$(next_manifests) without '|| return $?' (the same line R310 fixed in next_decide, F490); guard it and widen the R310 structure test past next_decide",
+      "status": "open"
     }
   ],
   "decisions": [
