@@ -3017,7 +3017,8 @@ lockwave_seed() {
   git add Cargo.toml Cargo.lock crates && git commit -qm "chore: workspace" || return 1
   printf '# Workspace\n\n## Requirements\n\n- R1 [auto] Cargo.lock lists a package named "textkit" at version 1.2.0\n- R2 [auto] crates/b/src/lib.rs defines a public function count\n' > .vbw/spec.md
   "$VBW" spec sync > /dev/null || return 1
-  printf 'grep -A1 -x %s Cargo.lock | grep -qx %s\n' "'name = \"textkit\"'" "'version = \"1.2.0\"'" > test_lock.sh
+  # One awk over the whole file: the line after the textkit name holds the version.
+  printf '%s\n' 'awk '"'"'$0 == "name = \"textkit\"" { getline; if ($0 == "version = \"1.2.0\"") ok = 1 } END { exit !ok }'"'"' Cargo.lock' > test_lock.sh
   printf 'grep -q %s crates/b/src/lib.rs\n' "'pub fn count'" > test_count.sh
   printf '%s' '{"phases": [{"id": "P1", "title": "Workspace", "reqs": ["R1", "R2"]}],
     "plans": [{"id": "P1.1", "phase": "P1", "title": "Pin textkit", "reqs": ["R1"], "files": ["Cargo.lock"], "after": [], "tasks": ["add a [[package]] entry name = \"textkit\", version = \"1.2.0\" to Cargo.lock"]},
