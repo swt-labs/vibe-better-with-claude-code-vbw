@@ -97048,7 +97048,7 @@
     {
       "id": "T313",
       "text": "workspace_input in plugin/lib/workspace.sh reads mf=$(next_manifests) without '|| return $?' (the same line R310 fixed in next_decide, F490); guard it and widen the R310 structure test past next_decide",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T314",
