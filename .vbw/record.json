@@ -1,6 +1,15 @@
 {
   "schema": 16,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261206T194634Z",
+    "kind": "qa",
+    "started_at": "2026-12-06T19:46:34Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 130.882992
+    }
+  },
   "protected": [
     "docs/guards.md",
     "tests/adaptive-results.bats",
@@ -36534,9 +36543,9 @@
       "qa": {
         "result": "pass",
         "tier": "deep",
-        "tree": "177300b45ff6c8965b93d2fa2ab0a522c1dce82307c81b6305774d0bde0ca24e",
-        "at": "2026-12-06T19:07:43Z",
-        "note": "30/30 checks"
+        "tree": "76754305412e49b9b33cb047682d7a51e9fbe3c908a928550a898f8ca4eb9e09",
+        "at": "2026-12-06T19:49:07Z",
+        "note": "32/32 checks"
       },
       "outcome": {
         "tier": "deep",
@@ -101532,6 +101541,18 @@
       "at": "2026-12-06T17:45:50Z",
       "text": "Contract approved: 303 requirements, 724 checks, 713 plans (aa1d33ed1c23)",
       "plans": []
+    },
+    {
+      "id": "D764",
+      "text": "keep docs/proof.md as changed by da5d127b",
+      "why": "QA's M62 note: the QA usage line now shows --file and the workspace-wide files section names R318's stop on an unreadable pack manifest; docs only, proved",
+      "at": "2026-12-06T19:46:04Z"
+    },
+    {
+      "id": "D765",
+      "text": "keep tools/l3-suite.sh as changed by 931d75e0",
+      "why": "the fixwait scenario's hold moved beside the project so the clean copy a fix done runs in sees it; the first L3 run never held the re-check; reruns pass with 2 waits and a 25 s re-check",
+      "at": "2026-12-06T19:46:06Z"
     }
   ],
   "commands": {
