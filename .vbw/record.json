@@ -89733,12 +89733,86 @@
       "after": [
         "P245.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-next.sh reads the latest fix done job's state through plugin/lib/fixjob.sh (no wait) and hands it to next.jq",
         "next.jq: while a run is open and its job is running, the run answer carries detail.fixdone and an instruction naming vbw fix done --wait JOB, never another fix round or vbw run end",
         "next.jq: a gone job of open fixes gives detail.fixdone {state: gone, next: 'vbw fix done --start <fixes>'} and an instruction naming that command, in the run answer and in the fix answer; with no job the answer is as before"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R316",
+            "k": 14
+          },
+          "what": "a gone job is no longer reported",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C720": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:39:19Z",
+          "head": "feba6ec4aaeb6987178c19f7df71ebb70e0977cc",
+          "tree": "410d67da56d41c395381b09edb4ddbda40aed00f",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "27c40c05968f3ff13e85274608e63d74ac450ec1da24454f2a002a22a5ae69af"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 15
+          },
+          "what": "no job still carries a null fixdone key",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C720": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:39:22Z",
+          "head": "feba6ec4aaeb6987178c19f7df71ebb70e0977cc",
+          "tree": "410d67da56d41c395381b09edb4ddbda40aed00f",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "851dc025eb48980c4351ca0f5aba446f14e43f04b05e56ba108c471a666f845d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 13
+          },
+          "what": "the running instruction names --waiting instead of --wait",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C720": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:39:25Z",
+          "head": "feba6ec4aaeb6987178c19f7df71ebb70e0977cc",
+          "tree": "410d67da56d41c395381b09edb4ddbda40aed00f",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "770d3bfc526621625a5d0205b447d04ddbbf4bfd4e42038f4dd5f4c3febe2642"
+            }
+          ]
+        }
       ]
     },
     {
@@ -90335,13 +90409,126 @@
         "P245.1",
         "P246.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-run.sh: vbw run start fix adds every fix's recorded files to lease.files (a lease of any file stays any file), and the recorded files that are protected check files to lease.editable",
         "common.jq: the guard's refusal of a protected check file the fix did not record names the files the fix may edit, for a requirement fix and a test command fix alike; today's answers for fixes with no recorded files stay as they are (tests/fix-run-own-checks.bats, tests/hooks-guard.bats)",
         "cmd-commit.sh: vbw commit --fix FIX MSG FILE... commits a file recorded on the fix (VBW-Fix and, for a requirement fix, VBW-Req), so the proof reports no deviation or scope violation for it",
         "plugin/bin/vbw: the help and usage lines name vbw qa finding's --file PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T15:33:59Z",
+          "head": "2cb2ce161519d1b0f69fbdcb6f13b195e26d8d12",
+          "first": true,
+          "checks": {
+            "C726": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 4,
+          "none": "the lines are help text only; no check of this plan reads them (the usage error the checks read is cmd-qa.sh's, P246.1's)",
+          "at": "2026-12-06T15:38:05Z"
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 7
+          },
+          "what": "the recorded files are no longer added to lease.files",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C726": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:40:45Z",
+          "head": "feba6ec4aaeb6987178c19f7df71ebb70e0977cc",
+          "tree": "410d67da56d41c395381b09edb4ddbda40aed00f",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "b9685ba4a4f2fc9ab21ad628418d3a97b75d781a175762a7e6052aece75869bd"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 8
+          },
+          "what": "the recorded protected check files are no longer editable",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C726": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:40:48Z",
+          "head": "feba6ec4aaeb6987178c19f7df71ebb70e0977cc",
+          "tree": "410d67da56d41c395381b09edb4ddbda40aed00f",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "42182b33b5bc99ab760be85cd93ca7f7152191c2f3299f362ebd266547b506dd"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 9
+          },
+          "what": "the guard no longer names the files a fix may edit for an unrecorded protected check file",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C726": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:40:51Z",
+          "head": "feba6ec4aaeb6987178c19f7df71ebb70e0977cc",
+          "tree": "410d67da56d41c395381b09edb4ddbda40aed00f",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "1dc5b1f11ad161d82ba719e4c485de9747151c2596c573b3f661c3897636e45c"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R317",
+            "k": 10
+          },
+          "what": "vbw commit --fix no longer accepts a recorded file",
+          "files": [
+            "plugin/lib/cmd-commit.sh"
+          ],
+          "checks": {
+            "C726": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T15:40:55Z",
+          "head": "feba6ec4aaeb6987178c19f7df71ebb70e0977cc",
+          "tree": "410d67da56d41c395381b09edb4ddbda40aed00f",
+          "contract": "976386f5784b78b16ad9ed46d0dbc66f299aba14274f8acfb2d356aed4df7709",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-commit.sh",
+              "sha256": "c56ac8638acaee5574621562b4858daa35097e1e0f4b49e2ec934f8873e52ff9"
+            }
+          ]
+        }
       ]
     },
     {
@@ -113804,6 +113991,17 @@
         "ended": "2026-12-06T15:32:30Z",
         "cost": {
           "usd": 1.828634
+        }
+      },
+      {
+        "id": "build-20261206T153251Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T15:32:51Z",
+        "ended": "2026-12-06T15:41:25Z",
+        "cost": {
+          "usd": 0.945955
         }
       }
     ],
