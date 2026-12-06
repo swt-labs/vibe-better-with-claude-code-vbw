@@ -109,8 +109,10 @@
     "tests/fix-commit-qa.bats",
     "tests/fix-commit.bats",
     "tests/fix-done-docs.bats",
+    "tests/fix-done-job.bats",
     "tests/fix-done-output.bats",
     "tests/fix-done-testfiles.bats",
+    "tests/fix-files.bats",
     "tests/fix-many-docs.bats",
     "tests/fix-many.bats",
     "tests/fix-regression-test.bats",
@@ -179,6 +181,7 @@
     "tests/kernel-surface.bats",
     "tests/l3-approval.bats",
     "tests/l3-costs.bats",
+    "tests/l3-fixwait.bats",
     "tests/l3-greenfield-report.bats",
     "tests/l3-greeting.bats",
     "tests/l3-hiddenrecord.bats",
@@ -9517,6 +9520,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--filter",
+        "R310",
         "tests/next-step-failure.bats"
       ],
       "files": [
@@ -9672,6 +9677,172 @@
       ],
       "files": [
         "tests/statusline.bats"
+      ]
+    },
+    {
+      "id": "C719",
+      "req": "R316",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R316 job",
+        "tests/fix-done-job.bats"
+      ],
+      "files": [
+        "tests/fix-done-job.bats"
+      ]
+    },
+    {
+      "id": "C720",
+      "req": "R316",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R316 next",
+        "tests/fix-done-job.bats"
+      ],
+      "files": [
+        "tests/fix-done-job.bats"
+      ]
+    },
+    {
+      "id": "C721",
+      "req": "R316",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R316",
+        "tests/fix-round-once.bats"
+      ],
+      "files": [
+        "tests/fix-round-once.bats"
+      ]
+    },
+    {
+      "id": "C722",
+      "req": "R316",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R316 docs",
+        "tests/fix-round-docs.bats"
+      ],
+      "files": [
+        "tests/fix-round-docs.bats"
+      ]
+    },
+    {
+      "id": "C723",
+      "req": "R316",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "tests/l3-fixwait.bats"
+      ],
+      "files": [
+        "tests/l3-fixwait.bats"
+      ]
+    },
+    {
+      "id": "C724",
+      "req": "R317",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R317 finding",
+        "tests/fix-files.bats"
+      ],
+      "files": [
+        "tests/fix-files.bats"
+      ]
+    },
+    {
+      "id": "C725",
+      "req": "R317",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R317 schema",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C726",
+      "req": "R317",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R317 lease",
+        "tests/fix-files.bats"
+      ],
+      "files": [
+        "tests/fix-files.bats"
+      ]
+    },
+    {
+      "id": "C727",
+      "req": "R317",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R317 fix",
+        "tests/fix-files.bats"
+      ],
+      "files": [
+        "tests/fix-files.bats"
+      ]
+    },
+    {
+      "id": "C728",
+      "req": "R317",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R317 brief",
+        "tests/fix-files.bats"
+      ],
+      "files": [
+        "tests/fix-files.bats"
+      ]
+    },
+    {
+      "id": "C729",
+      "req": "R317",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R317 docs",
+        "tests/fix-files.bats"
+      ],
+      "files": [
+        "tests/fix-files.bats"
+      ]
+    },
+    {
+      "id": "C730",
+      "req": "R318",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R318",
+        "tests/next-step-failure.bats"
+      ],
+      "files": [
+        "tests/next-step-failure.bats"
       ]
     }
   ],
@@ -16045,7 +16216,7 @@
           "check": "C322"
         },
         {
-          "text": "In a stubbed run with three groups the prompts hold exactly one instruction to run vbw fix done, and it lists every fix whose Dev reported done",
+          "text": "In a stubbed run with three groups the prompts hold exactly one instruction to start vbw fix done (vbw fix done --start), and it lists every fix whose Dev reported done",
           "check": "C322"
         },
         {
@@ -16057,7 +16228,7 @@
           "check": "C322"
         },
         {
-          "text": "The closing Lead's own instructions (Close a run) include the round's vbw fix done, waited for to its end",
+          "text": "The closing Lead's own instructions (Close a run) name the round's vbw fix done, the job's start or wait command it may be given",
           "check": "C322"
         },
         {
@@ -16093,12 +16264,13 @@
           "check": "C322"
         },
         {
-          "text": "When the agent running the round's vbw fix done stops or reports a failure, with or without a session, the log gives the exact vbw fix done with the fix ids to run by hand, and the round is not complete",
+          "text": "When the agent starting the round's vbw fix done stops, or the kernel answers that its job is gone, with or without a session, the log gives the exact vbw fix done --start with the fix ids to run by hand, and the round is not complete",
           "check": "C322"
         },
         {
           "text": "The instruction to run vbw fix done says it may pass one shell command's 10-minute limit, to wait for it in the background and read its whole output, and it comes before vbw run confirm and vbw run end",
-          "check": "C322"
+          "check": "C322",
+          "retired": "R316 replaced it: the round's vbw fix done is a kernel job started with vbw fix done --start and waited for with vbw fix done --wait, each command bounded, so no agent is told to wait for a command past the 10-minute limit"
         },
         {
           "text": "After the round, vbw run confirm counts every closed fix as recorded and names every fix still open",
@@ -16117,7 +16289,7 @@
           "check": "C324"
         },
         {
-          "text": "docs/workflows.md's run-closing text says the fixing workflow's closing Lead runs vbw fix done before vbw run confirm, that it still runs without a session, and that a stopped closing agent leaves the vbw fix done to run by hand",
+          "text": "docs/workflows.md's run-closing text says the fixing workflow starts the round's vbw fix done as a kernel job before vbw run confirm, that it still runs without a session, and that a stopped agent leaves the command that finishes the round to run by hand",
           "check": "C324"
         },
         {
@@ -16426,7 +16598,7 @@
           "check": "C344"
         },
         {
-          "text": "the fixing workflow's own 'fix done' step, used when no session is given, asks for haiku",
+          "text": "the fixing workflow's own 'fix done' step, which starts the round's vbw fix done job with or without a session, asks for haiku",
           "check": "C344"
         },
         {
@@ -16438,7 +16610,7 @@
           "check": "C344"
         },
         {
-          "text": "the closing step keeps agent type vbw:lead, its label, its answer schema and no other option than model and effort",
+          "text": "the closing step keeps agent type vbw:lead, its label, its answer fields (ended, recorded, report and the kernel's state) and no other option than model and effort",
           "check": "C344"
         },
         {
@@ -16446,11 +16618,11 @@
           "check": "C344"
         },
         {
-          "text": "in a fix round the closing prompt runs vbw fix done, then vbw run confirm, then vbw run end, in that order; building and QA confirm then end",
+          "text": "in a fix round the closing prompt runs vbw run confirm, then vbw run end, and no vbw fix done: the round's vbw fix done --start comes before it; building and QA confirm then end",
           "check": "C344"
         },
         {
-          "text": "error: a closing agent that stops without answering leaves, in every workflow, the exact commands to run by hand (fix done if any, run confirm, run end)",
+          "text": "error: a closing agent that stops without answering leaves, in every workflow, the exact commands to run by hand (run confirm, run end; in a fix round also the round's vbw fix done --start when its agent stopped)",
           "check": "C344"
         },
         {
@@ -16467,11 +16639,13 @@
         },
         {
           "text": "a scripted fixing run shows the Haiku closing step running fix done, then confirm, then run end, the fixes it reports closed and open matching each fix's state in the record, and no run open after",
-          "check": "C346"
+          "check": "C346",
+          "retired": "R316: a fix round's closing step no longer runs vbw fix done, so the scripted fixing run's order is gone with its scenario; the fixwait real-user scenario covers a fix round"
         },
         {
           "text": "a long fix round: a vbw fix done of more than 600 seconds moved to the background is waited for and read whole by the Haiku closing step before confirm and run end, and its reported fixes match the record",
-          "check": "C346"
+          "check": "C346",
+          "retired": "R316: no command of a fix round waits past one shell command's 10-minute limit any more, so the long-fix scenario is gone"
         },
         {
           "text": "docs/workflows.md says the closing step runs on Haiku in every profile, separate from the Lead's model (model.lead)",
@@ -23096,7 +23270,7 @@
           "plan": "P235.3"
         },
         {
-          "text": "a fix the agent calls closed but the kernel has not recorded is reported not done, among the open fixes, with vbw fix done for it",
+          "text": "a fix the agents call closed but the kernel has not recorded is reported not done, among the open fixes, with the vbw fix done --start that finishes it",
           "check": "C702",
           "plan": "P235.3"
         },
@@ -23517,7 +23691,7 @@
           "plan": "P243.1"
         },
         {
-          "text": "a record holding project.workspace_files is schema 17, the table's top; the validator refuses a malformed list, and a VBW that reads up to schema 16 says the project needs a newer VBW, never that the record is corrupt, and leaves it unchanged",
+          "text": "a record holding project.workspace_files is schema 17; the validator refuses a malformed list, and a VBW that reads up to schema 16 says the project needs a newer VBW, never that the record is corrupt, and leaves it unchanged",
           "check": "C713",
           "plan": "P243.1"
         },
@@ -23570,6 +23744,283 @@
           "text": "docs/next.md shows the workspace wait line; docs/proof.md describes the Workspace-wide files section (what it is for, its format from the project root, that adding it changes the contract fingerprint); no page outside the packs lists lockfiles of several stacks",
           "check": "C716",
           "plan": "P243.3"
+        }
+      ]
+    },
+    {
+      "id": "R316",
+      "text": "A fix round's re-check runs to its end however long it takes: vbw fix done never runs in an agent's shell that can stop before it ends, the fixing workflow learns the round's end from the kernel, and a round whose re-check outlasts an agent's tool limit still ends recorded without the session running it again (T314, 2026-12-06: the closer gave up at the 10-minute tool limit and fix done died with it at 290 of 409 units; T302, 2026-11-14: the same after about 30 minutes)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M62",
+      "rules": [
+        {
+          "text": "vbw fix done --start ID... starts the round's vbw fix done as a job the kernel owns and answers its state as one JSON line after one bounded wait, returning while the re-check still runs",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "the job outlives the process that started it: with the starter's whole process group killed during its wait, the job runs to its end and records every fix it closes",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "each wait (--start or --wait) lasts 300 seconds at most whatever VBW_FIX_WAIT_SECONDS asks, shorter when it asks a lower whole number, a value that is not one ignored, and the answer states the bound as slice",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "a running job's answer gives the job, its fixes, its pid, its progress as units done of units total, and next: vbw fix done --wait JOB",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "a finished job's answer gives exit, closed, open (each fix with its reason), approval, recorded per fix and its output file, as the plain vbw fix done judges each fix, exit non-zero when a fix could not close",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "a second --start for a fix of a running job, or a plain vbw fix done of it, is refused naming the job and 'Next: wait for it: vbw fix done --wait JOB'; no check runs twice",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "a job whose process is gone before it recorded its end is answered gone, with next 'vbw fix done --start <its fixes>', by vbw fix done --wait and by vbw run state; its fixes stay open, and that command then runs them",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "vbw run state carries fixdone, the state of the latest job of a named fix, answered without waiting, only when such a job exists",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "vbw run end refuses while the run's job is running, naming the job and its wait, and keeps the lease; after the job's end it ends the run with every fix recorded",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "the job keeps vbw fix done's own path: its units at low priority, its output under .vbw/runtime with one line per check and both count lines, and the next proof reusing what it ran",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "a check the job ran that fails keeps its whole output, as the plain vbw fix done keeps it",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "the L2 probe of a job that outlives its starter under Claude Code's sandbox is recorded as a decision starting 'R316 sandbox probe (L2, Claude Code X.Y.Z'",
+          "check": "C719",
+          "plan": "P245.1"
+        },
+        {
+          "text": "while a job runs, vbw next answers run with detail.fixdone (running) and an instruction naming vbw fix done --wait JOB, never another fix round or vbw run end",
+          "check": "C720",
+          "plan": "P245.2"
+        },
+        {
+          "text": "a job whose process is gone is never shown running or passed: vbw next's detail.fixdone says gone with next 'vbw fix done --start <its fixes>', and its instruction names that command",
+          "check": "C720",
+          "plan": "P245.2"
+        },
+        {
+          "text": "with no job, vbw next answers as before, with no fixdone in its detail",
+          "check": "C720",
+          "plan": "P245.2"
+        },
+        {
+          "text": "no prompt of the fixing workflow hands an agent the plain vbw fix done to run and wait on, and neither fixing.js nor lead.md's Close a run speaks of the 10-minute limit or of a command moved to the background",
+          "check": "C721",
+          "plan": "P245.3"
+        },
+        {
+          "text": "the workflow starts the re-check with vbw fix done --start (agent 'fix done') and, while the kernel says running, waits with vbw fix done --wait JOB, one agent per wait ('fix done wait N'), until the kernel says finished",
+          "check": "C721",
+          "plan": "P245.3"
+        },
+        {
+          "text": "every start and wait agent is a vbw:lead on Haiku with the lead.close effort, asked to return the kernel's answer exactly as printed (state), with or without a session",
+          "check": "C721",
+          "plan": "P245.3"
+        },
+        {
+          "text": "closed, open and the round's end come from the kernel's answers only: an agent claiming success while the kernel says running, or a fix open, makes the round not complete, and the log names the command that finishes it (vbw fix done --wait JOB while running)",
+          "check": "C721",
+          "plan": "P245.3"
+        },
+        {
+          "text": "lead.md's Close a run names vbw fix done --start and vbw fix done --wait, each answer returned exactly as printed",
+          "check": "C721",
+          "plan": "P245.3"
+        },
+        {
+          "text": "the vibe skill's fix step runs the re-check's next command (vbw fix done --wait) until it finishes, and its run step follows detail.fixdone",
+          "check": "C721",
+          "plan": "P245.3"
+        },
+        {
+          "text": "docs/workflows.md says the fixing workflow starts the round's vbw fix done as a kernel job with vbw fix done --start and waits with vbw fix done --wait, the router follows detail.fixdone, and no longer says the closing Lead runs vbw fix done or that a command moves to the background",
+          "check": "C722",
+          "plan": "P245.4"
+        },
+        {
+          "text": "docs/proof.md describes the job: --start and --wait, each wait 300 seconds at most, the units done of the total while it runs, a job whose process is gone, and vbw run end refusing while it runs",
+          "check": "C722",
+          "plan": "P245.4"
+        },
+        {
+          "text": "the fixwait real-user scenario is in tools/l3-suite.sh's default list and header, seeds an open fix whose check counts its runs and is held past a wait shortened with VBW_FIX_WAIT_SECONDS, and judges the fixes recorded, the run ended and its result",
+          "check": "C723",
+          "plan": "P245.5"
+        }
+      ]
+    },
+    {
+      "id": "R317",
+      "text": "A fix reaches every file its finding needs: when a finding's fix needs a file that no plan of the milestone lists, or a failing test that no check names, vbw run start fix opens that file to the fixing Dev under today's approval rules (a protected check file still needs the user's approval) and vbw show fix names it, so the main session never edits it by hand (T315, 2026-12-06: QA finding F491 needed plugin/lib/road.sh; T301, 2026-11-14: F460 failed in tests/proof-selfcontained.bats, which no check's filter named)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M62",
+      "rules": [
+        {
+          "text": "vbw qa finding [PHASE] REQ TEXT --file PATH (repeatable) records the paths on the finding's fix as files, project-relative, an absolute path inside the project too; without --file the fix has no files",
+          "check": "C724",
+          "plan": "P246.1"
+        },
+        {
+          "text": "a --file outside the project is refused '<path> is outside the project', one into .vbw/ '<path> is inside .vbw/, which only VBW writes', a --file with no path is a usage error, and the record is unchanged",
+          "check": "C724",
+          "plan": "P246.1"
+        },
+        {
+          "text": "a fix the proof opens for the test command records as its files the failing test files that proof named, one no check names included, and each later failing proof renews them",
+          "check": "C724",
+          "plan": "P246.1"
+        },
+        {
+          "text": "a record holding a fix that names its files is schema 18, the table's top ('a fix that names its files'), and a schema-17 record whose fixes name no files loads, stays valid and keeps its schema",
+          "check": "C725",
+          "plan": "P246.1"
+        },
+        {
+          "text": "the validator refuses a fix's files that are not a non-empty list of unique project-relative paths outside .vbw/: empty, absolute, climbing out, into .vbw/, an empty path, a duplicate, not a list or not strings",
+          "check": "C725",
+          "plan": "P246.1"
+        },
+        {
+          "text": "a VBW that reads up to schema 17 says the project needs a newer VBW on a record holding such a fix, never that it is corrupt, and leaves it unchanged",
+          "check": "C725",
+          "plan": "P246.1"
+        },
+        {
+          "text": "vbw run start fix adds the fix's recorded files to the lease's files, so the guard lets the fixing Dev edit a recorded file no plan lists, by a file tool or a shell command",
+          "check": "C726",
+          "plan": "P246.2"
+        },
+        {
+          "text": "a recorded protected check file is editable in the fix run, and after the fix's commit vbw show contract --changes lists it for the user's approval",
+          "check": "C726",
+          "plan": "P246.2"
+        },
+        {
+          "text": "the guard still refuses a protected check file the fix did not record, naming the files the fix may edit; a test command fix's recorded check file is editable too",
+          "check": "C726",
+          "plan": "P246.2"
+        },
+        {
+          "text": "vbw commit --fix FIX MSG FILE commits a recorded file with the VBW-Fix trailer, and the next proof reports no deviation or scope violation for it, even when another plan delivered it",
+          "check": "C726",
+          "plan": "P246.2"
+        },
+        {
+          "text": "vbw fix done stops a fix whose recorded file has an uncommitted change, naming the file, and the fix stays open",
+          "check": "C727",
+          "plan": "P246.3"
+        },
+        {
+          "text": "cmd_fix_files includes the recorded files; cmd_fix_checks counts a check that lists a recorded file and the checks of a finished requirement whose plan lists one",
+          "check": "C727",
+          "plan": "P246.3"
+        },
+        {
+          "text": "vbw next puts two fixes naming the same recorded file in one group, the groups disjoint, and a test command fix still groups as any file",
+          "check": "C727",
+          "plan": "P246.3"
+        },
+        {
+          "text": "vbw show fix prints 'opened for this fix: <files>' and the check files the fix may edit, each edit waiting for the user's approval, beside the plan files; --json carries opened and editable",
+          "check": "C727",
+          "plan": "P246.3"
+        },
+        {
+          "text": "a fix with no recorded files is shown, leased and grouped as before: nothing opened, its own exclusive check files editable",
+          "check": "C727",
+          "plan": "P246.3"
+        },
+        {
+          "text": "plugin/agents/qa.md gives the finding form with --file <path>, and the fixing Dev's brief names the files opened for this fix and vbw commit --fix FIX MSG FILE for them",
+          "check": "C728",
+          "plan": "P246.4"
+        },
+        {
+          "text": "docs/proof.md or docs/workflows.md say QA names a fix's files with vbw qa finding --file, that a test command fix's failing test files are recorded on the fix, and that the fix round opens them",
+          "check": "C729",
+          "plan": "P246.5"
+        }
+      ]
+    },
+    {
+      "id": "R318",
+      "text": "Every step that reads the stack packs' manifests stops with its reason when the read fails, and never goes on as if the project had no workspace-wide files, so a failed read never lets a plan that changes such a file build beside another plan of its workspace (T313: workspace_input in plugin/lib/workspace.sh reads the manifests without stopping on a failure, the line R310 fixed in next_decide)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M62",
+      "rules": [
+        {
+          "text": "next_manifests returns non-zero when any existing manifest cannot be read, a manifest before the last one included, and reads every pack when all can be read",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "workspace_input returns non-zero and prints no workspace input when the manifests cannot be read",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "each stop says 'vbw: cannot read the stack pack manifest <path>' and 'Next: fix the file's permissions so VBW can read it, or reinstall VBW (/vbw:update)'",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "vbw run start build stops with the reason before the run opens: no lease, the plan stays planned",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "vbw show contract and vbw show plan stop with the reason and a non-zero exit",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "vbw apply stops with the reason and leaves the record unchanged",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "vbw next stops with the reason, prints no answer and leaves .vbw/runtime/next.json as it was",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "the road alone degrades: road_compute gives no road (null) when a manifest cannot be read, never a road counted without the workspace-wide files",
+          "check": "C730",
+          "plan": "P247.1"
+        },
+        {
+          "text": "every caller of next_manifests and workspace_input in plugin/lib and plugin/bin checks the call's status and none reads them through $(...) in an argument or a process substitution; road_compute is the only one that degrades",
+          "check": "C730",
+          "plan": "P247.1"
         }
       ]
     }
@@ -36014,6 +36465,107 @@
         "qa_findings": 0,
         "escalations": 0
       }
+    },
+    {
+      "id": "P245",
+      "title": "A fix round's re-check always finishes and is recorded",
+      "reqs": [
+        "R316"
+      ],
+      "milestone": "M62",
+      "goal": "The round's vbw fix done runs to its end outside any agent's shell, records its result itself, and the fixing workflow and the router learn the round's end only from the kernel, however long the re-check takes.",
+      "criteria": [
+        "The fixing workflow never asks an agent to run vbw fix done as a shell command: a structure test over plugin/workflows/fixing.js and plugin/agents/lead.md finds no prompt that hands an agent 'vbw fix done' to run and wait on, and the WAIT text about Claude Code moving the command to the background is gone",
+        "vbw fix done of a round is started as a kernel-owned job whose life does not depend on the agent or the Bash call that started it: in a test, the starter process exits (or is killed by the test harness) right after the start, and the job still runs to its end and records every fix it closes in .vbw/record.json",
+        "A fix done job whose re-check runs longer than one agent tool call (simulated with a check that outlasts the waiter's time slice, without sleeps in the test: the clock or the waiter's slice is injected) still ends with its fixes recorded, and no second vbw fix done of those fixes is started by the workflow or the router",
+        "The kernel answers the job's state on demand (for example through vbw run state or a fix done wait/state form): running with its progress (units done of units total, as vbw prove prints), finished with closed/open/approval per fix, or gone; every answer is JSON the workflow reads, never an agent's summary",
+        "Each kernel call that waits for the job returns well inside one shell command's 10-minute limit (the wait slice is a bounded number of seconds, pinned by a test), so no waiting agent or session step is ever cut off by the tool limit while holding the result",
+        "The fixing workflow takes closed, open, approval, ended and recorded from the kernel's answer only (R306 kept): a test where the agent's text claims success but the kernel's state says running or open yields complete=false and names the command or step that finishes the round",
+        "A second start of fix done for a fix whose job is still running is refused with a message naming the running job and what to do (wait for it), as vbw plan done refuses a second run of the same plan; it never starts a duplicate run of the checks",
+        "A job whose process is gone before it recorded its end (machine restart, crash) is reported by vbw run state and vbw next as not finished, with the one command that runs it again; it is never shown as still running forever and never taken as passed",
+        "vbw run end while the round's fix done job is still running does not lose the job's result: it either refuses naming the job or the job's recorded result still lands; a test pins which, and the record ends with the fixes recorded",
+        "The job keeps today's fix done behaviour: the machine-wide slot limit (R181), low priority (R256), reuse of unreached units and progress lines (R305), the saved test files the next proof reuses (R176), the full failing output kept (R195), and the exit status meaning (non-zero when any fix could not close)",
+        "The job writes only inside the project (its state and output under .vbw/runtime or the git directory's vbw folder), kills no process, and runs under the Claude Code sandbox (an L2 probe under the sandbox is recorded as a decision before the design is fixed)",
+        "The router's fix step in plugin/skills/vibe/SKILL.md and docs (docs/proof.md, docs/workflows.md) describe the new path: who starts the re-check, how its end is learned, and what the user sees while it runs",
+        "An L3 scenario (qafix or fixchecks of tools/l3-suite.sh) runs a fix round whose re-check outlasts 10 minutes, or a fixture that forces the waiter's slice short, and ends with the fixes recorded and the run ended, with no fix done run twice"
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 16 (642132 bytes)",
+        "files: more than 2 in a repository tracking 1328 files",
+        "risk: none",
+        "breaks: R41, R95, R96, R107, R182, R186, R258, R264, R265, R287, R306, R310, R315",
+        "guarded: R3 (C3), R4 (C4), R5 (C5), R8 (C8), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R34 (C30), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R42 (C38), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R51 (C52, C53, C66), R58 (C62, C63, C64, C67), R59 (C68, C92), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R183 (C327), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R221 (C504), R223 (C507, C508, C509), R226 (C510, C511), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R232 (C534), R237 (C544), R238 (C545), R239 (C554, C555), R240 (C556, C557), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R271 (C634), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R282 (C681), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R297 (C687), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P246",
+      "title": "A fix reaches every file its finding needs",
+      "reqs": [
+        "R317"
+      ],
+      "milestone": "M62",
+      "goal": "Every file a fix needs, including one no plan of the milestone lists and a failing test no check names, is opened to the fixing Dev by vbw run start fix and named by vbw show fix, so the main session never edits it by hand.",
+      "criteria": [
+        "vbw qa finding accepts the files the fix needs (a new optional form), records them on the finding's fix, and refuses a path outside the project or a path into .vbw/ with a message naming the path and the rule",
+        "A fix opened from a failure of the project's test command (a command fix, no requirement) records as its files the failing test files the proof named (R195's failing test names), so T301's case (a failure in tests/proof-selfcontained.bats, which no check's filter names) carries that file",
+        "vbw run start fix adds every fix's recorded files to the fix lease's files, so the guard lets the fixing Dev edit plugin/lib/road.sh for a finding that names it (F491's case) when no plan of the milestone lists that file; a test pins the guard's answer for that edit",
+        "A recorded file that is a protected check file of any requirement (or a test file of the project's test form) is opened under today's approval rules: the Dev may edit it, the edit waits for the user's one approval before the proof, and vbw show contract --changes lists it; the guard still refuses protected check files the fix did not record, naming the ones it may edit",
+        "vbw show fix ID names the fix's recorded files beside the plan files it may touch and the editable check files, each marked with which ones wait for the user's approval",
+        "The Dev commits an opened file through the fix's own commit form (vbw commit --fix FIX MSG FILE...) and the proof's scope check does not report it as a change outside any plan, so no 'keep the changes made outside any plan' decision (as D747 and D750) is needed",
+        "vbw fix done counts the recorded files in its uncommitted-changes test (an uncommitted change to an opened file stops the fix, naming the file) and in its choice of checks to rerun (every check that reads an opened file reruns), through cmd_fix_files and cmd_fix_checks",
+        "vbw next groups fixes by their files including the recorded ones (fix_files in plugin/lib/next.jq), so two fixes that both name plugin/lib/road.sh land in one group and the groups stay disjoint; a command fix still groups as any file",
+        "The record's schema is bumped for the new key on fixes (M51's rule), and a record of the previous schema still loads with every fix reading as having no recorded files",
+        "The QA agent's specification (plugin/agents/qa.md) and the fixing Dev's brief name the new form: QA names the files a finding's fix needs, the Dev reads them from vbw show fix; docs (docs/proof.md or docs/workflows.md) describe it",
+        "A finding with no recorded files behaves exactly as today (regression cases in tests/fix-run-own-checks.bats, tests/fix-regression-test.bats and tests/hooks-guard.bats still pass unchanged except where this requirement supersedes them)"
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 18 (504399 bytes)",
+        "files: more than 2 in a repository tracking 1328 files",
+        "risk: none",
+        "breaks: R95, R96, R107, R182, R186, R247, R248, R258, R264, R265, R286, R287, R306, R310, R315",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R12 (C11), R13 (C12), R14 (C13), R15 (C14), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R58 (C62, C63, C64, C67), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R183 (C327), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R230 (C530, C531), R232 (C534), R233 (C540, C541, C542, C543), R236 (C537), R238 (C545), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R254 (C583), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R276 (C642, C652), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R288 (C667, C668, C669), R289 (C658, C659, C665), R290 (C660, C661, C666), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R297 (C687), R298 (C688), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P247",
+      "title": "A failed read of the stack packs stops every step that needs it",
+      "reqs": [
+        "R318"
+      ],
+      "milestone": "M62",
+      "goal": "Every step that reads the stack packs' manifests stops with its reason when a read fails, so a plan that changes a workspace-wide file never builds beside another plan of its workspace because of a lost read.",
+      "criteria": [
+        "next_manifests (plugin/lib/workspace.sh) returns non-zero when any existing manifest cannot be read, not only the last one; a test with an unreadable first manifest and a readable last one fails the call",
+        "workspace_input returns non-zero, with a message naming the manifest and the reason, when next_manifests fails, and never prints a workspace input built from a partial concatenation",
+        "vbw run start build stops before opening the run when the workspace input cannot be built, prints the reason and exits non-zero; no lease is left open (cmd-run.sh:180)",
+        "vbw show contract and vbw show plan stop with the reason and a non-zero exit when the workspace input cannot be built, instead of rendering waves without workspace-wide files (cmd-show.sh:90, cmd-show.sh:526)",
+        "vbw apply stops with the reason when the workspace input cannot be built, instead of judging the wave rule without it (cmd-apply.sh:663), and the record is left unchanged",
+        "vbw next stops with the reason when the manifest read inside its one listing fails (cmd-next.sh:278 as well as the guarded cmd-next.sh:196), and gives no next step on a failed read (R310 kept)",
+        "The road (road_compute) is the only caller still allowed to degrade: a failed read gives no road shown, never a road computed without workspace files, as tests/next-step-failure.bats pins today",
+        "The structure test in tests/next-step-failure.bats is widened to every caller of next_manifests and workspace_input in plugin/lib and plugin/bin: each checks the call's status, and none passes them through an argument substitution ($(...) inside --argjson) or a process substitution whose status is never read; it fails on today's code",
+        "Each stop says, in plain words, which pack manifest could not be read and what to do (fix the file's permissions or reinstall VBW), and the test pins the message"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (145562 bytes)",
+        "files: more than 2 in a repository tracking 1328 files",
+        "risk: none",
+        "breaks: R107, R258, R264, R287, R306, R310, R315",
+        "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R65 (C86, C87, C88, C89, C90), R66 (C95), R71 (C115, C121), R75 (C101), R78 (C105, C106), R79 (C107), R80 (C108), R102 (C158, C159), R106 (C164, C165), R110 (C169, C170), R115 (C181), R116 (C182, C183), R118 (C184), R130 (C197), R132 (C199), R149 (C217, C218, C219, C220, C221, C222), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R167 (C257, C258, C259, C260), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R220 (C500, C501, C502, C503), R229 (C526, C527, C528, C529), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R259 (C593, C594, C595), R261 (C598, C599, C600), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R282 (C681), R292 (C670, C671, C672), R296 (C685, C686), R304 (C697, C698, C699), R313 (C709)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -88642,6 +89194,267 @@
           ]
         }
       ]
+    },
+    {
+      "id": "P245.1",
+      "phase": "P245",
+      "title": "The kernel runs the round's re-check as a job of its own and answers its state",
+      "reqs": [
+        "R316"
+      ],
+      "files": [
+        "plugin/lib/fixjob.sh",
+        "plugin/lib/cmd-fix.sh",
+        "plugin/lib/cmd-run.sh",
+        "plugin/bin/vbw"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "L2 sandbox probe first: in a throwaway project under .vbw/runtime/scratch, a headless claude -p session with the sandbox on runs a Bash call that starts a process the way the job will (its own process group through bash job control, stdin from /dev/null, output to a file under .vbw/runtime); record whether it outlives the Bash call and the session with vbw decide \"R316 sandbox probe (L2, Claude Code X.Y.Z, sandbox on): ...\" before building the job; if it does not survive, block the plan with the evidence instead of building another way",
+        "plugin/lib/fixjob.sh: the job store under .vbw/runtime/fixdone/<job>/ (fixes, owner pid, start time, output, result), the detached start (own process group, so killing the starter's group leaves it running), one hold per fix (the plan_run_hold precedent) that refuses a second start and a plain vbw fix done of a fix while its job lives, naming the job and 'Next: wait for it: vbw fix done --wait JOB', and the gone test (owner pid not alive, kill -0 only, and no recorded end)",
+        "cmd-fix.sh: vbw fix done --start ID... (start, then one wait) and vbw fix done --wait [JOB] (the latest job when none is named); each wait at most 300 seconds, VBW_FIX_WAIT_SECONDS lowering it (a value that is not a whole number is ignored); one JSON line: running {job, fixes, state, pid, units {done, total}, slice, next}, finished {job, fixes, state, exit, closed, open [{fix, reason}], approval, recorded, output, slice}, gone {job, fixes, state, slice, next: 'vbw fix done --start <fixes>'}",
+        "the job's body is today's vbw fix done, unchanged in what it runs, prints, saves and exits with (slots, nice, reuse, progress, kept output); it writes its result (closed, open with the reason it printed, approval files, exit) for the answer, and the plain vbw fix done registers as a job of its own too",
+        "cmd-run.sh and plugin/bin/vbw: vbw run state adds fixdone (the latest job of a named fix, answered without waiting) only when such a job exists; vbw run end refuses while the run's job is running, naming the job and its wait; the help and usage lines name --start and --wait"
+      ]
+    },
+    {
+      "id": "P245.2",
+      "phase": "P245",
+      "title": "vbw next names a running or vanished re-check and the one command for it",
+      "reqs": [
+        "R316"
+      ],
+      "files": [
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/next.jq"
+      ],
+      "after": [
+        "P245.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-next.sh reads the latest fix done job's state through plugin/lib/fixjob.sh (no wait) and hands it to next.jq",
+        "next.jq: while a run is open and its job is running, the run answer carries detail.fixdone and an instruction naming vbw fix done --wait JOB, never another fix round or vbw run end",
+        "next.jq: a gone job of open fixes gives detail.fixdone {state: gone, next: 'vbw fix done --start <fixes>'} and an instruction naming that command, in the run answer and in the fix answer; with no job the answer is as before"
+      ]
+    },
+    {
+      "id": "P245.3",
+      "phase": "P245",
+      "title": "The fixing workflow starts the re-check and waits for the kernel's answer",
+      "reqs": [
+        "R316"
+      ],
+      "files": [
+        "plugin/workflows/fixing.js",
+        "plugin/agents/lead.md",
+        "plugin/skills/vibe/SKILL.md",
+        "tests/fix-done-approval.bats"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "fixing.js: after every Dev returns, one agent labelled 'fix done' runs vbw fix done --start <done fixes>; while the kernel's answer says running, one agent per wait labelled 'fix done wait N' runs vbw fix done --wait JOB; each is a vbw:lead on Haiku with the lead.close effort and returns the printed answer in state (schemas as multi-line const blocks, as tests/workflows.bats reads them); the WAIT text and the 10-minute comment go",
+        "fixing.js: closed, open, approval and the round's end come from the kernel's answers only (the job's finished answer, then vbw run state from the closing Lead, who now runs only run confirm, run end and run state); a stopped agent or an unfinished job logs the command that finishes the round (vbw fix done --wait JOB while running, vbw fix done --start IDS when gone or unreadable); the closing report is still logged when something is not recorded (R78); fixdone gains job",
+        "lead.md Close a run: in a fix round, run the one vbw fix done --start or vbw fix done --wait command given and return its answer exactly as printed; no background or time-limit wording",
+        "vibe SKILL.md: the fix step runs the result's fixdone next command (vbw fix done --wait) until the re-check finishes, then the proof; the run step runs detail.fixdone's next command first",
+        "tests/fix-done-approval.bats: the T174 workflow case reads the approval files from the kernel's job answer instead of the closing agent's answer; keep the Dev brief's sentence 'full output and the failing test names with vbw show fix' (tests/kept-output-docs.bats)"
+      ]
+    },
+    {
+      "id": "P245.4",
+      "phase": "P245",
+      "title": "The docs explain the re-check that keeps running on its own",
+      "reqs": [
+        "R316"
+      ],
+      "files": [
+        "docs/workflows.md",
+        "docs/proof.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/workflows.md: the vbw:fixing row and the run-closing text say the workflow starts the round's vbw fix done as a kernel job (vbw fix done --start) and waits with vbw fix done --wait, the closing Lead then confirms and ends the run, and the router follows detail.fixdone; keep the `vbw fix done F1` reference row naming the workflow; drop the text that the closing Lead runs vbw fix done and waits for it, or that a command moves to the background",
+        "docs/workflows.md: the run-by-hand block and log lines list vbw fix done --start and vbw fix done --wait",
+        "docs/proof.md: a section on the job: who starts it, each wait at most 300 seconds, what the user sees while it runs (units done of the total), one job per fix at a time, a job whose process is gone (answered gone, with the command that runs it again), and vbw run end refusing while it runs"
+      ]
+    },
+    {
+      "id": "P245.5",
+      "phase": "P245",
+      "title": "A real-user scenario of a long fix round, and the outdated scripted runs removed",
+      "reqs": [
+        "R316"
+      ],
+      "files": [
+        "tools/l3-suite.sh",
+        "tools/close-haiku-run.sh",
+        "tools/baseline/results/close-haiku/fixing.json",
+        "tools/baseline/results/close-haiku/long-fix.json"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tools/l3-suite.sh: a fixwait scenario (header list and ALL): fixwait_seed builds a proven project with an open fix whose check counts its runs and holds past a wait shortened with VBW_FIX_WAIT_SECONDS, so the round needs more than one wait",
+        "fixwait's checks judge, in the record and git, the fixes recorded as fixed, the run ended (.lease == null) and the held check run once, then write its result with result_write fixwait",
+        "tools/close-haiku-run.sh: remove the fixing and long-fix scenarios (R316 replaced their premise) and delete their committed results; building stays"
+      ]
+    },
+    {
+      "id": "P246.1",
+      "phase": "P246",
+      "title": "Fixes remember the files they need: QA's --file and the proof's failing test files",
+      "reqs": [
+        "R317"
+      ],
+      "files": [
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.jq",
+        "plugin/lib/record.sh",
+        "plugin/lib/cmd-qa.sh",
+        "plugin/lib/prove.jq",
+        "docs/record.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "schema 18: a row {schema: 18, feature: \"a fix that names its files\", present: any fix has files} in record-schema.jq, VBW_SCHEMA_MAX=18, and \"files\" added to the fixes field list in record.jq (the only list change, so the shape digest pinned in tests/standards.bats holds); the validator refuses files that are not a non-empty list of unique project-relative paths outside .vbw/",
+        "vbw qa finding [PHASE] REQ TEXT [--file PATH]...: paths stored project-relative (an absolute path inside the project too); a path outside the project refused '<path> is outside the project', one into .vbw/ '<path> is inside .vbw/, which only VBW writes', a --file with no path a usage error; nothing written on a refusal",
+        "prove.jq: a fix of the test command records the failing test files the proof named (evidence.test_files not passing) as its files, renewed by every later failing proof; never an empty list",
+        "docs/record.md: the fixes row describes files, the Versioning table gets the row '| a fix that names its files (`fixes[].files`) | 18 |' and VBW_SCHEMA_MAX currently 18"
+      ]
+    },
+    {
+      "id": "P246.2",
+      "phase": "P246",
+      "title": "A fix run opens the recorded files to the fixing Dev and lets it commit them",
+      "reqs": [
+        "R317"
+      ],
+      "files": [
+        "plugin/lib/cmd-run.sh",
+        "plugin/hooks/common.jq",
+        "plugin/lib/cmd-commit.sh",
+        "plugin/bin/vbw"
+      ],
+      "after": [
+        "P245.1",
+        "P246.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-run.sh: vbw run start fix adds every fix's recorded files to lease.files (a lease of any file stays any file), and the recorded files that are protected check files to lease.editable",
+        "common.jq: the guard's refusal of a protected check file the fix did not record names the files the fix may edit, for a requirement fix and a test command fix alike; today's answers for fixes with no recorded files stay as they are (tests/fix-run-own-checks.bats, tests/hooks-guard.bats)",
+        "cmd-commit.sh: vbw commit --fix FIX MSG FILE... commits a file recorded on the fix (VBW-Fix and, for a requirement fix, VBW-Req), so the proof reports no deviation or scope violation for it",
+        "plugin/bin/vbw: the help and usage lines name vbw qa finding's --file PATH"
+      ]
+    },
+    {
+      "id": "P246.3",
+      "phase": "P246",
+      "title": "vbw fix done, vbw next and vbw show fix count the recorded files",
+      "reqs": [
+        "R317"
+      ],
+      "files": [
+        "plugin/lib/cmd-fix.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/lib/next.jq"
+      ],
+      "after": [
+        "P245.1",
+        "P245.2",
+        "P246.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd_fix_files adds the fix's recorded files, so an uncommitted change to one stops the fix naming it; cmd_fix_checks counts every check that lists a recorded file and the checks of a finished requirement whose plan lists one",
+        "next.jq fix_files adds a requirement fix's recorded files, so fixes naming the same file land in one group; a test command fix still groups as any file",
+        "cmd-show.sh: vbw show fix prints 'opened for this fix: <files>' and \"check files this fix may edit, each edit waiting for the user's approval: <files>\" (its own exclusive check files and its recorded protected ones) beside the plan files; --json carries opened and editable; a fix with no recorded files prints no opened line"
+      ]
+    },
+    {
+      "id": "P246.4",
+      "phase": "P246",
+      "title": "QA names the files a fix needs; the fixing Dev reads and commits them",
+      "reqs": [
+        "R317"
+      ],
+      "files": [
+        "plugin/agents/qa.md",
+        "plugin/agents/dev.md",
+        "plugin/workflows/fixing.js"
+      ],
+      "after": [
+        "P245.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "qa.md: the finding form becomes `vbw qa finding <phase> <requirement> \"<what is wrong, with evidence>\" --file <path>` with when to name a file (one the fix must change that no plan of the phase lists, or a failing test file)",
+        "fixing.js Dev brief: vbw show fix names the files opened for this fix; commit them with vbw commit --fix FIX MSG FILE...; keep the sentence 'full output and the failing test names with vbw show fix'",
+        "dev.md Fix line: an opened file is committed with vbw commit --fix, like the requirement's own check files"
+      ]
+    },
+    {
+      "id": "P246.5",
+      "phase": "P246",
+      "title": "The docs explain how a fix reaches the files its finding needs",
+      "reqs": [
+        "R317"
+      ],
+      "files": [
+        "docs/proof.md",
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P245.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md: QA names a fix's files with vbw qa finding --file; a test command fix records its failing test files, recorded on the fix; vbw show fix lists them as opened for this fix",
+        "docs/workflows.md: the fix run opens the recorded files (a protected check file waits for the user's approval) and the Dev commits them with vbw commit --fix"
+      ]
+    },
+    {
+      "id": "P247.1",
+      "phase": "P247",
+      "title": "Every reader of the stack packs stops when a pack cannot be read",
+      "reqs": [
+        "R318"
+      ],
+      "files": [
+        "plugin/lib/workspace.sh",
+        "plugin/lib/cmd-run.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/lib/cmd-apply.sh",
+        "plugin/lib/cmd-next.sh"
+      ],
+      "after": [
+        "P245.2",
+        "P246.2",
+        "P246.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "workspace.sh: next_manifests fails on any manifest it cannot read, saying 'vbw: cannot read the stack pack manifest <path>' and 'Next: fix the file's permissions so VBW can read it, or reinstall VBW (/vbw:update)'; workspace_input passes the failure on and prints nothing",
+        "cmd-run.sh: vbw run start build stops before the lease when the workspace input cannot be built",
+        "cmd-show.sh: vbw show contract and vbw show plan read the workspace input into a variable whose status stops the command (no $(...) inside --argjson)",
+        "cmd-apply.sh: vbw apply reads the workspace input first and stops before the record changes; cmd-next.sh: next_with_root reads the manifests into a variable whose status stops vbw next (no process substitution)",
+        "keep every call on one line with its '|| return', '|| exit' or '|| vbw_die' (or in an if), as the structure test reads; road_compute alone keeps its degradation to no road"
+      ]
     }
   ],
   "fixes": [
@@ -111808,6 +112621,17 @@
         "ended": "2026-12-06T03:24:06Z",
         "cost": {
           "usd": 0.59512
+        }
+      },
+      {
+        "id": "plan-20261206T131735Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T13:17:35Z",
+        "ended": "2026-12-06T14:20:57Z",
+        "cost": {
+          "usd": 17.74964
         }
       }
     ],

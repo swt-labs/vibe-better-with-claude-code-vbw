@@ -170,3 +170,128 @@ fail_jq_on() {
   ' | cut -c1-120)
   [ -z "$bad" ] || { echo "assignments without '|| return': $bad"; false; }
 }
+
+# R318 (T313): every step that reads the stack packs' manifests stops with its reason when a
+# read fails. A plugin tree of links to this one ($TEST_ROOT/plugin) holds one more pack,
+# packs/aaa, read before packs/rust; its manifest is made unreadable (chmod 000), so only a
+# manifest before the last fails, which a status taken from the last read never shows.
+# The road alone may degrade, to no road at all. Root reads any file, so these skip there.
+
+# pack_plugin: $TEST_ROOT/plugin, this plugin's entries as links but for packs/, which holds
+# the real packs as links and packs/aaa/pack.json, readable until unreadable_pack.
+pack_plugin() {
+  local e
+  mkdir -p "$TEST_ROOT/plugin/packs/aaa"
+  for e in "$PLUGIN_ROOT"/* "$PLUGIN_ROOT"/.claude-plugin; do
+    [ -e "$e" ] || continue
+    [ "${e##*/}" != packs ] || continue
+    ln -s "$e" "$TEST_ROOT/plugin/${e##*/}"
+  done
+  for e in "$PLUGIN_ROOT"/packs/*; do ln -s "$e" "$TEST_ROOT/plugin/packs/${e##*/}"; done
+  printf '{"name": "aaa", "patterns": ["*.aaa"], "workspace": {"files": ["aaa.lock"], "marker": "aaa.lock"}}\n' > "$TEST_ROOT/plugin/packs/aaa/pack.json"
+  PVBW="$TEST_ROOT/plugin/bin/vbw"
+  AAA="$TEST_ROOT/plugin/packs/aaa/pack.json"
+}
+unreadable_pack() {
+  [ "$(id -u)" != 0 ] || skip "root reads any file"
+  pack_plugin
+  chmod 000 "$AAA"
+}
+# ws_kernel SNIPPET [ARG]: SNIPPET (ARG as "$3") with the kernel libraries and workspace.sh
+# of $TEST_ROOT/plugin loaded.
+ws_kernel() {
+  bash -c 'VBW_LIB="$1/lib"; VBW_PLUGIN="$1"; export VBW_LIB VBW_PLUGIN
+    for l in core record consent contract workspace; do . "$VBW_LIB/$l.sh"; done
+    vbw_project; eval "$2"' _ "$TEST_ROOT/plugin" "$@"
+}
+# stops_on_manifest: the last command ($status, $output) stopped non-zero, naming the
+# unreadable manifest and what to do, in the pinned words.
+stops_on_manifest() {
+  [ "$status" -ne 0 ] || { echo "exit 0: $output"; return 1; }
+  [[ "$output" == *"vbw: cannot read the stack pack manifest $AAA"* ]] || { echo "the manifest is not named: $output"; return 1; }
+  [[ "$output" == *"Next: fix the file's permissions so VBW can read it, or reinstall VBW (/vbw:update)"* ]] || { echo "no Next line: $output"; return 1; }
+}
+
+@test "R318 manifests: next_manifests fails when a manifest before the last cannot be read, and workspace_input then fails naming it, printing no input" {
+  unreadable_pack
+  run ws_kernel 'next_manifests > /dev/null'
+  stops_on_manifest
+  run ws_kernel 'workspace_input < "$VBW_RECORD" 2> "$TEST_ROOT/err"'
+  [ "$status" -ne 0 ] && [ -z "$output" ] || { echo "status $status, printed: $output"; false; }
+  output=$(cat "$TEST_ROOT/err")
+  status=1
+  stops_on_manifest
+  # Readable again, both read every pack.
+  chmod 644 "$AAA"
+  run ws_kernel 'next_manifests | jq -s -c "map(.name)"'
+  [ "$status" -eq 0 ] && [ "$output" = '["aaa","rust"]' ] || { echo "status $status: $output"; false; }
+}
+
+@test "R318 run start: vbw run start build stops before the run opens when the manifests cannot be read, and leaves no lease" {
+  edit_record '(.plans[] | select(.id == "P2.1")).status = "planned"'
+  rm -f .vbw/runtime/glance.json
+  unreadable_pack
+  run "$PVBW" run start build P2.1 < /dev/null
+  stops_on_manifest
+  jq -e '.lease == null and ([.plans[] | select(.id == "P2.1")][0].status == "planned")' .vbw/record.json || { jq -c '.lease' .vbw/record.json; false; }
+}
+
+@test "R318 show: vbw show contract and vbw show plan stop with the reason instead of waves without workspace-wide files" {
+  unreadable_pack
+  run "$PVBW" show contract < /dev/null
+  stops_on_manifest
+  run "$PVBW" show plan P1.1 < /dev/null
+  stops_on_manifest
+}
+
+@test "R318 apply: vbw apply stops with the reason instead of judging the wave rule without the manifests, and the record is unchanged" {
+  unreadable_pack
+  local before
+  before=$(cksum < .vbw/record.json)
+  qa_doc 2 > "$TEST_ROOT/doc.json"
+  run "$PVBW" apply < "$TEST_ROOT/doc.json"
+  stops_on_manifest
+  [ "$(cksum < .vbw/record.json)" = "$before" ] || { echo "the record changed"; false; }
+}
+
+@test "R318 next: vbw next stops with the reason, in its one listing and in its packs, gives no answer and leaves next.json as it was" {
+  unreadable_pack
+  local before rc=0
+  chmod 644 "$AAA"
+  "$PVBW" next --json < /dev/null > /dev/null
+  before=$(cksum < .vbw/runtime/next.json)
+  chmod 000 "$AAA"
+  "$PVBW" next --json < /dev/null > "$TEST_ROOT/out" 2> "$TEST_ROOT/err" || rc=$?
+  [ "$rc" -ne 0 ] || { echo "vbw next exited 0 with: $(cat "$TEST_ROOT/out")"; false; }
+  [ ! -s "$TEST_ROOT/out" ] || { echo "vbw next printed an answer: $(cat "$TEST_ROOT/out")"; false; }
+  [ "$(cksum < .vbw/runtime/next.json)" = "$before" ] || { echo "next.json changed"; false; }
+  output=$(cat "$TEST_ROOT/err")
+  status=$rc
+  stops_on_manifest
+}
+
+@test "R318 road: the road alone degrades, to no road at all, when the manifests cannot be read" {
+  pack_plugin
+  local next
+  next=$("$PVBW" next --json < /dev/null)
+  run ws_kernel '. "$VBW_LIB/steps.sh"; . "$VBW_LIB/road.sh"; road_compute "$(cat "$VBW_RECORD")" "$3" ""' "$next"
+  [ "$status" -eq 0 ] && [ "$output" != null ] || { echo "no road with readable manifests: status $status: $output"; false; }
+  [ "$(id -u)" != 0 ] || skip "root reads any file"
+  chmod 000 "$AAA"
+  run ws_kernel '. "$VBW_LIB/steps.sh"; . "$VBW_LIB/road.sh"; road_compute "$(cat "$VBW_RECORD")" "$3" ""' "$next"
+  [ "$status" -eq 0 ] && [ "$output" = null ] || { echo "a road on an unreadable manifest: status $status: $output"; false; }
+}
+
+@test "R318 structure: every caller of next_manifests and workspace_input in plugin/lib and plugin/bin checks the call's status; none reads them through a substitution whose status is lost; only road_compute degrades" {
+  run sh -c 'cd "$1" && awk '\''
+    /^[A-Za-z_][A-Za-z0-9_]*\(\) *\{/ { f = $1; sub(/\(\).*/, "", f) }
+    /^[[:space:]]*#/ { next }
+    /^(next_manifests|workspace_input)\(\)/ { next }
+    /(next_manifests|workspace_input)([^A-Za-z0-9_(]|$)/ {
+      n = FILENAME; sub(/^.*\//, "", n)
+      if ($0 ~ /<\((next_manifests|workspace_input)/ || $0 ~ /"\$\([^)]*(next_manifests|workspace_input)/) { print n " " f " substitution"; next }
+      if ($0 !~ /\|\| *(return|exit|vbw_die)/ && $0 !~ /(^|[[:space:]])if !? *[A-Za-z_]+=\$\(/) print n " " f " unchecked"
+    }
+  '\'' *.sh ../bin/vbw | LC_ALL=C sort -u' _ "$PLUGIN_ROOT/lib"
+  [ "$status" -eq 0 ] && [ "$output" = "road.sh road_compute unchecked" ] || { echo "$output"; false; }
+}

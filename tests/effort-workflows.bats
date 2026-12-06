@@ -31,8 +31,10 @@ run_wf() {
 }
 
 # The effort every call should carry: "<role>.<step>" from its agent type and label.
+# R316: a fix round's agents that start and wait for its vbw fix done job ("fix done", "fix done
+# wait N") are part of the close step.
 EXPECT='def step($wf): (.opts.agentType | ltrimstr("vbw:")) as $role | .opts.label as $l
-  | (if $l == "close run" then "close"
+  | (if $l == "close run" or ($l | startswith("fix done")) then "close"
      elif $role == "architect" then (if ($l | test("decide")) then "decide" else "scope" end)
      elif $role == "lead" then "plan"
      elif $role == "dev" then (if $wf == "fixing" then "fix" else "build" end)

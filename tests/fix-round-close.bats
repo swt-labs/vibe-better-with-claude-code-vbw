@@ -8,6 +8,9 @@
 # every closed fix as recorded and names every open one, the next vbw prove
 # reuses what the round saved, and the output keeps its form: one line per
 # check or test file, then both count lines. Checks count their runs in $RUNS.
+# Since R316 the workflow starts that vbw fix done as a kernel job (vbw fix done
+# --start F1 F2); these tests run the same fixes through the plain vbw fix done,
+# the job's own path, to judge how each fix closes.
 #
 # F1 (R2) is served by C1 and C2, F2 (R3) by C1 and C3.
 
@@ -80,11 +83,12 @@ runs() { if [ -f "$RUNS/$1" ]; then wc -l < "$RUNS/$1" | tr -d ' '; else printf 
 
 fix_status() { jq -r --arg f "$1" '.fixes[] | select(.id == $f) | .status' .vbw/record.json; }
 
-# round_command GROUPS RESPONSES: the one vbw fix done the fixing workflow's prompts give for this round.
+# round_command GROUPS RESPONSES: the one vbw fix done the fixing workflow's prompts start for this
+# round (vbw fix done --start F...), as the plain vbw fix done of the same fixes.
 round_command() {
   local out
   out=$(node "$RUN" "$WF" "$(jq -nc --argjson g "$1" '{groups: $g, session: "s1"}')" "$2") || { echo "$out"; return 1; }
-  printf '%s' "$out" | jq -er '[.calls[].prompt | scan("vbw fix done(?: F[0-9]+)+")] | if length == 1 then .[0] else error("not one vbw fix done: \(.)") end'
+  printf '%s' "$out" | jq -er '[.calls[].prompt | scan("vbw fix done --start(?: F[0-9]+)+")] | if length == 1 then .[0] | sub(" --start"; "") else error("not one vbw fix done --start: \(.)") end'
 }
 
 # round GROUPS RESPONSES: run the round's vbw fix done on the project, as the session's
