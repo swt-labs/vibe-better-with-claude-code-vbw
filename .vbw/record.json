@@ -92399,21 +92399,21 @@
       "id": "F488",
       "req": "R205",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C457 fail (exit 1)"
     },
     {
       "id": "F489",
       "req": "R214",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C485 fail (exit 1)"
     },
     {
       "id": "F490",
       "req": "R310",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C707 fail (exit 1)"
     }
   ],
@@ -111676,6 +111676,17 @@
         "ended": "2026-12-05T22:01:57Z",
         "cost": {
           "usd": 2.55848
+        }
+      },
+      {
+        "id": "fix-20261205T232323Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M61",
+        "started": "2026-12-05T23:23:23Z",
+        "ended": "2026-12-06T01:11:00Z",
+        "cost": {
+          "usd": 2.445763
         }
       }
     ],
