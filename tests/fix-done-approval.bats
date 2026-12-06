@@ -68,13 +68,12 @@ teardown() { vbw_teardown; }
   [[ "$output" != *"no check runs before"* ]] || { echo "$output"; false; }
 }
 
-@test "T174: the fixing workflow asks the closing agent for the files waiting for approval and says the approval comes next" {
+@test "T174: the fixing workflow reads the approval files from the kernel's job answer and says the approval comes next" {
   command -v node > /dev/null 2>&1 || skip "node is not installed"
-  local out
+  local out job
+  job=$(jq -nc '{job: "J1", fixes: ["F1"], state: "finished", exit: 0, closed: ["F1"], open: [], approval: ["tests/c1.sh"], recorded: {F1: true}, output: ".vbw/runtime/fixdone/J1/out", slice: 300} | tojson')
   out=$(node "$RUN" "$WF" '{"groups":[["F1"]],"session":"s1"}' \
-    '{"F1":{"status":"done","summary":"s","notes":[]},"close run":{"fixdone":"ran","closed":["F1"],"open":[],"approval":["tests/c1.sh"],"ended":true,"recorded":true,"report":"all recorded; run ended","state":"{\"open\":false,\"recorded\":{\"F1\":true}}"}}')
-  printf '%s' "$out" | jq -e '[.calls[] | select(.opts.label == "close run")][0] | (.prompt | test("approval")) and (.opts.schema.properties.approval.type == "array")' \
-    || { printf '%s' "$out" | jq '.calls[] | select(.opts.label == "close run")'; false; }
+    "$(jq -nc --arg j "$job" '{"F1":{"status":"done","summary":"s","notes":[]},"fix done":{"state":$j,"refused":[]},"close run":{"ended":true,"recorded":true,"report":"all recorded; run ended","refused":[],"state":"{\"open\":false,\"recorded\":{\"F1\":true}}"}}')")
   printf '%s' "$out" | jq -e '.result.fixdone.approval == ["tests/c1.sh"] and .result.complete == true' || { printf '%s' "$out" | jq .result; false; }
   printf '%s' "$out" | jq -e 'any(.logs[]; test("approval") and test("tests/c1.sh") and test("vbw next"))' || { printf '%s' "$out" | jq .logs; false; }
 }
