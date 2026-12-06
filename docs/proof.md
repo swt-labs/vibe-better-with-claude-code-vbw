@@ -369,6 +369,7 @@ The stack pack already names these files for its stack. List your own under
 - A line is refused, with its line number and what to write instead, when it is an absolute path, has a `.`, `..` or empty part, holds a glob, names a folder, sits under `.vbw/` or `.git/`, or repeats a file. `vbw spec check` and `vbw spec sync` refuse it and leave the record unchanged.
 - `vbw spec sync` copies the list into the record (`project.workspace_files`, docs/record.md) and names it. It removes the field when the section is gone.
 - The list is part of the contract. A spec without the section keeps its contract fingerprint; adding the section changes the fingerprint, so `vbw show contract` reads NOT APPROVED and the approval question is asked again. An edit not yet synced cannot be approved.
+- When VBW cannot read a stack pack's manifest (its `pack.json`), every step that needs the list stops with `vbw: cannot read the stack pack manifest FILE` and what to do (fix the file's permissions, or reinstall VBW): `vbw next`, `vbw run start build`, `vbw show contract`, `vbw show plan` and `vbw apply`. It never goes on as if the project had no workspace-wide files.
 
 ## The contract and approval
 
@@ -2055,7 +2056,7 @@ work matches the plan that was agreed. After a passing proof, VBW 1's QA agent
 verifies each built phase goal-backward, at the profile's tier, against its goal
 and criteria (the Architect's) and its plans' tasks (the Lead's): test gaps and
 every deviation from the plan are failures. Each failure is recorded with
-`vbw qa finding PHASE REQ TEXT` (the phase whose QA found it; a finding given
+`vbw qa finding PHASE REQ TEXT [--file PATH]...` (the phase whose QA found it; a finding given
 without the phase is adopted by that phase's fail verdict), a fix item with
 `source: "qa"` that a proof never closes; the verdict with `vbw qa record PHASE
 pass|fail TIER`, against the phase's inputs (see "Which phases QA checks
