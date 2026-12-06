@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# vbw run start plan | build PLAN... | fix FIX... | qa | map ; vbw run end
+# vbw run start plan | build PLAN... | fix FIX... | qa | map ; vbw run state ID... ; vbw run end
+# (a fix round's re-check job, vbw fix done --start, is part of the run: state names the latest
+# job of a fix, and the run does not end while the job runs; fixjob.sh)
 # The run lease (docs/workflows.md): which files a workflow's agents may write.
 # The guards hold every subagent to it while it is active. QA and mapping runs
 # write nothing (files []); a plan run writes .vbw/ and test files (R75); the lease also tells the autonomy gate that a
@@ -97,6 +99,17 @@ cmd_run() {
     case "$sreport" in
       '{"unknown"'*) vbw_die "unknown id $(printf '%s' "$sreport" | jq -r .unknown): it is no plan, fix or phase"$'\n'"Next: name the ids the run was started with (vbw status lists them)" ;;
     esac
+    # The latest re-check job of a named fix (R316), answered without waiting; none when no job exists.
+    local sid_one latest='' j
+    # shellcheck source=fixjob.sh
+    . "$VBW_LIB/fixjob.sh"
+    for sid_one in "$@"; do
+      j=$(fixjob_latest "$sid_one")
+      if [ -n "$j" ] && { [ -z "$latest" ] || [[ "$j" > "$latest" ]]; }; then latest=$j; fi
+    done
+    if [ -n "$latest" ]; then
+      sreport=$(printf '%s' "$sreport" | jq -c --slurpfile fd <(fixjob_answer "$latest" 0) '. + {fixdone: $fd[0]}')
+    fi
     printf '%s\n' "$sreport"
     return 0
   fi
@@ -129,6 +142,12 @@ cmd_run() {
         and $closed != "--owner-closed" and (now - (.started_at | fromdateiso8601) <= $h * 3600))
       | "run \(.run) belongs to another session, \($holder)\(if $me == "" then " (this session is unknown)" else "" end). Next: wait for it, or if the user says that session is closed, vbw run end --owner-closed"')
     [ -z "$refusal" ] || vbw_die "$refusal"
+    # The round's re-check job still runs (R316): ending the run now would cut the fixes it is about to record.
+    # shellcheck source=fixjob.sh
+    . "$VBW_LIB/fixjob.sh"
+    local running
+    running=$(fixjob_running)
+    [ -z "$running" ] || vbw_die "the re-check job $running is still running: ending the run now would leave its fixes unrecorded"$'\n'"Next: wait for it: vbw fix done --wait $running"
     if [ -n "$map" ]; then
       mv "$map" "$VBW_DIR/map.md"
       vbw_guard_drop "$map"

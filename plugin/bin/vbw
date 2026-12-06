@@ -35,7 +35,7 @@ usage: vbw <command> [args]
   apply --add < P   add new phases with their plans, checks and rules, the rest untouched
   run start KIND [IDS] | run confirm ID... | run state ID... | run end [--owner-closed | --map < MAP]   open the run lease, check what its agents recorded, close it (a map run with its map)
   plan done|block|reset ID   a plan's outcome (done is verified)
-  fix done ID [ID...] | retry ID | restore FILE...   fixes committed (checks they serve run once); retry an escalated fix; restore a delivered file changed outside any plan
+  fix done ID [ID...] | done --start ID... | done --wait [JOB] | retry ID | restore FILE...   fixes committed (checks they serve run once; --start runs them as a job the kernel owns and --wait waits for it, 300 seconds at most each); retry an escalated fix; restore a delivered file changed outside any plan
   req accept ID | req reject ID NOTE | req skip ID   the user's verdict on a [human] requirement, or Skip for now
   qa finding [PHASE] REQ TEXT | qa record PHASE pass|fail TIER [NOTE]   the QA agent's findings and verdict on a built phase
   ship              mark the milestone shipped (when vbw next says ship)
@@ -102,6 +102,8 @@ vbw_cmd_usage() {
     plan) echo "usage: vbw plan done|block|reset ID   a plan's outcome (done is verified; block takes a reason)" ;;
     fix)
       echo "usage: vbw fix done ID [ID...]   fixes committed; the checks they serve run once"
+      echo "       vbw fix done --start ID...   run that re-check as a job the kernel owns; answers its state as one JSON line after a wait of 300 seconds at most"
+      echo "       vbw fix done --wait [JOB]   wait once more for the job (the latest when none is named), 300 seconds at most (VBW_FIX_WAIT_SECONDS lowers it)"
       echo "       vbw fix retry ID   retry an escalated fix"
       echo "       vbw fix restore FILE [FILE...]   the user chose to bring a delivered file changed outside any plan back to what its plan made"
       echo "       vbw fix check FIX < CHECK   add a check (a JSON object: run, files, optionally exit, output, timeout, alone)" ;;
