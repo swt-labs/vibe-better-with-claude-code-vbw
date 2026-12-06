@@ -36500,7 +36500,15 @@
         "guarded: R3 (C3), R4 (C4), R5 (C5), R8 (C8), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R34 (C30), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R42 (C38), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R51 (C52, C53, C66), R58 (C62, C63, C64, C67), R59 (C68, C92), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R183 (C327), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R221 (C504), R223 (C507, C508, C509), R226 (C510, C511), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R232 (C534), R237 (C544), R238 (C545), R239 (C554, C555), R240 (C556, C557), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R271 (C634), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R282 (C681), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R297 (C687), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-06T14:57:02Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P245.1: Built and committed (fixjob.sh, cmd-fix.sh, cmd-run.sh, bin/vbw; C719 passes 9 of 10 tests in its R316 job filter under bash 5 and /bin/bash 3.2), but R316.11's test cannot pass: tests/fix-done-job.bats 'R316 job kept: a check the job ran that fails keeps its whole output' asserts [ -s kept ] on .vbw/runtime/output/C3.log, and its fixture check tests/refund.sh (line 39: 'grep -qx refunded src/refund.txt') prints nothing when it fails, so the kept file is correctly empty (0 bytes, the same as the plain vbw fix done keeps it). The fixture check must print on failure, e.g. grep -qx refunded src/refund.txt || { echo \"the refund is missing\"; exit 1; }. The check file is protected (guard: never edited during a build), so the main session needs vbw apply --patch for that line and the user's approval; then re-run P245.1 (only vbw check C719 and the mutation step remain)."
+        }
+      ]
     },
     {
       "id": "P246",
@@ -36534,7 +36542,15 @@
         "guarded: R1 (C1), R2 (C2), R3 (C3), R12 (C11), R13 (C12), R14 (C13), R15 (C14), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R58 (C62, C63, C64, C67), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R183 (C327), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R230 (C530, C531), R232 (C534), R233 (C540, C541, C542, C543), R236 (C537), R238 (C545), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R254 (C583), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R276 (C642, C652), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R288 (C667, C668, C669), R289 (C658, C659, C665), R290 (C660, C661, C666), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R297 (C687), R298 (C688), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-06T14:30:19Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P246.1: C724 test 3 (R317.3) cannot pass with this plan's files. Tasks 1, 2, 4 are done and committed (C725 passes; C724 tests 1 and 2 pass). Task 3 is done and records the failing test files on creation and on every later failing proof (prove.jq). The test then does ': > $FAILDIR/b' (a file outside the project) and expects the next failing proof to also name tests/t_b.sh. That proof only re-runs tests/t_a.sh (last result failed) and reuses t_b's earlier pass ('tests/t_b.sh pass reused'), because the proof's read list cannot see an existence test on a path outside the project. So t_b never fails and the fix correctly names only tests/t_a.sh. Fixing it needs either the test changed (make t_b read a file inside the project, or touch a project file) or a change to the proof's reuse rule (plugin/lib/proofreuse.sh / cmd-prove.sh), neither in this plan's files."
+        }
+      ]
     },
     {
       "id": "P247",
@@ -89209,7 +89225,7 @@
         "plugin/bin/vbw"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "L2 sandbox probe first: in a throwaway project under .vbw/runtime/scratch, a headless claude -p session with the sandbox on runs a Bash call that starts a process the way the job will (its own process group through bash job control, stdin from /dev/null, output to a file under .vbw/runtime); record whether it outlives the Bash call and the session with vbw decide \"R316 sandbox probe (L2, Claude Code X.Y.Z, sandbox on): ...\" before building the job; if it does not survive, block the plan with the evidence instead of building another way",
@@ -89217,7 +89233,26 @@
         "cmd-fix.sh: vbw fix done --start ID... (start, then one wait) and vbw fix done --wait [JOB] (the latest job when none is named); each wait at most 300 seconds, VBW_FIX_WAIT_SECONDS lowering it (a value that is not a whole number is ignored); one JSON line: running {job, fixes, state, pid, units {done, total}, slice, next}, finished {job, fixes, state, exit, closed, open [{fix, reason}], approval, recorded, output, slice}, gone {job, fixes, state, slice, next: 'vbw fix done --start <fixes>'}",
         "the job's body is today's vbw fix done, unchanged in what it runs, prints, saves and exits with (slots, nice, reuse, progress, kept output); it writes its result (closed, open with the reason it printed, approval files, exit) for the answer, and the plain vbw fix done registers as a job of its own too",
         "cmd-run.sh and plugin/bin/vbw: vbw run state adds fixdone (the latest job of a named fix, answered without waiting) only when such a job exists; vbw run end refuses while the run's job is running, naming the job and its wait; the help and usage lines name --start and --wait"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T14:28:11Z",
+          "head": "3466ea90f77b3f7a4c077af227bde25ea08810df",
+          "first": true,
+          "checks": {
+            "C719": "red"
+          }
+        },
+        {
+          "at": "2026-12-06T14:34:34Z",
+          "head": "7f6ff220f05ca879246d0921457930af63b364b3",
+          "first": true,
+          "checks": {
+            "C719": "red"
+          }
+        }
+      ],
+      "note": "Built and committed (fixjob.sh, cmd-fix.sh, cmd-run.sh, bin/vbw; C719 passes 9 of 10 tests in its R316 job filter under bash 5 and /bin/bash 3.2), but R316.11's test cannot pass: tests/fix-done-job.bats 'R316 job kept: a check the job ran that fails keeps its whole output' asserts [ -s kept ] on .vbw/runtime/output/C3.log, and its fixture check tests/refund.sh (line 39: 'grep -qx refunded src/refund.txt') prints nothing when it fails, so the kept file is correctly empty (0 bytes, the same as the plain vbw fix done keeps it). The fixture check must print on failure, e.g. grep -qx refunded src/refund.txt || { echo \"the refund is missing\"; exit 1; }. The check file is protected (guard: never edited during a build), so the main session needs vbw apply --patch for that line and the user's approval; then re-run P245.1 (only vbw check C719 and the mutation step remain)."
     },
     {
       "id": "P245.2",
@@ -89255,7 +89290,7 @@
         "tests/fix-done-approval.bats"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "fixing.js: after every Dev returns, one agent labelled 'fix done' runs vbw fix done --start <done fixes>; while the kernel's answer says running, one agent per wait labelled 'fix done wait N' runs vbw fix done --wait JOB; each is a vbw:lead on Haiku with the lead.close effort and returns the printed answer in state (schemas as multi-line const blocks, as tests/workflows.bats reads them); the WAIT text and the 10-minute comment go",
@@ -89263,6 +89298,192 @@
         "lead.md Close a run: in a fix round, run the one vbw fix done --start or vbw fix done --wait command given and return its answer exactly as printed; no background or time-limit wording",
         "vibe SKILL.md: the fix step runs the result's fixdone next command (vbw fix done --wait) until the re-check finishes, then the proof; the run step runs detail.fixdone's next command first",
         "tests/fix-done-approval.bats: the T174 workflow case reads the approval files from the kernel's job answer instead of the closing agent's answer; keep the Dev brief's sentence 'full output and the failing test names with vbw show fix' (tests/kept-output-docs.bats)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T14:23:06Z",
+          "head": "b34a0e37a77e5efbc2b56b0c1f059d6cc6234dd1",
+          "first": true,
+          "checks": {
+            "C721": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R316",
+            "k": 16
+          },
+          "what": "comment naming the 10-minute limit",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C721": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:28:23Z",
+          "head": "3466ea90f77b3f7a4c077af227bde25ea08810df",
+          "tree": "fcb082d86f7bdfbb685d21168f55508cbbe3fd9e",
+          "contract": "e7d8d850320b0c347652cdfa0f3585cd4029d2484db83a5e2f56b4c7b1f5c4a4",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "bd06f03463e9fb71be9d4d1612ce70eb7f26afb47d4ff3fb872215f70ae40731"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 17
+          },
+          "what": "wait label renamed",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C721": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:28:26Z",
+          "head": "3466ea90f77b3f7a4c077af227bde25ea08810df",
+          "tree": "fcb082d86f7bdfbb685d21168f55508cbbe3fd9e",
+          "contract": "e7d8d850320b0c347652cdfa0f3585cd4029d2484db83a5e2f56b4c7b1f5c4a4",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "602d04e5e981e3d82a938e5fee884ec0ff5add5ab49028cd0c716f492bf1865f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 18
+          },
+          "what": "wait agents on sonnet",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C721": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:28:28Z",
+          "head": "3466ea90f77b3f7a4c077af227bde25ea08810df",
+          "tree": "fcb082d86f7bdfbb685d21168f55508cbbe3fd9e",
+          "contract": "e7d8d850320b0c347652cdfa0f3585cd4029d2484db83a5e2f56b4c7b1f5c4a4",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "eb21c0c2663cead4b5ca33c8ef7636748b0b2f4aaacc44f943829b9986520156"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 19
+          },
+          "what": "any answer counts as finished",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C721": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-06T14:28:31Z",
+          "head": "3466ea90f77b3f7a4c077af227bde25ea08810df",
+          "tree": "fcb082d86f7bdfbb685d21168f55508cbbe3fd9e",
+          "contract": "e7d8d850320b0c347652cdfa0f3585cd4029d2484db83a5e2f56b4c7b1f5c4a4",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "da7577b458a8a65f49e98038b775868514055ae76ee62193ea5b408f5b9ecc83"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 20
+          },
+          "what": "lead names --poll",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C721": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:28:34Z",
+          "head": "3466ea90f77b3f7a4c077af227bde25ea08810df",
+          "tree": "fcb082d86f7bdfbb685d21168f55508cbbe3fd9e",
+          "contract": "e7d8d850320b0c347652cdfa0f3585cd4029d2484db83a5e2f56b4c7b1f5c4a4",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "366bf2694e48070762f2eec4020ad95b1398f34adc62a1a4d62386cf8ccae425"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 21
+          },
+          "what": "run step names another field",
+          "files": [
+            "plugin/skills/vibe/SKILL.md"
+          ],
+          "checks": {
+            "C721": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:28:37Z",
+          "head": "3466ea90f77b3f7a4c077af227bde25ea08810df",
+          "tree": "fcb082d86f7bdfbb685d21168f55508cbbe3fd9e",
+          "contract": "e7d8d850320b0c347652cdfa0f3585cd4029d2484db83a5e2f56b4c7b1f5c4a4",
+          "digests": [
+            {
+              "file": "plugin/skills/vibe/SKILL.md",
+              "sha256": "6f781ef47b58c2a1cbdc935c6770107c10d08a058c05d1be4dcd64e33af69bff"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 19
+          },
+          "what": "any answer counts as finished",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C721": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:29:25Z",
+          "head": "e0af65cfcf1ac1d8909df5ccdfb8df4763b59462",
+          "tree": "4ac5e5ef8b820c0bef2ffc6ed33478049e8a0de9",
+          "contract": "d006173479ec2dcb2ee84355161386352214c01fc9f7934f3b64278f7927d5af",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "da7577b458a8a65f49e98038b775868514055ae76ee62193ea5b408f5b9ecc83"
+            }
+          ],
+          "strengthened": [
+            "tests/fix-round-once.bats"
+          ],
+          "pending": [
+            "tests/fix-round-once.bats"
+          ]
+        }
       ]
     },
     {
@@ -89277,12 +89498,62 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md: the vbw:fixing row and the run-closing text say the workflow starts the round's vbw fix done as a kernel job (vbw fix done --start) and waits with vbw fix done --wait, the closing Lead then confirms and ends the run, and the router follows detail.fixdone; keep the `vbw fix done F1` reference row naming the workflow; drop the text that the closing Lead runs vbw fix done and waits for it, or that a command moves to the background",
         "docs/workflows.md: the run-by-hand block and log lines list vbw fix done --start and vbw fix done --wait",
         "docs/proof.md: a section on the job: who starts it, each wait at most 300 seconds, what the user sees while it runs (units done of the total), one job per fix at a time, a job whose process is gone (answered gone, with the command that runs it again), and vbw run end refusing while it runs"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R316",
+            "k": 22
+          },
+          "what": "renamed detail.fixdone in workflows.md",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C722": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:23:51Z",
+          "head": "b6e0b69dd7a702fd803b9979edf2f5ce659bbb41",
+          "tree": "2a866fb413dc9de8ce4a61a80e41a01ae216625a",
+          "contract": "3dfbddd03e51c751e50fafc621822094e2acf5b3da7c266d2c828728d247ca1b",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "f7dbad70da8b8e7fc6f53a353cb9a85e117efe15e16bdb4fbc52c782535ea9d4"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R316",
+            "k": 23
+          },
+          "what": "wait bound and progress wording broken",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C722": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:24:03Z",
+          "head": "b6e0b69dd7a702fd803b9979edf2f5ce659bbb41",
+          "tree": "2a866fb413dc9de8ce4a61a80e41a01ae216625a",
+          "contract": "3dfbddd03e51c751e50fafc621822094e2acf5b3da7c266d2c828728d247ca1b",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "1fa86ccf8f5f56a9578be5ab00eac088d3552e086b012b81873d313ea8203560"
+            }
+          ]
+        }
       ]
     },
     {
@@ -89299,12 +89570,96 @@
         "tools/baseline/results/close-haiku/long-fix.json"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tools/l3-suite.sh: a fixwait scenario (header list and ALL): fixwait_seed builds a proven project with an open fix whose check counts its runs and holds past a wait shortened with VBW_FIX_WAIT_SECONDS, so the round needs more than one wait",
         "fixwait's checks judge, in the record and git, the fixes recorded as fixed, the run ended (.lease == null) and the held check run once, then write its result with result_write fixwait",
         "tools/close-haiku-run.sh: remove the fixing and long-fix scenarios (R316 replaced their premise) and delete their committed results; building stays"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T14:23:05Z",
+          "head": "b34a0e37a77e5efbc2b56b0c1f059d6cc6234dd1",
+          "first": true,
+          "checks": {
+            "C723": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R316",
+            "k": 24
+          },
+          "what": "fixwait removed from the default list",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C723": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:25:19Z",
+          "head": "68c04caaf552c79240ee386069e27a92aac95bbc",
+          "tree": "30f2eb1601efe7e05c1424891604d7baf47133ea",
+          "contract": "3dfbddd03e51c751e50fafc621822094e2acf5b3da7c266d2c828728d247ca1b",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "5cc00b0570253fde342896a7d10d24c2c3ee385b5dfe8b03e62f103cfa3e9b4c"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "the usage accepts fixing again",
+          "files": [
+            "tools/close-haiku-run.sh"
+          ],
+          "checks": {
+            "C723": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-06T14:25:31Z",
+          "head": "68c04caaf552c79240ee386069e27a92aac95bbc",
+          "tree": "30f2eb1601efe7e05c1424891604d7baf47133ea",
+          "contract": "3dfbddd03e51c751e50fafc621822094e2acf5b3da7c266d2c828728d247ca1b",
+          "digests": [
+            {
+              "file": "tools/close-haiku-run.sh",
+              "sha256": "759555635cb8ed737c9d7b751277daa99c9dccd3facb7fc65c501627196696ec"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "the usage accepts fixing again",
+          "files": [
+            "tools/close-haiku-run.sh"
+          ],
+          "checks": {
+            "C723": "red"
+          },
+          "result": "red",
+          "at": "2026-12-06T14:25:49Z",
+          "head": "f391067a9f54f895c46884d7e5844a9e94ac6783",
+          "tree": "3f2b854fbc01b94b7229a11f68a00982e69be41e",
+          "contract": "e7d8d850320b0c347652cdfa0f3585cd4029d2484db83a5e2f56b4c7b1f5c4a4",
+          "digests": [
+            {
+              "file": "tools/close-haiku-run.sh",
+              "sha256": "759555635cb8ed737c9d7b751277daa99c9dccd3facb7fc65c501627196696ec"
+            }
+          ],
+          "strengthened": [
+            "tests/l3-fixwait.bats"
+          ],
+          "pending": [
+            "tests/l3-fixwait.bats"
+          ]
+        }
       ]
     },
     {
@@ -89323,14 +89678,26 @@
         "docs/record.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "schema 18: a row {schema: 18, feature: \"a fix that names its files\", present: any fix has files} in record-schema.jq, VBW_SCHEMA_MAX=18, and \"files\" added to the fixes field list in record.jq (the only list change, so the shape digest pinned in tests/standards.bats holds); the validator refuses files that are not a non-empty list of unique project-relative paths outside .vbw/",
         "vbw qa finding [PHASE] REQ TEXT [--file PATH]...: paths stored project-relative (an absolute path inside the project too); a path outside the project refused '<path> is outside the project', one into .vbw/ '<path> is inside .vbw/, which only VBW writes', a --file with no path a usage error; nothing written on a refusal",
         "prove.jq: a fix of the test command records the failing test files the proof named (evidence.test_files not passing) as its files, renewed by every later failing proof; never an empty list",
         "docs/record.md: the fixes row describes files, the Versioning table gets the row '| a fix that names its files (`fixes[].files`) | 18 |' and VBW_SCHEMA_MAX currently 18"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-06T14:23:44Z",
+          "head": "b6e0b69dd7a702fd803b9979edf2f5ce659bbb41",
+          "first": true,
+          "checks": {
+            "C724": "red",
+            "C725": "red"
+          }
+        }
+      ],
+      "note": "C724 test 3 (R317.3) cannot pass with this plan's files. Tasks 1, 2, 4 are done and committed (C725 passes; C724 tests 1 and 2 pass). Task 3 is done and records the failing test files on creation and on every later failing proof (prove.jq). The test then does ': > $FAILDIR/b' (a file outside the project) and expects the next failing proof to also name tests/t_b.sh. That proof only re-runs tests/t_a.sh (last result failed) and reuses t_b's earlier pass ('tests/t_b.sh pass reused'), because the proof's read list cannot see an existence test on a path outside the project. So t_b never fails and the fix correctly names only tests/t_a.sh. Fixing it needs either the test changed (make t_b read a file inside the project, or touch a project file) or a change to the proof's reuse rule (plugin/lib/proofreuse.sh / cmd-prove.sh), neither in this plan's files."
     },
     {
       "id": "P246.2",
@@ -99725,6 +100092,12 @@
         "P246.5",
         "P247.1"
       ]
+    },
+    {
+      "id": "D761",
+      "text": "R316 sandbox probe (L2, Claude Code 2.1.337, sandbox on): in a throwaway project under .vbw/runtime/scratch with sandbox.enabled, a headless claude -p session (haiku) ran a Bash call that started a 20 s process the way the job will (subshell in bash job control set -m, HUP ignored, exec, stdin /dev/null, output to a file under .vbw/runtime, its own process group). It outlived the Bash call and the session (wrote its end marker 20 s after start, 3 runs). kill -0 on it from a later sandboxed session answers 'Operation not permitted' (the sandbox hides it), which vbw_lock_alive already counts as alive; a gone pid answers 'No such process'. The job is therefore built as planned.",
+      "why": "build the job as the plan says; the alive test must read the kill -0 message, not only its status",
+      "at": "2026-12-06T14:29:19Z"
     }
   ],
   "commands": {
@@ -112650,6 +113023,17 @@
         "ended": "2026-12-06T14:20:57Z",
         "cost": {
           "usd": 17.74964
+        }
+      },
+      {
+        "id": "build-20261206T142243Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M62",
+        "started": "2026-12-06T14:22:43Z",
+        "ended": "2026-12-06T14:57:21Z",
+        "cost": {
+          "usd": 4.35404
         }
       }
     ],
