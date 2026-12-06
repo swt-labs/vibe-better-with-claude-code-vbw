@@ -96993,7 +96993,7 @@
     {
       "id": "T302",
       "text": "The fixing workflow's close step gives up on a long vbw fix done (2026-11-14, F461): fix done reran 346 units (cmd-next.sh changed, about 56 min); the closer waited about 30 min, stopped, and its fix done did not survive, leaving the run open and the fix unrecorded (40 min lost; the main session reran it). The close step must wait for fix done however long it runs (its own progress lines show it is alive), or the workflow must run it as a step of its own whose end it reads",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T303",
