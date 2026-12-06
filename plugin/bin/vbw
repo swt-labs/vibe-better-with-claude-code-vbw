@@ -37,7 +37,7 @@ usage: vbw <command> [args]
   plan done|block|reset ID   a plan's outcome (done is verified)
   fix done ID [ID...] | done --start ID... | done --wait [JOB] | retry ID | restore FILE...   fixes committed (checks they serve run once; --start runs them as a job the kernel owns and --wait waits for it, 300 seconds at most each); retry an escalated fix; restore a delivered file changed outside any plan
   req accept ID | req reject ID NOTE | req skip ID   the user's verdict on a [human] requirement, or Skip for now
-  qa finding [PHASE] REQ TEXT | qa record PHASE pass|fail TIER [NOTE]   the QA agent's findings and verdict on a built phase
+  qa finding [PHASE] REQ TEXT [--file PATH]... | qa record PHASE pass|fail TIER [NOTE]   the QA agent's findings and verdict on a built phase
   ship              mark the milestone shipped (when vbw next says ship)
   milestone start TITLE   open the next milestone after shipping
   milestone rename TITLE  name the current milestone
@@ -111,7 +111,7 @@ vbw_cmd_usage() {
       echo "usage: vbw req accept ID | req reject ID NOTE | req skip ID   the user's verdict on a [human] requirement"
       echo "       vbw req skip ID   record Skip for now on a [human] requirement: it waits, and when skipped ones are all that holds up shipping, vbw next offers to move them to the next milestone" ;;
     qa)
-      echo "usage: vbw qa finding [PHASE] REQ TEXT   the QA agent's finding on a requirement"
+      echo "usage: vbw qa finding [PHASE] REQ TEXT [--file PATH]...   the QA agent's finding on a requirement; each --file names a file its fix needs"
       echo "       vbw qa record PHASE pass|fail TIER [NOTE]   its verdict on a built phase" ;;
     ship) echo "usage: vbw ship   mark the milestone shipped (when vbw next says ship)" ;;
     config) echo "usage: vbw config [set KEY VALUE | models | effort | autonomy | rigor [MODE]]   settings (vbw help lists the keys)" ;;
