@@ -14,9 +14,25 @@
 VBW_QA_ROUNDS=3
 
 cmd_qa() {
-  local sub="${1:-}"
+  local sub="${1:-}" ffiles=()
   case "$sub" in
-    finding) { [ $# -eq 3 ] && [ -n "$3" ]; } || { [ $# -eq 4 ] && [ -n "$4" ]; } || vbw_usage_error "usage: vbw qa finding [PHASE] REQ TEXT" ;;
+    finding)
+      # --file PATH (repeatable) names a file the finding's fix needs (R317).
+      local fargs=()
+      shift
+      while [ $# -gt 0 ]; do
+        if [ "$1" = --file ]; then
+          { [ $# -ge 2 ] && [ -n "$2" ]; } || vbw_usage_error "usage: vbw qa finding [PHASE] REQ TEXT [--file PATH]..."
+          ffiles+=("$2")
+          shift 2
+        else
+          fargs+=("$1")
+          shift
+        fi
+      done
+      set -- finding ${fargs[@]+"${fargs[@]}"}
+      { [ $# -eq 3 ] && [ -n "$3" ]; } || { [ $# -eq 4 ] && [ -n "$4" ]; } || vbw_usage_error "usage: vbw qa finding [PHASE] REQ TEXT [--file PATH]..."
+      ;;
     record)
       [ $# -ge 4 ] && [ $# -le 5 ] && { [ "$3" = pass ] || [ "$3" = fail ]; } \
         && { [ "$4" = quick ] || [ "$4" = standard ] || [ "$4" = deep ]; } \
@@ -30,12 +46,43 @@ cmd_qa() {
   if [ "$sub" = finding ]; then
     local fphase="" freq ftext
     if [ $# -eq 4 ]; then fphase=$2; freq=$3; ftext=$4; else freq=$2; ftext=$3; fi
+    # Each --file becomes a project-relative path: an absolute path inside the project too,
+    # "." and ".." resolved; one that leaves the project or enters .vbw/ is refused (R317).
+    local fjson='[]' fmsg froot fabs=() fa fdir fbase
+    if [ ${#ffiles[@]} -gt 0 ]; then
+      # An absolute path is judged by where it physically is: its nearest existing folder, resolved.
+      froot=$(cd "$VBW_ROOT" && pwd -P)
+      for fa in "${ffiles[@]}"; do
+        case "$fa" in
+          /*)
+            fdir=$fa fbase=''
+            while [ ! -d "$fdir" ] && [ -n "$fdir" ]; do fbase=/${fdir##*/}$fbase; fdir=${fdir%/*}; done
+            fdir=$(cd "${fdir:-/}" && pwd -P)
+            [ "$fdir" != / ] || fdir=''
+            fabs+=("$fdir$fbase") ;;
+          *) fabs+=("$fa") ;;
+        esac
+      done
+      fjson=$(jq -nc --arg root "$froot" '
+        def norm: (if startswith("/") then (if startswith($root + "/") then ltrimstr($root + "/") else null end) else . end) as $rel
+          | if $rel == null then null
+            else reduce ($rel | split("/")[] | select(. != "" and . != ".")) as $s ([];
+              if . == null then null elif $s == ".." then (if length == 0 then null else .[:-1] end) else . + [$s] end) end;
+        ($ARGS.positional | length / 2) as $h
+        | [range($h) | . as $i | $ARGS.positional[$h + $i] as $p | ($ARGS.positional[$i] | norm) as $n
+          | if $n == null or ($n | length) == 0 then {err: "\($p) is outside the project"}
+            elif $n[0] == ".vbw" then {err: "\($p) is inside .vbw/, which only VBW writes"}
+            else {file: ($n | join("/"))} end]' --args "${fabs[@]}" "${ffiles[@]}")
+      fmsg=$(printf '%s' "$fjson" | jq -r '[.[].err // empty][0] // empty')
+      [ -z "$fmsg" ] || vbw_die "$fmsg"
+      fjson=$(printf '%s' "$fjson" | jq -c '[.[].file] | reduce .[] as $f ([]; if index($f) then . else . + [$f] end)')
+    fi
     printf '%s' "$record" | jq -e --arg q "$freq" 'any(.requirements[]; .id == $q)' > /dev/null || vbw_die "unknown requirement $freq"
     [ -z "$fphase" ] || printf '%s' "$record" | jq -e --arg p "$fphase" --arg q "$freq" 'any(.phases[]; .id == $p and any(.reqs[]; . == $q))' > /dev/null \
       || vbw_die "$fphase is not a phase with requirement $freq: name the phase whose QA found the problem"
-    record_update "$VBW_JQ_DEFS"'.fixes += [{id: next_fix_id, req: $q, source: "qa", attempts: 0, status: "open", note: $t} + (if $p == "" then {} else {phase: $p} end)]
+    record_update "$VBW_JQ_DEFS"'.fixes += [{id: next_fix_id, req: $q, source: "qa", attempts: 0, status: "open", note: $t} + (if $p == "" then {} else {phase: $p} end) + (if ($fl | length) == 0 then {} else {files: $fl} end)]
       | escalate_phases([.phases[] | select((.tier // "express") == "express" and (.reqs | index($q)) and ($p == "" or .id == $p)) | .id]; null; "QA found a problem in \($q): \($t)"; $at)' \
-      --arg q "$freq" --arg t "$ftext" --arg p "$fphase" --arg at "$(vbw_now)"
+      --arg q "$freq" --arg t "$ftext" --arg p "$fphase" --arg at "$(vbw_now)" --argjson fl "$fjson"
     jq -r '.fixes[-1] | "\(.id) opened for \(.req)\(if .phase then " in \(.phase)" else "" end) (qa): \(.note)"' "$VBW_RECORD"
     return 0
   fi
