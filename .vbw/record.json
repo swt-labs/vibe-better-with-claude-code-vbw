@@ -24028,6 +24028,30 @@
           "plan": "P247.1"
         }
       ]
+    },
+    {
+      "id": "R319",
+      "text": "A project grants skills to VBW's agents by name: vbw config set skills NAME... (or default, to grant none) keeps them in the record's settings, vbw tools lists each with the folder it was found in, and the skills step grants each skill the user approved and VBW installed, for this project or all projects; a name with no SKILL.md in the project's .claude/skills or the user's Claude Code skills folder is refused naming where VBW looked, and VBW's own skills are never granted (T286, #756: skills the tool search installs reach only the main session today)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M63",
+      "rules": []
+    },
+    {
+      "id": "R320",
+      "text": "The Lead names, for each plan, the granted skills its work needs: the planning workflow gives the Lead each granted skill's name and description, vbw apply refuses a plan that names a skill not granted, and vbw show plan lists the plan's skills (T286, #756)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M63",
+      "rules": []
+    },
+    {
+      "id": "R321",
+      "text": "The agent that builds a plan, and the Dev that fixes a finding of that plan, gets in its prompt the full instructions of each skill the plan names, with the skill's folder so it can read the files the skill points to, and no text of any other skill; an agent whose plan names no skill gets no skill text; a named skill whose SKILL.md cannot be read stops the step with its name and the path VBW read, never builds without it; and the Skill tool stays refused for every agent, so no agent loads the session's whole skill catalog (T286, #756: allowing Skill added 7,944 first-turn tokens in the contributor's measure)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M63",
+      "rules": []
     }
   ],
   "phases": [
@@ -101593,6 +101617,24 @@
       "at": "2026-12-06T20:17:42Z",
       "text": "Contract approved: 303 requirements, 724 checks, 713 plans (34245b70338c)",
       "plans": []
+    },
+    {
+      "id": "D769",
+      "text": "Skills reach agents through the agent's prompt, built by the workflow from what vbw next gives it; no live delivery probe",
+      "why": "Workflow agent() has no skills option and agent files are fixed per install, so frontmatter cannot vary per plan; a SubagentStart hook sees no prompt, so it cannot tell which plan an agent works on; the contributor's L2 measures already show workflow agents equal Agent-tool subagents and the catalog cost of allowing Skill (#756). The prompt is the only per-run path, so a paid probe would only confirm it",
+      "at": "2026-12-07T00:17:34Z"
+    },
+    {
+      "id": "D770",
+      "text": "Only project skills (.claude/skills) and the user's own skills (Claude Code config folder skills) can be granted; plugin skills cannot",
+      "why": "A plugin skill's files live in Claude Code's plugin cache, and VBW never reads cache paths (Paths come from substitution); the tool search installs skills with npx skills add, which writes to those two folders",
+      "at": "2026-12-07T00:17:36Z"
+    },
+    {
+      "id": "D771",
+      "text": "The grant is a record setting like mcp, judged by the kernel at vbw apply and at delivery; the Skill tool stays refused",
+      "why": "Allowing Skill loads the whole catalog into every agent (+7,944 tokens measured) and lets an agent pick skills nobody granted; bodies of named skills only cost tokens where a plan needs them, which keeps the owner's rule that quality picks the skill and the token measure only shapes delivery",
+      "at": "2026-12-07T00:17:38Z"
     }
   ],
   "commands": {
@@ -114773,6 +114815,17 @@
         "ended": "2026-12-06T19:49:45Z",
         "cost": {
           "usd": 0.954006
+        }
+      },
+      {
+        "id": "plan-20261207T001804Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T00:18:04Z",
+        "ended": "2026-12-07T00:22:08Z",
+        "cost": {
+          "usd": 1.435036
         }
       }
     ],
