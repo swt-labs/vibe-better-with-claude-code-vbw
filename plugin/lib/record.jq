@@ -25,6 +25,9 @@ def results: type == "object" and all(.[];
 def amendment_ok: type == "object" and (keys | sort) == ["at","session","what"]
   and (.what | nonempty) and (.at | iso) and (.session == null or (.session | type) == "string");
 def amendments_ok: type == "array" and all(.[]; amendment_ok);
+# R319: a granted skill list (settings.skills, a plan's skills): non-empty, distinct names of Claude Code's skill-name form.
+def skill_names_ok: type == "array" and length > 0 and (unique | length) == length
+  and all(.[]; type == "string" and test("^[a-z0-9-]{1,64}$"));
 def ids: [.[]?.id];
 def has_id($x): any(.[]?; .id == $x);
 def tier: one_of(["express","standard","deep"]);
@@ -312,7 +315,8 @@ if type != "object" then ["record must be a JSON object"] else
         ( . as $p | (.reqs // [])[] | . as $x | select(($reqs | has_id($x)) | not) | "\($p.id) references unknown requirement \(.)" ) ),
 
     ( $plans[]
-      | field_rule(["id","phase","title","reqs","files","after","status","note","tasks","role","mutations","amendments","awaits","red_runs"]),
+      | field_rule(["id","phase","title","reqs","files","after","status","note","tasks","role","mutations","amendments","awaits","red_runs","skills"]),
+        ( select(has("skills") and ((.skills | skill_names_ok) | not)) | "\(.id) skills must be a non-empty array of distinct skill names (lowercase letters, digits and hyphens, 1 to 64 characters)" ),
         ( select(has("red_runs") and ((.red_runs | type == "array" and all(.[]; red_run_ok)) | not)) | "\(.id) red_runs must be [{at, head, checks, first}] (vbw check --expect-red)" ),
         ( select(has("amendments") and ((.amendments | amendments_ok) | not)) | "\(.id) amendments must be [{what, at, session}]" ),
         ( . as $p | select(has("awaits") and ((.awaits | type == "array" and all(.[]; . as $a | any($checks[]; .id == $a and (. as $c | $p.reqs | type == "array" and any(.[]; . == $c.req))))) | not))
@@ -379,7 +383,8 @@ if type != "object" then ["record must be a JSON object"] else
           ( select(has("motion") and (.motion | one_of(["full","calm","off"]) | not)) | "settings.motion must be full, calm or off" ),
           ( select(has("command_timeout") and ((.command_timeout | int_in(1; 86400)) | not)) | "settings.command_timeout must be a whole number from 1 to 86400" ),
           ( select(has("check_budget") and ((.check_budget | int_in(1; 86400)) | not)) | "settings.check_budget must be a whole number from 1 to 86400" ),
-          ( keys[] | select(one_of(["profile","autonomy","autonomy_cap","models","efforts","rigor","motion","command_timeout","check_budget","mcp"]) | not) | "settings has an unknown key: \(.)" ),
+          ( keys[] | select(one_of(["profile","autonomy","autonomy_cap","models","efforts","rigor","motion","command_timeout","check_budget","mcp","skills"]) | not) | "settings has an unknown key: \(.)" ),
+          ( select(has("skills") and ((.skills | skill_names_ok) | not)) | "settings.skills must be a non-empty array of distinct skill names (lowercase letters, digits and hyphens, 1 to 64 characters)" ),
           ( select(has("efforts")) | .efforts
             | if type != "object" or length == 0 then "settings.efforts must be an object naming at least one role" else
                 to_entries[] | select((.key | one_of(["architect","lead","dev","qa","scout","debugger","docs"])) and (.value | one_of(["low","medium","high","xhigh","max"])) | not)
