@@ -175,8 +175,10 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' ' | sed -e 's/\.md/_md/g' -e 's/\.claude/_
 }
 
 @test "R321 docs: docs/workflows.md says what each role receives and that an unreadable skill stops the step" {
-  local w="$REPO_ROOT/docs/workflows.md"
-  flat "$w" | grep -Eiq 'full (text|instructions)[^.]*skills?|skills?[^.]*full (text|instructions)' || { echo "$w does not say builders and fixers get the full text"; false; }
-  flat "$w" | grep -Eiq 'QA[^.]*(no|never|nothing)[^.]*skill|skill[^.]*never[^.]*QA' || { echo "$w does not say QA gets no skill"; false; }
-  flat "$w" | grep -Eiq 'SKILL_md[^.]*(cannot be read|unreadable|missing)[^.]*stop|stop[^.]*(cannot be read|unreadable)[^.]*skill' || { echo "$w does not describe the stop on an unreadable skill"; false; }
+  local w="$REPO_ROOT/docs/workflows.md" sec
+  sec=$(flat "$w" | sed -e 's/.*\*\*Skills by role\.\*\*//' -e 's/\*\*MCP tools by role.*//')
+  [ -n "$sec" ] && [ "${#sec}" -lt 3000 ] || { echo "$w has no Skills by role section"; false; }
+  printf '%s' "$sec" | grep -Eiq 'full (text|instructions)[^.]*skills?|skills?[^.]*full (text|instructions)' || { echo "$w does not say builders and fixers get the full text"; false; }
+  printf '%s' "$sec" | grep -Eiq 'QA[^.]*(no|never|nothing)[^.]*skill|skill[^.]*never[^.]*QA' || { echo "$w does not say QA gets no skill"; false; }
+  printf '%s' "$sec" | grep -Eiq 'SKILL_md[^.]*(cannot be read|unreadable|missing)[^.]*stop|stop[^.]*(cannot be read|unreadable)[^.]*skill' || { echo "$w does not describe the stop on an unreadable skill"; false; }
 }
