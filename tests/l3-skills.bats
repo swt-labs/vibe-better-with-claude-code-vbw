@@ -24,6 +24,9 @@ body() { sed -n '/^scenario_skills()/,/^}/p' "$SUITE"; }
   body | grep -qF '.claude/skills/' || { echo "no project skill is installed"; false; }
   body | grep -qF 'SKILL.md' || { echo "no SKILL.md is written"; false; }
   body | grep -qF 'config set skills' || { echo "the skill is not granted"; false; }
+  body | grep -qF 'skills_seed' || { echo "the scenario does not run its seed"; false; }
+  sed -n '/^skills_seed()/,/^}/p' "$SUITE" | grep -qF '"$VBW" config set skills house-style' || { echo "the seed does not grant house-style with vbw config set skills"; false; }
+  sed -n '/^skills_seed()/,/^}/p' "$SUITE" | grep -qF '# house-style: checked' || { echo "the skill holds no marker"; false; }
   body | grep -qE '\.skills' || { echo "the record's plan skills are not read"; false; }
   body | grep -q 'result_write skills ' || { echo "no result is written"; false; }
   body | grep -qi 'fixture=' || { echo "no fixture is stated"; false; }
