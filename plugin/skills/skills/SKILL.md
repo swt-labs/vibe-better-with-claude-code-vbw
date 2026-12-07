@@ -10,6 +10,7 @@ allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/bin/vbw" *) Bash(vbw *) Bash(npx skil
 "${CLAUDE_PLUGIN_ROOT}/bin/vbw" root 2>&1 || true
 "${CLAUDE_PLUGIN_ROOT}/bin/vbw" config effort 2>&1 || true
 "${CLAUDE_PLUGIN_ROOT}/bin/vbw" interview 2>&1 || true
+"${CLAUDE_PLUGIN_ROOT}/bin/vbw" tools installed 2>&1 || true
 ```
 
 Write to user's level, explanation depth and involvement (above; "-": plain words). Explain every technical term and tool name at first use.
