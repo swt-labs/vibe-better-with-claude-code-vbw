@@ -56,3 +56,30 @@ skills_description() {
   esac
   if [ -z "$d" ]; then printf 'no description\n'; else printf '%s\n' "$d"; fi
 }
+
+# skills_granted_json RECORD: the granted skills as a JSON array [{name, description}] in the
+# order granted (R320), for the plan step's answer. RECORD is the record or its slim copy. A
+# project with no granted skill gets nothing printed, reads no file and runs no jq. A
+# granted skill whose SKILL.md cannot be read stops the command naming the skill and both
+# paths looked at. The record reaches jq through a pipe; each line "name<TAB>description"
+# reaches the last jq through a pipe too (a description holds no tab: skills_description
+# joins white space).
+skills_granted_json() {
+  # cheap prefilter: the text names no skills, so none is granted
+  case $1 in *'"skills":['*) ;; *) return 0 ;; esac
+  local names n dir lines="" p1 p2
+  names=$(printf '%s' "$1" | jq -r '(.settings.skills // [])[]') || return $?
+  [ -n "$names" ] || return 0
+  while IFS= read -r n; do
+    [ -n "$n" ] || continue
+    if ! dir=$(skills_find "$n"); then
+      p1=$(skills_paths "$n" | sed -n 1p)
+      p2=$(skills_paths "$n" | sed -n 2p)
+      vbw_die "skill $n cannot be read: SKILL.md is missing or empty at $p1 and at $p2"$'\n'"Next: see vbw tools for what is granted, then restore the file or drop the skill with vbw config set skills (without $n)"
+    fi
+    lines="$lines$n"$'\t'"$(skills_description "$dir/SKILL.md")"$'\n'
+  done <<EOL
+$names
+EOL
+  printf '%s' "$lines" | jq -Rsc '[split("\n")[] | select(length > 0) | split("\t") | {name: .[0], description: (.[1:] | join("\t"))}]'
+}
