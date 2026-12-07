@@ -10046,7 +10046,7 @@
   "milestone": {
     "id": "M63",
     "title": "Skills reach the agents that need them (#756, T286)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -10353,6 +10353,11 @@
       "id": "M62",
       "title": "Fix rounds that finish: a long fix check outlives its agent (T314, T302), a fix reaches the files its finding needs (T315, T301), the lockfile rule never skipped on a read failure (T313)",
       "at": "2026-12-06T19:50:08Z"
+    },
+    {
+      "id": "M63",
+      "title": "Skills reach the agents that need them (#756, T286)",
+      "at": "2026-12-07T17:38:31Z"
     }
   ],
   "requirements": [
@@ -104254,6 +104259,11 @@
       "at": "2026-12-07T16:19:25Z",
       "text": "Contract approved: 306 requirements, 737 checks, 726 plans (7df4185c55f3)",
       "plans": []
+    },
+    {
+      "id": "D781",
+      "at": "2026-12-07T17:38:31Z",
+      "text": "Shipped M63 Skills reach the agents that need them (#756, T286): 3 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -123586,6 +123596,10 @@
             "usd": 1.2,
             "at": "2026-12-07T00:16:37Z"
           }
+        },
+        "total": {
+          "usd": 33.942456,
+          "sessions": 49
         }
       }
     }
