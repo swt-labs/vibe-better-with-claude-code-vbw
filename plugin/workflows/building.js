@@ -120,6 +120,15 @@ const packNote = id => {
   return packsRoot && names.length ? `\n\nThis plan's stack pack text: read ${names.map(n => `${packsRoot}/${n}/dev.md`).join(' and ')} first.` : ''
 }
 
+// R321 (T286, #756): the full text of the skills a plan names (args.skills.plans, args.skills.texts from
+// vbw next --json; the workflow reads no file). Each skill gets a heading naming it and its folder;
+// a plan naming none gets the empty string, so its prompt is the one it gets without skills.
+const skillTexts = (args && typeof args === 'object' && args.skills && typeof args.skills.texts === 'object' && args.skills.texts) || {}
+const skillNote = id => {
+  const names = (args && args.skills && args.skills.plans && Array.isArray(args.skills.plans[id])) ? args.skills.plans[id].filter(n => typeof n === 'string' && n && skillTexts[n]) : []
+  return [...new Set(names)].map(n => `\n\n## Skill ${n} (folder ${skillTexts[n].folder})\nThe user granted this skill for this plan. You may read the files it points to in that folder.\n\n${skillTexts[n].text}`).join('')
+}
+
 phase('Build')
 const results = await pipeline(plans, id => {
   const role = docs.includes(id) ? 'docs' : 'dev'
@@ -127,7 +136,7 @@ const results = await pipeline(plans, id => {
   const m = (cell && cell.models && cell.models[role]) || models[role]
   const tier = cell && cell.tier
   const mutate = tier === 'standard' || tier === 'deep' ? ` This plan's rigor tier: ${tier}. Do the mutation step of your instructions before vbw plan done.` : ''
-  return ask(`Execute VBW plan ${id}. Start with: vbw show plan ${id}; then ${SINCE(id)}${mutate}${role === 'dev' ? packNote(id) : ''}${voice}`,
+  return ask(`Execute VBW plan ${id}. Start with: vbw show plan ${id}; then ${SINCE(id)}${mutate}${role === 'dev' ? packNote(id) : ''}${skillNote(id)}${voice}`,
     Object.assign({ agentType: `vbw:${role}`, label: `${role} ${id}`, phase: 'Build', schema: BUILD_RESULT },
       m ? { model: m } : {}, effortOf(role, 'build')))
 })
