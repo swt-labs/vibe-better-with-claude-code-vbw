@@ -97639,7 +97639,7 @@
       "req": "R321",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "vbw next --json also runs the skills check at the prove action (plugin/lib/skills.sh skills_delivery_json, case on '\"action\":\"prove\"'; plugin/lib/cmd-next.sh next_with_root, commit 2f512a99/b849f8d4). So an unreadable or no-longer-granted skill of an open fix's plan stops the proof step too, not just the build and fix steps. The plans (P250.1 tasks 1-4), the criteria and the rules R321.1-R321.5 name only the build and fix actions, and no decision covers the extra stop: that is an unplanned behaviour. It also has no test: tests/skills-delivery.bats never reaches the prove action (no 'prove' case; the fix-stop case only checks the fix action), so removing or changing that branch leaves every R321 check green. Regression test to add: a fixing project whose open fix's plan names a skill, put in the reprove state so vbw next answers prove, then delete that SKILL.md and check that next exits 1 naming the skill and path with the record unchanged. Or take the prove branch out and have the plan/decision say otherwise.",
       "phase": "P250",
       "files": [
@@ -104235,6 +104235,12 @@
       "at": "2026-12-07T14:41:41Z",
       "text": "Contract approved: 306 requirements, 737 checks, 726 plans (8faa10306452)",
       "plans": []
+    },
+    {
+      "id": "D779",
+      "text": "F503: remove the skills check from the prove action",
+      "why": "the build and fix steps already stop on an unreadable or ungranted skill before any agent starts; a proof hands no skill text to anyone, so a stop there blocks with no gain and is pinned by no requirement",
+      "at": "2026-12-07T16:14:07Z"
     }
   ],
   "commands": {
@@ -117677,6 +117683,17 @@
         "ended": "2026-12-07T16:13:42Z",
         "cost": {
           "usd": 1.408994
+        }
+      },
+      {
+        "id": "fix-20261207T161422Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T16:14:22Z",
+        "ended": "2026-12-07T16:17:46Z",
+        "cost": {
+          "usd": 0.460623
         }
       }
     ],
