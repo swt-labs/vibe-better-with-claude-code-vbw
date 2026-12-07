@@ -8,7 +8,7 @@
 
 load helper
 
-@test "R247 docs: docs/record.md states the rule once, in Versioning: the table's fourteen rows, the floor, highest wins, below loads and is raised, above is corrupt, VBW_SCHEMA_MAX 18, no migration command; the key-order note and the schema, decisions and settings rows point to the table" {
+@test "R247 docs: docs/record.md states the rule once, in Versioning: the table's fifteen rows, the floor, highest wins, below loads and is raised, above is corrupt, VBW_SCHEMA_MAX 19, no migration command; the key-order note and the schema, decisions and settings rows point to the table" {
   local doc="$REPO_ROOT/docs/record.md" section row
   section=$(awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc")
   [ -n "$section" ] || { echo "no Versioning section before Consent"; false; }
@@ -23,12 +23,13 @@ load helper
   printf '%s\n' "$section" | grep -qE '^\|[^|]*filter[^|]*rest[^|]*join[^|]*\| *16 *\|' || { echo "no table row for a test file form with a filter, rest or join line -> 16"; false; }
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`project\.workspace_files`[^|]*\| *17 *\|' || { echo "no table row for the spec's workspace-wide files (project.workspace_files) -> 17"; false; }
   printf '%s\n' "$section" | grep -qE '^\|[^|]*fix[^|]*`fixes\[\]\.files`[^|]*\| *18 *\|' || { echo "no table row for a fix that names its files (fixes[].files) -> 18"; false; }
-  [ "$(printf '%s\n' "$section" | grep -cE '^\|[^|]*\| *([5-9]|1[0-8]) *\|')" -eq 14 ] || { echo "the table has more or fewer than fourteen rows"; false; }
+  printf '%s\n' "$section" | grep -qE '^\|[^|]*`settings\.skills`[^|]*`skills`[^|]*\| *19 *\|' || { echo "no table row for granted skills or a plan's skills -> 19"; false; }
+  [ "$(printf '%s\n' "$section" | grep -cE '^\|[^|]*\| *([5-9]|1[0-9]) *\|')" -eq 15 ] || { echo "the table has more or fewer than fifteen rows"; false; }
   printf '%s\n' "$section" | grep -qiE 'floor' || { echo "the floor (4) is not named"; false; }
   printf '%s\n' "$section" | grep -qiE 'highest' || { echo "highest feature wins is not stated"; false; }
   printf '%s\n' "$section" | grep -qiE 'below[^.]*(load|read)[^.]*rais' || { echo "a record below its content loading and being raised is not stated"; false; }
   printf '%s\n' "$section" | grep -qiE 'above[^.]*corrupt' || { echo "a record above its content being corrupt is not stated"; false; }
-  printf '%s\n' "$section" | grep -q '`VBW_SCHEMA_MAX`, currently 18' || { echo "VBW_SCHEMA_MAX, currently 18 is not stated"; false; }
+  printf '%s\n' "$section" | grep -q '`VBW_SCHEMA_MAX`, currently 19' || { echo "VBW_SCHEMA_MAX, currently 19 is not stated"; false; }
   printf '%s\n' "$section" | grep -qi 'no migration command' || { echo "the docs no longer say there is no migration command"; false; }
   # The field rows point to the table instead of restating numbers.
   row=$(grep -E '^\| `schema` \|' "$doc")

@@ -225,6 +225,26 @@ result() { jq -c '{passed: .evidence.passed, checks: (.evidence.checks | map_val
   whole "proof.$PID_LIVE.Live01"
 }
 
+# The race above, made certain: the other cleanup removes a dead copy's worktree entry
+# between this one's look at the entry and its read of the entry's real path. Under the
+# kernel's set -e that read once ended the whole command with exit 1 and no message (2.1.35,
+# about 1 run in 8 of the case above).
+@test "R183: a worktree entry another cleanup removes while this one reads it is skipped, never the end of the command" {
+  local dead g
+  dead=$(dead_pid)
+  mkcopy "proof.$dead.Gone01"
+  for g in .git/worktrees/*/gitdir; do grep -qF "/proof.$dead.Gone01/tree" "$g" && GONE=$(cd -P "${g%/gitdir}" && pwd -P); done
+  [ -n "${GONE:-}" ] || { echo "no worktree entry for the copy"; false; }
+  rm -rf ".vbw/runtime/proof.$dead.Gone01"
+  export GONE
+  # shellcheck disable=SC2016 # expanded by vbw_kernel
+  run vbw_kernel 'set -euo pipefail; . "$VBW_LIB/proofcopy.sh"
+    cd() { if [ "${2:-}" = "$GONE" ]; then rm -rf "$GONE"; fi; builtin cd "$@"; }
+    proofcopy_tidy_repo "$VBW_ROOT"; echo tidied'
+  [ "$status" -eq 0 ] && [ "$output" = tidied ] || { echo "status $status: $output"; false; }
+  [ ! -e "$GONE" ]
+}
+
 @test "R183: a dead copy that cannot be removed leaves the proof's result unchanged and one warning naming the folder" {
   command -v chflags > /dev/null 2>&1 || skip "no chflags: no unremovable file can be made without root"
   local dead line path
