@@ -28,6 +28,10 @@ body() { sed -n '/^scenario_skills()/,/^}/p' "$SUITE"; }
   sed -n '/^skills_seed()/,/^}/p' "$SUITE" | grep -qF '"$VBW" config set skills house-style' || { echo "the seed does not grant house-style with vbw config set skills"; false; }
   sed -n '/^skills_seed()/,/^}/p' "$SUITE" | grep -qF '# house-style: checked' || { echo "the skill holds no marker"; false; }
   body | grep -qE '\.skills' || { echo "the record's plan skills are not read"; false; }
+  body | grep -qF 'sed -n 2p "$dir/greet.sh"' || { echo "the second line of greet.sh is not read"; false; }
+  body | grep -qF '[ "$second" = "# house-style: checked" ] && followed=true' || { echo "builder_followed is not true exactly when line 2 is the marker"; false; }
+  body | grep -qF 'jq -e '"'"'any(.plans[]?; (.skills // []) | index("house-style"))'"'"'' || { echo "plan_named_skill does not read the plans' skills"; false; }
+  body | grep -qF '&& named=true' || { echo "plan_named_skill is not set by that read"; false; }
   body | grep -q 'result_write skills ' || { echo "no result is written"; false; }
   body | grep -qi 'fixture=' || { echo "no fixture is stated"; false; }
   ! body | grep -qE '(^|[^a-z_])screen([^a-z_]|$)' || { echo "the scenario reads the screen"; false; }
