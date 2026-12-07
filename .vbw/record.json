@@ -99680,6 +99680,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T320",
+      "text": "Skills, two small edges from M63 QA (2026-12-07): vbw config set skills reads the unfinished plans and then writes in a separate step, so a plan applied in between could slip past the drop check; vbw tools installed builds the project folder from VBW_ROOT while the grant lookup uses skills_root (differs only across a symlinked path, nothing printed differs)",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
