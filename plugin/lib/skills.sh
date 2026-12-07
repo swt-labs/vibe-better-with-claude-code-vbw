@@ -33,3 +33,26 @@ skills_find() {
   done < <(skills_paths "$1")
   return 1
 }
+
+# skills_description FILE: the description of a SKILL.md's frontmatter as one line (a
+# folded or multi-line value is joined with single spaces, surrounding quotes removed), or
+# 'no description' when there is none. Plain awk, no YAML library.
+skills_description() {
+  local d
+  d=$(awk '
+    NR == 1 { if ($0 !~ /^---[ \t\r]*$/) exit; next }
+    /^---[ \t\r]*$/ { exit }
+    { sub(/\r$/, "") }
+    on && /^[ \t]+[^ \t]/ { v = v " " $0; next }
+    on { exit }
+    /^description[ \t]*:/ { on = 1; sub(/^description[ \t]*:[ \t]*/, ""); v = $0 }
+    END { print v }
+  ' "$1" 2>/dev/null)
+  # join runs of white space, drop a folded-style marker, then surrounding quotes
+  d=$(printf '%s' "$d" | tr -s ' \t' '  ' | sed -e 's/^ //' -e 's/ $//' -e 's/^[>|][+-]\{0,1\} *//')
+  case "$d" in
+    \"*\") d=${d#\"}; d=${d%\"} ;;
+    \'*\') d=${d#\'}; d=${d%\'} ;;
+  esac
+  if [ -z "$d" ]; then printf 'no description\n'; else printf '%s\n' "$d"; fi
+}
