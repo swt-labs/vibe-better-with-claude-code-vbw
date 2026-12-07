@@ -55,7 +55,7 @@ usage: vbw <command> [args]
   suggest decline TEXT | list   suggestions the user declined (never offered again)
   recommend < JSON  store the what's-next recommendation (top pick, up to two runners-up) the Architect wrote
   doctor            check everything VBW needs, with the fix for anything wrong
-  tools [--json] | answer yes|no   whether you allowed VBW to look for the best tools for this project
+  tools [--json] | installed | answer yes|no   whether you allowed VBW to look for the best tools, the skills granted to its agents; installed: the skills installed here and for all projects
   rtk [status]      the state of RTK (command-output compression)
   report            diagnostic facts for a bug report about VBW (no spec text or code)
   commit PLAN MSG [FILE...]  commit a plan's declared files (or only FILEs) with trailers
@@ -134,7 +134,7 @@ vbw_cmd_usage() {
     interview) echo "usage: vbw interview [--json] | set level|depth|involvement VALUE | keep private|project   the interview's answers and where they are kept" ;;
     suggest) echo "usage: vbw suggest decline TEXT | list   suggestions the user declined (never offered again)" ;;
     recommend) echo "usage: vbw recommend < JSON   store the what's-next recommendation the Architect wrote" ;;
-    tools) echo "usage: vbw tools [--json] | answer yes|no   whether you allowed VBW to look for the best tools for this project" ;;
+    tools) echo "usage: vbw tools [--json] | installed | answer yes|no   whether you allowed VBW to look for the best tools, the skills granted to its agents; installed: the skills installed here and for all projects" ;;
     version) echo "usage: vbw version   print the plugin version (also vbw --version)" ;;
     root) echo "usage: vbw root   the project folder (the top of the git repository), which VBW's paths are relative to" ;;
     help) echo "usage: vbw help   the list of commands" ;;
