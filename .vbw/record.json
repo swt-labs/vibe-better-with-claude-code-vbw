@@ -97593,7 +97593,7 @@
       "id": "F502",
       "req": "R183",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C327 fail (exit 1)"
     }
   ],
@@ -117603,6 +117603,17 @@
         "ended": "2026-12-07T14:27:22Z",
         "cost": {
           "usd": 1.298746
+        }
+      },
+      {
+        "id": "fix-20261207T144626Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T14:46:26Z",
+        "ended": "2026-12-07T15:50:49Z",
+        "cost": {
+          "usd": 0.885754
         }
       }
     ],
