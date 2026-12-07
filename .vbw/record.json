@@ -91969,7 +91969,7 @@
       "after": [
         "P248.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "New plugin/lib/skills.sh (sourced by cmd-config.sh, bash 3.2): skills_name_ok (lowercase letters, digits and hyphens, 1 to 64 characters); skills_own (a folder of that name under $VBW_PLUGIN/skills, so VBW's own skills such as vibe, help or skills); skills_paths (the two SKILL.md paths looked at: $VBW_ROOT/.claude/skills/NAME/SKILL.md, then $(vbw_claude_dir)/skills/NAME/SKILL.md); skills_find (the folder of the first that is a non-empty readable file: the project's copy wins)",
@@ -91977,6 +91977,263 @@
         "cmd-config.sh: 'default' deletes settings.skills (never an empty array) and prints 'skills = default'; any change (default included) that would drop a name a plan not yet done still names is refused, naming each such plan and the skill; done plans never block it",
         "cmd-config.sh: vbw config prints 'skills: NAME, NAME' (or 'skills: none') right after the mcp line; the unknown-setting refusal and the file's header comment list skills",
         "plugin/bin/vbw: vbw help's config line names skills (NAME... or default)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T01:03:06Z",
+          "head": "6806755e8601d2eed28a5efbd8142226fcf67232",
+          "first": true,
+          "checks": {
+            "C732": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 5,
+          "none": "task 5 is one line of vbw help text; no check of R319 reads it, and it carries no behaviour",
+          "at": "2026-12-07T01:08:02Z"
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 4
+          },
+          "what": "stored list reversed",
+          "files": [
+            "plugin/lib/cmd-config.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:04Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-config.sh",
+              "sha256": "38af607827a601d47dcadc97c1883ae7c0e9510970aaece83ea40ce168db1c5f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 5
+          },
+          "what": "line label renamed",
+          "files": [
+            "plugin/lib/cmd-config.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:07Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-config.sh",
+              "sha256": "9e7b1b6014649d227e208d1755f091bda5da669af87f839ee0b16b99891ae741"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 6
+          },
+          "what": "default stores an empty list",
+          "files": [
+            "plugin/lib/cmd-config.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:10Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-config.sh",
+              "sha256": "c03932a8a9c5133c5585ab26d92e7a672a7600ffa83e1085bbc1207695799342"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 7
+          },
+          "what": "65 characters allowed",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:13Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "cde4868cc5115138ab47bec956006ba635708a25739aab0facfd39ba85d0f7a7"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 8
+          },
+          "what": "duplicate not refused",
+          "files": [
+            "plugin/lib/cmd-config.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:15Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-config.sh",
+              "sha256": "c2c910545051363f3d900bfaef51250f70f4ae6780c5a013b519f7511751984a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 9
+          },
+          "what": "a folder without SKILL.md counts",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:18Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "55af984f7dc172ca9d9854ca080920a27018c534cca626bfe7473e8db81ee003"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 10
+          },
+          "what": "user folder fixed to ~/.claude",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:21Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "fa9d814dddef2f0ab0174aa5c5291578969e36ba8c67a0e72c949a9c0f71705b"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 11
+          },
+          "what": "own skills not recognised",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:24Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "65b84f463b353569ab24f77d85fbf938b301b031240f8cf1c62600bae0a832ed"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 12
+          },
+          "what": "done plans block too",
+          "files": [
+            "plugin/lib/cmd-config.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:27Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-config.sh",
+              "sha256": "8f9244bf4d5e62a86998758a7fda19455f0955dafbe377eea051f331d8683733"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 13
+          },
+          "what": "skills missing from the unknown-setting list",
+          "files": [
+            "plugin/lib/cmd-config.sh"
+          ],
+          "checks": {
+            "C732": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:09:30Z",
+          "head": "a5971583b45e0fb789ce97eb042bc6f72a9c4c6a",
+          "tree": "c7fe597f49fe79342b73155441a5b360b94e8b51",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-config.sh",
+              "sha256": "44132bdc816d01e09333c3cb7243d45137060ce2a755fb9504b4a232f060cdc5"
+            }
+          ]
+        }
       ]
     },
     {
@@ -116439,6 +116696,17 @@
         "ended": "2026-12-07T01:02:03Z",
         "cost": {
           "usd": 2.060698
+        }
+      },
+      {
+        "id": "build-20261207T010230Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T01:02:30Z",
+        "ended": "2026-12-07T01:10:00Z",
+        "cost": {
+          "usd": 0.66843
         }
       }
     ],
