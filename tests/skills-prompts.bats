@@ -140,6 +140,12 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' ' | sed -e 's/\.md/_md/g' -e 's/\.claude/_
   run plan_run "$sk"
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s' "$output" | jq -e '[.calls[].prompt | select(contains("TDD TEXT"))] | length == 0' > /dev/null || { echo "a planning agent got skill text"; false; }
+  run build_run "$sk"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$(prompt_of "$output" "close run" | grep -c 'TDD TEXT')" -eq 0 ] || { echo "the build's closing Lead got skill text"; false; }
+  run fix_run "$sk"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$(prompt_of "$output" "close run" | grep -c 'TDD TEXT')" -eq 0 ] || { echo "the fix's closing Lead got skill text"; false; }
   for f in verifying researching investigating mapping; do
     ! grep -q 'skills' "$WF/$f.js" || { echo "$f.js reads the skills"; false; }
   done
