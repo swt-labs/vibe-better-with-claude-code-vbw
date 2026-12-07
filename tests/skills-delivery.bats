@@ -122,10 +122,10 @@ next_json() { run "$VBW" next --json < /dev/null; }
   [[ "$output" == *"style"* && "$output" == *"$CLAUDE_CONFIG_DIR/skills/style/SKILL.md"* ]] || { echo "$output"; false; }
   unchanged
   fixture_copy fixing
-  rm .claude/skills/tdd/SKILL.md
+  : > "$CLAUDE_CONFIG_DIR/skills/style/SKILL.md"
   kept
   next_json
-  [ "$status" -ne 0 ] && [[ "$output" == *"$PROJECT/.claude/skills/tdd/SKILL.md"* ]] || { echo "the fix step went on: $output"; false; }
+  [ "$status" -ne 0 ] && [[ "$output" == *"$CLAUDE_CONFIG_DIR/skills/style/SKILL.md"* ]] || { echo "the fix step went on: $output"; false; }
   unchanged
 }
 
@@ -137,5 +137,17 @@ next_json() { run "$VBW" next --json < /dev/null; }
   [ "$status" -ne 0 ] || { echo "the step went on: $output"; false; }
   [[ "$output" == *"P1.1"* && "$output" == *"tdd"* && "$output" == *"vbw config set skills"* ]] || { echo "$output"; false; }
   [[ "$output" == *"vbw apply --patch"* ]] || { echo "the refusal does not say how to change the plan: $output"; false; }
+  unchanged
+}
+
+@test "R321 next: at the prove action (open fixes, code changed since the proof) an unreadable skill does not stop the step: a proof hands no skill text to anyone" {
+  fixture_copy fixing
+  printf 'y\n' > src/pay.txt
+  git add src/pay.txt && git commit -q -m "feat(shop): pay again"
+  rm .claude/skills/tdd/SKILL.md
+  kept
+  next_json
+  [ "$status" -eq 0 ] || { echo "the proof step stopped: $output"; false; }
+  printf '%s' "$output" | jq -e '.action == "prove" and (.skills == null)' > /dev/null || { echo "$output"; false; }
   unchanged
 }

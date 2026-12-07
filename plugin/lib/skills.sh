@@ -120,16 +120,14 @@ skills_unreadable() {
 # skills_delivery_json NEXT WORK GRANTED: the skills a build or fix step's agents get (R321),
 # JSON {plans: {plan: [names]}, texts: {name: {folder, text}}} at the build action and
 # {fixes: {fix: [names]}, texts} at the fix action; nothing printed when no plan of the step
-# names a skill or at any other action (the prove action checks the open fixes' skills the same
-# way and prints nothing, so an unreadable skill stops the step before the fix step it leads
-# to). WORK is the pass's small digest of the plans naming a skill and of the fixes
+# names a skill or at any other action (a proof hands no skill text to anyone: it is not checked). WORK is the pass's small digest of the plans naming a skill and of the fixes
 # (never the record: it is large), GRANTED
 # the granted names as a JSON array. A plan naming a skill no longer granted, and a named
 # skill whose SKILL.md cannot be read, stop the command. The text reaches jq through
 # --rawfile and is never run or expanded.
 skills_delivery_json() {
   local sel names n dir acc="{}" bad
-  case $1 in *'"action":"build"'* | *'"action":"fix"'* | *'"action":"prove"'*) ;; *) return 0 ;; esac
+  case $1 in *'"action":"build"'* | *'"action":"fix"'*) ;; *) return 0 ;; esac
   # shellcheck disable=SC2016
   sel=$(printf '%s' "$2" | jq -c --argjson g "$3" --slurpfile nx <(printf '%s' "$1") '$nx[0] as $n | . as $all
     | (if $n.action == "build" then "plans" else "fixes" end) as $key
@@ -158,7 +156,5 @@ skills_delivery_json() {
   done <<EOL
 $names
 EOL
-  # the proof that comes before a fix step only checks: its answer carries no skill
-  case $1 in *'"action":"prove"'*) return 0 ;; esac
   printf '%s' "$sel" | jq -c --slurpfile texts <(printf '%s' "$acc") '{(.key): .map, texts: $texts[0]}'
 }

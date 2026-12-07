@@ -304,7 +304,7 @@ next_with_root() {
   # The skills of the plans a build or fix step serves (R321), with their texts: only in this answer too.
   local dl=""
   case $1 in
-    *'"action":"build"'* | *'"action":"fix"'* | *'"action":"prove"'*)
+    *'"action":"build"'* | *'"action":"fix"'*)
       dl=$(skills_delivery_json "$1" "$NP_SKILLED" "$(printf '%s' "$NP_SLIM" | jq -c '.settings.skills // []')") || exit $?
       ;;
   esac
