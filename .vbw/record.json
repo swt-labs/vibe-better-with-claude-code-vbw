@@ -91809,13 +91809,149 @@
         "plugin/lib/record.jq"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record-schema.jq: a schema-19 row whose feature text is exactly 'settings.skills or a plan that names skills', present when settings.skills is set or any plan carries a skills key (one row for both keys, so the milestone raises the format once)",
         "record.sh: VBW_SCHEMA_MAX=19 (an older VBW then asks to be updated instead of calling the record broken; the header keeps naming record-schema.jq and no schema number is written beside the word schema)",
         "record.jq settings: skills joins the allowed keys; settings.skills must be a non-empty array of distinct strings matching ^[a-z0-9-]{1,64}$ (Claude Code's skill-name form), else a message starting 'settings.skills'",
         "record.jq plans: \"skills\" joins the plan field_rule list right after \"red_runs\" (tests/amend.bats pins the list); a plan's skills must be a non-empty array of distinct skill names, else '<plan id> skills must be ...'"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T00:56:44Z",
+          "head": "6a8cb08faa8d9ffe1de9d8bf28df30bbea66cc8a",
+          "first": true,
+          "checks": {
+            "C731": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 1,
+          "none": "reached by the R319.1 break of the same row",
+          "at": "2026-12-07T01:00:00Z"
+        },
+        {
+          "task": 2,
+          "none": "reached by the R319.3 break of the same constant",
+          "at": "2026-12-07T01:00:03Z"
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 2
+          },
+          "what": "skills may repeat a name",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C731": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:00:37Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "0b13d3ee5832f99d9449f12a06b9a65711b1c0032ed238a3dc2bbe8ab6be3e80"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 3
+          },
+          "what": "schema max stays 18",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C731": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:00:40Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "5f08380e7da9dc7fa57046f65b7e9d8bd426359c442a74af039030a859250f57"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 1
+          },
+          "what": "schema row ignores settings.skills",
+          "files": [
+            "plugin/lib/record-schema.jq"
+          ],
+          "checks": {
+            "C731": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:01:02Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/record-schema.jq",
+              "sha256": "cca4253a3c5f69b02fa7cff2526df736363100d2b3ad0b24ba82e9ac4a8ad9ee"
+            }
+          ]
+        },
+        {
+          "task": 4,
+          "what": "plan field list lacks skills",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C731": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:01:20Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "bb20c38253f481decb329dc7da43504397c1eb71909529e5555036ffe83a16e1"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "settings keys lack skills",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C731": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:01:38Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "4276ac4c782c7121a91f08462df9c4a55422a6695b7bf0c10520709aac1d8c4f"
+            }
+          ]
+        }
       ]
     },
     {
@@ -91879,7 +92015,7 @@
         "plugin/skills/config/SKILL.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "skills/SKILL.md preload block: add the line \"${CLAUDE_PLUGIN_ROOT}/bin/vbw\" tools installed 2>&1 || true (the skill never writes a ~/.claude or $HOME path)",
@@ -91887,6 +92023,162 @@
         "skills/SKILL.md install step: for each approved skill ask where to install it, 'this project' first and marked recommended, all projects second; install with npx skills add (-g only for all projects); run vbw tools installed again and grant the new skill under the folder name the install created; when no SKILL.md is found after the install, say so plainly and grant nothing",
         "skills/SKILL.md: for each approved skill also ask whether VBW's agents may use it (yes recommended); a skill installed but not approved for the agents is never granted",
         "config/SKILL.md: a `skills` key line: vbw config set skills NAME [NAME...] grants installed skills to VBW's agents (the project's .claude/skills first, then the user's skills folder); default grants none"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T00:56:45Z",
+          "head": "6a8cb08faa8d9ffe1de9d8bf28df30bbea66cc8a",
+          "first": true,
+          "checks": {
+            "C734": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R319",
+            "k": 23
+          },
+          "what": "renamed the skills key",
+          "files": [
+            "plugin/skills/config/SKILL.md"
+          ],
+          "checks": {
+            "C734": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:58:37Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/skills/config/SKILL.md",
+              "sha256": "d7d79b4741df96753e66ecd4cf623994edfc1141446d3c6f59771e00cf489353"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 18
+          },
+          "what": "removed the tools installed preload",
+          "files": [
+            "plugin/skills/skills/SKILL.md"
+          ],
+          "checks": {
+            "C734": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:33Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/skills/skills/SKILL.md",
+              "sha256": "f62d2f7ee24c120db88d40efbb4c40163f18a641bc07da06d9b3691b46c77d91"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 19
+          },
+          "what": "decline no longer grants nothing",
+          "files": [
+            "plugin/skills/skills/SKILL.md"
+          ],
+          "checks": {
+            "C734": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:36Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/skills/skills/SKILL.md",
+              "sha256": "fbb02616eb9c44df1049be2d58ffa21a3ceac82f5bb3841bd125c1511889d0a6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 20
+          },
+          "what": "no one plain line",
+          "files": [
+            "plugin/skills/skills/SKILL.md"
+          ],
+          "checks": {
+            "C734": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:39Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/skills/skills/SKILL.md",
+              "sha256": "0d1e3699a32fe32d581bee73b8143a77826ff4115aae5f0c42c7d05712419c54"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 21
+          },
+          "what": "npx skills add removed",
+          "files": [
+            "plugin/skills/skills/SKILL.md"
+          ],
+          "checks": {
+            "C734": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:44Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/skills/skills/SKILL.md",
+              "sha256": "25c2537c743ad23d814c09c03399640716b1c53aabaeeb438d3db67c1c15b7c3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 22
+          },
+          "what": "unapproved skill granted",
+          "files": [
+            "plugin/skills/skills/SKILL.md"
+          ],
+          "checks": {
+            "C734": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:47Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/skills/skills/SKILL.md",
+              "sha256": "3814000686e5b19752767c6935b8684d82874d9e8f5b2ea5b23540944972e8ee"
+            }
+          ]
+        }
       ]
     },
     {
@@ -91971,12 +92263,96 @@
         "plugin/skills/vibe/SKILL.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "planning.js: beside packLine, a skills line built from args.skills.granted ('Granted skills, to name on a plan (its skills field) only when its work needs them:' and one '- NAME: DESCRIPTION' line each); the empty string when none is granted; only the Lead's prompt gets it",
         "lead.md: beside the MCP tools line, a plan names a granted skill in its skills field only when its work needs that skill's instructions; QA is never given skills",
         "vibe/SKILL.md: the top-level args line also passes `skills` (absent when there are none) to every workflow; the express plan step, where the router plans in the Lead's place, names granted skills from skills.granted on plans by the same rule"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T00:56:39Z",
+          "head": "6a8cb08faa8d9ffe1de9d8bf28df30bbea66cc8a",
+          "first": true,
+          "checks": {
+            "C738": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R320",
+            "k": 9
+          },
+          "what": "skills text built even when none granted",
+          "files": [
+            "plugin/workflows/planning.js"
+          ],
+          "checks": {
+            "C738": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:58:33Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/workflows/planning.js",
+              "sha256": "3cc9a0a508d32bd2ca4257d9b346a62188e1b5d27d2b3180ce69e9252ae5eb5a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 10
+          },
+          "what": "lead.md drops the only-when and QA sentences",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C738": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:58:50Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "49a45a472c1db5dd1e895859a83d936b47a79b18d33c0506ed267ba9655ee32c"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 11
+          },
+          "what": "router no longer passes skills",
+          "files": [
+            "plugin/skills/vibe/SKILL.md"
+          ],
+          "checks": {
+            "C738": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:07Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/skills/vibe/SKILL.md",
+              "sha256": "b4c10be9ebaa831246b4439bb98fb8baccf126ab1a4313aa5ed83fb974db467b"
+            }
+          ]
+        }
       ]
     },
     {
@@ -92039,7 +92415,7 @@
         "plugin/agents/docs.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "building.js: a skill note per plan from args.skills.plans[id] and args.skills.texts: for each skill a heading line naming the skill and its folder, saying the user granted it for this plan and that the agent may read the files it points to in that folder, then its text; added for whichever role builds the plan (dev or docs), after the pack note; the empty string for a plan with none, so that prompt is unchanged; the prompt's first sentence stays as it is",
@@ -92047,6 +92423,201 @@
         "Neither workflow reads a file; the QA, Lead, Architect, Scout and Debugger prompts never take skill text",
         "dev.md: beside the MCP tools line, skill text in the prompt was granted by the user for this plan: follow it where it applies to the plan's work; the plan's rules and checks win over a skill's advice",
         "docs.md: the same sentence for the Docs agent"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T00:56:40Z",
+          "head": "6a8cb08faa8d9ffe1de9d8bf28df30bbea66cc8a",
+          "first": true,
+          "checks": {
+            "C741": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R321",
+            "k": 9
+          },
+          "what": "the closing Lead of a build gets the plans' skill text",
+          "files": [
+            "plugin/workflows/building.js"
+          ],
+          "checks": {
+            "C741": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-07T00:59:10Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/workflows/building.js",
+              "sha256": "c963143049048e2f32c014cbef8881778ba2e006403eea373ab3142f68f93349"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 10
+          },
+          "what": "dev.md drops the rules-and-checks-win sentence",
+          "files": [
+            "plugin/agents/dev.md"
+          ],
+          "checks": {
+            "C741": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:14Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/agents/dev.md",
+              "sha256": "2cd119b92374f2b6362d9ac69012c59d598773f0a61184ae22ec02bd44e33bab"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 11
+          },
+          "what": "docs.md no longer disallows Skill",
+          "files": [
+            "plugin/agents/docs.md"
+          ],
+          "checks": {
+            "C741": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:17Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "plugin/agents/docs.md",
+              "sha256": "183f0cd90d3f5c08b3aaa0e707645127005de81f5f7b16cdf6649e5321c8098a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 9
+          },
+          "what": "the closing Lead of a build gets the plans' skill text",
+          "files": [
+            "plugin/workflows/building.js"
+          ],
+          "checks": {
+            "C741": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:00:44Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/workflows/building.js",
+              "sha256": "c963143049048e2f32c014cbef8881778ba2e006403eea373ab3142f68f93349"
+            }
+          ],
+          "strengthened": [
+            "tests/skills-prompts.bats"
+          ],
+          "pending": [
+            "tests/skills-prompts.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 6
+          },
+          "what": "building heading drops the skill folder",
+          "files": [
+            "plugin/workflows/building.js"
+          ],
+          "checks": {
+            "C741": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:00:47Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/workflows/building.js",
+              "sha256": "97d6801b23349304a36fa3fa942177bfd1d34f1516fbc9a43cbac3c5cd9c11d3"
+            }
+          ],
+          "pending": [
+            "tests/skills-prompts.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 7
+          },
+          "what": "a plan with no skill gets a Skills: none line",
+          "files": [
+            "plugin/workflows/building.js"
+          ],
+          "checks": {
+            "C741": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:00:50Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/workflows/building.js",
+              "sha256": "e4722226293cc9636c61573125e46df2b9b9ba9a350ec15184273bf182e9c08d"
+            }
+          ],
+          "pending": [
+            "tests/skills-prompts.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 8
+          },
+          "what": "fix group's skills not deduplicated",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C741": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:00:53Z",
+          "head": "16924d6f2dd29698614eec6f10b8fe7f1000d584",
+          "tree": "7ca3685ba81eb787a89f5c6cb7d6aeed5c69eaf5",
+          "contract": "7ab98682d8a0451d30e19793576c5ed1e3e6a4c3aabe3c160c17900641ce68af",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "a988ed8ddedafaf96e1d4581ad02fe7f06f6e633645b630bc30a0124cd2e222c"
+            }
+          ],
+          "pending": [
+            "tests/skills-prompts.bats"
+          ]
+        }
       ]
     },
     {
@@ -92081,12 +92652,150 @@
         "tools/l3-suite.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "scenario_skills: a greet.sh project with a project skill .claude/skills/house-style/SKILL.md telling the builder to put a fixed marker comment on the second line of every shell script it writes, committed, then granted with vbw config set skills house-style before the session starts",
         "Its checks read the record and the project's files, never the screen: a plan of the record names house-style in its skills (plan_named_skill) and the built greet.sh carries the marker (builder_followed); result_write skills with the fixture and a not-tested list",
         "skills joins ALL and the scenario list in the suite's header"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T00:56:39Z",
+          "head": "6a8cb08faa8d9ffe1de9d8bf28df30bbea66cc8a",
+          "first": true,
+          "checks": {
+            "C743": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R321",
+            "k": 13
+          },
+          "what": "scenario no longer grants the skill with config set skills",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C743": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-07T00:57:57Z",
+          "head": "eff9b222b76b1cd43d269131f8f688db6d0ebcde",
+          "tree": "69d72c94852eb7d6393c9ff3a0a29ae241ca825c",
+          "contract": "99ed3397a2ae585d2b77554744f13d6a007e070b3113fae62f1c99d1e3b78510",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "a68f0645e5270d6df1e4fd2d32829d19e7283ebd740e9165e5525fb1aef918c5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 13
+          },
+          "what": "scenario no longer grants the skill with config set skills",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C743": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:58:27Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "a68f0645e5270d6df1e4fd2d32829d19e7283ebd740e9165e5525fb1aef918c5"
+            }
+          ],
+          "strengthened": [
+            "tests/l3-skills.bats"
+          ],
+          "pending": [
+            "tests/l3-skills.bats"
+          ]
+        },
+        {
+          "task": 3,
+          "what": "skills dropped from ALL",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C743": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:58:50Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "a198899d134c71d65cf58f8ee2c099f8fcbc5c5ec9eabcc859f357a7759bc791"
+            }
+          ],
+          "pending": [
+            "tests/l3-skills.bats"
+          ]
+        },
+        {
+          "task": 2,
+          "what": "builder_followed inverted",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C743": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-07T00:59:09Z",
+          "head": "4f0e4c6589c09919bf72cd8ea1a5e21650b9bd7a",
+          "tree": "0ace47af8b131d0787396e6bd1a2c8158c03e233",
+          "contract": "e889cd34c78780c312f3c7873ef215791642e49ec511f7ac7e66378a8d1e4fc0",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "345049d5e7515acde57eba74877308a39e7155c5447e1d185cc2522750788943"
+            }
+          ]
+        },
+        {
+          "task": 2,
+          "what": "builder_followed inverted",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C743": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T00:59:38Z",
+          "head": "65ab20651ec93bc21d0c0d3e836ef05e061a0881",
+          "tree": "b651ea4d441fb797b906aef268f338e74a2f8990",
+          "contract": "a4997c8f251ff756418464c3bc24e58d9c1574d977d7fc81ca78905dce529e61",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "345049d5e7515acde57eba74877308a39e7155c5447e1d185cc2522750788943"
+            }
+          ],
+          "strengthened": [
+            "tests/l3-skills.bats"
+          ],
+          "pending": [
+            "tests/l3-skills.bats"
+          ]
+        }
       ]
     }
   ],
@@ -115719,6 +116428,17 @@
         "ended": "2026-12-07T00:53:34Z",
         "cost": {
           "usd": 10.795564
+        }
+      },
+      {
+        "id": "build-20261207T005610Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T00:56:10Z",
+        "ended": "2026-12-07T01:02:03Z",
+        "cost": {
+          "usd": 2.060698
         }
       }
     ],
