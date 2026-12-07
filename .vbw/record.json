@@ -37175,7 +37175,15 @@
         "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R33 (C29), R35 (C31), R36 (C32), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R49 (C48), R51 (C52, C53, C66), R52 (C58, C91), R53 (C54, C55), R55 (C56, C57), R57 (C59, C70, C71), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R78 (C105, C106), R80 (C108), R81 (C109, C111, C112, C113), R99 (C155), R101 (C179), R107 (C166, C167), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R119 (C180), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R131 (C198), R132 (C199), R133 (C195), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R154 (C240), R157 (C244), R160 (C247, C263, C264), R161 (C248, C265, C266), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R173 (C281, C282, C283, C284, C285, C286, C289), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R187 (C349), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R196 (C415, C416), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R217 (C494, C495), R223 (C507, C508, C509), R225 (C517, C518, C519), R229 (C526, C527, C528, C529), R236 (C537), R241 (C546, C547, C548, C549, C550, C560), R248 (C570), R249 (C571, C572, C573), R255 (C584), R259 (C593, C594, C595), R261 (C598, C599, C600), R272 (C635, C636, C637, C638), R279 (C678, C679, C680), R287 (C655, C656, C657), R292 (C670, C671, C672), R298 (C688), R304 (C697, C698, C699), R306 (C701, C702, C705), R309 (C706)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-07T02:01:25Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P248.5: R319.26: its check reads docs/guards.md, a protected check file (C652) this plan cannot edit, so no break can be made; the main session must break/confirm it. Tasks 1-4 done and committed; R319.24 and R319.25 breaks were caught (C735 red)."
+        }
+      ]
     },
     {
       "id": "P249",
@@ -92571,14 +92579,65 @@
       "after": [
         "P248.3"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "docs",
       "tasks": [
         "docs/tools.md: a section on granting skills: vbw config set skills and the /vbw:skills flow, vbw tools and vbw tools installed, the two folders (.claude/skills and <claude-config-dir>/skills), that the project's copy is used when a skill is in both, and what is refused and why (VBW's own skills, a name with no SKILL.md, a name outside the form, dropping a skill an unfinished plan names)",
         "docs/record.md: the settings row documents skills; the Versioning table gains '| `settings.skills` or a plan's `skills` | 19 |'",
         "docs/tools.md: say that VBW reads the user's skills folder (<claude-config-dir>/skills/<name>/SKILL.md) only to grant, list and hand out skills, never writing there, and link docs/guards.md, where the main session adds the matching sentence before approval (docs/guards.md is a protected check file, C652)",
         "README.md: a `skills` row in the settings table"
-      ]
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R319",
+            "k": 24
+          },
+          "what": "tools.md: project copy no longer used when both hold the skill",
+          "files": [
+            "docs/tools.md"
+          ],
+          "checks": {
+            "C735": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:59:46Z",
+          "head": "70018e9fe432935018c6f071c13fd7aebd0a399d",
+          "tree": "688300068cabc304f6c356ad0c94d34c01576030",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "docs/tools.md",
+              "sha256": "060e180d2915986eee4369fe7c4bbca9e8806209e70d5c86449becdac8170904"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 25
+          },
+          "what": "record.md: skills row at 18",
+          "files": [
+            "docs/record.md"
+          ],
+          "checks": {
+            "C735": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:00:13Z",
+          "head": "598a92246aa5c9ac01ebcfad39c2a1feb93598c4",
+          "tree": "26cb7f81d1e6ced4b1ae9a2b205716fdb36f2fdb",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "docs/record.md",
+              "sha256": "e417f89627ab1a49decda31569aaf5f1f41452267f236dd3a98e860a0848a09c"
+            }
+          ]
+        }
+      ],
+      "note": "R319.26: its check reads docs/guards.md, a protected check file (C652) this plan cannot edit, so no break can be made; the main session must break/confirm it. Tasks 1-4 done and committed; R319.24 and R319.25 breaks were caught (C735 red)."
     },
     {
       "id": "P249.1",
@@ -92749,12 +92808,96 @@
       "after": [
         "P248.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-next.sh: at the plan action only, the --json answer gets skills.granted, [{name, description}] for each granted skill in the order granted (skills_description); no skills key when none is granted; never written to .vbw/runtime/next.json",
         "A granted skill whose SKILL.md is missing or empty stops vbw next --json before it answers (exit 1, the record untouched): 'skill <name> cannot be read: <the exact path read, or both paths looked at>' with a Next: line naming vbw tools and vbw config set skills",
         "skills.sh: one helper that reads every granted skill for the answer, the files reaching jq through --rawfile or a pipe, never --arg; a project with no granted skill reads no file and runs no extra jq"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T01:58:45Z",
+          "head": "6e336ecc5fe546e3e53f62f8566c10ddc927a18b",
+          "first": true,
+          "checks": {
+            "C737": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R320",
+            "k": 6
+          },
+          "what": "granted skills listed in reverse order",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C737": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:00:49Z",
+          "head": "598a92246aa5c9ac01ebcfad39c2a1feb93598c4",
+          "tree": "26cb7f81d1e6ced4b1ae9a2b205716fdb36f2fdb",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "a01cb46f4d07908591c6c6b031a7f9ee1dcd6686505c11a9011147fa7b090e81"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 7
+          },
+          "what": "skills key added even when none granted",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C737": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:00:52Z",
+          "head": "598a92246aa5c9ac01ebcfad39c2a1feb93598c4",
+          "tree": "26cb7f81d1e6ced4b1ae9a2b205716fdb36f2fdb",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "2157d4ce38509cb52c2026b1e4932d233d4e36f6a74e18755c5f6d4cbd0daa41"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 8
+          },
+          "what": "an unreadable skill is skipped instead of stopping",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C737": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:00:55Z",
+          "head": "598a92246aa5c9ac01ebcfad39c2a1feb93598c4",
+          "tree": "26cb7f81d1e6ced4b1ae9a2b205716fdb36f2fdb",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "a485f775514a7e838c49a8a435a0dba7a7db34c348cf5a027d099cf13e71f602"
+            }
+          ]
+        }
       ]
     },
     {
@@ -116974,6 +117117,17 @@
         "ended": "2026-12-07T01:57:59Z",
         "cost": {
           "usd": 0.994041
+        }
+      },
+      {
+        "id": "build-20261207T015815Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T01:58:15Z",
+        "ended": "2026-12-07T02:01:41Z",
+        "cost": {
+          "usd": 0.726506
         }
       }
     ],
