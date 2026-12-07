@@ -730,6 +730,34 @@ needed.
 - **Docs**: documentation plans (README, changelog, guides, API and inline
   docs), concise and example-first; documentation files only.
 
+**Skills by role.** A plan names the skills it needs (`"skills": ["NAME"]`, see
+`vbw:planning` above). Each helper gets only what its job needs:
+
+| Helper | Gets |
+|---|---|
+| Dev or Docs building a plan | the full text of each skill the plan names, under a heading with the skill's name and folder, so it can read the files the skill points to |
+| Dev fixing a finding | the full text of the skills of the plans the finding serves (the requirement's plans, or the plans listing the finding's file), each skill once |
+| Lead | each granted skill's name and description only |
+| QA, Architect, Scout, Debugger | nothing: QA gets no skill text and never sees one |
+
+A plan that names no skill gets the same prompt as before. The text is
+delivered as written and never run: a shell block or `$ARGUMENTS` in it stays
+text. Skill text in the prompt was granted by you for that plan; the agent
+follows it where it applies, and the plan's rules and checks win over a
+skill's advice.
+
+Two cases stop the build or fix step before any agent starts, and the record
+stays unchanged:
+
+- A named skill whose SKILL.md cannot be read (deleted or empty). The message
+  names the skill and the exact path VBW read.
+- A plan that names a skill no longer granted. The message names the plan and
+  the skill, and points to `vbw config set skills NAME` to grant it again or
+  `vbw apply --patch` to change the plan.
+
+The Skill tool stays refused for every agent. No agent can load the session's
+whole skill catalog, which would add thousands of tokens to each first turn.
+
 **MCP tools by role.** A project names the MCP servers its agents may use with
 `vbw config set mcp`. Dev, Debugger and Docs get every named tool; Architect,
 Lead, Scout and QA only a tool marked read-only. Agents inherit the session's
