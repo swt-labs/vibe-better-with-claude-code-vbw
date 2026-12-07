@@ -97,6 +97,16 @@ nothing and the router ends the run as before. With it:
   for decisions or an error. Its closing agent also checks each planned phase
   with `vbw show phase`; a phase with no plans makes the workflow return
   `status: "blocked"` with the Lead's report instead of `planned`.
+- `vbw:planning` gives the Lead each granted skill's name and description
+  (`skills.granted` in the plan answer of `vbw next --json`, one line each, in
+  grant order; no other agent gets them, and with none granted the Lead sees no
+  skills text). The Lead names on a plan only the skills its work needs, as
+  `"skills": ["NAME"]` in the plan row. `vbw apply` refuses a plan that names a
+  skill that is not granted, and one that names the same skill twice; the
+  message names the plan and the skill, and nothing is written. To grant a
+  skill, run `vbw config set skills NAME` or `/vbw:skills`. If a granted
+  skill's `SKILL.md` cannot be read, the plan step stops and names the skill
+  and the path it read.
 - `vbw:mapping` never ends its run, with or without `args.session` (#731). It
   returns the map, and its caller (`/vbw:map`, or the router's map step) ends
   the run with it: `vbw run end --map`, the map on stdin (from a saved result,
