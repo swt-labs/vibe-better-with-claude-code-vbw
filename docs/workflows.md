@@ -749,7 +749,7 @@ skill's advice.
 Two cases stop the build or fix step before any agent starts, and the record
 stays unchanged:
 
-- A named skill whose SKILL.md cannot be read (deleted or empty). The message
+- A named skill whose SKILL.md cannot be read (deleted or empty) stops it. The message
   names the skill and the exact path VBW read.
 - A plan that names a skill no longer granted. The message names the plan and
   the skill, and points to `vbw config set skills NAME` to grant it again or
