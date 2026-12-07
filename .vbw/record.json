@@ -93464,12 +93464,68 @@
       "after": [
         "P249.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md: builders (Dev or Docs) and fixers get the full text of their plan's skills with each skill's folder; the Lead gets names and descriptions; QA, the Architect, the Scout and the Debugger get nothing",
         "docs/workflows.md: a named skill whose SKILL.md cannot be read, or one no longer granted, stops the step before any agent starts, naming the skill and the path",
         "docs/workflows.md, per-role tools: the Skill tool stays refused for every agent, so no agent loads the whole skill catalog"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R321",
+            "k": 12
+          },
+          "what": "unreadable skill no longer stops the step",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C742": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-07T02:13:30Z",
+          "head": "02733bf7cb2aeed0ad9fee8489981375cf7c4ef0",
+          "tree": "3c154d69e41b1f900d07453b234dc7cf0847df6b",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "fcfb5f75c1201f0a01a9d00e2d209ea98096253a0c570ddb355e17229df07df2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 12
+          },
+          "what": "unreadable skill no longer stops the step",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C742": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:14:19Z",
+          "head": "dae729bd36e327f98a63d347da8bc51660ed312b",
+          "tree": "5b9a0c5c8d41cb7d84a01f22d60e30d269c2e583",
+          "contract": "b5ed62ae034f3669504dfe5da2e3b163e181a394040978c21eae70b37776b5ef",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "275219d635122ba23c31ed3bd351800291534d742ad90d500104acf38745df04"
+            }
+          ],
+          "strengthened": [
+            "tests/skills-prompts.bats"
+          ],
+          "pending": [
+            "tests/skills-prompts.bats"
+          ]
+        }
       ]
     },
     {
@@ -117320,6 +117376,17 @@
         "ended": "2026-12-07T02:12:16Z",
         "cost": {
           "usd": 1.024875
+        }
+      },
+      {
+        "id": "build-20261207T021242Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T02:12:42Z",
+        "ended": "2026-12-07T02:15:23Z",
+        "cost": {
+          "usd": 0.392617
         }
       }
     ],
