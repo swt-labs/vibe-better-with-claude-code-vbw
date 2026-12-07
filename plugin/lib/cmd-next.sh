@@ -299,10 +299,19 @@ next_with_root() {
   # The granted skills (R320), at the plan action only and only in this answer: the kept one holds none.
   case $1 in *'"action":"plan"'*) sk=$(skills_granted_json "$NP_SLIM") || exit $? ;; esac
   [ -n "$sk" ] || sk=null
-  printf '%s\n' "$1" | jq -c --argjson sk "$sk" --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(printf '%s' "$mf") --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
+  # The skills of the plans a build or fix step serves (R321), with their texts: only in this answer too.
+  local dl=""
+  case $1 in
+    *'"action":"build"'* | *'"action":"fix"'* | *'"action":"prove"'*)
+      dl=$(skills_delivery_json "$1" "$NP_WORK" "$(printf '%s' "$NP_SLIM" | jq -c '.settings.skills // []')") || exit $?
+      ;;
+  esac
+  [ -n "$dl" ] || dl=null
+  printf '%s\n' "$1" | jq -c --argjson sk "$sk" --slurpfile dl <(printf '%s' "$dl") --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(printf '%s' "$mf") --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
     "$NEXT_PACKS_DEFS"'($o[0].packs // []) as $pl
     | . + {root: $root}
     | (if $sk == null or .action != "plan" then . else . + {skills: {granted: $sk}} end)
+    | (if $dl[0] == null then . else . + {skills: $dl[0]} end)
     | (if .action == "plan" then packs_of($tracked | split("\u0000") | map(select(. != ""))) else [] end) as $tp
     | {plans: ($pl | map({(.id): .p}) | add // {}),
        phases: ($pl | group_by(.phase) | map({(.[0].phase): ([.[].p[]] | unique)}) | add // {}),
