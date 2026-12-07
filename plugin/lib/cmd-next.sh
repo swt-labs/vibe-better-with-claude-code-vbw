@@ -22,6 +22,8 @@
 . "$VBW_LIB/workspace.sh"
 # shellcheck source=fixjob.sh
 . "$VBW_LIB/fixjob.sh"
+# shellcheck source=skills.sh
+. "$VBW_LIB/skills.sh"
 
 # next_holder RECORD: the display name of the lease's session, empty without a lease session.
 next_holder() {
@@ -292,11 +294,15 @@ next_tracked() {
 # next_decide's answer, holding the plans' packs; no record reaches this call. A pack file is
 # read only for its manifest. A project with no match gets neither packs nor packs_root.
 next_with_root() {
-  local mf
+  local mf sk=""
   mf=$(next_manifests) || return $?
-  printf '%s\n' "$1" | jq -c --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(printf '%s' "$mf") --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
+  # The granted skills (R320), at the plan action only and only in this answer: the kept one holds none.
+  case $1 in *'"action":"plan"'*) sk=$(skills_granted_json "$NP_SLIM") || exit $? ;; esac
+  [ -n "$sk" ] || sk=null
+  printf '%s\n' "$1" | jq -c --argjson sk "$sk" --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(printf '%s' "$mf") --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
     "$NEXT_PACKS_DEFS"'($o[0].packs // []) as $pl
     | . + {root: $root}
+    | (if $sk == null or .action != "plan" then . else . + {skills: {granted: $sk}} end)
     | (if .action == "plan" then packs_of($tracked | split("\u0000") | map(select(. != ""))) else [] end) as $tp
     | {plans: ($pl | map({(.id): .p}) | add // {}),
        phases: ($pl | group_by(.phase) | map({(.[0].phase): ([.[].p[]] | unique)}) | add // {}),
