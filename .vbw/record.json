@@ -99673,6 +99673,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T319",
+      "text": "A record schema bump moves three pins, and the Lead named none (M63, 2026-12-07): P248.1 raised the record to schema 19 but its plan missed the R248 digest pin in tests/standards.bats and the R247 docs test (tests/record-schema-docs.bats: row count and 'currently 18'), both found only by the proof; the Lead prompt (or a planning check) should name every pin a schema bump moves, or the pins should read the number from record.sh",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
