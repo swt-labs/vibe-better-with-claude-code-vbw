@@ -201,6 +201,7 @@
     "tests/l3-results.bats",
     "tests/l3-road.bats",
     "tests/l3-scenarios.bats",
+    "tests/l3-skills.bats",
     "tests/l3-smallchange-added.bats",
     "tests/l3-smallchange.bats",
     "tests/l3-step-time.bats",
@@ -487,6 +488,10 @@
     "tests/show-plan-owner-docs.bats",
     "tests/show-plan-owner-prompt.bats",
     "tests/show-plan-owner.bats",
+    "tests/skills-delivery.bats",
+    "tests/skills-grant.bats",
+    "tests/skills-plans.bats",
+    "tests/skills-prompts.bats",
     "tests/small-change.bats",
     "tests/small-request.bats",
     "tests/spec-queue.bats",
@@ -9843,6 +9848,188 @@
       ],
       "files": [
         "tests/next-step-failure.bats"
+      ]
+    },
+    {
+      "id": "C731",
+      "req": "R319",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R319 schema",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C732",
+      "req": "R319",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R319 config",
+        "tests/skills-grant.bats"
+      ],
+      "files": [
+        "tests/skills-grant.bats"
+      ]
+    },
+    {
+      "id": "C733",
+      "req": "R319",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R319 tools",
+        "tests/skills-grant.bats"
+      ],
+      "files": [
+        "tests/skills-grant.bats"
+      ]
+    },
+    {
+      "id": "C734",
+      "req": "R319",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R319 skill",
+        "tests/skills-grant.bats"
+      ],
+      "files": [
+        "tests/skills-grant.bats"
+      ]
+    },
+    {
+      "id": "C735",
+      "req": "R319",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R319 docs",
+        "tests/skills-grant.bats"
+      ],
+      "files": [
+        "tests/skills-grant.bats"
+      ]
+    },
+    {
+      "id": "C736",
+      "req": "R320",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R320 (apply|show)",
+        "tests/skills-plans.bats"
+      ],
+      "files": [
+        "tests/skills-plans.bats"
+      ]
+    },
+    {
+      "id": "C737",
+      "req": "R320",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R320 next",
+        "tests/skills-plans.bats"
+      ],
+      "files": [
+        "tests/skills-plans.bats"
+      ]
+    },
+    {
+      "id": "C738",
+      "req": "R320",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R320 lead",
+        "tests/skills-prompts.bats"
+      ],
+      "files": [
+        "tests/skills-prompts.bats"
+      ]
+    },
+    {
+      "id": "C739",
+      "req": "R320",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R320 docs",
+        "tests/skills-prompts.bats"
+      ],
+      "files": [
+        "tests/skills-prompts.bats"
+      ]
+    },
+    {
+      "id": "C740",
+      "req": "R321",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R321 next",
+        "tests/skills-delivery.bats"
+      ],
+      "files": [
+        "tests/skills-delivery.bats"
+      ]
+    },
+    {
+      "id": "C741",
+      "req": "R321",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R321 (prompts|agents)",
+        "tests/skills-prompts.bats"
+      ],
+      "files": [
+        "tests/skills-prompts.bats"
+      ]
+    },
+    {
+      "id": "C742",
+      "req": "R321",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R321 docs",
+        "tests/skills-prompts.bats"
+      ],
+      "files": [
+        "tests/skills-prompts.bats"
+      ]
+    },
+    {
+      "id": "C743",
+      "req": "R321",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R321 scenario",
+        "tests/l3-skills.bats"
+      ],
+      "files": [
+        "tests/l3-skills.bats"
       ]
     }
   ],
@@ -21058,7 +21245,7 @@
           "plan": "P199.1"
         },
         {
-          "text": "VBW_SCHEMA_MAX is 8 and equals the table's top: a schema-9 record exits 4 saying the project needs a newer VBW and that this VBW reads up to schema 8, never that it is corrupt, and vbw doctor says to update VBW",
+          "text": "VBW_SCHEMA_MAX equals the table's top: a record one schema above it exits 4 saying the project needs a newer VBW and that this VBW reads up to its top schema, never that it is corrupt, and vbw doctor says to update VBW",
           "check": "C568",
           "plan": "P199.1"
         },
@@ -23904,7 +24091,7 @@
           "plan": "P246.1"
         },
         {
-          "text": "a record holding a fix that names its files is schema 18, the table's top ('a fix that names its files'), and a schema-17 record whose fixes name no files loads, stays valid and keeps its schema",
+          "text": "a record holding a fix that names its files is schema 18 ('a fix that names its files'), and a schema-17 record whose fixes name no files loads, stays valid and keeps its schema",
           "check": "C725",
           "plan": "P246.1"
         },
@@ -24031,11 +24218,142 @@
     },
     {
       "id": "R319",
-      "text": "A project grants skills to VBW's agents by name: vbw config set skills NAME... (or default, to grant none) keeps them in the record's settings, vbw tools lists each with the folder it was found in, and the skills step grants each skill the user approved and VBW installed, for this project or all projects; a name with no SKILL.md in the project's .claude/skills or the user's Claude Code skills folder is refused naming where VBW looked, and VBW's own skills are never granted (T286, #756: skills the tool search installs reach only the main session today)",
+      "text": "A project grants skills to VBW's agents by name: vbw config set skills NAME... (or default, to grant none) keeps them in the record's settings, vbw tools lists each with the folder it was found in, and /vbw:skills first lists the skills already installed for this project and for all projects and grants the ones the user picks, then grants each skill the user approved and VBW installed, recommending this project as the place to install it; a name with no SKILL.md in the project's .claude/skills or the user's Claude Code skills folder is refused naming where VBW looked, and VBW's own skills are never granted (T286, #756: skills the tool search installs reach only the main session today)",
       "proof": "auto",
       "status": "open",
       "milestone": "M63",
-      "rules": []
+      "rules": [
+        {
+          "text": "a record holding settings.skills, or a plan that names skills, is schema 19, one table row ('settings.skills or a plan that names skills'), and VBW_SCHEMA_MAX is 19",
+          "check": "C731",
+          "plan": "P248.1"
+        },
+        {
+          "text": "the validator accepts settings.skills and a plan's skills only as a non-empty array of distinct names of the skill-name form (lowercase letters, digits and hyphens, 1 to 64 characters); an empty list, a repeated name, uppercase, a slash, '..', a space, an empty or 65-character name, a string, a number or an object fails validation",
+          "check": "C731",
+          "plan": "P248.1"
+        },
+        {
+          "text": "a VBW that reads up to schema 18 says the project needs a newer VBW on a record holding settings.skills, never that it is corrupt, and leaves it unchanged",
+          "check": "C731",
+          "plan": "P248.1"
+        },
+        {
+          "text": "vbw config set skills NAME [NAME...] stores the names as settings.skills, each once, in the order given, and prints 'skills = NAME NAME'",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "vbw config prints 'skills: NAME, NAME' beside the mcp line, and 'skills: none' when none is granted",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "vbw config set skills default removes settings.skills (no empty list is ever stored) and prints 'skills = default'",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "a name outside the skill-name form (a slash, '..', a space, uppercase, empty, over 64 characters) or a command with no name is refused naming the allowed form, and nothing is written; a 64-character name passes the form",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "a name given twice in one command is refused naming it, and nothing is written",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "a name with no SKILL.md in <project>/.claude/skills/NAME or the user's skills folder (a folder without SKILL.md included) is refused naming both exact paths looked at, and no name of the command is stored",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "the user's skills folder is $CLAUDE_CONFIG_DIR/skills, else ~/.config/claude-code/skills when that folder exists, else ~/.claude/skills",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "a name of VBW's own skills (a folder under the plugin's skills folder: vibe, help, skills, ...) is refused as VBW's own, even when a SKILL.md of that name is installed in either folder",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "a change (default included) that would drop a skill a plan not yet done still names is refused naming the plan and the skill, and nothing is written; a done plan does not block it",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "the unknown-setting refusal of vbw config set lists skills",
+          "check": "C732",
+          "plan": "P248.2"
+        },
+        {
+          "text": "vbw tools lists each granted skill with the full folder it was found in, after the tool search line",
+          "check": "C733",
+          "plan": "P248.3"
+        },
+        {
+          "text": "a name in both folders uses the project's copy, and vbw tools names the user-folder copy as not used",
+          "check": "C733",
+          "plan": "P248.3"
+        },
+        {
+          "text": "a granted skill whose SKILL.md is gone is shown as missing with both paths looked at; with none granted vbw tools says none are granted and names vbw config set skills and /vbw:skills",
+          "check": "C733",
+          "plan": "P248.3"
+        },
+        {
+          "text": "vbw tools installed lists each skill installed in the project's .claude/skills and the user's skills folder with its name, this project or all projects, its one-line description and a granted mark on granted ones, never VBW's own; with none installed it prints one line saying none",
+          "check": "C733",
+          "plan": "P248.3"
+        },
+        {
+          "text": "/vbw:skills loads vbw tools installed and asks which installed skills VBW's agents may use before the search starts",
+          "check": "C734",
+          "plan": "P248.4"
+        },
+        {
+          "text": "/vbw:skills grants only the picked skills with vbw config set skills, keeping the skills already granted; 'not yet' or a decline grants nothing",
+          "check": "C734",
+          "plan": "P248.4"
+        },
+        {
+          "text": "with no installed skills /vbw:skills says so in one plain line and goes on to the search",
+          "check": "C734",
+          "plan": "P248.4"
+        },
+        {
+          "text": "for a skill approved from the search /vbw:skills offers this project first as the recommended place, installs it with npx skills add, and grants it under the folder name the install created; with no SKILL.md found after the install it says so and grants nothing",
+          "check": "C734",
+          "plan": "P248.4"
+        },
+        {
+          "text": "a skill /vbw:skills installed that the user did not approve for the agents is never granted",
+          "check": "C734",
+          "plan": "P248.4"
+        },
+        {
+          "text": "the /vbw:config skill knows the skills key, its form and what default does",
+          "check": "C734",
+          "plan": "P248.4"
+        },
+        {
+          "text": "docs/tools.md describes vbw config set skills, vbw tools installed and the /vbw:skills flow, the two folders, that the project's copy is used when both hold the skill, and what is refused (VBW's own, no SKILL.md, a skill an unfinished plan names)",
+          "check": "C735",
+          "plan": "P248.5"
+        },
+        {
+          "text": "docs/record.md documents settings.skills in the settings row and its row at schema 19 in the Versioning table; the README's settings table has a skills row",
+          "check": "C735",
+          "plan": "P248.5"
+        },
+        {
+          "text": "docs/guards.md documents reading <claude-config-dir>/skills/<name>/SKILL.md as a read outside the project, and that nothing is written there",
+          "check": "C735",
+          "plan": "P248.5"
+        }
+      ]
     },
     {
       "id": "R320",
@@ -24043,7 +24361,68 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M63",
-      "rules": []
+      "rules": [
+        {
+          "text": "vbw apply stores a plan's skills as given, in order; a plan without them, or with an empty list, is stored without the field",
+          "check": "C736",
+          "plan": "P249.1"
+        },
+        {
+          "text": "vbw apply refuses a plan naming a skill not in settings.skills, naming the plan, the skill and how to grant it (vbw config set skills or /vbw:skills); nothing is written",
+          "check": "C736",
+          "plan": "P249.1"
+        },
+        {
+          "text": "vbw apply refuses a plan naming the same skill twice, naming the plan and the skill; nothing is written",
+          "check": "C736",
+          "plan": "P249.1"
+        },
+        {
+          "text": "--patch merges a plan's skills, keeps them when the patch leaves them out, removes them with null and refuses an ungranted one; --add keeps the skills of the milestone's plans and stores a new plan's",
+          "check": "C736",
+          "plan": "P249.1"
+        },
+        {
+          "text": "vbw show plan prints 'skills: NAME, NAME' for a plan that names skills and no skills line otherwise; --json carries plan.skills",
+          "check": "C736",
+          "plan": "P249.1"
+        },
+        {
+          "text": "at the plan action vbw next --json carries skills.granted: each granted skill's name and its SKILL.md description in grant order, one line (a folded multi-line value joined, quotes removed), 'no description' when it has none; the kept answer carries none",
+          "check": "C737",
+          "plan": "P249.2"
+        },
+        {
+          "text": "with no skills granted the plan action's answer has no skills key",
+          "check": "C737",
+          "plan": "P249.2"
+        },
+        {
+          "text": "a granted skill whose SKILL.md cannot be read stops the plan step, naming the skill and the exact path VBW read; the record is unchanged",
+          "check": "C737",
+          "plan": "P249.2"
+        },
+        {
+          "text": "the planning workflow gives the Lead each granted skill's name and description and no other agent gets them; with none granted the Lead's prompt has no skills text",
+          "check": "C738",
+          "plan": "P249.3"
+        },
+        {
+          "text": "lead.md says a plan names a granted skill only when its work needs it and that QA is never given skills",
+          "check": "C738",
+          "plan": "P249.3"
+        },
+        {
+          "text": "the router passes the answer's skills into every workflow's args and, in the express plan step, names granted skills (skills.granted) on plans as the Lead does",
+          "check": "C738",
+          "plan": "P249.3"
+        },
+        {
+          "text": "docs/workflows.md describes what the Lead sees (names and descriptions) and the apply refusal of a skill not granted; docs/record.md's plans row documents the skills field",
+          "check": "C739",
+          "plan": "P249.4"
+        }
+      ]
     },
     {
       "id": "R321",
@@ -24051,7 +24430,73 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M63",
-      "rules": []
+      "rules": [
+        {
+          "text": "at the build action vbw next --json carries skills.plans (each plan of the step that names skills, with its names) and skills.texts (each skill's absolute folder and its SKILL.md text after the frontmatter, as written); a plan naming none has no entry; the kept answer carries none",
+          "check": "C740",
+          "plan": "P250.1"
+        },
+        {
+          "text": "at the fix action each fix carries the skills of the plans it serves: its requirement's plans; for a fix with no requirement the plans listing one of its recorded files; none otherwise",
+          "check": "C740",
+          "plan": "P250.1"
+        },
+        {
+          "text": "a named skill whose SKILL.md is deleted or empty stops the build or fix step naming the skill and the exact path VBW read; the record is unchanged",
+          "check": "C740",
+          "plan": "P250.1"
+        },
+        {
+          "text": "a plan naming a skill no longer granted is refused at the step, naming the plan, the skill, vbw config set skills and vbw apply --patch; the record is unchanged",
+          "check": "C740",
+          "plan": "P250.1"
+        },
+        {
+          "text": "the skill text is delivered as written and never run: a shell block and $ARGUMENTS stay text",
+          "check": "C740",
+          "plan": "P250.1"
+        },
+        {
+          "text": "the build workflow gives each plan's builder, Dev or Docs, the full text of its plan's skills under a heading naming the skill and its folder, saying it may read the files there, and no other skill's text; the prompt's first sentence is unchanged",
+          "check": "C741",
+          "plan": "P250.2"
+        },
+        {
+          "text": "a plan or fix group naming no skill gets the prompt it gets with no skills at all",
+          "check": "C741",
+          "plan": "P250.2"
+        },
+        {
+          "text": "the fix workflow gives a group's Dev the union of its fixes' skills, each once, with their folders",
+          "check": "C741",
+          "plan": "P250.2"
+        },
+        {
+          "text": "QA, Lead, Architect, Scout and Debugger prompts never carry skill text",
+          "check": "C741",
+          "plan": "P250.2"
+        },
+        {
+          "text": "dev.md and docs.md say skill text in the prompt was granted by the user for this plan, is followed where it applies, and that the plan's rules and checks win over a skill's advice",
+          "check": "C741",
+          "plan": "P250.2"
+        },
+        {
+          "text": "the Skill tool stays refused for every agent: guard-tools.jq's own lists hold no Skill and all seven agent files list Skill in disallowedTools",
+          "check": "C741",
+          "plan": "P250.2"
+        },
+        {
+          "text": "docs/workflows.md says builders and fixers get the full text of their plan's skills, QA gets none, and an unreadable SKILL.md stops the step",
+          "check": "C742",
+          "plan": "P250.3"
+        },
+        {
+          "text": "a real-user scenario 'skills' in tools/l3-suite.sh installs and grants a project skill, plans and builds, and judges in the record and the project's files, never the screen, that a plan named the skill and the builder followed it",
+          "check": "C743",
+          "plan": "P250.4"
+        }
+      ]
     }
   ],
   "phases": [
@@ -36690,6 +37135,112 @@
         "qa_findings": 0,
         "escalations": 0
       }
+    },
+    {
+      "id": "P248",
+      "title": "A project chooses which installed skills VBW's agents may use",
+      "reqs": [
+        "R319"
+      ],
+      "milestone": "M63",
+      "goal": "The user grants installed skills to VBW's agents by name, from the command line or from /vbw:skills, and VBW keeps that list in the project's record, shows where each skill was found and refuses any name it cannot find or that is one of VBW's own skills.",
+      "criteria": [
+        "vbw config set skills NAME [NAME...] stores the names in the record as settings.skills (an array of names, each once, in the order given) through the kernel's one write path; the command prints the stored list",
+        "vbw config set skills default removes settings.skills entirely (no empty array is ever stored); after it, vbw config shows 'skills: none' (or the same 'default' wording the mcp line uses)",
+        "vbw config prints a 'skills: NAME, NAME' line beside the existing 'mcp: ...' line (plugin/lib/cmd-config.sh:199)",
+        "A name is accepted only if it matches Claude Code's skill-name form (lowercase letters, digits and hyphens, at most 64 characters); any other name (a slash, '..', a space, uppercase, empty) is refused with the allowed form named, and nothing is written",
+        "A name given twice in one command is refused, naming it, and nothing is written",
+        "For each name, VBW looks for <project>/.claude/skills/NAME/SKILL.md, then $(vbw_claude_dir)/skills/NAME/SKILL.md (CLAUDE_CONFIG_DIR, else ~/.config/claude-code, else ~/.claude); a name found in neither is refused with a message naming both exact paths VBW looked at, and nothing is written (no name of the command is stored when any one is refused)",
+        "When a name exists in both folders, the project folder's copy is the one used, because it travels with every clone of the project; vbw tools says that the user-folder copy of the same name is not used",
+        "A name that is one of VBW's own skills (a folder under the plugin's skills folder, e.g. vibe, skills) is refused as VBW's own, even when a SKILL.md of that name exists in .claude/skills or the user folder; a skill of another plugin is never found because only the two folders above are searched (D770)",
+        "vbw config set skills (any form, default included) that would drop a name an unfinished plan still names is refused, naming the plans and the skill, so a plan is never left naming a skill nobody granted; plans already done do not block it",
+        "The record validator accepts settings.skills only as a non-empty array of distinct strings of the name form above; any other shape fails validation",
+        "A record holding settings.skills carries schema 19 (a feature row in plugin/lib/record-schema.jq, VBW_SCHEMA_MAX raised to 19 in plugin/lib/record.sh:37); a VBW at schema 18 reading it asks to be updated instead of ignoring the key (R247); the same schema-19 row also covers a plan's skills field (P249), so the milestone raises the schema once",
+        "The unknown-setting refusal of vbw config set lists skills among the keys (plugin/lib/cmd-config.sh:284)",
+        "vbw tools lists every granted skill with the folder it was found in (the full folder path), or, for a granted skill whose SKILL.md is no longer there, says it is missing and names the two paths looked at; with no skills granted it says none are granted and how to grant one",
+        "Reading <claude-config-dir>/skills/<name>/SKILL.md is VBW's second read outside the project folder and docs/guards.md (beside the sessions-list read at :527) documents it: what is read, when, and that nothing is written there",
+        "/vbw:skills first shows the skills already installed in this project's .claude/skills and in the user's skills folder (each with its name, a plain one-line description from its SKILL.md and whether it is for this project or all projects), never listing VBW's own, marks those already granted, and asks the user which ones VBW's agents may use; only the picked ones are granted, existing grants are kept, and nothing is granted without a yes (D772)",
+        "With no installed skills, /vbw:skills says so in one plain line and goes on to the search",
+        "When the user approves a skill from the search, /vbw:skills asks where to install it with 'this project' offered first as the recommended choice (D773), installs it with npx skills add, then grants it under the folder name the install actually created; if no SKILL.md is found after the install, it says so plainly and grants nothing",
+        "A skill installed by /vbw:skills that the user did not approve for the agents is never granted; 'not yet' or a decline grants nothing",
+        "docs/tools.md describes granting (both the command and the /vbw:skills flow, where VBW looks, the project-first rule, what is refused and why) and docs/record.md documents settings.skills and its schema 19 row; the release notes tell users who installed skills before this update to run /vbw:skills once to grant them"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 12 (208641 bytes)",
+        "files: more than 2 in a repository tracking 1331 files",
+        "risk: none",
+        "breaks: R20, R247, R250, R258, R264, R265, R286, R315, R316, R317",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R33 (C29), R35 (C31), R36 (C32), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R49 (C48), R51 (C52, C53, C66), R52 (C58, C91), R53 (C54, C55), R55 (C56, C57), R57 (C59, C70, C71), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R78 (C105, C106), R80 (C108), R81 (C109, C111, C112, C113), R99 (C155), R101 (C179), R107 (C166, C167), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R119 (C180), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R131 (C198), R132 (C199), R133 (C195), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R154 (C240), R157 (C244), R160 (C247, C263, C264), R161 (C248, C265, C266), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R173 (C281, C282, C283, C284, C285, C286, C289), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R187 (C349), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R196 (C415, C416), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R217 (C494, C495), R223 (C507, C508, C509), R225 (C517, C518, C519), R229 (C526, C527, C528, C529), R236 (C537), R241 (C546, C547, C548, C549, C550, C560), R248 (C570), R249 (C571, C572, C573), R255 (C584), R259 (C593, C594, C595), R261 (C598, C599, C600), R272 (C635, C636, C637, C638), R279 (C678, C679, C680), R287 (C655, C656, C657), R292 (C670, C671, C672), R298 (C688), R304 (C697, C698, C699), R306 (C701, C702, C705), R309 (C706)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P249",
+      "title": "The Lead names the skills each plan needs",
+      "reqs": [
+        "R320"
+      ],
+      "milestone": "M63",
+      "goal": "When VBW plans work, the Lead sees every granted skill's name and description, names on each plan the granted skills its work needs, and the kernel refuses a plan that names a skill not granted.",
+      "criteria": [
+        "vbw next --json at the plan action carries, for each granted skill, its name and the description from its SKILL.md frontmatter (a multi-line description is joined into one line; a SKILL.md with no description gives an explicit 'no description' text, never an empty string); with no skills granted it carries none",
+        "The planning workflow adds a line listing each granted skill's name and description to the Lead's prompt, beside the stack pack line (plugin/workflows/planning.js:207-209); with no skills granted the prompt has no skills text at all",
+        "A granted skill whose SKILL.md cannot be read at the plan action stops the step with the skill's name and the exact path VBW read, and planning does not start without it",
+        "A plan may carry an optional skills field: an array of distinct granted skill names; record.jq's plan field rule (:315) accepts it and validates its shape (array of distinct strings of the skill-name form)",
+        "vbw apply keeps and merges the skills field everywhere it keeps plan keys (plugin/lib/cmd-apply.sh:404, :455, :483, :642), including amendments of an unstarted plan; a plan without the field stays without it (no empty array is stored)",
+        "vbw apply refuses a plan that names a skill not in settings.skills, naming the plan, the skill and the command that grants it (vbw config set skills or /vbw:skills); nothing of that apply is written",
+        "vbw apply refuses a plan that names the same skill twice, naming the plan and the skill",
+        "vbw show plan ID prints a 'skills: NAME, NAME' line for a plan that names skills and no skills line for one that names none; vbw show plan ID --json includes the skills array when present",
+        "The Lead's agent specification (plugin/agents/lead.md) says that a plan names a granted skill only when its work needs that skill's instructions, and that QA is never given skills (D774)",
+        "docs/workflows.md and docs/record.md describe the plan's skills field and the apply refusal"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 9 (286109 bytes)",
+        "files: more than 2 in a repository tracking 1331 files",
+        "risk: none",
+        "breaks: R182, R247, R250, R258, R264, R265, R286, R296, R315, R316, R317",
+        "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R33 (C29), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R65 (C86, C87, C88, C89, C90), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R95 (C149, C150), R96 (C151, C152), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R225 (C517, C518, C519), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R248 (C570), R249 (C571, C572, C573), R251 (C579), R252 (C580), R255 (C584), R259 (C593, C594, C595), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R271 (C634), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R282 (C681), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R310 (C707), R312 (C710, C711), R313 (C709), R318 (C730)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P250",
+      "title": "The agents that build and fix a plan get that plan's skills, and nothing else",
+      "reqs": [
+        "R321"
+      ],
+      "milestone": "M63",
+      "goal": "Each agent that builds a plan, and each Dev that fixes a finding of that plan, receives in its prompt the full instructions of exactly the skills the plan names, with each skill's folder, and a missing skill stops the step instead of letting work go on without it.",
+      "criteria": [
+        "vbw next --json at the build action carries, for each plan of the step that names skills, each skill's name, its folder (absolute path) and its SKILL.md text without the frontmatter; the text reaches jq through --rawfile or a pipe, never --arg or a here-string; a plan naming no skills carries no skill entry",
+        "vbw next --json at the fix action carries the same for each fix: the skills of the plans the fix serves (the plans of its requirement, as vbw show decisions --since-approval already resolves at plugin/lib/cmd-show.sh:146-175; a fix with no requirement serves the plans that list one of its recorded files, and none when no plan does)",
+        "The building workflow adds to each build prompt, for its plan only, each named skill under a heading naming the skill and its folder, telling the agent it may read the files the skill points to in that folder; this applies to whichever role builds the plan (dev or docs), unlike the dev-only pack note (plugin/workflows/building.js:117-130)",
+        "The fixing workflow adds to a group's Dev prompt the union of the skills of every plan its fixes serve, each skill once, in the same form (plugin/workflows/fixing.js:161-166)",
+        "No prompt carries the text of a skill its plan (or its fixes' plans) does not name; a plan or fix group with no named skill gets no skill text at all; the QA, Lead, Architect, Scout and Debugger prompts never carry skill text (D774)",
+        "A named skill whose SKILL.md cannot be read (deleted, unreadable, empty) when vbw next --json builds the step stops that step with an error naming the skill and the exact path VBW read; no build or fix agent starts for that step, and the record is unchanged",
+        "A plan naming a skill that is no longer in settings.skills is refused at the same point, naming the plan, the skill and how to grant it again or amend the plan (D771: judged at apply and at delivery)",
+        "The skill text is delivered as written, never run: a shell block or a placeholder such as $ARGUMENTS in a SKILL.md stays text in the prompt",
+        "The Skill tool stays refused for every VBW agent: plugin/hooks/guard-tools.jq own_list (:18-26) still has no Skill, every plugin/agents/*.md still lists Skill in disallowedTools, and tests/agents-tools.bats and tests/guard-tools.bats still pin both",
+        "The Dev's and Docs agent's specifications (plugin/agents/dev.md, docs.md) say that skill text in the prompt was granted by the user for this plan and is followed where it applies; the plan's rules and checks win over a skill's advice",
+        "docs/workflows.md describes what each role receives (builders and fixers: full text of their plan's skills; Lead: names and descriptions; QA: nothing) and the stop on an unreadable skill"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 8 (426805 bytes)",
+        "files: more than 2 in a repository tracking 1331 files",
+        "risk: none",
+        "breaks: R41, R182, R250, R264, R265, R315, R316, R317",
+        "guarded: R4 (C4), R5 (C5), R8 (C8), R13 (C12), R14 (C13), R22 (C19), R24 (C23), R25 (C24), R26 (C22), R28 (C25), R31 (C27), R34 (C30), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R42 (C38), R44 (C44, C45), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R51 (C52, C53, C66), R59 (C68, C92), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R106 (C164, C165), R107 (C166, C167), R116 (C182, C183), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R132 (C199), R134 (C201), R135 (C202), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R163 (C250), R167 (C257, C258, C259, C260), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R177 (C287, C288), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R237 (C544), R238 (C545), R239 (C554, C555), R240 (C556, C557), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R251 (C579), R252 (C580), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R282 (C681), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R297 (C687), R306 (C701, C702, C705), R310 (C707), R313 (C709), R318 (C730)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -91244,6 +91795,299 @@
           ]
         }
       ]
+    },
+    {
+      "id": "P248.1",
+      "phase": "P248",
+      "title": "The project record can hold the granted skills (record format 19)",
+      "reqs": [
+        "R319"
+      ],
+      "files": [
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.sh",
+        "plugin/lib/record.jq"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record-schema.jq: a schema-19 row whose feature text is exactly 'settings.skills or a plan that names skills', present when settings.skills is set or any plan carries a skills key (one row for both keys, so the milestone raises the format once)",
+        "record.sh: VBW_SCHEMA_MAX=19 (an older VBW then asks to be updated instead of calling the record broken; the header keeps naming record-schema.jq and no schema number is written beside the word schema)",
+        "record.jq settings: skills joins the allowed keys; settings.skills must be a non-empty array of distinct strings matching ^[a-z0-9-]{1,64}$ (Claude Code's skill-name form), else a message starting 'settings.skills'",
+        "record.jq plans: \"skills\" joins the plan field_rule list right after \"red_runs\" (tests/amend.bats pins the list); a plan's skills must be a non-empty array of distinct skill names, else '<plan id> skills must be ...'"
+      ]
+    },
+    {
+      "id": "P248.2",
+      "phase": "P248",
+      "title": "Grant skills from the command line: vbw config set skills",
+      "reqs": [
+        "R319"
+      ],
+      "files": [
+        "plugin/lib/skills.sh",
+        "plugin/lib/cmd-config.sh",
+        "plugin/bin/vbw"
+      ],
+      "after": [
+        "P248.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "New plugin/lib/skills.sh (sourced by cmd-config.sh, bash 3.2): skills_name_ok (lowercase letters, digits and hyphens, 1 to 64 characters); skills_own (a folder of that name under $VBW_PLUGIN/skills, so VBW's own skills such as vibe, help or skills); skills_paths (the two SKILL.md paths looked at: $VBW_ROOT/.claude/skills/NAME/SKILL.md, then $(vbw_claude_dir)/skills/NAME/SKILL.md); skills_find (the folder of the first that is a non-empty readable file: the project's copy wins)",
+        "cmd-config.sh: vbw config set skills NAME [NAME...] (the set arity check takes several values for skills only); every name is judged before anything is written: the form (the refusal says 'a skill name is lowercase letters, digits and hyphens, at most 64 characters'), VBW's own ('NAME is one of VBW's own skills ...'), a name given twice ('NAME is named twice'), no SKILL.md (the refusal names both exact paths); stored with record_update as settings.skills in the order given; prints 'skills = NAME NAME'; no name at all is a usage error",
+        "cmd-config.sh: 'default' deletes settings.skills (never an empty array) and prints 'skills = default'; any change (default included) that would drop a name a plan not yet done still names is refused, naming each such plan and the skill; done plans never block it",
+        "cmd-config.sh: vbw config prints 'skills: NAME, NAME' (or 'skills: none') right after the mcp line; the unknown-setting refusal and the file's header comment list skills",
+        "plugin/bin/vbw: vbw help's config line names skills (NAME... or default)"
+      ]
+    },
+    {
+      "id": "P248.3",
+      "phase": "P248",
+      "title": "See granted and installed skills: vbw tools and vbw tools installed",
+      "reqs": [
+        "R319"
+      ],
+      "files": [
+        "plugin/lib/cmd-tools.sh",
+        "plugin/lib/skills.sh",
+        "plugin/bin/vbw"
+      ],
+      "after": [
+        "P248.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "skills.sh: skills_description FILE: the frontmatter's description as one line (a folded or multi-line value joined with single spaces, surrounding quotes removed), or the text 'no description' when there is none; awk or sed on the file, no YAML library",
+        "vbw tools: after the tool search line, one line per granted skill with the full folder it was found in; for a name also in the user's folder, a line naming that copy's folder as not used (the project's copy wins); a granted skill with no SKILL.md left is shown as missing, naming both paths looked at; none granted: 'skills granted to VBW's agents: none (grant one with vbw config set skills NAME or /vbw:skills)'",
+        "vbw tools installed: one line per installed skill, 'NAME (this project|all projects)[, granted]: DESCRIPTION', from <project>/.claude/skills/*/SKILL.md, then the user's folder; only names of the skill-name form, never VBW's own; a name in both folders once, as this project's; none installed: one line, 'installed skills: none'",
+        "plugin/bin/vbw: vbw help and the tools usage name vbw tools installed"
+      ]
+    },
+    {
+      "id": "P248.4",
+      "phase": "P248",
+      "title": "/vbw:skills asks which installed skills VBW's helpers may use",
+      "reqs": [
+        "R319"
+      ],
+      "files": [
+        "plugin/skills/skills/SKILL.md",
+        "plugin/skills/config/SKILL.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "skills/SKILL.md preload block: add the line \"${CLAUDE_PLUGIN_ROOT}/bin/vbw\" tools installed 2>&1 || true (the skill never writes a ~/.claude or $HOME path)",
+        "skills/SKILL.md, a new first step before the search: show the installed skills from that list (name, plain one-line description, this project or all projects; mark the ones already granted), ask with AskUserQuestion which ones VBW's agents may use, grant only the picked ones with vbw config set skills followed by the names already granted and the picked ones (so earlier grants are kept); 'not yet' or a decline grants nothing; with no installed skills, say so in one plain line and go on to the search",
+        "skills/SKILL.md install step: for each approved skill ask where to install it, 'this project' first and marked recommended, all projects second; install with npx skills add (-g only for all projects); run vbw tools installed again and grant the new skill under the folder name the install created; when no SKILL.md is found after the install, say so plainly and grant nothing",
+        "skills/SKILL.md: for each approved skill also ask whether VBW's agents may use it (yes recommended); a skill installed but not approved for the agents is never granted",
+        "config/SKILL.md: a `skills` key line: vbw config set skills NAME [NAME...] grants installed skills to VBW's agents (the project's .claude/skills first, then the user's skills folder); default grants none"
+      ]
+    },
+    {
+      "id": "P248.5",
+      "phase": "P248",
+      "title": "Docs: how to let VBW's helpers use your skills",
+      "reqs": [
+        "R319"
+      ],
+      "files": [
+        "docs/tools.md",
+        "docs/record.md",
+        "README.md"
+      ],
+      "after": [
+        "P248.3"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/tools.md: a section on granting skills: vbw config set skills and the /vbw:skills flow, vbw tools and vbw tools installed, the two folders (.claude/skills and <claude-config-dir>/skills), that the project's copy is used when a skill is in both, and what is refused and why (VBW's own skills, a name with no SKILL.md, a name outside the form, dropping a skill an unfinished plan names)",
+        "docs/record.md: the settings row documents skills; the Versioning table gains '| `settings.skills` or a plan's `skills` | 19 |'",
+        "docs/tools.md: say that VBW reads the user's skills folder (<claude-config-dir>/skills/<name>/SKILL.md) only to grant, list and hand out skills, never writing there, and link docs/guards.md, where the main session adds the matching sentence before approval (docs/guards.md is a protected check file, C652)",
+        "README.md: a `skills` row in the settings table"
+      ]
+    },
+    {
+      "id": "P249.1",
+      "phase": "P249",
+      "title": "Plans name the skills they need: vbw apply and vbw show plan",
+      "reqs": [
+        "R320"
+      ],
+      "files": [
+        "plugin/lib/cmd-apply.sh",
+        "plugin/lib/cmd-show.sh"
+      ],
+      "after": [
+        "P248.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-apply.sh: skills joins the plan keys at all four places (the --add merge, the --patch merge, the unknown-field list, the final write), so a full apply, --patch and --add keep and merge it and an explicit null removes it; an empty list is stored as no field; --amend keeps refusing it, because a plan's skills are part of the approved contract and change with --patch and the user's approval",
+        "cmd-apply.sh: refuse a plan naming a skill not in settings.skills: '<plan> names the skill <name>, which is not granted: grant it with vbw config set skills (or /vbw:skills), or take it off the plan'; nothing of that apply is written",
+        "cmd-apply.sh: refuse a plan naming one skill twice: '<plan> names the skill <name> twice'",
+        "cmd-show.sh: vbw show plan prints 'skills: NAME, NAME' after the files line for a plan that names skills and no such line otherwise; --json carries plan.skills as stored"
+      ]
+    },
+    {
+      "id": "P249.2",
+      "phase": "P249",
+      "title": "The planning step lists the granted skills for the Lead",
+      "reqs": [
+        "R320"
+      ],
+      "files": [
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/skills.sh"
+      ],
+      "after": [
+        "P248.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-next.sh: at the plan action only, the --json answer gets skills.granted, [{name, description}] for each granted skill in the order granted (skills_description); no skills key when none is granted; never written to .vbw/runtime/next.json",
+        "A granted skill whose SKILL.md is missing or empty stops vbw next --json before it answers (exit 1, the record untouched): 'skill <name> cannot be read: <the exact path read, or both paths looked at>' with a Next: line naming vbw tools and vbw config set skills",
+        "skills.sh: one helper that reads every granted skill for the answer, the files reaching jq through --rawfile or a pipe, never --arg; a project with no granted skill reads no file and runs no extra jq"
+      ]
+    },
+    {
+      "id": "P249.3",
+      "phase": "P249",
+      "title": "The Lead and the router see the granted skills",
+      "reqs": [
+        "R320"
+      ],
+      "files": [
+        "plugin/workflows/planning.js",
+        "plugin/agents/lead.md",
+        "plugin/skills/vibe/SKILL.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "planning.js: beside packLine, a skills line built from args.skills.granted ('Granted skills, to name on a plan (its skills field) only when its work needs them:' and one '- NAME: DESCRIPTION' line each); the empty string when none is granted; only the Lead's prompt gets it",
+        "lead.md: beside the MCP tools line, a plan names a granted skill in its skills field only when its work needs that skill's instructions; QA is never given skills",
+        "vibe/SKILL.md: the top-level args line also passes `skills` (absent when there are none) to every workflow; the express plan step, where the router plans in the Lead's place, names granted skills from skills.granted on plans by the same rule"
+      ]
+    },
+    {
+      "id": "P249.4",
+      "phase": "P249",
+      "title": "Docs: plans that name skills",
+      "reqs": [
+        "R320"
+      ],
+      "files": [
+        "docs/workflows.md",
+        "docs/record.md"
+      ],
+      "after": [
+        "P248.5"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/workflows.md, planning: the Lead sees each granted skill's name and description and names on a plan only the skills its work needs",
+        "docs/workflows.md: vbw apply refuses a plan that names a skill not granted, or one skill twice, and how to grant it",
+        "docs/record.md: the plans row documents the optional skills field (distinct granted names; no empty list is stored)"
+      ]
+    },
+    {
+      "id": "P250.1",
+      "phase": "P250",
+      "title": "Build and fix steps carry their plans' skills",
+      "reqs": [
+        "R321"
+      ],
+      "files": [
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/skills.sh"
+      ],
+      "after": [
+        "P249.1",
+        "P249.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Build action: the --json answer gets skills.plans ({plan: [names]} for each plan of the step that names skills) and skills.texts ({name: {folder, text}}: the absolute folder used, the project's first, and the SKILL.md text after its frontmatter, byte for byte); no skills key when no plan of the step names one; never in .vbw/runtime/next.json",
+        "Fix action: skills.fixes ({fix: [names]}): the skills of the plans the fix serves, each once: the plans whose reqs include the fix's requirement; for a fix with no requirement, the plans whose files include one of the fix's recorded files; none otherwise; plus skills.texts",
+        "The step stops before answering (exit 1, record untouched): a named skill whose SKILL.md is missing, unreadable or empty ('skill <name> cannot be read: <path>'), and a plan naming a skill no longer in settings.skills ('<plan> names the skill <name>, which is no longer granted: grant it again with vbw config set skills, or take it off the plan with vbw apply --patch')",
+        "The text reaches jq only through --rawfile or a pipe, never --arg or a here-string, and is never run or expanded: a shell block or $ARGUMENTS stays text"
+      ]
+    },
+    {
+      "id": "P250.2",
+      "phase": "P250",
+      "title": "Build and fix prompts carry exactly their plans' skills",
+      "reqs": [
+        "R321"
+      ],
+      "files": [
+        "plugin/workflows/building.js",
+        "plugin/workflows/fixing.js",
+        "plugin/agents/dev.md",
+        "plugin/agents/docs.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "building.js: a skill note per plan from args.skills.plans[id] and args.skills.texts: for each skill a heading line naming the skill and its folder, saying the user granted it for this plan and that the agent may read the files it points to in that folder, then its text; added for whichever role builds the plan (dev or docs), after the pack note; the empty string for a plan with none, so that prompt is unchanged; the prompt's first sentence stays as it is",
+        "fixing.js: a group's Dev gets the union of args.skills.fixes over the group's fixes, each skill once, in the same form; the empty string for a group with none",
+        "Neither workflow reads a file; the QA, Lead, Architect, Scout and Debugger prompts never take skill text",
+        "dev.md: beside the MCP tools line, skill text in the prompt was granted by the user for this plan: follow it where it applies to the plan's work; the plan's rules and checks win over a skill's advice",
+        "docs.md: the same sentence for the Docs agent"
+      ]
+    },
+    {
+      "id": "P250.3",
+      "phase": "P250",
+      "title": "Docs: what each helper receives of the skills",
+      "reqs": [
+        "R321"
+      ],
+      "files": [
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P249.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/workflows.md: builders (Dev or Docs) and fixers get the full text of their plan's skills with each skill's folder; the Lead gets names and descriptions; QA, the Architect, the Scout and the Debugger get nothing",
+        "docs/workflows.md: a named skill whose SKILL.md cannot be read, or one no longer granted, stops the step before any agent starts, naming the skill and the path",
+        "docs/workflows.md, per-role tools: the Skill tool stays refused for every agent, so no agent loads the whole skill catalog"
+      ]
+    },
+    {
+      "id": "P250.4",
+      "phase": "P250",
+      "title": "A real-user scenario: a granted project skill reaches the builder",
+      "reqs": [
+        "R321"
+      ],
+      "files": [
+        "tools/l3-suite.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "scenario_skills: a greet.sh project with a project skill .claude/skills/house-style/SKILL.md telling the builder to put a fixed marker comment on the second line of every shell script it writes, committed, then granted with vbw config set skills house-style before the session starts",
+        "Its checks read the record and the project's files, never the screen: a plan of the record names house-style in its skills (plan_named_skill) and the built greet.sh carries the marker (builder_followed); result_write skills with the fixture and a not-tested list",
+        "skills joins ALL and the scenario list in the suite's header"
+      ]
     }
   ],
   "fixes": [
@@ -101635,6 +102479,24 @@
       "text": "The grant is a record setting like mcp, judged by the kernel at vbw apply and at delivery; the Skill tool stays refused",
       "why": "Allowing Skill loads the whole catalog into every agent (+7,944 tokens measured) and lets an agent pick skills nobody granted; bodies of named skills only cost tokens where a plan needs them, which keeps the owner's rule that quality picks the skill and the token measure only shapes delivery",
       "at": "2026-12-07T00:17:38Z"
+    },
+    {
+      "id": "D772",
+      "text": "Skills installed before this update are granted through /vbw:skills: it lists installed skills (this project and all projects) and asks which ones the agents may use, before the search",
+      "why": "chosen by the loop under the owner's authorization: one extra question in /vbw:skills, nothing granted without a yes; the user must run /vbw:skills once after updating (release notes say so); asking in /vbw:vibe would add a question to the core loop for a one-time need",
+      "at": "2026-12-07T00:22:49Z"
+    },
+    {
+      "id": "D773",
+      "text": "When VBW installs a skill for its agents it recommends this project as the place",
+      "why": "chosen by the loop under the owner's authorization: the grant lives in the tracked record and travels with every clone, so a project-folder skill never stops a build elsewhere; the trade-off is that each project keeps its own copy of the skill",
+      "at": "2026-12-07T00:22:51Z"
+    },
+    {
+      "id": "D774",
+      "text": "Only the builders and fixers read a granted skill in full; the Lead sees name and description; QA judges only requirements and checks",
+      "why": "chosen by the loop under the owner's authorization: lowest cost, QA never reports breaches of advice the requirements did not ask for (no extra fix rounds); quality still picks the skill (D705)",
+      "at": "2026-12-07T00:22:53Z"
     }
   ],
   "commands": {
@@ -114826,6 +115688,17 @@
         "ended": "2026-12-07T00:22:08Z",
         "cost": {
           "usd": 1.435036
+        }
+      },
+      {
+        "id": "plan-20261207T002304Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T00:23:04Z",
+        "ended": "2026-12-07T00:53:34Z",
+        "cost": {
+          "usd": 10.795564
         }
       }
     ],
