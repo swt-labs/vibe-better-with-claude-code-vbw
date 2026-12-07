@@ -99666,6 +99666,13 @@
       "sort": "later",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T318",
+      "text": "T300, second case (M63, 2026-12-07): P248.5's rule R319.26 is judged by a check reading docs/guards.md, a protected check file, so no break could be recorded: vbw mutate refused both the file break and Rn.k --none, and vbw plan done P248.5 passed from the main session; QA could only note it. Fold into T300: a docs plan whose rule reads a protected file needs a recordable break or a recorded reason",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
