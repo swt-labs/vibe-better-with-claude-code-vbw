@@ -207,7 +207,10 @@ phase('Plan')
 const packsRoot = (args && typeof args === 'object' && typeof args.packs_root === 'string' && args.packs_root) || ''
 const packNames = (args && args.packs && Array.isArray(args.packs.project)) ? args.packs.project.filter(n => typeof n === 'string' && n) : []
 const packLine = packsRoot && packNames.length ? `\n\nStack pack text: read ${packNames.map(n => `${packsRoot}/${n}/lead.md`).join(' and ')} first.` : ''
-const plan = await ask(`Plan these phases: research, decompose them into plans with tasks, write the checks, self-review, and apply with vbw apply. The kernel computes a rigor floor per phase from its signals and refuses a lower tier. Use these phases exactly as given, tier included:\n\n${JSON.stringify(scope.phases)}${rewordedLine}${strings(scope.notes).length ? `\n\nThe Architect's notes (what is out of scope waits in the backlog; do not plan it):\n${strings(scope.notes).map(s => `- ${s}`).join('\n')}` : ''}${findings(strings(scope.research))}${packLine}${voice}`,
+// R320: the granted skills (args.skills.granted: name and description): only the Lead's prompt names them.
+const grantedSkills = (args && args.skills && Array.isArray(args.skills.granted)) ? args.skills.granted.filter(g => g && typeof g.name === 'string' && g.name) : []
+const skillsLine = grantedSkills.length ? `\n\nGranted skills, to name on a plan (its skills field) only when its work needs them:\n${grantedSkills.map(g => `- ${g.name}: ${typeof g.description === 'string' && g.description ? g.description : 'no description'}`).join('\n')}` : ''
+const plan = await ask(`Plan these phases: research, decompose them into plans with tasks, write the checks, self-review, and apply with vbw apply. The kernel computes a rigor floor per phase from its signals and refuses a lower tier. Use these phases exactly as given, tier included:\n\n${JSON.stringify(scope.phases)}${rewordedLine}${strings(scope.notes).length ? `\n\nThe Architect's notes (what is out of scope waits in the backlog; do not plan it):\n${strings(scope.notes).map(s => `- ${s}`).join('\n')}` : ''}${findings(strings(scope.research))}${packLine}${skillsLine}${voice}`,
   opts('lead', 'plan', { schema: PLAN_RESULT, phase: 'Plan' }))
 if (!plan || !plan.applied) {
   await closeRun()
