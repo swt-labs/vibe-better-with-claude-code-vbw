@@ -39,12 +39,12 @@ skills_paths() {
 # file (the project's copy wins); fails when neither is.
 skills_find() {
   local p
-  while IFS= read -r p; do
+  for p in "$(skills_root)/.claude/skills/$1/SKILL.md" "$(vbw_claude_dir)/skills/$1/SKILL.md"; do
     if [ -f "$p" ] && [ -r "$p" ] && [ -s "$p" ]; then
       printf '%s\n' "${p%/SKILL.md}"
       return 0
     fi
-  done < <(skills_paths "$1")
+  done
   return 1
 }
 
@@ -122,7 +122,8 @@ skills_unreadable() {
 # {fixes: {fix: [names]}, texts} at the fix action; nothing printed when no plan of the step
 # names a skill or at any other action (the prove action checks the open fixes' skills the same
 # way and prints nothing, so an unreadable skill stops the step before the fix step it leads
-# to). WORK is the working record (a pipe to jq), GRANTED
+# to). WORK is the pass's small digest of the plans naming a skill and of the fixes
+# (never the record: it is large), GRANTED
 # the granted names as a JSON array. A plan naming a skill no longer granted, and a named
 # skill whose SKILL.md cannot be read, stop the command. The text reaches jq through
 # --rawfile and is never run or expanded.

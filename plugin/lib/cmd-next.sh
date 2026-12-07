@@ -116,7 +116,8 @@ def record_work:
   ([$r | qa_listing(null)] | tojson),
   (if ($r.project.results // []) != [] then [$r | qa_listing($r.project.results)] | tojson else "" end),
   ($r | qa_prog(null; null) | .closure | tojson),
-  ($r | qa_settle_in | tojson)'
+  ($r | qa_settle_in | tojson),
+  ({plans: [$r.plans[] | select((.skills // []) | length > 0) | {id, skills, reqs, files}], fixes: [$r.fixes[] | {id, status, req, files}]} | tojson)'
 
 # next_prepare: read the record and make everything vbw next and vbw status judge
 # from, in one pass (VBW_NEXT_PASS). Sets, in the caller's shell: NP_RECORD (the
@@ -142,6 +143,7 @@ next_prepare() {
   NP_LISTING_RES=$(sed -n 7p "$NP_PASS")
   NP_CLOSURE=$(sed -n 8p "$NP_PASS")
   NP_SETTLE=$(sed -n 9p "$NP_PASS")
+  NP_SKILLED=$(sed -n 10p "$NP_PASS")
 }
 
 # next_answer: vbw next's answer without the step and the road (lib/next.jq), on
@@ -303,7 +305,7 @@ next_with_root() {
   local dl=""
   case $1 in
     *'"action":"build"'* | *'"action":"fix"'* | *'"action":"prove"'*)
-      dl=$(skills_delivery_json "$1" "$NP_WORK" "$(printf '%s' "$NP_SLIM" | jq -c '.settings.skills // []')") || exit $?
+      dl=$(skills_delivery_json "$1" "$NP_SKILLED" "$(printf '%s' "$NP_SLIM" | jq -c '.settings.skills // []')") || exit $?
       ;;
   esac
   [ -n "$dl" ] || dl=null
