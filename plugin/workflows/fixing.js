@@ -158,10 +158,18 @@ const NO_SUITE = ' Read the full output and the failing test names with vbw show
 const SINCE = ids => `vbw show decisions --since-approval ${ids.join(' ')} (decisions recorded since the contract was last approved with a change to the plans these fixes serve: where one differs from the plan, the decision wins).`
 // A fix a QA finding opened is a gap in the tests too: the Dev adds the regression test (R160).
 const QA_TEST = ' If a fix came from a QA finding (its source says qa), first write a test that fails while the problem exists: a case in the existing check file of the finding\'s requirement, or, only when it has none, a new test file registered with vbw fix check FIX (a check document on stdin); commit it with the fix. Edits to an approved check file of the finding\'s requirement wait for one approval by the user before the proof: say so in notes, never approve.'
+// R321 (T286, #756): the union of the skills of a group's fixes (args.skills.fixes, args.skills.texts),
+// each once, with its folder; the empty string for a group with none. The workflow reads no file.
+const skillTexts = (args && typeof args === 'object' && args.skills && typeof args.skills.texts === 'object' && args.skills.texts) || {}
+const skillNote = ids => {
+  const per = (args && args.skills && args.skills.fixes) || {}
+  const names = ids.flatMap(id => Array.isArray(per[id]) ? per[id] : []).filter(n => typeof n === 'string' && n && skillTexts[n])
+  return [...new Set(names)].map(n => `\n\n## Skill ${n} (folder ${skillTexts[n].folder})\nThe user granted this skill for the plan these fixes serve. You may read the files it points to in that folder.\n\n${skillTexts[n].text}`).join('')
+}
 const results = await pipeline(groups, ids =>
   ask(ids.length === 1
-    ? `Fix VBW fix item ${ids[0]}. Start with: vbw show fix ${ids[0]}; then ${SINCE(ids)}${NO_SUITE}${QA_TEST}${voice}`
-    : `Fix VBW fix items ${ids.join(', ')} together: they touch the same files and may share one cause. Start with: ${ids.map(id => `vbw show fix ${id}`).join('; ')}; then ${SINCE(ids)}${NO_SUITE}${QA_TEST}${voice}`,
+    ? `Fix VBW fix item ${ids[0]}. Start with: vbw show fix ${ids[0]}; then ${SINCE(ids)}${NO_SUITE}${QA_TEST}${skillNote(ids)}${voice}`
+    : `Fix VBW fix items ${ids.join(', ')} together: they touch the same files and may share one cause. Start with: ${ids.map(id => `vbw show fix ${id}`).join('; ')}; then ${SINCE(ids)}${NO_SUITE}${QA_TEST}${skillNote(ids)}${voice}`,
     Object.assign({ agentType: 'vbw:dev', label: ids.join('+'), phase: 'Fix', schema: FIX_RESULT },
       devModel ? { model: devModel } : {}, effortOf('dev', 'fix'))))
 
