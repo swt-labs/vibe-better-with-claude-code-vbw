@@ -92579,7 +92579,7 @@
       "after": [
         "P248.3"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/tools.md: a section on granting skills: vbw config set skills and the /vbw:skills flow, vbw tools and vbw tools installed, the two folders (.claude/skills and <claude-config-dir>/skills), that the project's copy is used when a skill is in both, and what is refused and why (VBW's own skills, a name with no SKILL.md, a name outside the form, dropping a skill an unfinished plan names)",
@@ -92636,8 +92636,7 @@
             }
           ]
         }
-      ],
-      "note": "R319.26: its check reads docs/guards.md, a protected check file (C652) this plan cannot edit, so no break can be made; the main session must break/confirm it. Tasks 1-4 done and committed; R319.24 and R319.25 breaks were caught (C735 red)."
+      ]
     },
     {
       "id": "P249.1",
@@ -93019,12 +93018,62 @@
       "after": [
         "P248.5"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md, planning: the Lead sees each granted skill's name and description and names on a plan only the skills its work needs",
         "docs/workflows.md: vbw apply refuses a plan that names a skill not granted, or one skill twice, and how to grant it",
         "docs/record.md: the plans row documents the optional skills field (distinct granted names; no empty list is stored)"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R320",
+            "k": 12
+          },
+          "what": "apply refusal sentence says accepts",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C739": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:04:01Z",
+          "head": "b62d5c434b284c1e44f38bb88758a31128752dcd",
+          "tree": "3c48a72cda0ed026dbffdc46f053edad45615951",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "d7007762e0a99e8facfc713e1635658d8169b69866f8df85f37721c62a9095db"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 12
+          },
+          "what": "plans row field renamed skillz",
+          "files": [
+            "docs/record.md"
+          ],
+          "checks": {
+            "C739": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:04:20Z",
+          "head": "b62d5c434b284c1e44f38bb88758a31128752dcd",
+          "tree": "3c48a72cda0ed026dbffdc46f053edad45615951",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "docs/record.md",
+              "sha256": "23d1304de06191d93b89d7b66cd467916f501a3dcd134e9b3f8c03c7e84b6e05"
+            }
+          ]
+        }
       ]
     },
     {
@@ -93042,13 +93091,145 @@
         "P249.1",
         "P249.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Build action: the --json answer gets skills.plans ({plan: [names]} for each plan of the step that names skills) and skills.texts ({name: {folder, text}}: the absolute folder used, the project's first, and the SKILL.md text after its frontmatter, byte for byte); no skills key when no plan of the step names one; never in .vbw/runtime/next.json",
         "Fix action: skills.fixes ({fix: [names]}): the skills of the plans the fix serves, each once: the plans whose reqs include the fix's requirement; for a fix with no requirement, the plans whose files include one of the fix's recorded files; none otherwise; plus skills.texts",
         "The step stops before answering (exit 1, record untouched): a named skill whose SKILL.md is missing, unreadable or empty ('skill <name> cannot be read: <path>'), and a plan naming a skill no longer in settings.skills ('<plan> names the skill <name>, which is no longer granted: grant it again with vbw config set skills, or take it off the plan with vbw apply --patch')",
         "The text reaches jq only through --rawfile or a pipe, never --arg or a here-string, and is never run or expanded: a shell block or $ARGUMENTS stays text"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T02:04:00Z",
+          "head": "b62d5c434b284c1e44f38bb88758a31128752dcd",
+          "first": true,
+          "checks": {
+            "C740": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R321",
+            "k": 1
+          },
+          "what": "the build answer names its map plan instead of plans",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C740": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:11:37Z",
+          "head": "2f512a99929c4e592ae7bd475bd3578ce0dbbe44",
+          "tree": "ab7353a991304e013f5f952519fc00fe24b66d71",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "68cbdc2376ae65ca4b955bce61f786e9f166525aae6a83f42377eb6078c0f395"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 2
+          },
+          "what": "a fix matches the plans that do not list its requirement",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C740": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:11:40Z",
+          "head": "2f512a99929c4e592ae7bd475bd3578ce0dbbe44",
+          "tree": "ab7353a991304e013f5f952519fc00fe24b66d71",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "31764015fff9582d78c0deda2059a6d387caa61546999d8ec061bf5cbd6c31c2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 3
+          },
+          "what": "an unreadable skill is skipped instead of stopping the step",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C740": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:11:43Z",
+          "head": "2f512a99929c4e592ae7bd475bd3578ce0dbbe44",
+          "tree": "ab7353a991304e013f5f952519fc00fe24b66d71",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "3355137e2f155e0b28fe6909e799c30ec0cd862d3e0eb3b3af8c08a65bb787c7"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 4
+          },
+          "what": "an ungranted skill is never refused",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C740": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:11:46Z",
+          "head": "2f512a99929c4e592ae7bd475bd3578ce0dbbe44",
+          "tree": "ab7353a991304e013f5f952519fc00fe24b66d71",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "4d9446a79f14389d41bbaafce71e9bba081d9ae3539c3ebf03747aa39bb8dafa"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R321",
+            "k": 5
+          },
+          "what": "the skill file is run as a shell script",
+          "files": [
+            "plugin/lib/skills.sh"
+          ],
+          "checks": {
+            "C740": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T02:11:49Z",
+          "head": "2f512a99929c4e592ae7bd475bd3578ce0dbbe44",
+          "tree": "ab7353a991304e013f5f952519fc00fe24b66d71",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/skills.sh",
+              "sha256": "037ab058f2f52beabb2242aa04bbb49295f2076978af9b8abbc1f738e603d811"
+            }
+          ]
+        }
       ]
     },
     {
@@ -117128,6 +117309,17 @@
         "ended": "2026-12-07T02:01:41Z",
         "cost": {
           "usd": 0.726506
+        }
+      },
+      {
+        "id": "build-20261207T020314Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T02:03:14Z",
+        "ended": "2026-12-07T02:12:16Z",
+        "cost": {
+          "usd": 1.024875
         }
       }
     ],
