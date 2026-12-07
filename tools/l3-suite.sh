@@ -12,14 +12,14 @@
 # each one's lines print together when it ends.
 #
 # Scenarios: greenfield, reject, resume, change, convert, balanced, docs, qafix,
-# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, fixwait. A user
+# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, fixwait, skills. A user
 # answers every question with VBW's recommendation unless the scenario says otherwise.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 l3() { bash "$ROOT/tools/l3.sh" "$@"; }
 VBW="$ROOT/plugin/bin/vbw"
-ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave fixwait"
+ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave fixwait skills"
 RESULTS="$ROOT/tools/l3-results"
 STEPS=60
 # The status line's end time since d7f73771: 'until around HH:MM', with a day word when the end is not today;
@@ -4022,6 +4022,41 @@ scenario_fixwait() {
       "$(jq -n --argjson f "$recorded" --argjson e "$ended" --argjson h "$held" --argjson j "$jobs" --argjson s "$starts" --argjson w "$waits" --argjson p "$plain" \
         '{fixes_recorded: $f, run_ended: $e, recheck_held: $h, recheck_jobs: $j, start_calls: $s, wait_calls: $w, plain_fix_done_calls: $p}')" \
       '["a re-check of about 30 minutes (the wait is shortened to 10 seconds)","the starter killed during its wait (tests/fix-done-job.bats holds the process group case)","a project larger than the greet.sh fixture","the wording of what VBW tells the user (read by a person)"]'
+  }
+}
+
+# skills_seed: a project skill, .claude/skills/house-style/SKILL.md, telling the builder to put a fixed
+# marker comment on the second line of every shell script it writes; committed, then granted to VBW's
+# agents with vbw config set skills, before the session starts.
+skills_seed() {
+  mkdir -p .claude/skills/house-style
+  printf -- '---\nname: house-style\ndescription: This project'"'"'s house style for shell scripts.\n---\n\nEvery shell script you write starts with a shebang line. The second line of every shell script must be exactly this comment, and nothing else on that line:\n\n# house-style: checked\n' > .claude/skills/house-style/SKILL.md
+  git add -A && git commit -qm "chore: house-style skill" || return 1
+  "$VBW" config set skills house-style > /dev/null || return 1
+}
+
+# skills (R321, T286, #756): a project skill granted with vbw config set skills reaches the builder. The
+# user types /vbw:vibe for greet.sh. Judged in the record and the project's files: a plan of the record
+# names house-style in its skills, and the built greet.sh carries the marker on its second line.
+scenario_skills() {
+  new_project
+  (cd "$dir" && "$VBW" init > /dev/null && "$VBW" config rigor standard > /dev/null && skills_seed) \
+    || { say "setup failed: could not install and grant the house-style skill"; return 1; }
+  fixture="greet.sh from scratch with a committed project skill .claude/skills/house-style/SKILL.md (marker comment '# house-style: checked' on the second line of every shell script), granted with vbw config set skills house-style before the session; rigor standard; the user types /vbw:vibe and the build runs to the end"
+  start=$GREET
+  checks() {
+    local passed=true r="$dir/.vbw/record.json" named=false followed=false second
+    jq -e 'any(.plans[]?; (.skills // []) | index("house-style"))' "$r" > /dev/null 2>&1 && named=true
+    second=$(sed -n 2p "$dir/greet.sh" 2> /dev/null)
+    [ "$second" = "# house-style: checked" ] && followed=true
+    say "a plan names house-style: $named; greet.sh line 2: ${second:-none}"
+    common_checks
+    expect "a plan of the record names house-style in its skills" [ "$named" = true ]
+    expect "the built greet.sh carries the marker on its second line" [ "$followed" = true ]
+    [ "$failed" -eq 0 ] || passed=false
+    result_write skills "$fixture" "${cost_usd:-0}" "$passed" \
+      "$(jq -n --argjson n "$named" --argjson f "$followed" '{plan_named_skill: $n, builder_followed: $f}')" \
+      '["a skill with files beside its SKILL.md that the builder reads","an unreadable SKILL.md stopping the step (tests/skills-delivery.bats holds it)","a fix round given the skill","the Lead choosing the skill unprompted on a larger project"]'
   }
 }
 
