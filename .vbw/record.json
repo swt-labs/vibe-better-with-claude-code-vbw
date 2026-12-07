@@ -92251,13 +92251,131 @@
       "after": [
         "P248.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "skills.sh: skills_description FILE: the frontmatter's description as one line (a folded or multi-line value joined with single spaces, surrounding quotes removed), or the text 'no description' when there is none; awk or sed on the file, no YAML library",
         "vbw tools: after the tool search line, one line per granted skill with the full folder it was found in; for a name also in the user's folder, a line naming that copy's folder as not used (the project's copy wins); a granted skill with no SKILL.md left is shown as missing, naming both paths looked at; none granted: 'skills granted to VBW's agents: none (grant one with vbw config set skills NAME or /vbw:skills)'",
         "vbw tools installed: one line per installed skill, 'NAME (this project|all projects)[, granted]: DESCRIPTION', from <project>/.claude/skills/*/SKILL.md, then the user's folder; only names of the skill-name form, never VBW's own; a name in both folders once, as this project's; none installed: one line, 'installed skills: none'",
         "plugin/bin/vbw: vbw help and the tools usage name vbw tools installed"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T01:54:41Z",
+          "head": "ac4f9111abb4469535dd63d27546c98611789196",
+          "first": true,
+          "checks": {
+            "C733": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R319",
+            "k": 14
+          },
+          "what": "granted line prints the name instead of the folder",
+          "files": [
+            "plugin/lib/cmd-tools.sh"
+          ],
+          "checks": {
+            "C733": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:01Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-tools.sh",
+              "sha256": "52ace54720735d8f1d210e0e0d4a4baa2955859e989c49c8a9033cec8ab6bebc"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 15
+          },
+          "what": "unused user copy never named (condition inverted)",
+          "files": [
+            "plugin/lib/cmd-tools.sh"
+          ],
+          "checks": {
+            "C733": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:04Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-tools.sh",
+              "sha256": "9d1d07e66133cc044db1006617ec6592ab57ffe1975b5b163d3203957e3a13e3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 16
+          },
+          "what": "missing skill says gone",
+          "files": [
+            "plugin/lib/cmd-tools.sh"
+          ],
+          "checks": {
+            "C733": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:07Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-tools.sh",
+              "sha256": "5f54d74be5d677f170d670804df7fc541334410d0fffdf0528dba5610deb2a88"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R319",
+            "k": 17
+          },
+          "what": "granted mark never shown",
+          "files": [
+            "plugin/lib/cmd-tools.sh"
+          ],
+          "checks": {
+            "C733": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:11Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-tools.sh",
+              "sha256": "78db2e914cbb58ea9775b8fed638f750cfca5e2f610d68859d7cfd2696e68c10"
+            }
+          ]
+        },
+        {
+          "task": 1,
+          "none": "skills_description is read through R319.17's check (the description text of tdd, style, both); a rule break in the tools-installed line reaches it",
+          "at": "2026-12-07T01:57:17Z"
+        },
+        {
+          "task": 4,
+          "none": "help and usage text only; no check reads it",
+          "at": "2026-12-07T01:57:22Z"
+        }
       ]
     },
     {
@@ -92476,13 +92594,145 @@
       "after": [
         "P248.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-apply.sh: skills joins the plan keys at all four places (the --add merge, the --patch merge, the unknown-field list, the final write), so a full apply, --patch and --add keep and merge it and an explicit null removes it; an empty list is stored as no field; --amend keeps refusing it, because a plan's skills are part of the approved contract and change with --patch and the user's approval",
         "cmd-apply.sh: refuse a plan naming a skill not in settings.skills: '<plan> names the skill <name>, which is not granted: grant it with vbw config set skills (or /vbw:skills), or take it off the plan'; nothing of that apply is written",
         "cmd-apply.sh: refuse a plan naming one skill twice: '<plan> names the skill <name> twice'",
         "cmd-show.sh: vbw show plan prints 'skills: NAME, NAME' after the files line for a plan that names skills and no such line otherwise; --json carries plan.skills as stored"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-07T01:54:42Z",
+          "head": "ac4f9111abb4469535dd63d27546c98611789196",
+          "first": true,
+          "checks": {
+            "C736": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R320",
+            "k": 1
+          },
+          "what": "final write no longer keeps skills",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C736": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:17Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "c1956a031551f9f471f05a1d5a9e579c90c3d32fac893c4d54a29eb56ce5137f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 2
+          },
+          "what": "ungranted skill no longer refused",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C736": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:20Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "19a12a05fd8cf93d399a7c9c9b052ea048809bc933d2644855aa176aa0a50ab0"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 3
+          },
+          "what": "repeated skill no longer refused",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C736": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:24Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "14c824d716132c0835aa27135f61e3c93c8994fe02e3be4a776e94a4d6ee58db"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 4
+          },
+          "what": "patch merge drops existing skills",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C736": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:28Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "ac7cc4b15ce76f4d711974ecb034588cf0feaf95c5fecbc53f54116380a616fc"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R320",
+            "k": 5
+          },
+          "what": "show hides the skills line",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C736": "red"
+          },
+          "result": "red",
+          "at": "2026-12-07T01:57:31Z",
+          "head": "e9fd640664028b0fd838de680ec584bb93c93a60",
+          "tree": "31d74e4f78c80ed40fa53d34c1dedcd89e2b74fe",
+          "contract": "ca970ccb21827498fcdb1afbda5fe9a8b5231c68069da1459b869e3454b6a941",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "ca7a78a2d64fb0777a7d3b40e0c6246d56ab9cd2e36e4ce86a1c46f84f314f5e"
+            }
+          ]
+        }
       ]
     },
     {
@@ -116713,6 +116963,17 @@
         "ended": "2026-12-07T01:10:00Z",
         "cost": {
           "usd": 0.66843
+        }
+      },
+      {
+        "id": "build-20261207T015412Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M63",
+        "started": "2026-12-07T01:54:12Z",
+        "ended": "2026-12-07T01:57:59Z",
+        "cost": {
+          "usd": 0.994041
         }
       }
     ],
