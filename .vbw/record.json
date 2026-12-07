@@ -37206,7 +37206,22 @@
           "to": "deep",
           "reason": "Dev blocked P248.5: R319.26: its check reads docs/guards.md, a protected check file (C652) this plan cannot edit, so no break can be made; the main session must break/confirm it. Tasks 1-4 done and committed; R319.24 and R319.25 breaks were caught (C735 red)."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "35017c3a8c04e3e6d76243941d7c8858caa087cfc47c8a456aa0779791f462a4",
+        "at": "2026-12-07T16:13:01Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 1
+      }
     },
     {
       "id": "P249",
