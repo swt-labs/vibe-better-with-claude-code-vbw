@@ -60,7 +60,7 @@ Before starting a plan, build, fix, qa or prove step (a background proof too), s
 When `rename_hint` in `vbw next --json` is a sentence, say it once, as given. Never run /rename yourself: the user renames the chat.
 
 `plan`, `build`, `fix` need the **Workflow** tool (the `workflows` line above turned it on). None: say why, stop. Pass
-`session` (`${CLAUDE_SESSION_ID}`, so the workflow confirms and ends its own run), `models` (from `vbw config models`), the next JSON's top-level `rigor`, `effort`, `profile` and `root` (the project folder: agents of a session started in a subfolder work there), `packs` and `packs_root` (the stack packs; absent when the project matches none) in every workflow's args.
+`session` (`${CLAUDE_SESSION_ID}`, so the workflow confirms and ends its own run), `models` (from `vbw config models`), the next JSON's top-level `rigor`, `effort`, `profile` and `root` (the project folder: agents of a session started in a subfolder work there), `packs` and `packs_root` (the stack packs; absent when the project matches none) and `skills` (the granted skills; absent when there are none) in every workflow's args.
 
 Before `spec` or a workflow `plan`: code and no `.vbw/map.md` → map first:
 `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw run start map`, Workflow `vbw:mapping` (args as above; it does not end its run),
@@ -103,6 +103,7 @@ A suite red today (the map's dated result or the run just made) is named before 
 files the request names, then `vbw apply --add` one phase at `detail.tier` with one
 plan (one or two files, tasks), one check that fails today, and the `rules` (each condition, edge and error case the requirement states, each with its check); go to **approve**.
 When the next JSON has `packs.project`, you plan in the Lead's place, so the Lead's pack text applies to you: Stack pack text: read <packs_root>/<name>/lead.md first, for every name in `packs.project`.
+When the next JSON has `skills.granted`, name a granted skill in a plan's `skills` field only when its work needs that skill's instructions, as the Lead does.
 New ids start at P<next_phase>; `"tier"` is `detail.tier`. A plan only writing documentation (README, CHANGELOG, `docs/`, guides) gets `"role":"docs"` (the Docs agent builds it); else no `role`.
 Example: `vbw apply --add` with `{"phases":[{"id":"P1","title":"Fix add","reqs":["R1"],"tier":"express"}],"plans":[{"id":"P1.1","phase":"P1","title":"Fix add","reqs":["R1"],"files":["calc.sh"],"after":[],"tasks":["add returns the sum"]}],"checks":[{"id":"C1","req":"R1","run":["sh","test.sh"],"files":["test.sh"]}],"rules":[{"req":"R1","text":"add returns the sum","check":"C1"}]}`
 Over two files, a risk path or a tier: apply refuses; use the planning workflow.
