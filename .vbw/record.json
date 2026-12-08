@@ -99616,7 +99616,9 @@
     {
       "id": "T304",
       "text": "Stop on a failed step beyond vbw next (R310 follow-up, M59 QA 2026-11-14): vbw prove (cmd-prove.sh), vbw req accept (cmd-req.sh) and vbw show phase (cmd-show.sh) call qa_combined inside a \"$(...)\" argument, so a hashing failure prints its reason but they go on with empty fingerprints; values computed inside next_decide's final jq command line (commit_failure_json, vbw_session, next_manifests) reach jq empty and are caught only by jq's own error; tests/next-step-failure.bats's structure check clears an unguarded assignment when any later line has '|| return' (make it per assignment)",
-      "status": "open"
+      "status": "open",
+      "sort": "next",
+      "size": "small"
     },
     {
       "id": "T305",
