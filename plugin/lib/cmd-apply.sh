@@ -156,6 +156,7 @@ apply_next() {
     *"its goal and criteria stay"*) echo "keep the phase's goal and criteria as they are, and add a new phase for the further work (vbw apply --add)" ;;
     *"has work started: its title"* | *"has work started: its requirements"*) echo "keep the phase as it is; add a new phase for the further work (vbw apply --add)" ;;
     *"a [human] requirement"*) echo "remove that rule: only [auto] requirements list rules" ;;
+    *"a main-session check, and the rule is not marked main"*) echo "give the rule a check a builder can run, or mark it \"main\": true for main-session trials" ;;
     *"which is not a check of"*) echo "name a check of that requirement in the rule, or add the check to the plan's checks" ;;
     *"lists no rules"*) echo "add one rule per condition, edge and error case to \"rules\", each with the check that tests it" ;;
     *"the Architect may only raise a tier"*) echo "raise the phase's tier to its floor or higher, or leave the tier out" ;;
@@ -578,6 +579,8 @@ cmd_apply() {
         | "the rule \"\($x.text)\" is for \($x.req), a [human] requirement: only [auto] requirements list rules"),
        ($rules[] | . as $x | select(any($d.checks[]; .id == $x.check and .req == $x.req) | not)
         | "the rule \"\($x.text)\" names \($x.check), which is not a check of \($x.req) in this plan"),
+       ($rules[] | . as $x | select(.main != true and any($d.checks[]; .id == $x.check and .req == $x.req and .main == true))
+        | "\($x.req).\([$rules[] | select(.req == $x.req)] | index($x) + 1) \"\($x.text)\" names \($x.check), a main-session check, and the rule is not marked main"),
        ($r.requirements[] | . as $q | select(.proof == "auto" and .status != "proven" and ($q | doc_only($d.plans; $d.checks) | not)
           and any($d.phases[].reqs[]; . == $q.id) and (($add | not) or ($newreqs | index($q.id) != null))
           and ($r.phases | any(.milestone == $r.milestone.id and any(.reqs[]; . == $q.id)
