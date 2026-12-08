@@ -95400,6 +95400,229 @@
           "checks": {
             "C750": "red"
           }
+        },
+        {
+          "at": "2026-12-08T12:15:29Z",
+          "head": "2576ec82eeb39988e05f3af30cd14e23f6328250",
+          "first": false,
+          "checks": {
+            "C750": "green"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 9
+          },
+          "what": "a heading is ignored: lines go to the end of the file",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:18:45Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "1bb078aad6f6665a38644934ebd93c10cfc8c8f2ae36e8e02549eeb2380268b6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 10
+          },
+          "what": "lines go right under the heading, so a later add sits before an earlier one",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:18:48Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "89e2c873337e731ee84609beb9bb762751366e1f17be061217c3c29addf76dae"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 11
+          },
+          "what": "the last line of the file gets no line ending before the added lines",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:18:51Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "c91eab7689ea63b32aae003ba745f95f958a85c63b12c356ad1e626cf5666658"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 12
+          },
+          "what": "a plan that is not building is accepted",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:18:54Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "c717e0284539bd14ff2a65af4b07f09aad69dee04e48bd190548f8da30d59785"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 13
+          },
+          "what": "any file is accepted as add-only",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:18:57Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "c2f57d02a9805f2a7b894ef49445d6a8c0c5aa2faec39c85f967f306388fd9cf"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 14
+          },
+          "what": "a heading that appears many times is accepted",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:19:00Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "92ae1c3ebfd48aaa3795f6993d7f9b34e41447a6069a23f380a4a245c40b091a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 15
+          },
+          "what": "empty input is accepted",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:19:03Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "5689219b1944da6dad73e4ecccfd6fcb6efd775924d41bfd948591b52b40e3f8"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 16
+          },
+          "what": "no lock around the add",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:19:06Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "966d19bc66b36df710f6753d698371c8c3d91c216620e13c2a6c97150952573a"
+            }
+          ]
+        },
+        {
+          "task": 1,
+          "what": "add is not in the dispatch list",
+          "files": [
+            "plugin/bin/vbw"
+          ],
+          "checks": {
+            "C750": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:19:29Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/bin/vbw",
+              "sha256": "b149741476d2fbfb86c9068b1785a8b3a29b26ead3f9e88371d3d335e4d3a712"
+            }
+          ]
         }
       ]
     },
@@ -96807,12 +97030,68 @@
       "after": [
         "P255.6"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md: the quick builder checks every rule gets (D786) and the main-session check on top, run once per wave",
         "docs/proof.md: a rule only the main session can test is marked main; its red-first run (on the code before the plan) and its queued breaks are run by vbw check --main between the waves and recorded as a builder's",
         "docs/proof.md: a proof inside an agent reports them as left to the main session and never as passing; the main session's proof runs them and reuses them like any other check"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 32
+          },
+          "what": "proof inside an agent no longer says left to the main session",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C774": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T12:15:51Z",
+          "head": "483c0a4e7f7607eca3761fdc8b5069bd3b0ebbb0",
+          "tree": "cb86bb4e7a23085d0241f31dafaa674889c05bbf",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "104bf5ead6981fd06195cdccb5ebce3134e0e403bd2476c28b32a71f675fd6eb"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 32
+          },
+          "what": "proof inside an agent no longer says left to the main session",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C774": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:16:13Z",
+          "head": "a8f1976fbdfa8d0272493dd07f1fe15612ebf5f2",
+          "tree": "fa2df2af187e9fb3e519befb74348a9216781a03",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "104bf5ead6981fd06195cdccb5ebce3134e0e403bd2476c28b32a71f675fd6eb"
+            }
+          ],
+          "strengthened": [
+            "tests/main-docs.bats"
+          ],
+          "pending": [
+            "tests/main-docs.bats"
+          ]
+        }
       ]
     }
   ],
@@ -120984,6 +121263,17 @@
         "ended": "2026-12-08T12:14:06Z",
         "cost": {
           "usd": 1.41371
+        }
+      },
+      {
+        "id": "build-20261208T121452Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T12:14:52Z",
+        "ended": "2026-12-08T12:19:57Z",
+        "cost": {
+          "usd": 0.840155
         }
       }
     ],
