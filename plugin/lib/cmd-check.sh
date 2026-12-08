@@ -98,6 +98,14 @@ Next: vbw plan reset each of them, then build them again"
   results=$(checks_run_all "$record" $ids)
   checks_keep "$results" '{}' '{}'
   checks_end
+  # A failure that printed nothing still keeps a line saying so: the fix's note points at the file.
+  local failed_id kept
+  while IFS= read -r failed_id; do
+    kept="$VBW_ROOT/$(checks_kept check "$failed_id")"
+    [ -f "$kept" ] && [ ! -s "$kept" ] || continue
+    printf '%s %s and printed nothing (exit %s)\n' "$failed_id" "$(printf '%s' "$results" | jq -r --arg c "$failed_id" '.[$c].status')" \
+      "$(printf '%s' "$results" | jq -r --arg c "$failed_id" '.[$c].exit // "?"')" > "$kept"
+  done < <(printf '%s' "$results" | jq -r 'to_entries[] | select(.value.status == "fail" or .value.status == "timeout") | .key')
   check_report "$results" 0
   if printf '%s' "$results" | jq -e 'all(.[]; .status == "pass")' > /dev/null; then
     record_update '(.plans[] | select(.status == "waiting")) |= (.status = "done" | del(.note))'
