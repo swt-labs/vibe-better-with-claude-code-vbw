@@ -10,6 +10,9 @@
 # its requirement (VBW-Fix, VBW-Req). Commits are serialized with
 # the project lock, so parallel Devs never collide on git's index lock.
 
+# shellcheck source=adds.sh
+. "$VBW_LIB/adds.sh"
+
 VBW_COMMIT_RE='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\([^)]+\)!?: .+'
 
 cmd_commit() {
@@ -29,14 +32,23 @@ cmd_commit() {
   local files=() f
   while IFS= read -r -d '' f; do files+=("$f"); done \
     < <(printf '%s' "$record" | jq -j --arg p "$plan" '.plans[] | select(.id == $p) | .files[] | . + "\u0000"')
-  [ ${#files[@]} -gt 0 ] || vbw_die "plan $plan declares no files"
+  # The plan's add-only files (R323): they travel in the same commit, with only the plan's own lines.
+  local adds=() addsel=() af
+  while IFS= read -r -d '' f; do adds+=("$f"); done \
+    < <(printf '%s' "$record" | jq -j --arg p "$plan" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
+  [ ${#files[@]} -gt 0 ] || [ ${#adds[@]} -gt 0 ] || vbw_die "plan $plan declares no files"
 
-  local planned=${#files[@]}
+  local planned=$((${#files[@]} + ${#adds[@]}))
+  if [ $# -eq 0 ]; then addsel=(${adds[@]+"${adds[@]}"}); fi
   if [ $# -gt 0 ]; then
     local named=() e covered
     for f in "$@"; do
       f="${f#./}"
       covered=0
+      for af in ${adds[@]+"${adds[@]}"}; do
+        if [ "$f" = "$af" ]; then covered=1; addsel+=("$f"); break; fi
+      done
+      [ "$covered" = 0 ] || continue
       for e in "${files[@]}"; do
         e="${e%/}"
         if [ "$f" = "$e" ] || { [ "${f#"$e"/}" != "$f" ] && [[ "/$f/" != *"/../"* ]]; }; then covered=1; break; fi
@@ -49,10 +61,30 @@ Next: commit only the plan's files, or run vbw mutate $plan on a rule and streng
       fi
       named+=("$f")
     done
-    files=("${named[@]}")
+    files=(${named[@]+"${named[@]}"})
   fi
 
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+  # An add-only file with uncommitted lines of the plan: HEAD plus exactly those lines is what goes
+  # in (the adds lock keeps vbw add out of the file meanwhile); a change of the user's staged in it
+  # refuses the commit.
+  ADDS_FILES=()
+  ADDS_BLOBS=()
+  local held=0
+  if [ ${#addsel[@]} -gt 0 ]; then
+    adds_lock
+    held=1
+    for af in "${addsel[@]}"; do
+      adds_pending "$plan" "$af" || continue
+      git diff --cached --quiet -- "$af" || vbw_die "$af has a change staged by you: vbw commit $plan would commit it with the plan's lines
+Next: unstage it (git restore --staged $af) or commit it yourself, then run vbw commit $plan again"
+      adds_blob "$plan" "$af"
+      ADDS_FILES+=("$af")
+      ADDS_BLOBS+=("$ADDS_BLOB")
+    done
+    [ ${#ADDS_FILES[@]} -gt 0 ] || { adds_unlock; held=0; }
+  fi
+  [ ${#files[@]} -gt 0 ] || [ ${#ADDS_FILES[@]} -gt 0 ] || vbw_die "nothing to commit for $plan"
   record_lock
 
   # Changed = differs from HEAD (tracked, staged or not, incl. deletions) or new
@@ -60,12 +92,32 @@ Next: commit only the plan's files, or run vbw mutate $plan on a rule and streng
   # in the submodule): one commit per repository, no submodule pointer moved.
   # A commit that fails after another repository committed: what was committed
   # is escalated and named, and the same command again commits the rest.
-  local rc=0
-  vbw_commit_paths "$msg" "VBW-Plan: $plan
-VBW-Req: $reqs" "${files[@]}" || rc=$?
-  [ "$rc" != 1 ] || vbw_die "nothing to commit for $plan"
+  local rc=0 trailers="VBW-Plan: $plan
+VBW-Req: $reqs" first=() firstn=()
+  if [ ${#ADDS_FILES[@]} -gt 0 ]; then
+    adds_commit "$msg" "$trailers" ${files[@]+"${files[@]}"} || rc=$?
+    first=(${VBW_COMMITTED[@]+"${VBW_COMMITTED[@]}"})
+    firstn=(${VBW_COMMITS[@]+"${VBW_COMMITS[@]}"})
+    if [ "$rc" = 0 ]; then
+      for af in "${ADDS_FILES[@]}"; do adds_mark "$plan" "$af"; done
+      # Files in other repositories (submodules) are committed there, one commit each.
+      if [ ${#files[@]} -gt 0 ]; then
+        vbw_commit_paths "$msg" "$trailers" "${files[@]}" || rc=$?
+        [ "$rc" != 1 ] || rc=0
+      else
+        VBW_COMMITTED=()
+        VBW_COMMITS=()
+      fi
+    fi
+    VBW_COMMITTED=(${first[@]+"${first[@]}"} ${VBW_COMMITTED[@]+"${VBW_COMMITTED[@]}"})
+    VBW_COMMITS=(${firstn[@]+"${firstn[@]}"} ${VBW_COMMITS[@]+"${VBW_COMMITS[@]}"})
+  else
+    vbw_commit_paths "$msg" "$trailers" "${files[@]}" || rc=$?
+    [ "$rc" != 1 ] || vbw_die "nothing to commit for $plan"
+  fi
 
   record_unlock
+  [ "$held" = 0 ] || adds_unlock
   [ ${#VBW_COMMITTED[@]} -eq 0 ] || commit_escalate "$plan" "$planned" "${VBW_COMMITTED[@]}"
   [ "$rc" = 0 ] || vbw_die "$VBW_COMMIT_ERR
 Next: fix what stopped the commit (git's message above), then run vbw commit $plan again: it commits only the files still changed"
