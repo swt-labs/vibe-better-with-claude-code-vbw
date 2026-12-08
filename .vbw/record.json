@@ -104162,6 +104162,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T324",
+      "text": "T300, third case (field report from a user project on 2.1.36, 2026-12-08): a docs-only plan cannot close because vbw mutate PLAN Rn.k --none is refused when the rule's check reads files another, finished plan owns, so neither plan can record the break. Same family as T231, T240, T300, T318: fold into 2.1.38 (docs plans finish on their own)",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
