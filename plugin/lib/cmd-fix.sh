@@ -26,7 +26,7 @@ cmd_fix_files() {
     [.fixes[] | select(.id == $f)][0] as $x
     | select($x != null) | ($x.req) as $q
     | select($q != null or ($x.files // []) != [])
-    | ((if $q == null then [] else [.plans[] | select(any(.reqs[]; . == $q)) | .files[]] end) + ($x.files // [])) | unique[] | . + "\u0000"'
+    | ((if $q == null then [] else [.plans[] | select(any(.reqs[]; . == $q)) | (.files + (.adds // []))[]] end) + ($x.files // [])) | unique[] | . + "\u0000"'
 }
 
 # cmd_fix_checks RECORD ID: the checks the fix's files serve: those of the finished requirements
@@ -39,7 +39,7 @@ cmd_fix_checks() {
     $files[0] as $files | . as $r
     | [.requirements[] | .id as $q | [$r.plans[] | select(any(.reqs[]; . == $q))] as $ps
        | select(($ps | length) > 0 and all($ps[]; .status == "done")
-                and any($ps[].files[]; . as $x | any($files[]; . == $x))) | $q] as $reqs
+                and any($ps[] | (.files + (.adds // []))[]; . as $x | any($files[]; . == $x))) | $q] as $reqs
     | .checks[] | select((.req as $q | any($reqs[]; . == $q)) or any((.files // [])[]; . as $x | any($files[]; . == $x))) | .id'
 }
 

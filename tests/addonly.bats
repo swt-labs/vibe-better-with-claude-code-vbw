@@ -325,6 +325,16 @@ EOF"; do
 +- open 1' ] || { commit_diff docs/register.md; false; }
 }
 
+@test "R323 fix: vbw fix done refuses an uncommitted edit of an add-only file, which cmd_fix_files lists among the fix's files" {
+  edit '.fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "the register is wrong"}]'
+  run vbw_kernel '. "$VBW_LIB/cmd-fix.sh"; cmd_fix_files "$(cat .vbw/record.json)" F1 | tr "\0" " "'
+  [[ "$output" == *"docs/register.md"* ]] || { echo "files: $output"; false; }
+  sed -i.bak 's/^- open one$/- open 1/' docs/register.md && rm -f docs/register.md.bak
+  run "$VBW" fix done F1
+  [ "$status" -ne 0 ]
+  [[ "$output" == *docs/register.md* ]] || { echo "$output"; false; }
+}
+
 @test "R323 fix: two open fixes whose requirements' plans share only an add-only file form one group in vbw next, as the lease lists that file for both" {
   printf -- "- R2 [auto] The register lists every fix\n" >> .vbw/spec.md
   "$VBW" spec sync > /dev/null
