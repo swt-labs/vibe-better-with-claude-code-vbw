@@ -99141,7 +99141,9 @@
     {
       "id": "T231",
       "text": "vbw apply refuses a docs plan against a requirement whose checks only code can satisfy (field report 2026-11-03): such a plan can never prove the requirement and its tasks could not close until a --none decision; the Lead's planning spec gets the same rule",
-      "status": "open"
+      "status": "open",
+      "sort": "next",
+      "size": "small"
     },
     {
       "id": "T232",
