@@ -404,7 +404,9 @@ names the plan, the file and why, and the record stays as it was.
   an add-only file as inside the plan; any other change of that file is
   outside.
 - **Fix rounds:** a fix treats the file as an ordinary file: its lease lists it
-  among the files and `vbw commit --fix` commits it whole.
+  among the files and `vbw commit PLAN` (the plan whose file it is) commits it
+  whole; `vbw commit --fix` refuses it, as it does any code file of a requirement
+  fix. Fixes whose requirements' plans share only an add-only file form one group.
 
 ## The mutation check
 

@@ -43,3 +43,9 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' '; }
   [[ "$wf" == *"builds alone"* || "$wf" == *"build alone"* ]] || { echo "docs/workflows.md does not say a plan that changes the file builds alone"; false; }
   [[ "$wf" == *"in the same wave and never wait for each other"* ]] || { echo "docs/workflows.md does not say add-only plans build in the same wave and never wait for each other"; false; }
 }
+
+@test "R323 docs add: the Fix rounds bullet names vbw commit PLAN as the command that commits an add-only file whole" {
+  local wf
+  wf=$(flat "$REPO_ROOT/docs/workflows.md")
+  [[ "$wf" == *"Fix rounds:"*'`vbw commit PLAN`'*"commits it whole"* ]] || { echo "the Fix rounds bullet does not name vbw commit PLAN"; false; }
+}
