@@ -99114,7 +99114,7 @@
     {
       "id": "T226",
       "text": "vbw spec add during an open run un-approves the contract and stops the Devs mid-build (field report 2026-11-03): queue the addition into the next contract instead; the open contract and run stay valid",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T227",
