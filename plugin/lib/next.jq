@@ -70,6 +70,19 @@ def red_first_round($ids): . as $r
 | ([.plans[] | select(.status == "waiting") | .reqs[]] as $wq
     | [.checks[] | select(.main == true and (.req as $q | $wq | index($q) != null)) | .id]) as $mchecks
 | ("\($mchecks | join(", ")) for \($wplans | join(", ")) (built, waiting for \(if ($mchecks | length) == 1 then "it" else "them" end))") as $mtext
+# The trials of the rules only a main-session check tests (R324): per waiting plan, each such rule
+# the plan owns with its check, whether the check already ran red before the plan, and whether a
+# break of the rule is recorded caught (the builders' queued breaks wait in the runtime folder,
+# which vbw check --main reads).
+| ([$wplans[] as $wp | ([$r.plans[] | select(.id == $wp)][0]) as $pl
+    | [($r | own_rules($wp))[] | . as $o | select(any($r.checks[]; .id == $o.check and .main == true))
+       | {rule: "\($o.req).\($o.n)", check: $o.check,
+          red_first: any(($pl.red_runs // [])[]; .first == true and .checks[$o.check] == "red"),
+          caught: any($r.plans[].mutations[]?; (.result == "red" or has("none")) and .rule.req == $o.req and .rule.k == $o.n)}]
+    | select(length > 0) | {plan: $wp, rules: .}]) as $trials
+| (if ($trials | length) == 0 then ""
+   else ". It also runs the trials of the rules only these checks test: " + ([$trials[] | "\(.plan) " + ([.rules[] | .rule] | join(", "))] | join("; "))
+        + " (the check red first on the code before the plan, then the builders' queued breaks)" end) as $trials_say
 | ([.fixes[] | select(.status == "escalated") | .id]) as $escalated
 | ([.fixes[] | select(.status == "open") | .id]) as $open_fixes
 # R316: the round's re-check job: running, or gone with a fix of it still open (a gone job
@@ -175,7 +188,7 @@ def red_first_round($ids): . as $r
   elif ($wplans | length) > 0 and ($escalated | length) > 0 then
     result("escalate"; true; "The fix cap was reached for \($escalated | join(", ")): decide how to proceed"; {fixes: $escalated})
   elif ($wplans | length) > 0 then
-    result("main"; false; "Run the main-session checks \($mtext): vbw check --main"; {checks: $mchecks, plans: $wplans})
+    result("main"; false; "Run the main-session checks \($mtext): vbw check --main\($trials_say)"; {checks: $mchecks, plans: $wplans} + (if ($trials | length) > 0 then {trials: $trials} else {} end))
   elif ($ready | length) > 0 then
     result("build"; false; "Run the build workflow for \($ready | join(", "))\(if ($blocked | length) > 0 then ". Blocked meanwhile, with their dependents waiting: \($blocked_text)" else "" end)"; {plans: $ready,
       docs: [.plans[] | select(.role == "docs" and (.id as $i | any($ready[]; . == $i))) | .id]}
