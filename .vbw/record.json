@@ -99410,7 +99410,7 @@
       "text": "Workspace-wide files serialize a wave (field report 3, 2026-11-09; for the packs release): a plan that changes a file every check of its workspace reads (Cargo.lock, Cargo.toml, package-lock.json and the like) is built in no wave with another plan of that workspace, so a parallel plan's check never fails on another plan's uncommitted lockfile edit (seen: cargo test --locked failed on a lockfile error while another plan of the same wave had added a dependency). Packs name such files; the kernel's wave builder honours them; the Rust pack's Lead rule ('a change to Cargo.toml or a lockfile goes in one plan at a time') does not stop the wave",
       "sort": "next",
       "size": "medium",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T275",
