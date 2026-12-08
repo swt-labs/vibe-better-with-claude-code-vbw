@@ -104268,6 +104268,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T325",
+      "text": "Guard hardening from M64 QA (2026-12-08): pushd -n DIR and popd -n do not change folder in a real shell, but the guard's folder stack treats them as moves, so a relative write after them is judged in the wrong folder (could allow a write to a protected file at the root); ignore -n for pushd/popd in dir_arg, with one test. Also docs/guards.md still says only a command running cd is read by the guard; pushd and popd count too (reaches).",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
