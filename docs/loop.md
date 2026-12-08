@@ -239,7 +239,9 @@ When the list is finished it answers `done` and records the loop as ended.
 
 A step that needs an agent or a proof comes back as `vbw next` would give it,
 with the same `detail`, `rigor`, `effort` and `profile` fields: `plan`,
-`build`, `fix`, `qa` (run the workflow) and `prove` (run `vbw prove`). A run the
+`build`, `fix`, `qa` (run the workflow), `main` (run `vbw check --main`, the
+checks only the main session can run, between build waves) and `prove` (run
+`vbw prove`). A run the
 loop opens carries the usual lease and ends through `vbw run end`.
 
 Two cases the loop settles itself:

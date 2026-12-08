@@ -27,6 +27,16 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' '; }
   [[ "$pr" == *"main-session check"* && "$pr" == *"vbw check --main"* ]] || { echo "docs/proof.md does not describe main-session checks"; false; }
 }
 
+@test "R324 docs main next: docs/next.md has a decision row for the main action and the waiting plan, and docs/loop.md lists main among the actions handed back" {
+  local nx lp row
+  nx=$(flat "$REPO_ROOT/docs/next.md")
+  lp=$(flat "$REPO_ROOT/docs/loop.md")
+  row=$(grep -F '| `main`' "$REPO_ROOT/docs/next.md" | head -1 || true)
+  [[ "$row" == *"waiting"* && "$row" == *"vbw check --main"* ]] || { echo "docs/next.md has no decision row naming the main action and the waiting plan"; false; }
+  [[ "$nx" == *"not \`waiting\`"* ]] || { echo "docs/next.md row 5 still counts a waiting plan as ready"; false; }
+  [[ "$lp" == *"\`main\`"*"vbw check --main"* ]] || { echo "docs/loop.md does not list main among the actions handed back"; false; }
+}
+
 @test "R324 docs trials: docs/proof.md says how a main-session check's rules get red-first runs and breaks, and what a proof inside an agent does with it" {
   local pr
   pr=$(flat "$REPO_ROOT/docs/proof.md")
