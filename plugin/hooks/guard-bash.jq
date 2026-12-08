@@ -99,6 +99,13 @@ def apply_call:
   (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
   | select(.cmd == "vbw" and (.args[0] // "") == "apply");
 
+def check_call:
+  (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
+  | select(.cmd == "vbw" and (.args[0] // "") == "check");
+
+# The ids of the main-session checks (R324): the glance carries them; a record read directly has the checks.
+def main_check_ids($g): $g.record.main_checks // [$g.record.checks[]? | select(.main == true) | .id];
+
 def loop_call:
   (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
   | select(.cmd == "vbw" and (.args[0] // "") == "loop")
@@ -173,6 +180,12 @@ def chat_drives($g):
 # changes; files are restored and written by the shell (shell_writes) only
 # within the run's files.
 def in_run($g):
+  # R324: the main-session checks run only in the main session, after the build wave.
+  ( check_call | .args[1:] as $a
+    | ( select($a | any(.[]; . == "--main"))
+        | "vbw check --main is the main session's: it runs the main-session checks after the build wave\nNext: leave it to the main session; run your plan's other checks" ),
+      ( main_check_ids($g) as $m | [$a[] | select(. as $x | $m | index($x) != null)][0] // empty
+        | "\(.) is a main-session check: only the main session runs it, after the build wave (vbw check --main)\nNext: leave it to the main session; run your plan's other checks, and say in your notes that \(.) waits for the main session" ) ),
   # The Lead's job under a plan run is vbw apply (plain, --patch, --add); --amend stays the main session's (R250).
   ( apply_call
     | select((($g.hook.agent_type // "") == "vbw:lead" and ($g.lease.kind // "") == "plan" and (.args | any(.[]; . == "--amend") | not)) | not)
