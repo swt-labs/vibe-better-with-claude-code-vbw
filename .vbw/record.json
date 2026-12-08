@@ -1,64 +1,6 @@
 {
   "schema": 18,
-  "lease": {
-    "run": "fix-20261208T180445Z",
-    "kind": "fix",
-    "started_at": "2026-12-08T18:04:45Z",
-    "files": [
-      "docs/proof.md",
-      "docs/record.md",
-      "docs/workflows.md",
-      "plugin/agents/dev.md",
-      "plugin/agents/lead.md",
-      "plugin/agents/qa.md",
-      "plugin/bin/vbw",
-      "plugin/hooks/common.jq",
-      "plugin/hooks/guard-bash.jq",
-      "plugin/lib/adds.sh",
-      "plugin/lib/cmd-add.sh",
-      "plugin/lib/cmd-apply.sh",
-      "plugin/lib/cmd-check.sh",
-      "plugin/lib/cmd-commit.sh",
-      "plugin/lib/cmd-mutate.sh",
-      "plugin/lib/cmd-next.sh",
-      "plugin/lib/cmd-plan.sh",
-      "plugin/lib/cmd-prove.sh",
-      "plugin/lib/cmd-run.sh",
-      "plugin/lib/cmd-show.sh",
-      "plugin/lib/cmd-status.sh",
-      "plugin/lib/contract.sh",
-      "plugin/lib/loop-step.sh",
-      "plugin/lib/mutate-queue.sh",
-      "plugin/lib/next.jq",
-      "plugin/lib/prove.jq",
-      "plugin/lib/record-schema.jq",
-      "plugin/lib/record.jq",
-      "plugin/lib/record.sh",
-      "plugin/skills/vibe/SKILL.md",
-      "plugin/workflows/building.js",
-      "tests/addonly.bats",
-      "tests/plan-block-task.bats",
-      "tools/l3-suite.sh"
-    ],
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "new_tests": true,
-    "editable": [
-      "tests/addonly-docs.bats",
-      "tests/addonly-waves.bats",
-      "tests/addonly.bats",
-      "tests/block-task-build.bats",
-      "tests/l3-addonly.bats",
-      "tests/l3-mainchecks.bats",
-      "tests/main-checks-flow.bats",
-      "tests/main-checks.bats",
-      "tests/main-docs.bats",
-      "tests/main-trials.bats",
-      "tests/plan-block-task.bats"
-    ],
-    "cost": {
-      "usd": 235.14739
-    }
-  },
+  "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -102212,7 +102154,7 @@
       "req": "R323",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "A fix round does not treat an add-only file as an ordinary file when it groups fixes. plugin/lib/next.jq fix_files (lines 37-39) predicts a fix's files from the serving plans' .files and the fix's own files only, never their .adds, while vbw run start fix (cmd-run.sh:236, P253.1) now puts those adds into lease.files. Two open fixes whose requirements are served by plans that only add to docs/register.md therefore land in separate groups (detail.groups), and plugin/workflows/fixing.js runs groups in parallel on the promise 'groups have disjoint files'. Both Devs hold a write lease on the register and vbw commit PLAN now commits it whole, so one Dev's commit can take in the other's half-done edit. The criterion says the fixer changes the file whole, alone. A regression test should build a record with two open fixes on two requirements whose plans share only an add-only file, and assert vbw next --json puts both fixes in one group.",
       "phase": "P253",
       "files": [
@@ -102225,7 +102167,7 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "vbw apply (full, --patch or --add) rebuilds each plan row from the document and keeps the status, the note, the mutations and amendments/awaits/red_runs, but not blocked_task (plugin/lib/cmd-apply.sh lines 677-688: $note, $kept; no $blocked_task, and the IN(...) list on line 688 does not name it). A plan blocked on task 2 that the Lead re-sends unchanged (allowed: a started plan may come back with the same phase, reqs, files and order, line 552) stays blocked with its note but loses the named task, so vbw next, vbw show plan and vbw status silently stop showing the task's text. This breaks the criterion 'The record keeps the named task with the block' and docs/record.md says the note survives every vbw apply, so a user expects the task to as well. A regression test should block a plan with --task, run vbw apply (full) and vbw apply --patch with the plan's row, and require .blocked_task and the show plan line to be unchanged. No test in tests/plan-block-task.bats covers apply.",
       "phase": "P254",
       "files": [
@@ -102238,7 +102180,7 @@
       "req": "R323",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "docs/workflows.md, Add-only files, 'Fix rounds' bullet, says a fix round's add-only file is committed whole by 'vbw commit --fix'. That is the wrong command for the usual case. In cmd-commit.sh (cmd_commit_fix) a requirement fix (QA or failing proof) refuses any file that is neither a check file of its requirement nor a file the fix itself records, and tells the user to commit code through its plan. The code path that really commits the add-only file whole in a fix round is 'vbw commit PLAN' (cmd-commit.sh, lease.kind == fix; pinned by 'R323 fix' in tests/addonly.bats, which runs 'vbw commit P1.1'). A Dev or user following the doc gets a refusal. The bullet is also not among P252.6's listed tasks (R323.34 belongs to another phase). Regression test: a docs check (tests/addonly-docs.bats) that the Fix rounds bullet names 'vbw commit PLAN' (not only 'vbw commit --fix'), or a kernel test that 'vbw commit --fix F1 docs/register.md' on a requirement fix with no recorded file is refused, so the doc and the command cannot drift.",
       "phase": "P252",
       "files": [
@@ -123057,6 +122999,17 @@
         "ended": "2026-12-08T18:04:09Z",
         "cost": {
           "usd": 3.326072
+        }
+      },
+      {
+        "id": "fix-20261208T180445Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T18:04:45Z",
+        "ended": "2026-12-08T19:24:47Z",
+        "cost": {
+          "usd": 1.162664
         }
       }
     ],
