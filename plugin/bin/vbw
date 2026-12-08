@@ -59,6 +59,7 @@ usage: vbw <command> [args]
   rtk [status]      the state of RTK (command-output compression)
   report            diagnostic facts for a bug report about VBW (no spec text or code)
   commit PLAN MSG [FILE...]  commit a plan's declared files (or only FILEs) with trailers
+  add PLAN FILE [--under HEADING] < LINES   add lines to an add-only file of a building plan
   mutate PLAN Rn.k [--queue] WHAT FILE... | PLAN --run | PLAN taskK [--check ID]... WHAT FILE... | PLAN taskK --none REASON | PLAN Rn.k --none REASON   break the plan's code on purpose and record whether its tests noticed
   version | --version   print the plugin version
   help              this list
@@ -79,6 +80,7 @@ vbw_cmd_usage() {
       echo "       vbw todo sort ID next|later small|medium|large"
       echo "       vbw todo done ID | vbw todo drop ID   the backlog" ;;
     commit) echo "usage: vbw commit PLAN MSG [FILE...]   commit a plan's declared files (or only FILEs) with trailers" ;;
+    add) echo "usage: vbw add PLAN FILE [--under HEADING] < LINES   add the lines on standard input to an add-only file of a building plan: at the end of the file, or at the end of the section under HEADING" ;;
     mutate)
       echo "usage: vbw mutate PLAN Rn.k WHAT FILE...   break rule k of requirement Rn (as vbw show plan numbers them) in FILE...; its check must notice"
       echo "       vbw mutate PLAN Rn.k --queue WHAT FILE...   set the break aside to run later; the files go back at once"
@@ -158,7 +160,7 @@ if [ "$cmd" != doctor ]; then vbw_require_jq || exit 1; fi
 case "$cmd" in
   version|--version) jq -r .version "$VBW_PLUGIN/.claude-plugin/plugin.json" ;;
   help|-h|--help) vbw_help ;;
-  init|status|triage|todo|commit|mutate|next|show|spec|approve|check|prove|apply|run|plan|fix|req|qa|ship|config|auto|statusline|workflows|doctor|rtk|report|milestone|loop|decide|legacy|tier|interview|suggest|recommend|tools|root)
+  init|status|triage|todo|commit|add|mutate|next|show|spec|approve|check|prove|apply|run|plan|fix|req|qa|ship|config|auto|statusline|workflows|doctor|rtk|report|milestone|loop|decide|legacy|tier|interview|suggest|recommend|tools|root)
     # shellcheck source=/dev/null
     . "$VBW_LIB/cmd-$cmd.sh"
     "cmd_$cmd" "$@"
