@@ -55,8 +55,14 @@ def red_first_round($ids): . as $r
 | . as $r
 | ([.plans[] | select(.status != "done" and .status != "blocked")] | wave($done; $ws)) as $ready
 | ([.plans[] | select(.status == "blocked") | .id]) as $blocked
-| ([.plans[] | select(.status == "blocked") | {id, note: (.note // "")}]) as $blocked_why
-| ($blocked_why | map(if .note == "" then .id else "\(.id) (\(.note))" end) | join(", ")) as $blocked_text
+| ([.plans[] | select(.status == "blocked") | {id, note: (.note // "")}
+    + (if .blocked_task then {task: .blocked_task, task_text: ((.tasks // [])[.blocked_task - 1] // "")} else {} end)]) as $blocked_why
+| ($blocked_why | map(
+    (if .task then "task \(.task)\(if .task_text != "" then ", " + .task_text else "" end)" else "" end) as $t
+    | if .note == "" and $t == "" then .id
+      elif $t == "" then "\(.id) (\(.note))"
+      elif .note == "" then "\(.id) (\($t))"
+      else "\(.id) (\($t): \(.note))" end) | join(", ")) as $blocked_text
 | ([.fixes[] | select(.status == "escalated") | .id]) as $escalated
 | ([.fixes[] | select(.status == "open") | .id]) as $open_fixes
 # R316: the round's re-check job: running, or gone with a fix of it still open (a gone job
