@@ -7,6 +7,10 @@
 
 # shellcheck source=checks.sh
 . "$VBW_LIB/checks.sh"
+# shellcheck source=proofcopy.sh
+. "$VBW_LIB/proofcopy.sh"
+# shellcheck source=proofreuse.sh
+. "$VBW_LIB/proofreuse.sh"
 # shellcheck source=unittime.sh
 . "$VBW_LIB/unittime.sh"
 # shellcheck source=history.sh
@@ -94,10 +98,19 @@ Next: vbw next says what comes now"
   [ -n "$ids" ] || vbw_die "the waiting plans ($plan_ids) have no main-session check left: the record is out of step
 Next: vbw plan reset each of them, then build them again"
   checks_begin "$record"
+  # The run records which files each check reads, so the proof's reuse can vouch for a pass
+  # on the same code (R324): a passing result is kept where vbw prove reads it.
+  local noreads head
+  noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
+  proofcopy_create_slots 1
   # shellcheck disable=SC2086 # one word per check id
   results=$(checks_run_all "$record" $ids)
+  proofcopy_release
   checks_keep "$results" '{}' '{}'
   checks_end
+  head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
+  proofreuse_save "$record" "$(printf '%s' "$results" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" \
+    "$PROVE_FLAT"' | with_entries(select(.value.status == "pass"))')" '{}' "$head" "$(vbw_now)"
   # A failure that printed nothing still keeps a line saying so: the fix's note points at the file.
   local failed_id kept
   while IFS= read -r failed_id; do

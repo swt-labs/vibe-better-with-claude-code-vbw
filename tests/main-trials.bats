@@ -151,6 +151,12 @@ builder_wave() {
 @test "R324 trials prove: a proof inside an agent leaves the main-session check to the main session and never counts it as passing; the main session's proof runs it with the others and reuses it like any other check" {
   builder_wave
   "$VBW" check --main > /dev/null
+  # The between-wave run's pass is kept where the reuse reads it: a proof on the same code runs
+  # no main-session check again.
+  local kept
+  kept=$(runs_of gate)
+  "$VBW" prove > /dev/null 2>&1 || true
+  [ "$(runs_of gate)" = "$kept" ] || { echo "the proof ran C2 again though vbw check --main passed it on this code"; false; }
   # The code changes after the between-wave run, so no earlier pass of C2 vouches for it.
   printf 'paid\nchecked\n' > src/pay.txt
   "$VBW" commit P1.1 "fix(pay): note" > /dev/null
