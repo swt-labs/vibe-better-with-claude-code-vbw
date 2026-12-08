@@ -99134,7 +99134,7 @@
     {
       "id": "T230",
       "text": "The clean copy never copies git worktrees (field report 2026-11-03): 2.1.13 copied .claude/worktrees (133 GB) into the proof copy; exclude every path git worktree list names inside the project and the .claude/worktrees folder by rule, and name them at vbw init (goes with T186)",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T231",
