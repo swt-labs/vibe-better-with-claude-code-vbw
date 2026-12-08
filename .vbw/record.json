@@ -96185,7 +96185,7 @@
         "P252.3",
         "P252.4"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record.sh, the one wave rule (D166): a plan's files and adds both count, and two plans clash on a file when either changes it (files); a file in the adds of both is no clash; shared_file and the wait lines name the file (\"P1.3 waits for P1.1 (P1.3 changes docs/register.md, which P1.1 adds to)\"); the workspace-wide rule (R315) is unchanged, and no caller keeps its own copy",
@@ -96325,8 +96325,7 @@
             }
           ]
         }
-      ],
-      "note": "DEVN-04: the code is built and C755 and C756 pass; 5 breaks (R323.30-34) went red. vbw plan done now owes breaks for R323.9-16 (vbw add), because this plan completes R323 and C750 now passes. That code is plugin/lib/cmd-add.sh and plugin/lib/adds.sh (P252.2's), outside this plan's files, so the guard refused my edit (cmd-add.sh) and a break in record.sh or cmd-commit.sh would not be a break of those rules. Needs: replan P253.1 with plugin/lib/cmd-add.sh and plugin/lib/adds.sh among its files (vbw apply), or have P252.2's rules R323.9-16 marked as already broken. Then queue the breaks and run vbw plan done P253.1."
+      ]
     },
     {
       "id": "P253.2",
@@ -96478,13 +96477,196 @@
       "after": [
         "P253.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw plan block ID [--task N] REASON: N must be a number of the plan's task list (1-based), else refused naming the plan ('<ID> has no task N (it has M tasks)'), the record unchanged; --task with nothing after it is a usage error (exit 2); a block with a reason and no task works as today; the usage lines in cmd-plan.sh and bin/vbw (help and vbw_cmd_usage) show the new form",
         "The record keeps the task as plans[].blocked_task (an integer of the plan's task list, only on a blocked plan, the message naming '<plan> blocked_task'); schema 21: a row with the feature text exactly 'a plan blocked on one of its tasks', VBW_SCHEMA_MAX=21; this plan's exact part of the R248 pin (already moved to M64's final shape) is 'blocked_task' in the plan key list and row 21; add no other literal list of strings to record.jq",
         "contract.sh: blocked_task stays out of the contract fingerprint as note and status do, so a block never asks for a new approval",
         "vbw plan reset clears the block, its note and the named task"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T12:21:47Z",
+          "head": "80bc699aa16d28df80a136ce9e3490ad95e32cfb",
+          "first": true,
+          "checks": {
+            "C759": "red",
+            "C760": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 1
+          },
+          "what": "the validator accepts any task number up to 99",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C759": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:24:39Z",
+          "head": "890f4ddea41bb878139d3550bca472a7ea8eb6d8",
+          "tree": "512c0c2974adb7ceb948705a90d5f414a92bd099",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "0e8880f9079494513ec574ee4902d21fbfa6c5165e8e8f6ada5bfef5a3303baf"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 2
+          },
+          "what": "the recorded task is always 1",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C760": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:24:42Z",
+          "head": "890f4ddea41bb878139d3550bca472a7ea8eb6d8",
+          "tree": "512c0c2974adb7ceb948705a90d5f414a92bd099",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "d68dd82652828b29d8cff97abf7e5c7fccf6925c34df384b63bebeaf314e0ef6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 3
+          },
+          "what": "a task above the plan's count is accepted up to 99",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C760": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:24:45Z",
+          "head": "890f4ddea41bb878139d3550bca472a7ea8eb6d8",
+          "tree": "512c0c2974adb7ceb948705a90d5f414a92bd099",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "61dc0af990d111d2ff841ac180ca5da9deb062957cf909d5cb3dea2f1570d442"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 4
+          },
+          "what": "a block with no task records task 1",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C760": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:24:49Z",
+          "head": "890f4ddea41bb878139d3550bca472a7ea8eb6d8",
+          "tree": "512c0c2974adb7ceb948705a90d5f414a92bd099",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "86d5964529f13bb5186a23275c3513a0888bfd16059c9753da40cbf97a48fdea"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 5
+          },
+          "what": "reset keeps the named task",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C760": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:24:52Z",
+          "head": "890f4ddea41bb878139d3550bca472a7ea8eb6d8",
+          "tree": "512c0c2974adb7ceb948705a90d5f414a92bd099",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "f7fa5cba4bea55dc9244e9d00b43915d84bd2b57040a584eaba4a287735fbc7e"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "blocked_task counted in the contract fingerprint (first place)",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C759": "green",
+            "C760": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T12:25:24Z",
+          "head": "890f4ddea41bb878139d3550bca472a7ea8eb6d8",
+          "tree": "512c0c2974adb7ceb948705a90d5f414a92bd099",
+          "contract": "935c5db7230ca175ec980f0eebe699d904ce91f060a0fab3ae04ca117d9f5510",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "01c872010102c3889635700deaac0545acb178e7115dde7ce2dcb9c78c201ad6"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "blocked_task counted in the contract fingerprint (first place)",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C759": "green",
+            "C760": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:26:31Z",
+          "head": "2d57eb9a63f2e699a88f4b040ed78c6c9346a9dd",
+          "tree": "7d967f8ae155fdc37ac634d97a6f24d946dde9dc",
+          "contract": "2845163524f84b47667e1a2b4bd76f0d82263d4eb2a603644d674c308155a186",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "01c872010102c3889635700deaac0545acb178e7115dde7ce2dcb9c78c201ad6"
+            }
+          ],
+          "strengthened": [
+            "tests/plan-block-task.bats"
+          ],
+          "pending": [
+            "tests/plan-block-task.bats"
+          ]
+        }
       ]
     },
     {
@@ -121274,6 +121456,17 @@
         "ended": "2026-12-08T12:19:57Z",
         "cost": {
           "usd": 0.840155
+        }
+      },
+      {
+        "id": "build-20261208T122112Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T12:21:12Z",
+        "ended": "2026-12-08T12:27:13Z",
+        "cost": {
+          "usd": 0.817041
         }
       }
     ],
