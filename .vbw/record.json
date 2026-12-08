@@ -95376,7 +95376,7 @@
       "after": [
         "P252.1"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "plugin/bin/vbw: add joins the dispatch list, the help list ('add PLAN FILE [--under HEADING] < LINES   add lines to an add-only file of a building plan') and vbw_cmd_usage (tests/help-every-command.bats)",
@@ -95393,8 +95393,7 @@
             "C750": "red"
           }
         }
-      ],
-      "note": "DEVN-04: vbw add is built and tests 1-3 of C750 (R323.9-15) pass, and test 4 (R323.16) passes its concurrency part (every line once, 25 lines), but its last step runs vbw commit P1.1 on an add-only file, which is P252.3's work (R323.17, cmd-commit.sh, not in this plan's files): it fails with 'nothing to commit for P1.1'. C750 cannot go green, and so no mutation run, until P252.3 builds. Suggest moving the commit assertions of that test to C751 or building P252.3 first."
+      ]
     },
     {
       "id": "P252.3",
@@ -95411,13 +95410,193 @@
       "after": [
         "P252.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw commit PLAN: for each add-only file with uncommitted recorded lines of the plan, the content committed is the working file with every other plan's uncommitted recorded lines taken out, and it must be HEAD plus exactly the plan's lines (else refused naming the file); it goes into the same commit as the plan's changed files, with the plan's trailers, built through a temporary index under .vbw/runtime, so the working file is untouched and, once every plan has committed, HEAD holds the file in the order the adds finished",
         "The user's index is never disturbed: files the user staged stay staged, and a user's staged change to the add-only file refuses the commit naming the file; the plan's lines are marked committed in its kept list",
         "vbw plan done: an add-only file of the plan is accepted when every line the plan added is in HEAD and every remaining difference between the working file and HEAD is lines recorded for other building plans; anything else (an existing line changed or removed, a line nobody recorded) is refused naming the file and the line. Once done, the plan's kept list goes",
         "vbw plan reset PLAN: takes the plan's uncommitted added lines out of each file (other plans' lines stay in place) and removes its kept list; the kept list survives vbw run end and a new session until the plan is done or reset"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:54:35Z",
+          "head": "a1e2a0ab9fa7e898531fdabbaf166c7985e8795f",
+          "first": true,
+          "checks": {
+            "C751": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 17
+          },
+          "what": "a commit keeps every plan's added lines",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C751": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:03:45Z",
+          "head": "76a535ac26c4b3db0901b29660c221a00f824cd5",
+          "tree": "c6d8b76e312e924e9b8987cf961b4bc08aa454c5",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "e66d6d20d3bb76ed09cdf2c7bd8b0db929fe0e2ec9f64b7c6052ab2bf831b512"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 18
+          },
+          "what": "the commit takes the whole working file, not HEAD plus the plan's lines",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C751": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:03:48Z",
+          "head": "76a535ac26c4b3db0901b29660c221a00f824cd5",
+          "tree": "c6d8b76e312e924e9b8987cf961b4bc08aa454c5",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "54fad9faa744868dd67638f1ef162b483d8d920c9ea08be0d0c90f8fd1145c1e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 19
+          },
+          "what": "a user's staged change to the add-only file no longer refuses the commit",
+          "files": [
+            "plugin/lib/cmd-commit.sh"
+          ],
+          "checks": {
+            "C751": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:03:52Z",
+          "head": "76a535ac26c4b3db0901b29660c221a00f824cd5",
+          "tree": "c6d8b76e312e924e9b8987cf961b4bc08aa454c5",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-commit.sh",
+              "sha256": "0457f565a27e9fd4a17287e7c5a072f08e16c794c5f318af82b9a58ab7a617c2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 20
+          },
+          "what": "plan done refuses lines recorded for other building plans",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C751": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:03:55Z",
+          "head": "76a535ac26c4b3db0901b29660c221a00f824cd5",
+          "tree": "c6d8b76e312e924e9b8987cf961b4bc08aa454c5",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "02f8317d09ea77cbed662e692f288f3f0c60412a51fe85725e75188acec0efa1"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 21
+          },
+          "what": "a changed or removed line of the add-only file is no longer refused",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C751": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:03:58Z",
+          "head": "76a535ac26c4b3db0901b29660c221a00f824cd5",
+          "tree": "c6d8b76e312e924e9b8987cf961b4bc08aa454c5",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "a2188292a9d1f3f3eff5c7f7279017294a51bdb2a29a00ca6061a86aef0861aa"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 22
+          },
+          "what": "plan reset leaves the plan's lines in the file",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C751": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:04:01Z",
+          "head": "76a535ac26c4b3db0901b29660c221a00f824cd5",
+          "tree": "c6d8b76e312e924e9b8987cf961b4bc08aa454c5",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "54f26d27eaa148902b25da55b3ec0c67071f3723fed1ee56a2a805afbd34a0c5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 23
+          },
+          "what": "the kept list is tied to the process that wrote it",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C751": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:04:04Z",
+          "head": "76a535ac26c4b3db0901b29660c221a00f824cd5",
+          "tree": "c6d8b76e312e924e9b8987cf961b4bc08aa454c5",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "82314b0900ba7740914fde8790cddce4b952c4be3ae8750f76ae931f756076f8"
+            }
+          ]
+        }
       ]
     },
     {
@@ -96050,12 +96229,38 @@
       "after": [
         "P253.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md: vbw plan block P1.2 --task N \"reason\" in the kernel command table and the builder's per-task answer",
         "docs/workflows.md: how the user sees the task and the reason (vbw next, vbw show plan, vbw status), what the user does (give what is missing, or let the main session do the task) and that vbw plan reset clears the block and the task",
         "docs/record.md: plans[].blocked_task and the Versioning row 21"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 11
+          },
+          "what": "renamed --task to --tsk in workflows.md",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C763": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:55:06Z",
+          "head": "6c892108dd8346028779528235b3bc06087ae0c7",
+          "tree": "ae54f38a45065ad43332c9a1544a85d88d5bee52",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "5625a3ca2fa0217c9a0840ba0073d09ebb9e503e697d5e42e5637683c048c883"
+            }
+          ]
+        }
       ]
     },
     {
@@ -120553,6 +120758,17 @@
         "ended": "2026-12-08T11:52:03Z",
         "cost": {
           "usd": 1.741119
+        }
+      },
+      {
+        "id": "build-20261208T115349Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T11:53:49Z",
+        "ended": "2026-12-08T12:04:40Z",
+        "cost": {
+          "usd": 1.499956
         }
       }
     ],
