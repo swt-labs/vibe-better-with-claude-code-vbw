@@ -32,7 +32,18 @@ mutate_queue_entries() {
   return 0
 }
 
-# mutate_queue_add PLAN DIR META_JSON: the set-aside folder DIR joins the plan's queue.
+# mutate_main_check RECORD CHECK: CHECK is a check only the main session runs (R324).
+mutate_main_check() {
+  printf '%s' "$1" | jq -e --arg c "$2" 'any(.checks[]; .id == $c and .main == true)' > /dev/null
+}
+
+# mutate_leased RECORD: a run lease is held, so this is an agent's call, never the main session's.
+mutate_leased() {
+  printf '%s' "$1" | jq -e '.lease != null' > /dev/null
+}
+
+# mutate_queue_add PLAN DIR META_JSON [main]: the set-aside folder DIR joins the plan's queue.
+# "main" says the break is of a rule only a main-session check tests: it waits for the main session.
 mutate_queue_add() {
   local q n=0 d k
   q=$(mutate_queue_dir "$1")
@@ -45,8 +56,13 @@ mutate_queue_add() {
   done
   printf '%s\n' "$3" > "$2/meta.json" || vbw_die "cannot write the queued break"
   mv "$2" "$q/$(printf '%04d' $((n + 1)))" || vbw_die "cannot queue the break in $q"
-  printf '%s queued (%s waiting): run them all with vbw mutate %s --run\n' \
-    "$(printf '%s' "$3" | jq -r .target)" "$(mutate_queue_entries "$1" | wc -l | tr -d ' ')" "$1"
+  if [ "${4:-}" = main ]; then
+    printf '%s is tested only by the main-session check %s: its break is kept queued (%s waiting) for the main session, which runs it with vbw check --main\n' \
+      "$(printf '%s' "$3" | jq -r .target)" "$(printf '%s' "$3" | jq -r .check)" "$(mutate_queue_entries "$1" | wc -l | tr -d ' ')"
+  else
+    printf '%s queued (%s waiting): run them all with vbw mutate %s --run\n' \
+      "$(printf '%s' "$3" | jq -r .target)" "$(mutate_queue_entries "$1" | wc -l | tr -d ' ')" "$1"
+  fi
 }
 
 # mutate_queue_hold PLAN: take the plan's run marker run.pid, or refuse while a live run holds it.
@@ -82,7 +98,20 @@ mutate_queue_run() {
   record=$(record_read)
   printf '%s' "$record" | jq -e --arg p "$plan" 'any(.plans[]; .id == $p)' > /dev/null || vbw_die "unknown plan $plan: vbw show roadmap lists the plans"
   mutate_queue_hold "$plan"
-  while IFS= read -r e; do [ -n "$e" ] && entries+=("$e"); done < <(mutate_queue_entries "$plan")
+  # An agent's run (a lease is held) never runs a break of a main-session check: those stay queued
+  # for the main session (R324).
+  local held=0 leased=0
+  mutate_leased "$record" && leased=1
+  while IFS= read -r e; do
+    [ -n "$e" ] || continue
+    if [ "$leased" = 1 ] && mutate_main_check "$record" "$(jq -r .check "$e/meta.json")"; then held=$((held + 1)); continue; fi
+    entries+=("$e")
+  done < <(mutate_queue_entries "$plan")
+  if [ ${#entries[@]} -eq 0 ] && [ "$held" -gt 0 ]; then
+    mutate_queue_release "$plan"
+    printf '%s queued break%s of main-session checks stay%s for the main session (vbw check --main runs them); nothing ran\n' "$held" "$([ "$held" -eq 1 ] || echo s)" "$([ "$held" -ne 1 ] || echo s)"
+    return 0
+  fi
   if [ ${#entries[@]} -eq 0 ]; then
     mutate_queue_release "$plan"
     vbw_die "no break waits for $plan: make each break and queue it with vbw mutate $plan Rn.k --queue \"what you broke\" FILE..., then run vbw mutate $plan --run"
@@ -175,5 +204,6 @@ mutate_queue_run() {
   mutate_queue_release "$plan"
   mutate_time_say
   slots_say
+  [ "$held" -eq 0 ] || printf '%s queued break%s of main-session checks stay%s for the main session (vbw check --main runs them)\n' "$held" "$([ "$held" -eq 1 ] || echo s)" "$([ "$held" -ne 1 ] || echo s)"
   [ "$surv" = 0 ] && [ "$stale" = 0 ]
 }

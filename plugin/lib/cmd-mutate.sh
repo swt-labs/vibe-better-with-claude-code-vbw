@@ -245,7 +245,7 @@ cmd_mutate() {
     return
   fi
   [ $# -ge 3 ] || mutate_usage "vbw mutate needs a plan, a rule or task, and what to break"
-  local plan="$1" target="$2" kind req="" rk="" tk="" none="" nonef=0 what="" f ids i owed owns=1 ways queue=0
+  local mainq=0 plan="$1" target="$2" kind req="" rk="" tk="" none="" nonef=0 what="" f ids i owed owns=1 ways queue=0
   shift 2
   if [[ "$target" =~ ^R([0-9]+)\.([0-9]+)$ ]]; then
     kind=rule req="R${BASH_REMATCH[1]}" rk=$((10#${BASH_REMATCH[2]}))
@@ -303,6 +303,11 @@ cmd_mutate() {
       vbw_die "$target is retired ($(printf '%s' "$ruledoc" | jq -r .retired)): it is owed no break"$'\n'"Next: break the plan's live rules (vbw show plan $plan lists them)"
     fi
     check=$(printf '%s' "$ruledoc" | jq -r '.check')
+    # Under a run lease (an agent) a rule only a main-session check tests is never run: its break waits for the main session (R324).
+    if mutate_leased "$record" && mutate_main_check "$record" "$check"; then
+      [ "$nonef" = 0 ] || vbw_die "$target is tested only by the main-session check $check, which an agent cannot run to verify --none: queue a break of it instead (vbw mutate $plan $target --queue WHAT FILE...); the main session runs it with vbw check --main"
+      mainq=1 queue=1
+    fi
   fi
   if [ "$nonef" = 1 ] && [ "$kind" = rule ]; then
     mutate_rule_none "$plan" "$req" "$rk" "$ruledoc" "$check" "$record" "$none"
@@ -332,6 +337,15 @@ cmd_mutate() {
     else
       owns=0
       ids=$(printf '%s' "$record" | jq -c --arg p "$plan" '(.plans[] | select(.id == $p).reqs) as $q | [.checks[] | select([.req] | inside($q)) | .id]')
+    fi
+  fi
+  # An agent never runs a main-session check: a task break runs the others (R324).
+  if [ "$kind" = task ] && [ "$ids" != '[]' ] && mutate_leased "$record"; then
+    local mids
+    mids=$(printf '%s' "$record" | jq -c --argjson ids "$ids" '[$ids[] | select(. as $i | any(.checks[]; .id == $i and .main == true) | not)]')
+    if [ "$mids" != "$ids" ]; then
+      [ "$mids" != '[]' ] || vbw_die "the checks of $target are all main-session checks, which an agent never runs: the main session runs them; record vbw mutate $plan $target --none \"REASON\" when the task has nothing a break could show"
+      ids=$mids
     fi
   fi
   [ "$ids" != '[]' ] || vbw_die "$plan has no check to run for $target: add one with the plan's Lead, or mark the task --none"
@@ -375,7 +389,7 @@ cmd_mutate() {
     checks_end
     mutate_queue_add "$plan" "$dir" "$(jq -nc --arg t "$target" --arg q "$req" --argjson k "$rk" --arg c "$check" --arg w "$what" --arg h "$head" --arg tr "$tree" --arg at "$(vbw_now)" --argjson dg "$bytesum" \
       --argjson files "$(printf '%s\n' "${files[@]}" | jq -R . | jq -sc .)" --argjson broke "$(printf '%s\n' "${broke[@]}" | jq -R . | jq -sc .)" \
-      '{target: $t, req: $q, rk: $k, check: $c, what: $w, files: $files, broke: $broke, head: $h, tree: $tr, at: $at, digests: $dg}')"
+      '{target: $t, req: $q, rk: $k, check: $c, what: $w, files: $files, broke: $broke, head: $h, tree: $tr, at: $at, digests: $dg}')" "$([ "$mainq" = 0 ] || echo main)"
     return 0
   fi
   # One red check is the proof (T157): the checks run one at a time, fastest first by their last
