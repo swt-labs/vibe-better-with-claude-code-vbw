@@ -603,12 +603,16 @@ def ws_entries($files; $ws):
 # file two plans would both change, the more specific entry where a directory covers a file, "*"
 # when either may change any file. vbw next, the approval'"'"'s waves line, vbw show plan, the road,
 # vbw apply and vbw run start build all use these (D166, R315).
-def ws_plan($ws): {id, files, wsf: ws_entries(.files; $ws)};
+# A plan'"'"'s adds (the files it only adds lines to, R323) count beside its files: two plans clash on
+# a file when either changes it; a file in the adds of both is no clash. shared_file takes two
+# plans as {files, adds}.
+def ws_plan($ws): {id, files, adds: (.adds // []), wsf: ws_entries(.files; $ws)};
 def ws_hit($qf; $e): any($qf[]; . as $f | $f == "*" or $e.ws == "./" or ($f | startswith($e.ws)) or (($f | endswith("/")) and ($e.ws | startswith($f))));
-def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b.files; .)) | . + {plan: $a.id}), ($b.wsf[] | select(ws_hit($a.files; .)) | . + {plan: $b.id}), null);
-def clash($a; $b): overlaps($a.files; $b.files) or clash_ws($a; $b) != null;
-def shared_file($a; $b): first(($a[], $b[] | select(. == "*")),
-  ($a[] as $x | $b[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
+def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b.files + $b.adds; .)) | . + {plan: $a.id}), ($b.wsf[] | select(ws_hit($a.files + $a.adds; .)) | . + {plan: $b.id}), null);
+def shared_file($a; $b): first((($a.files // [])[], ($b.files // [])[] | select(. == "*")),
+  (($a.files // [])[] as $x | (($b.files // []) + ($b.adds // []))[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end),
+  (($a.adds // [])[] as $x | ($b.files // [])[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
+def clash($a; $b): shared_file($a; $b) != null or clash_ws($a; $b) != null;
 def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[]; . == $a)))]
   | map(ws_plan($ws))
   | reduce .[] as $p ({ids: [], acc: []}; if any(.acc[]; clash(.; $p)) then . else .ids += [$p.id] | .acc += [$p] end) | .ids;
