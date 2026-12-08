@@ -66,7 +66,10 @@ def schema_features: [
    present: ((.fixes | type) == "array" and any(.fixes[]; type == "object" and has("files")))},
   {schema: 19, feature: "settings.skills or a plan that names skills",
    present: (((.settings | type) == "object" and (.settings | has("skills")))
-     or ((.plans | type) == "array" and any(.plans[]; type == "object" and has("skills"))))}
+     or ((.plans | type) == "array" and any(.plans[]; type == "object" and has("skills"))))},
+  {schema: 20, feature: "a plan that adds lines to shared files",
+   present: (((.plans | type) == "array" and any(.plans[]; type == "object" and has("adds")))
+     or ((.lease | type) == "object" and (.lease | has("adds"))))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;
