@@ -130,6 +130,8 @@ Test files edited during the build wait for one approval just before proof (`det
 **build**: `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw run start build <detail.plans>`, Workflow `vbw:building` with
 args `{"plans": <detail.plans>, "docs": <detail.docs>, "models": ..., "rigor": ...}` Returns: one line per plan (quote blockers, notes), anything not recorded, then `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw prove`.
 
+**main**: the build wave left plans waiting on checks only the main session can run (`detail` names the checks and the plans). Run `vbw check --main` yourself in this session, never in a workflow or an agent, then `vbw next --json`. Report: which checks passed and that the waiting plans are now done, or which check failed, with its kept output and the fix VBW created (the fix step comes next).
+
 **fix**: `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw run start fix <detail.fixes>`, Workflow `vbw:fixing` with args
 `{"groups": <detail.groups>, "models": ..., "rigor": ...}` Returns: anything not recorded. When its result says the re-check did not finish, run the command it names (`vbw fix done --wait JOB`, the kernel's `next`) until the kernel says it finished, then `VBW_SESSION_ID=${CLAUDE_SESSION_ID} vbw prove`.
 
