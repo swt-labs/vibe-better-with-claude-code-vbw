@@ -104329,6 +104329,12 @@
       "id": "D781",
       "at": "2026-12-07T17:38:31Z",
       "text": "Shipped M63 Skills reach the agents that need them (#756, T286): 3 requirements proven or accepted"
+    },
+    {
+      "id": "D782",
+      "text": "Release order after 2.1.36: 2.1.37 Rust project leftovers (T238, T237, T227), 2.1.38 docs plans finish on their own (T231, T240, T300, T318, T319), 2.1.39 no silent stops (T297, T299, T304, T311, T312, T316), 2.1.40 faster proofs (T305, T242, T219, T194); then T252, T292 and the CI-flake set",
+      "why": "owner chose the recommended order 2026-12-08: Rust project feedback first (standing rule), then the docs-plan block that needed the main session in two milestones running, then silent failures, then measured proof costs; nine delivered items closed (T225, T226, T228, T230, T274, T286, T291, T296, T308)",
+      "at": "2026-12-08T01:12:23Z"
     }
   ],
   "commands": {
