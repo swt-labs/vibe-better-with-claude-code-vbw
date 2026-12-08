@@ -15,6 +15,8 @@
 . "$VBW_LIB/cmd-check.sh"
 # shellcheck source=history.sh
 . "$VBW_LIB/history.sh"
+# shellcheck source=adds.sh
+. "$VBW_LIB/adds.sh"
 
 cmd_plan() {
   local sub="${1:-}" id="${2:-}"
@@ -37,6 +39,25 @@ cmd_plan() {
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | .files[] | . + "\u0000"')
       dirty=$(vbw_dirty_files "${files[@]}")
       [ -z "$dirty" ] || vbw_die "$id has uncommitted changes in: $dirty"
+      # An add-only file (R323): every line the plan added is in HEAD, and what else differs from HEAD
+      # is lines recorded for other building plans (anything else is named, file and line).
+      local addfiles=() af
+      while IFS= read -r -d '' af; do addfiles+=("$af"); done \
+        < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
+      if [ ${#addfiles[@]} -gt 0 ]; then
+        cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        adds_lock
+        for af in "${addfiles[@]}"; do
+          adds_inspect "$af"
+          adds_judge "$af"
+          local mine
+          mine=$(awk -F '\t' -v p="$id" '$2 == p { print $1; exit }' "$ADDS_DIR/own")
+          [ -z "$mine" ] || vbw_die "$af: the line $(adds_line "$mine") of $id is not in HEAD yet
+Next: commit it with vbw commit $id \"type(scope): ...\""
+          adds_release
+        done
+        adds_unlock
+      fi
       if plan_has_commit "$id" ${files[@]+"${files[@]}"}; then trailer=1; else
         # Work committed some other way (the approval commit, a plain commit):
         # every file must be tracked in HEAD of the repository that tracks it,
@@ -92,6 +113,8 @@ $missing"
           end' --arg p "$id")
       record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note))' --arg p "$id"
       step_plan_done
+      # The plan's kept list of added lines goes (R323).
+      if [ ${#addfiles[@]} -gt 0 ]; then adds_lock; adds_forget "$id"; adds_unlock; fi
       [ -z "$red_line" ] || printf '%s\n' "$red_line"
       vbw_guard_drop "$VBW_RUNTIME/plan-done.$id.pid"
       printf '%s done\n' "$id"
@@ -108,6 +131,18 @@ $missing"
       printf '%s blocked: %s\n' "$id" "$3"
       ;;
     reset)
+      # The plan's uncommitted added lines come out of its add-only files, other plans' stay, and its
+      # kept list goes (R323).
+      local rfiles=() rf
+      while IFS= read -r -d '' rf; do rfiles+=("$rf"); done \
+        < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
+      if [ ${#rfiles[@]} -gt 0 ]; then
+        cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        adds_lock
+        for rf in "${rfiles[@]}"; do adds_reset "$id" "$rf"; done
+        adds_forget "$id"
+        adds_unlock
+      fi
       record_update '(.plans[] | select(.id == $p)) |= (.status = "planned" | del(.note))' --arg p "$id"
       printf '%s planned\n' "$id"
       ;;
