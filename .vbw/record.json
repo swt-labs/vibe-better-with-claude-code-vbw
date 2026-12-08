@@ -97089,7 +97089,7 @@
         "P255.1",
         "P254.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw plan done of a plan whose requirement has a main-session check verifies everything it does today except running the main-session checks, then records the plan 'waiting' (never done) and prints which checks it waits for; the wave rule, vbw next and the road count a waiting plan as neither done nor ready, so its dependents and every later wave wait; vbw run end keeps it waiting and vbw run start build refuses it, naming vbw check --main",
@@ -97097,6 +97097,193 @@
         "next.jq and cmd-next.sh: while any plan waits, no build starts: a fix not yet closed comes first (the fix action, its detail naming the check and the plans, even before a re-proof), else the new action main (no gate: the main session does it itself) with detail {checks, plans} and the instruction 'Run the main-session checks C2 for P1.1, P1.3 (built, waiting for them): vbw check --main'",
         "After the fix round closes its fix, vbw next answers main again until a rerun of vbw check --main passes; the next wave starts only then",
         "vbw show contract and vbw show plan mark a main-session check '[main session]' on its line, and no other check"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T13:22:43Z",
+          "head": "095120efd40fb3f7328505a6f7baa6a151310858",
+          "first": true,
+          "checks": {
+            "C766": "red",
+            "C776": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 14
+          },
+          "what": "the main-session mark is never printed",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C776": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:34:19Z",
+          "head": "714eb311fe5b229ed7c59252e6da75f64a6182e3",
+          "tree": "f6ad65265edd25efb36a0d28361bf347db04c741",
+          "contract": "b459213b9a5f95d08376d9d0aad5fd7ccca79c9e0e47a2bf3314f7e5708891d5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "75242280b9c52f2ad638eaa40fd576295f7ed8989103af70b6f7eda3d8094dd3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 15
+          },
+          "what": "plan done never records a plan waiting",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C766": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:34:22Z",
+          "head": "714eb311fe5b229ed7c59252e6da75f64a6182e3",
+          "tree": "f6ad65265edd25efb36a0d28361bf347db04c741",
+          "contract": "b459213b9a5f95d08376d9d0aad5fd7ccca79c9e0e47a2bf3314f7e5708891d5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "bdd31cf6fa9ec524b1813e728ce085660ba779222baafe1163022338d4bb19e5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 16
+          },
+          "what": "run start build refuses a waiting plan only with the generic message",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C766": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T13:34:25Z",
+          "head": "714eb311fe5b229ed7c59252e6da75f64a6182e3",
+          "tree": "f6ad65265edd25efb36a0d28361bf347db04c741",
+          "contract": "b459213b9a5f95d08376d9d0aad5fd7ccca79c9e0e47a2bf3314f7e5708891d5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "b9065b9d598bcab8f034be92c284575d87c4aeee741986c3491fb7a78a30cfe6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 17
+          },
+          "what": "vbw next answers mainx",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C766": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:34:28Z",
+          "head": "714eb311fe5b229ed7c59252e6da75f64a6182e3",
+          "tree": "f6ad65265edd25efb36a0d28361bf347db04c741",
+          "contract": "b459213b9a5f95d08376d9d0aad5fd7ccca79c9e0e47a2bf3314f7e5708891d5",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "9cd22945ae40609dcf7e1edc1f2825d543bc43e2eaaddc63994894b5e45206e9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 18
+          },
+          "what": "a passing run leaves the plans waiting",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C766": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:34:31Z",
+          "head": "714eb311fe5b229ed7c59252e6da75f64a6182e3",
+          "tree": "f6ad65265edd25efb36a0d28361bf347db04c741",
+          "contract": "b459213b9a5f95d08376d9d0aad5fd7ccca79c9e0e47a2bf3314f7e5708891d5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "045e61fa45751eee283456f18889eb172fed1ad2399a1e716e54ed06890996c2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 19
+          },
+          "what": "the fix is opened for the wrong requirement",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C766": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:34:34Z",
+          "head": "714eb311fe5b229ed7c59252e6da75f64a6182e3",
+          "tree": "f6ad65265edd25efb36a0d28361bf347db04c741",
+          "contract": "b459213b9a5f95d08376d9d0aad5fd7ccca79c9e0e47a2bf3314f7e5708891d5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "42a068a865b062551f8424c1a1831d9596eb6f1ba028070b37cd1ff6f96fd8d6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 16
+          },
+          "what": "run start build refuses a waiting plan only with the generic message",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C766": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:35:50Z",
+          "head": "0da974398ba7826a60bc08952f8396ad44590534",
+          "tree": "6c3f14b22bf0a9b42d04dfa0ec824475bbb0729a",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "b9065b9d598bcab8f034be92c284575d87c4aeee741986c3491fb7a78a30cfe6"
+            }
+          ],
+          "strengthened": [
+            "tests/main-checks.bats"
+          ],
+          "pending": [
+            "tests/main-checks.bats"
+          ]
+        }
       ]
     },
     {
@@ -97337,12 +97524,96 @@
       "after": [
         "P255.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-apply.sh: an [auto] requirement's live rule whose check is a main-session check and that is not marked main is refused, naming the rule (Rn.k and its text), with the Next: step 'give the rule a check a builder can run, or mark it \"main\": true for main-session trials'; the record unchanged",
         "A rule marked main is accepted; rules with a builder's check are judged as today, so a requirement mixes both",
         "The same judgement in all three modes (full, --patch, --add), in the refusal form of each mode (apply_next)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T13:22:27Z",
+          "head": "095120efd40fb3f7328505a6f7baa6a151310858",
+          "first": true,
+          "checks": {
+            "C771": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 24
+          },
+          "what": "the refusal never fires for a main-session check",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C771": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:25:11Z",
+          "head": "d49bc255671352ea4f3c9563d7b5c34775aa66e4",
+          "tree": "0d041e52d382e79838239db728ff4324b3d631b3",
+          "contract": "1a78ed7d7eb2d1e8a52d90f2a4dfa401860c5d404c30c30ee001fa847cf54e4e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "5dedf3896cd96a9ef15d519a70082968a1e954b70b1303a564a2692fcbdbd831"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "the refusal only judges --add",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C771": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T13:25:37Z",
+          "head": "d49bc255671352ea4f3c9563d7b5c34775aa66e4",
+          "tree": "0d041e52d382e79838239db728ff4324b3d631b3",
+          "contract": "1a78ed7d7eb2d1e8a52d90f2a4dfa401860c5d404c30c30ee001fa847cf54e4e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "ccd50b51c9e202612da6f17702b321b7d8be9c94338a5ee5326d0312e9110c59"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "the refusal only judges --add",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C771": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:26:41Z",
+          "head": "2f54083ba201097cee879f6dd361c25367756eb0",
+          "tree": "452df5fa50ce5bf80277ddb66971719cfaf3ab0e",
+          "contract": "b459213b9a5f95d08376d9d0aad5fd7ccca79c9e0e47a2bf3314f7e5708891d5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "ccd50b51c9e202612da6f17702b321b7d8be9c94338a5ee5326d0312e9110c59"
+            }
+          ],
+          "strengthened": [
+            "tests/main-trials.bats"
+          ],
+          "pending": [
+            "tests/main-trials.bats"
+          ]
+        }
       ]
     },
     {
@@ -121681,6 +121952,17 @@
         "ended": "2026-12-08T12:35:44Z",
         "cost": {
           "usd": 1.20741
+        }
+      },
+      {
+        "id": "build-20261208T132155Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T13:21:55Z",
+        "ended": "2026-12-08T13:36:19Z",
+        "cost": {
+          "usd": 1.921359
         }
       }
     ],
