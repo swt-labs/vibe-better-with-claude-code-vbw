@@ -120,26 +120,46 @@ def substitutions:
   | .captures[] | select(.string != null) | .string | (if startswith("(") then .[1:-1] else . end)
   | gsub("\\\\(?<c>[\"\\\\$`])"; .c);
 
-# Every simple command the shell would run.
-def commands($depth):
+# The command segments of a masked text with the subshell ( ... ) each sits in: {seg, sub}, sub the
+# ids (numbers, in the order the brackets open) of the brackets open around it. The text is read a
+# line at a time (R273). A ) with no open bracket (a case pattern) closes nothing.
+def segments:
+  def sep: "\\|\\||&&|;;?|(?<!>)\\||(?<![<>])&(?!>)|\\(|\\)|\\{|\\}|`";
+  reduce split("\n")[] as $l ({stack: [], n: 0, out: []};
+    ($l | [splits(sep)]) as $segs
+    | ($l | [match(sep; "g").string]) as $sp
+    | reduce range($segs | length) as $i (.;
+        (if $segs[$i] | test("\\S") then .out += [{seg: $segs[$i], sub: .stack}] else . end)
+        | ($sp[$i] // "") as $s
+        | if $s == "(" then .n += 1 | .stack += [.n]
+          elif $s == ")" then .stack |= .[:-1]
+          else . end))
+  | .out;
+
+# Every simple command the shell would run, each with .sub: the subshells it runs in, counted from
+# BASE (a string run by sh -c or eval, and a $(...) in double quotes, are subshells of their own).
+def commands($depth; $base):
   strip_heredocs | mask as $m
-  | ( [$m.text | split("\n")[] | splits("\\|\\||&&|;;?|(?<!>)\\||(?<![<>])&(?!>)|\\(|\\)|\\{|\\}|`") | select(test("\\S"))][]
-      | simple($m.q) as $c
+  | ( ($m.text | segments | to_entries[]) as $e
+      | ($base + $e.value.sub) as $sub
+      | ($e.value.seg | simple($m.q) | . + {sub: $sub}) as $c
       | $c,
         ( select($depth > 0)
           | ( ($c | select(.cmd | shell)
                | [.args | to_entries[] | select(.value | test("^-[A-Za-z]*c[A-Za-z]*$")) | .key][0] as $i
                | select($i != null) | .args[$i + 1] // empty),
               ($c | select(.cmd == "eval") | .args | join(" ")) )
-          | commands($depth - 1) ) ),
-    ( select($depth > 0) | $m.q[] | select(startswith("\"")) | substitutions | commands($depth - 1) );
+          | commands($depth - 1; $sub + ["b\($e.key)"]) ) ),
+    ( select($depth > 0) | ($m.q | to_entries[]) | select(.value | startswith("\"")) | .key as $k | .value
+      | substitutions | commands($depth - 1; $base + ["q\($k)"]) );
+def commands($depth): commands($depth; []);
 
 def git_words: .args | until(length == 0 or (.[0] | startswith("-") | not);
   if .[0] | test("^(-[Cc]|--git-dir|--work-tree|--namespace|--exec-path|--super-prefix|--config-env)$") then .[2:] else .[1:] end);
 
 # The files a simple command writes by name, as written (#727): its redirect
 # targets; the destination of a copier (the last operand, or -t DIR) and of mv,
-# whose sources go too, as do rsync --remove-source-files'; tee's and rm's
+# whose sources go too, as do rsync --remove-source-files'; tee's, rm's and touch's
 # operands; the files sed -i edits, not its script. A destination ending in /
 # (or -t's) is a folder, written at each source's name; ln with one operand
 # links at its name here. Flags are never targets. A folder named without a
@@ -158,7 +178,7 @@ def git_words: .args | until(length == 0 or (.[0] | startswith("-") | not);
 def shell_writes:
   .out[],
   ( .cmd as $cmd
-    | select(($cmd | test("^(cp|mv|rsync|install|ln|tee|rm)$")) or $cmd == "sed" and any(.args[]; test("^-[A-Za-z]*i|^--in-place")))
+    | select(($cmd | test("^(cp|mv|rsync|install|ln|tee|rm|touch)$")) or $cmd == "sed" and any(.args[]; test("^-[A-Za-z]*i|^--in-place")))
     # Each pattern: the tool's valued flags with their value, its target-folder forms (--ta[-a-z]* is
     # --target-directory and its abbreviations: no other long flag of these tools starts so), any
     # other flag, else an operand.
@@ -166,13 +186,14 @@ def shell_writes:
         install: "\u0000(?:(?:--ta[-a-z]*=|-[A-Za-z]*?t(?=[^\u0000])|(?:--ta[-a-z]*|-[A-Za-z]*?t)\u0000)(?<t>[^\u0000]*)|(?:-[A-Za-z]*[mogS]|--(?:mode|owner|group|suffix))\u0000[^\u0000]*|-[^\u0000]*|(?<o>[^\u0000]*))(?=\u0000)",
         rsync: "\u0000(?:(?:-[A-Za-z]*[ef]|--(?:exclude|include|filter|rsh|exclude-from|include-from|files-from))\u0000[^\u0000]*|-[^\u0000]*|(?<o>[^\u0000]*))(?=\u0000)",
         tee: "\u0000(?:-[^\u0000]*|(?<o>[^\u0000]*))(?=\u0000)",
-        rm: "\u0000(?:-[^\u0000]*|(?<o>[^\u0000]*))(?=\u0000)"}[$cmd]
+        rm: "\u0000(?:-[^\u0000]*|(?<o>[^\u0000]*))(?=\u0000)",
+        touch: "\u0000(?:(?:-[A-Za-z]*[dtr]|--(?:date|reference|time))\u0000[^\u0000]*|-[^\u0000]*|(?<o>[^\u0000]*))(?=\u0000)"}[$cmd]
        // "\u0000(?:(?:-S|--suffix)\u0000[^\u0000]*|(?:--ta[-a-z]*=|-[A-Za-z]*?t(?=[^\u0000])|(?:--ta[-a-z]*|-[A-Za-z]*?t)\u0000)(?<t>[^\u0000]*)|-[^\u0000]*|(?<o>[^\u0000]*))(?=\u0000)") as $re
     | (reduce (((.args | map("\u0000" + .) | add // "") + "\u0000") | match($re; "g").captures[] | select(.string != null)) as $x
         ({o: []}; .[$x.name] += [$x.string])) as $r
     | $r.o as $o
     | if $cmd == "sed" then (if $r.s then $o else $o[1:] end)[], ($r.m // [])[]
-      elif $cmd == "tee" or $cmd == "rm" then $o[]
+      elif $cmd == "tee" or $cmd == "rm" or $cmd == "touch" then $o[]
       else
         ( if $r.t then {srcs: $o, dir: $r.t[0]}
           elif ($o | length) == 1 and $cmd == "ln" then {srcs: $o, dir: "."}
@@ -280,30 +301,58 @@ def inplace_files:
       else .files += [$a] end) | .files[]];
 
 
-# The working folder each command runs in (R254): each command gets .cwd, the folder in effect
-# when it runs, which a cd moves for the commands after it; a cd to ~, $VAR, an expansion or -
-# leaves it (cd_to is empty). Subshell scope is not read. RESOLVE: {path, cwd} to the absolute
-# path (common.jq's abs_path, passed in).
-def cd_to: [.args[] | select(startswith("-") | not)][0] | select(. != null and (test("^~|[$`]") | not));
-def with_cwd($start; resolve):
-  reduce .[] as $c ({cwd: $start, out: []};
-    .cwd as $w | .out += [$c + {cwd: $w}]
-    | if $c.cmd == "cd" then [$c | cd_to][0] as $t
-        | if $t == null then . else .cwd = ({path: $t, cwd: $w} | resolve) end
-      else . end)
-  | .out;
 
-# Every heredoc of a text, as {line, text, quoted, cwd}: the line that starts it, its body, whether
-# its delimiter is quoted (the shell then expands nothing in the body), and the working folder of that line:
-# START moved by every cd before it. The text is read once: the lines since the
-# previous heredoc are read as commands only when they hold a cd, and the folder carries on from
-# there. Reading the whole head again for each heredoc made a script's cost grow with the
-# square of its size (R273).
+# The working folder each command runs in (R254, R322): each command gets .cwd, the folder in effect
+# when it runs, which cd, pushd and popd move for the commands after it, the folder held as a stack
+# (pushd keeps the folder it left, popd returns to it) and a subshell ( ... ) as a copy of the folder
+# and the stack that ends at its closing bracket (.sub, from commands). A change to a folder held in
+# a variable, ~, - or another expansion, a bare pushd or one with +N/-N, and a popd with no pushd left
+# cannot be placed: the commands after it get .unplaced, the first such change as written and what is
+# wrong with it, until a cd or pushd to an absolute path places the folder again; .cwd then holds
+# the last folder that was placed. RESOLVE: {path, cwd} to the absolute path (common.jq's abs_path,
+# passed in).
+def unplaceable: . == "-" or test("^~|[$`]");
+def dir_arg: [.args[] | select(. == "-" or test("^[+-][0-9]+$") or (startswith("-") | not))][0];
+def cd_to: dir_arg | select(. != null and ((unplaceable or test("^[+-][0-9]+$")) | not));
+def unplace($text; $why): if .un == null then .un = "\($text) \($why)" else . end;
+def go($t; $text; resolve):
+  if $t == null or ($t | unplaceable) then unplace($text; "moves to a folder held in a variable, ~, - or an expansion")
+  else .cwd as $w | .cwd = ({path: $t, cwd: $w} | resolve) | if $t | startswith("/") then .un = null else . end end;
+# What a command does to the folder it runs in, on the frame of its subshell.
+def step($c; resolve):
+  ($c.text) as $text
+  | if $c.cmd == "cd" then go($c | dir_arg; $text; resolve)
+    elif $c.cmd == "pushd" then
+      ($c | dir_arg) as $t
+      | if $t == null or ($t | test("^[+-][0-9]+$")) then unplace($text; "rotates the folder stack")
+        else .dirs += [{cwd, un}] | go($t; $text; resolve) end
+    elif $c.cmd == "popd" then
+      if ($c | dir_arg) != null then unplace($text; "rotates the folder stack")
+      elif (.dirs | length) == 0 then unplace($text; "has no pushd to return to")
+      else .dirs[-1] as $d | .cwd = $d.cwd | .un = $d.un | .dirs |= .[:-1] end
+    else . end;
+def with_cwd_state($st; resolve):
+  reduce .[] as $c ($st + {out: []};
+    ($c.sub // []) as $p
+    | until(.frames[-1].path as $t | $p[:($t | length)] == $t; .frames |= .[:-1])
+    | until(.frames[-1].path | length >= ($p | length); .frames += [.frames[-1] + {path: $p[:(.frames[-1].path | length) + 1]}])
+    | .frames[-1] as $f
+    | .out += [$c + {cwd: $f.cwd} + (if $f.un != null then {unplaced: $f.un} else {} end)]
+    | .frames[-1] |= step($c; resolve));
+def with_cwd($start; resolve):
+  with_cwd_state({frames: [{path: [], cwd: $start, un: null, dirs: []}]}; resolve) | .out;
+
+# Every heredoc of a text, as {line, text, quoted, cwd, unplaced}: the line that starts it, its body,
+# whether its delimiter is quoted (the shell then expands nothing in the body), and the working folder
+# of that line: START moved by every cd, pushd and popd before it (unplaced as with_cwd gives it). The
+# text is read once: the lines since the previous heredoc are read as commands only when they hold a
+# change of folder, and the folders carry on from there. Reading the whole head again for each heredoc
+# made a script's cost grow with the square of its size (R273).
 def heredocs($start; resolve):
-  split("\n") | reduce .[] as $l ({cur: null, cwd: $start, seg: [], out: []};
+  split("\n") | reduce .[] as $l ({cur: null, st: {frames: [{path: [], cwd: $start, un: null, dirs: []}]}, seg: [], out: []};
         if .cur != null then (.cur.delim) as $d |
             if ($l | test("^[ \\t]*\($d)[ \\t]*$")) then
-              .out += [{line: .cur.line, text: (.cur.body | join("\n")), quoted: .cur.quoted, cwd: .cur.cwd}] | .cur = null
+              .out += [{line: .cur.line, text: (.cur.body | join("\n")), quoted: .cur.quoted, cwd: .cur.cwd, unplaced: .cur.un}] | .cur = null
             else .cur.body += [$l] end
         else
           .seg += [$l]
@@ -312,11 +361,12 @@ def heredocs($start; resolve):
               | if $m == null then .
                 else
                   (.seg | join("\n")) as $h
-                  | (if $h | test("(^|[^A-Za-z0-9_])cd([^A-Za-z0-9_]|$)")
-                     then .cwd as $w | [$h | commands(3)] | with_cwd($w; resolve) | last.cwd // $w
-                     else .cwd end) as $w
-                  | .cwd = $w | .seg = []
-                  | .cur = {line: $l, delim: $m.captures[1].string, quoted: ($m.captures[0].string != ""), cwd: $w, body: []}
+                  | (if $h | test("(^|[^A-Za-z0-9_])(cd|pushd|popd)([^A-Za-z0-9_]|$)")
+                     then .st as $st | .st = ([$h | commands(3)] | with_cwd_state($st; resolve) | {frames})
+                     else . end)
+                  | .st.frames[-1] as $f
+                  | .seg = []
+                  | .cur = {line: $l, delim: $m.captures[1].string, quoted: ($m.captures[0].string != ""), cwd: $f.cwd, un: $f.un, body: []}
                 end
             else . end
         end)
@@ -386,21 +436,21 @@ def script_call:
 # read as the guard reads a command (the commands of it to the same depth, their redirects,
 # shell_writes, git_paths, the programs of its interpreters and of its heredocs); any other
 # is the program of its interpreter. A cd inside the text moves the folder of what follows.
-def program_findings($cwd):
-  (program_writes[] | . + {cwd: $cwd}), (unreadable_calls[] | {unreadable: ., cwd: $cwd});
+def program_findings($cwd; $un):
+  (program_writes[] | . + {cwd: $cwd, unplaced: $un}), (unreadable_calls[] | {unreadable: ., cwd: $cwd});
 def script_findings($interp; $start; resolve):
   . as $t
   | if $interp | runner then
       ([$t | commands(3)] | with_cwd($start; resolve)) as $cs
       | ( $cs[] | . as $c
-          | ( ($c | shell_writes, git_paths) | {call: $c.text, target: ., cwd: $c.cwd} ),
+          | ( ($c | shell_writes, git_paths) | {call: $c.text, target: ., cwd: $c.cwd, unplaced: $c.unplaced} ),
             ( $c | select(.cmd | interpreter)
-              | ((.args | join("\n")) | program_findings($c.cwd)),
-                (inplace_files[] | {call: $c.text, target: ., cwd: $c.cwd}) ) ),
+              | ((.args | join("\n")) | program_findings($c.cwd; $c.unplaced)),
+                (inplace_files[] | {call: $c.text, target: ., cwd: $c.cwd, unplaced: $c.unplaced}) ) ),
         ( $t | select(test("<<")) | heredocs($start; resolve)
           | select(.line | runs_interpreter) | . as $h
-          | $h.text | program_findings($h.cwd) )
-    else program_findings($start) end;
+          | $h.text | program_findings($h.cwd; $h.unplaced) )
+    else program_findings($start; null) end;
 
 # The refusals of a script's text (the input): the script file as written, its interpreter,
 # the call as written, its target, and WD's text for it: a filter taking {target, cwd}.
@@ -408,6 +458,10 @@ def script_denials($file; $interp; $start; resolve; wd):
   "\($file) (run by \($interp)): " as $h
   | script_findings($interp; $start; resolve)
   | if .unreadable != null then $h + (.unreadable | unreadable_text)
+    # A relative target after a change of folder the guard cannot place (R322): common.jq's wd cannot
+    # tell it, so the text is here (the wording of common.jq's unplaced_denial).
+    elif .unplaced != null and (.target | test("^(/|~)|[$`]") | not) then
+      "\($h)\(.call) writes \(.target), which lands in a folder the guard cannot work out: \(.unplaced)\nNext: name the file by its plain path (from the project root or absolute), without changing folder first"
     else . as $w | ($w | wd) as $d | "\($h)\($w.call) writes \($w.target): \($d)" end;
 
 # The refusal for a script the guard cannot read: its path holds a shell expansion, or no
