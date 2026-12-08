@@ -64,13 +64,29 @@ const CLOSE_RESULT = {
 
 const BUILD_RESULT = {
   type: 'object',
-  required: ['status', 'summary', 'notes', 'refused'],
+  required: ['status', 'summary', 'notes', 'refused', 'tasks'],
   properties: {
     refused: REFUSED,
     status: { type: 'string', enum: ['done', 'blocked'] },
     summary: { type: 'string' },
     notes: { type: 'array', items: { type: 'string' } },
+    // R324 (T227): one item per task of the plan, so a task the builder did not carry out is never counted done.
+    tasks: {
+      type: 'array',
+      description: 'One item per task of the plan, in order: its number, whether you carried it out, and the reason when you did not',
+      items: {
+        type: 'object',
+        required: ['task', 'done', 'reason'],
+        properties: { task: { type: 'integer' }, done: { type: 'boolean' }, reason: { type: 'string' } },
+      },
+    },
   },
+}
+
+const BLOCK_RESULT = {
+  type: 'object',
+  required: ['status', 'summary', 'notes', 'refused'],
+  properties: { refused: REFUSED, status: { type: 'string', enum: ['done', 'blocked'] }, summary: { type: 'string' }, notes: { type: 'array', items: { type: 'string' } } },
 }
 
 // The run's own last step (R78, R81): confirm what the agents recorded, say plainly
@@ -146,6 +162,20 @@ const results = await pipeline(plans, id => {
 const out = plans.map((id, i) => results[i]
   ? Object.assign({ plan: id }, results[i])
   : { plan: id, status: 'interrupted', summary: 'the agent stopped before reporting', notes: [] })
+// R324 (T227): a plan whose answer has a task not done is blocked through vbw naming that task (the first
+// one not done, the others' reasons joined into its reason); a plan the Dev recorded done is reset first.
+// The workflow never asks for vbw plan done.
+const blockCell = async r => {
+  const bad = Array.isArray(r.tasks) ? r.tasks.filter(t => t && t.done === false) : []
+  if (bad.length === 0) return
+  const first = bad[0]
+  const reasons = bad.map((t, i) => (i === 0 ? '' : `task ${t.task}: `) + (t.reason || 'not done')).join('; ')
+  const got = await ask(`A builder did not carry out every task of VBW plan ${r.plan}, so the plan must not count as done. Run vbw show plan ${r.plan}; when it says the plan is done, run vbw plan reset ${r.plan} first. Then run vbw plan block ${r.plan} --task ${first.task} ${JSON.stringify(reasons)} (that exact reason). Never run vbw plan done. Answer status blocked, a summary and notes. Change nothing else.${voice}`,
+    Object.assign({ agentType: 'vbw:lead', label: `block ${r.plan}`, schema: BLOCK_RESULT }, { model: CLOSE_MODEL }, effortOf('lead', 'close')))
+  r.status = 'blocked'
+  r.summary = `task ${first.task} was not done: ${reasons}${got ? '' : `; the block was not confirmed: run by hand: vbw plan block ${r.plan} --task ${first.task} "<reason>"`}`
+}
+await Promise.all(out.map(blockCell))
 const interrupted = out.filter(r => r.status === 'interrupted').length
 if (interrupted > 0) log(`${interrupted} agents stopped before reporting; their plans return to the next wave`)
 const confirmation = await closeRun(plans)
