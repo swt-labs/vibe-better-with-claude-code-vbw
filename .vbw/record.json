@@ -102242,7 +102242,7 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Test gap (P256.2 task 4, R324.28): vbw check --main keeps a plan waiting and names the rule when no queued break of a main-only rule is caught (check_main_trials returns 1, prints 'has rules no recorded break has made a check fail' and 'the plans stay waiting: ...', plugin/lib/cmd-check.sh lines ~139-143 and ~228-236). No test pins it: tests/main-trials.bats has one 'trials main' case, and it only runs the happy path where the queued break is caught and the plan turns done; the only 'stay waiting' test (tests/main-checks.bats) is for a failing check, not an uncaught break. A change that made check_main_trials always return 0 (any survivor, or no break queued, would let the plan turn done and skip the break trial D786 promises) passes every check of the phase, and the recorded mutations (R324.25 to R324.28, task5) never break that gate. Regression test: a fixture whose main-only rule has no queued break, or a queued break the gate does not catch, then vbw check --main exits non-zero, names R1.2, prints 'the plans stay waiting: P1.1', and the plan stays waiting in the record; it must fail with the gate forced to success.",
       "phase": "P256",
       "files": [
@@ -102254,7 +102254,7 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "docs/next.md (the Decision order table of every vbw next action) and docs/loop.md (line 242, the actions the loop hands back to the session: plan, build, fix, qa, prove) do not name the new main action that plugin/lib/next.jq now answers (77d781cc) and loop-step.sh now hands to the session (af6fee93); the next.md row 5 still says a plan is ready when it is 'not done, not blocked, every after plan done', but a waiting plan is now neither ready nor done, and no row says a waiting plan holds every later wave until vbw check --main passes (a fix of its failed check comes first). A user reading the decision table would find an action it does not list. grep 'main' docs/next.md finds nothing. A regression test should fail when docs/next.md has no row naming the main action and the waiting plan, or docs/loop.md does not list main among the actions handed back.",
       "phase": "P255",
       "files": [
@@ -123144,6 +123144,17 @@
         "ended": "2026-12-08T21:04:41Z",
         "cost": {
           "usd": 2.567328
+        }
+      },
+      {
+        "id": "fix-20261208T210504Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T21:05:04Z",
+        "ended": "2026-12-08T21:18:00Z",
+        "cost": {
+          "usd": 0.543708
         }
       }
     ],
