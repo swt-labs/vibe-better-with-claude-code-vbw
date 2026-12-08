@@ -99682,7 +99682,7 @@
     {
       "id": "T316",
       "text": "The fixing workflow waits on a re-check job with no cap on the number of waits (by design: however long it takes); a job whose process stays alive but hangs would be waited on forever. Bound it by the job's own progress: stop waiting when units.done has not moved for longer than the slowest check's timeout, and say so (QA note, M62)",
-      "sort": "later",
+      "sort": "next",
       "size": "small",
       "status": "open"
     },
