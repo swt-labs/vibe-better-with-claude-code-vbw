@@ -315,7 +315,8 @@ under `.vbw/`, or is a workspace-wide file such as `Cargo.lock`. The refusal
 names the plan, the file and why, and the record stays as it was.
 
 - **Waves:** plans that only add lines to the same add-only file build in the
-  same wave and never wait for each other. A plan that changes the file (it
+  same wave and never wait for each other. Every added line is kept, and each
+  plan's commit carries only its own lines. A plan that changes the file (it
   lists it in `files`) still clashes with every plan adding to it and builds
   alone, as before. `vbw next`, the approval's waves line and
   `vbw run start build` agree; the run start refuses the clashing plans
