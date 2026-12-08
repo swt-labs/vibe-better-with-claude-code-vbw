@@ -136,6 +136,7 @@ build_wave() {
   [ "$(status_of P1.1)" = waiting ] || { jq -c '[.plans[] | {id, status}]' .vbw/record.json; false; }
   run "$VBW" run start build P1.1 < /dev/null
   [ "$status" -ne 0 ] && [[ "$output" == *"P1.1"*"waiting"* ]] || { echo "$output"; false; }
+  [[ "$output" == *"vbw check --main"* ]] || { echo "the refusal does not name vbw check --main: $output"; false; }
 }
 
 # agent_bash AGENT COMMAND: a Bash call (AGENT "" is the main session) during the open build run.
