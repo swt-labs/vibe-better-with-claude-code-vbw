@@ -69,6 +69,11 @@ build_wave() {
 
 @test "R324 mark: vbw apply keeps a check's main mark, vbw spec sync keeps it, and changing it needs the approval again" {
   jq -e '(.checks[] | select(.id == "C2") | .main == true) and (.checks[] | select(.id == "C1") | has("main") | not)' .vbw/record.json || { jq -c .checks .vbw/record.json; false; }
+  jq -e '.requirements[] | select(.id == "R1") | (.rules[] | select(.check == "C2") | .main == true) and (.rules[] | select(.check == "C1") | has("main") | not)' .vbw/record.json || { jq -c '.requirements[0].rules' .vbw/record.json; false; }
+  "$VBW" apply --patch <<< '{"rules": [{"req": "R2", "text": "the receipt prints", "check": "C3", "main": true}]}' > /dev/null
+  jq -e '.requirements[] | select(.id == "R2") | .rules[] | select(.check == "C3") | .main == true' .vbw/record.json || { echo "a patch dropped a rule's mark"; false; }
+  "$VBW" apply --patch <<< '{"rules": [{"rule": "R2.1", "main": null}]}' > /dev/null
+  jq -e '.requirements[] | select(.id == "R2") | .rules[0] | has("main") | not' .vbw/record.json || { echo "null did not remove a rule's mark"; false; }
   "$VBW" spec sync > /dev/null
   jq -e '.checks[] | select(.id == "C2") | .main == true' .vbw/record.json || { echo "vbw spec sync dropped the mark"; false; }
   "$VBW" apply --patch <<< '{"checks": [{"id": "C2", "main": null}]}' > /dev/null
