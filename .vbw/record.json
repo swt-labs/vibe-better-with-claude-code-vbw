@@ -97873,13 +97873,6 @@
           }
         }
       ],
-      "amendments": [
-        {
-          "what": "file plugin/lib/cmd-check.sh added",
-          "at": "2026-12-08T13:56:50Z",
-          "session": "0ee781c3"
-        }
-      ],
       "mutations": [
         {
           "rule": {
@@ -108718,6 +108711,12 @@
       "id": "D790",
       "at": "2026-12-08T13:56:22Z",
       "text": "Contract approved: 309 requirements, 770 checks, 752 plans (acf36f68cc24)",
+      "plans": []
+    },
+    {
+      "id": "D791",
+      "at": "2026-12-08T14:07:21Z",
+      "text": "Contract approved: 309 requirements, 770 checks, 752 plans (3093d7fd7b8d)",
       "plans": []
     }
   ],
