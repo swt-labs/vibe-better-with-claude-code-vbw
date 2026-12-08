@@ -38307,7 +38307,15 @@
         "guarded: R1 (C1), R2 (C2), R4 (C4), R5 (C5), R8 (C8), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R28 (C25), R31 (C27), R33 (C29), R34 (C30), R38 (C33, C34), R39 (C36), R42 (C38), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R51 (C52, C53, C66), R58 (C62, C63, C64, C67), R59 (C68, C92), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R70 (C114), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R123 (C190, C191), R129 (C196), R130 (C197), R132 (C199), R134 (C201), R135 (C202), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R173 (C281, C282, C283, C284, C285, C286, C289), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325, C326), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R236 (C537), R237 (C544), R238 (C545), R239 (C554, C555), R240 (C556, C557), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R255 (C584), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R297 (C687), R298 (C688), R304 (C697, C698, C699), R306 (C701, C702, C705), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-08T12:13:45Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P253.1: DEVN-04: the code is built and C755 and C756 pass; 5 breaks (R323.30-34) went red. vbw plan done now owes breaks for R323.9-16 (vbw add), because this plan completes R323 and C750 now passes. That code is plugin/lib/cmd-add.sh and plugin/lib/adds.sh (P252.2's), outside this plan's files, so the guard refused my edit (cmd-add.sh) and a break in record.sh or cmd-commit.sh would not be a break of those rules. Needs: replan P253.1 with plugin/lib/cmd-add.sh and plugin/lib/adds.sh among its files (vbw apply), or have P252.2's rules R323.9-16 marked as already broken. Then queue the breaks and run vbw plan done P253.1."
+        }
+      ]
     },
     {
       "id": "P254",
@@ -95695,12 +95703,48 @@
       "after": [
         "P252.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-prove.sh scope check: for a commit whose VBW-Plan names a plan with add-only files, read that commit's changes to those files (added and removed line counts, git's -z listings)",
         "A commit that only adds lines to a file in its plan's adds (no line removed or changed) counts as inside the plan",
         "Any other change of such a file (a line changed or removed, or a commit of another plan) counts as outside, as today, and evidence.scope names the file"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T12:05:58Z",
+          "head": "ef058461163fec0373e050c1e3c3ea27a62bd835",
+          "first": true,
+          "checks": {
+            "C775": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 26
+          },
+          "what": "a commit that removes lines also counts as inside",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C775": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:07:50Z",
+          "head": "734ea2d5b989fa280bebcfec2e26bc8b2a37a524",
+          "tree": "a4364e63e30b81a593813c70b568d6333746a497",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "2de3e6f0fc9349d2cbeb475278c3afe338e9bb7c7a155221ca6db0f4789a7214"
+            }
+          ]
+        }
       ]
     },
     {
@@ -95918,14 +95962,148 @@
         "P252.3",
         "P252.4"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "record.sh, the one wave rule (D166): a plan's files and adds both count, and two plans clash on a file when either changes it (files); a file in the adds of both is no clash; shared_file and the wait lines name the file (\"P1.3 waits for P1.1 (P1.3 changes docs/register.md, which P1.1 adds to)\"); the workspace-wide rule (R315) is unchanged, and no caller keeps its own copy",
         "vbw run start build uses that definition: plans that only add to one file start together; a plan that changes it beside one that adds to it is refused naming the file, with today's Next: line",
         "vbw show plan prints 'adds to FILE, FILE' on its own line, apart from 'files:'; vbw show contract prints it under each plan that has adds",
         "Fix rounds: vbw run start fix lists the add-only files of the fix's plans among lease.files (no lease.adds), and vbw commit PLAN during a fix run commits such a file whole, as an ordinary file"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T12:06:12Z",
+          "head": "ef058461163fec0373e050c1e3c3ea27a62bd835",
+          "first": true,
+          "checks": {
+            "C755": "red",
+            "C756": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 30
+          },
+          "what": "adds in both plans clash on the shared file",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C755": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:11:41Z",
+          "head": "e5d3fdf3e6d3fa2e38700a0b576c3f7e9d061c3d",
+          "tree": "806194a20d81194914acabb766c59c010d34b8f6",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "86bff8f4df9299f7203f2ee405f06f738202d066435d9757e1f412ccce1eb0c2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 31
+          },
+          "what": "a plan that adds to a file no longer clashes with a plan that changes it (one direction)",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C755": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:11:44Z",
+          "head": "e5d3fdf3e6d3fa2e38700a0b576c3f7e9d061c3d",
+          "tree": "806194a20d81194914acabb766c59c010d34b8f6",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "a623000ba29cb1812f506d986acaf4f0e84f7f849f0bdad5d870e4f09a00bf2e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 32
+          },
+          "what": "vbw show plan no longer prints the adds line",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C755": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:11:47Z",
+          "head": "e5d3fdf3e6d3fa2e38700a0b576c3f7e9d061c3d",
+          "tree": "806194a20d81194914acabb766c59c010d34b8f6",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "10fd61a3cf17175f0dcb16cf8fafc859f1acdea185272195ce0298ad6714da92"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 33
+          },
+          "what": "a build run commits an add-only file whole, as in a fix round",
+          "files": [
+            "plugin/lib/cmd-commit.sh"
+          ],
+          "checks": {
+            "C755": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:11:50Z",
+          "head": "e5d3fdf3e6d3fa2e38700a0b576c3f7e9d061c3d",
+          "tree": "806194a20d81194914acabb766c59c010d34b8f6",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-commit.sh",
+              "sha256": "6a4f02541dabdc31eec955e24dc86690c8e4b3659054e83c6fa8edf8ea143698"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 34
+          },
+          "what": "a fix lease no longer lists the add-only files",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C756": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:11:53Z",
+          "head": "e5d3fdf3e6d3fa2e38700a0b576c3f7e9d061c3d",
+          "tree": "806194a20d81194914acabb766c59c010d34b8f6",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "b4ca85b862590c5fb96818efdadadbe9dd769e490c5187798cb1c259d61a40bc"
+            }
+          ]
+        }
+      ],
+      "note": "DEVN-04: the code is built and C755 and C756 pass; 5 breaks (R323.30-34) went red. vbw plan done now owes breaks for R323.9-16 (vbw add), because this plan completes R323 and C750 now passes. That code is plugin/lib/cmd-add.sh and plugin/lib/adds.sh (P252.2's), outside this plan's files, so the guard refused my edit (cmd-add.sh) and a break in record.sh or cmd-commit.sh would not be a break of those rules. Needs: replan P253.1 with plugin/lib/cmd-add.sh and plugin/lib/adds.sh among its files (vbw apply), or have P252.2's rules R323.9-16 marked as already broken. Then queue the breaks and run vbw plan done P253.1."
     },
     {
       "id": "P253.2",
@@ -96510,12 +96688,38 @@
       "after": [
         "P254.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md: the \"main\": true mark on a check in vbw apply (when the Lead uses it), the waiting state, the step between waves (vbw next's main action, vbw check --main once per wave, a failure creating a fix and the rerun after it), the guard's refusal of agents",
         "docs/proof.md: main-session checks: what they are, that plan done skips them and vbw check --main runs them after the build wave",
         "docs/record.md: checks[].main, the waiting status, rules[].main and the Versioning row 22"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 23
+          },
+          "what": "proof.md names vbw check --wave and ordinary checks",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C770": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:06:39Z",
+          "head": "03d4928e799111345c405fd437e80c9e5c0db298",
+          "tree": "88a60c2395ef5d9023c493802df83cd08274be8d",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "0739e32814b9aab391b77eb24056e1f969601b9be6108792340caa01e67503d9"
+            }
+          ]
+        }
       ]
     },
     {
@@ -120769,6 +120973,17 @@
         "ended": "2026-12-08T12:04:40Z",
         "cost": {
           "usd": 1.499956
+        }
+      },
+      {
+        "id": "build-20261208T120519Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T12:05:19Z",
+        "ended": "2026-12-08T12:14:06Z",
+        "cost": {
+          "usd": 1.41371
         }
       }
     ],
