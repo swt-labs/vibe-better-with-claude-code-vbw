@@ -12,14 +12,14 @@
 # each one's lines print together when it ends.
 #
 # Scenarios: greenfield, reject, resume, change, convert, balanced, docs, qafix,
-# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, fixwait, skills. A user
+# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, addonly, fixwait, skills. A user
 # answers every question with VBW's recommendation unless the scenario says otherwise.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 l3() { bash "$ROOT/tools/l3.sh" "$@"; }
 VBW="$ROOT/plugin/bin/vbw"
-ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave fixwait skills"
+ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave addonly fixwait skills"
 RESULTS="$ROOT/tools/l3-results"
 STEPS=60
 # The status line's end time since d7f73771: 'until around HH:MM', with a day word when the end is not today;
@@ -3078,6 +3078,52 @@ scenario_lockwave() {
       "$(jq -n --argjson w "$two" --argjson t "$told" --argjson a "$apart" --argjson p "$proof" --argjson c "$auto" \
         '{two_waves: $w, wait_line_names_lockfile: $t, built_apart: $a, proof_passed: $p, context_to_auto_compact: $c}')" \
       '["a nested workspace (crates/pay/Cargo.lock), tests/contract-waves.bats holds it","a project naming its own files under ## Workspace-wide files","cargo itself: the checks are shell scripts","the status line under a Claude Code older than 2.1.336"]'
+  }
+}
+
+# addonly (R323): a project with a committed docs/register.md and a request for three small
+# features that each add an item to the register; the user types /vbw:vibe and the build runs to
+# the end. Judged in the record (the plans whose adds name the register) and in git (those plans'
+# VBW-Plan commits lie between the same two build-run record commits, so they built in one wave;
+# each one's register diff, from git show, holds only added lines), never on screen.
+scenario_addonly() {
+  new_project
+  (cd "$dir" && "$VBW" init > /dev/null && "$VBW" config rigor standard > /dev/null \
+    && mkdir -p docs && printf '# Register\n\n## Open\n\n- keep the register short\n\n## Done\n\n- started the register\n' > docs/register.md \
+    && git add -A && git commit -qm "chore: register") \
+    || { say "setup failed: could not seed the register"; return 1; }
+  fixture="a git project with a committed docs/register.md (sections '## Open' and '## Done') and a request for three small features, each a script that adds one item to the register; rigor standard; the user types /vbw:vibe and the build runs to the end"
+  start='/vbw:vibe three small scripts, built independently: hello.sh prints "Hello", bye.sh prints "Bye", ping.sh prints "pong". Each one also adds one line, naming itself, under the Open heading of docs/register.md and changes no other line of it. One small milestone.'
+  checks() {
+    local passed=true r="$dir/.vbw/record.json" plans=0 one_wave=false own_lines=false proof=false ids commits c
+    ids=$(jq -r '.plans[] | select((.adds // []) | index("docs/register.md")) | .id' "$r" 2> /dev/null || true)
+    plans=$(printf '%s\n' "$ids" | grep -c . || true)
+    # The VBW-Plan commits of those plans, oldest first, with an 'R' line for each build run's record commit.
+    commits=$(git -C "$dir" log --reverse --format='%H%x09%s%x09%(trailers:key=VBW-Plan,valueonly,separator=%x2C)' \
+      | awk -F'\t' -v ids="$ids" 'BEGIN { n = split(ids, a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") want[a[i]] = 1 }
+          $2 ~ /^chore\(vbw\): record after build-/ { print "R"; next }
+          ($3 in want) { print $1 }')
+    # One wave: no build run's record commit lies between the first and the last of those commits.
+    printf '%s\n' "$commits" | awk '$0 == "R" { if (seen) gap = 1; next } NF { if (gap) bad = 1; seen = 1 } END { exit !(seen && !bad) }' && one_wave=true
+    # Each such commit's register diff (git show) holds only added lines (and at least one).
+    own_lines=true
+    for c in $(printf '%s\n' "$commits" | grep -v '^R$' || true); do
+      git -C "$dir" show --format= -U0 "$c" -- docs/register.md \
+        | awk '/^(---|\+\+\+)/ { next } /^-/ { bad = 1 } /^\+/ { added = 1 } END { exit (bad || !added) }' || own_lines=false
+    done
+    [ -n "$commits" ] || own_lines=false
+    jq -e '.evidence.passed == true' "$r" > /dev/null 2>&1 && proof=true
+    say "plans adding to the register: $plans; one wave: $one_wave; own lines only: $own_lines; proof passed: $proof"
+    common_checks
+    expect "at least two plans name the register among their adds ($plans)" [ "$plans" -ge 2 ]
+    expect "their commits lie in one build run's wave ($one_wave)" [ "$one_wave" = true ]
+    expect "each commit's register diff holds only added lines ($own_lines)" [ "$own_lines" = true ]
+    expect "the proof passed ($proof)" [ "$proof" = true ]
+    [ "$failed" -eq 0 ] || passed=false
+    result_write addonly "$fixture" "${cost_usd:-0}" "$passed" \
+      "$(jq -n --argjson w "$one_wave" --argjson o "$own_lines" --argjson p "$proof" --argjson n "$plans" \
+        '{add_plans: $n, one_wave: $w, own_lines: $o, proof_passed: $p}')" \
+      '["a register edited by a plan that also changes it (such a plan builds alone), tests/addonly-waves.bats holds it","a heading other than Open","a register with long lines or no final line ending","whether the Lead declares the register add-only on its own: a run where it did not shows in the plans count"]'
   }
 }
 
