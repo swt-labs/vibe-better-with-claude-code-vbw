@@ -24506,6 +24506,30 @@
           "plan": "P250.4"
         }
       ]
+    },
+    {
+      "id": "R322",
+      "text": "A Dev may name a file of its plan however its shell spells the path: relative to the folder the Dev's shell is in (a crate inside a nested workspace), relative to the project root, or absolute; the guard judges the write after resolving it against that folder, so a plan file named from inside a nested folder is allowed and a path that leaves the plan's files is still refused (T238, field refusal from the Rust project: a test helper listed in the plan under its workspace folder was refused when named relative to the crate)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M64",
+      "rules": []
+    },
+    {
+      "id": "R323",
+      "text": "Plans that only add lines to the same shared file (a test catalog, an open-items register) build in one wave: a plan declares such a file as append-only, plans that only append to it no longer wait for each other, every appended line is kept with no conflict, each plan's commit carries only its own lines, and a plan that changes the file in any other way still builds alone as today (T237, field report from the Rust project: one shared register stretched a milestone to 11 build waves)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M64",
+      "rules": []
+    },
+    {
+      "id": "R324",
+      "text": "Work a Dev cannot do never counts as done: a check can be marked to run in the main session (it needs a lane, lock or resource only the main session holds, such as a project's merge gates), its plan is recorded as built and waiting until the main session runs that check through vbw and it passes, and a Dev that cannot carry out a task of its plan blocks the plan naming that task instead of finishing it (T227, field report from the Rust project 2026-11-03: a plan whose task was to run the merge gates closed without running them, and the kernel counted it done)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M64",
+      "rules": []
     }
   ],
   "phases": [
@@ -117799,6 +117823,17 @@
         "ended": "2026-12-07T17:38:09Z",
         "cost": {
           "usd": 1.032093
+        }
+      },
+      {
+        "id": "plan-20261208T011426Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T01:14:26Z",
+        "ended": "2026-12-08T01:24:03Z",
+        "cost": {
+          "usd": 2.925015
         }
       }
     ],
