@@ -98,14 +98,19 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
       # A plan built in an open build run, at standard or deep, also waits for the
       # mutation check (R188): every rule it completes shown to be caught.
       local missing queued e
-      missing=$(printf '%s' "$record" | plan_missing_breaks "$id")
       queued=$(mutate_queue_entries "$id" | while IFS= read -r e; do jq -r .target "$e/meta.json"; done | paste -sd ' ' -)
+      missing=$(printf '%s' "$record" | plan_missing_breaks "$id" "$queued")
       [ -z "$missing" ] || [ -z "$queued" ] || missing="$missing
 Queued, not run yet: $queued: run them with vbw mutate $id --run"
       [ -z "$missing" ] || vbw_die "$id has behaviour no recorded break has shown to be caught:
 $missing"
-      # Breaks still queued are not needed any more.
-      rm -rf "$(mutate_queue_dir "$id")"
+      # Breaks still queued are not needed any more, except those of a rule only a main-session check
+      # tests: they wait for the main session's vbw check --main (R324).
+      while IFS= read -r e; do
+        [ -n "$e" ] || continue
+        mutate_main_check "$record" "$(jq -r .check "$e/meta.json")" || rm -rf "$e"
+      done < <(mutate_queue_entries "$id")
+      rmdir "$(mutate_queue_dir "$id")" 2> /dev/null || true
       # Red first (R292): said, never refused; QA judges a check that never ran red first.
       local red_line
       red_line=$(printf '%s' "$record" | jq -r "$RED_FIRST_DEFS"'def names: if length < 2 then join("") else (.[:-1] | join(", ")) + " and " + .[-1] end;
@@ -183,14 +188,19 @@ $missing"
 # one red break per rule the plan owes (owed_rules, VBW_JQ_DEFS), at standard and
 # deep alike (T174): a rule counts once any plan of its requirement has a red break
 # of it or a --none entry for it. A task break is the Dev's own call, for a task
-# whose behaviour no rule's check covers; plan done asks none.
+# whose behaviour no rule's check covers; plan done asks none. A rule only a main-session check
+# tests (R324) is owed no builder's break: it is asked one queued break (ARG 2: the targets
+# queued, space-separated) or a --none entry, which the main session's vbw check --main runs.
 plan_missing_breaks() {
-  jq -r --arg p "$1" "$VBW_JQ_DEFS"'
+  jq -r --arg p "$1" --arg queued "${2:-}" "$VBW_JQ_DEFS"'
     . as $r | (.plans[] | select(.id == $p)) as $pl
+    | ($queued | split(" ")) as $q
     | if ($r.lease.kind // "") != "build" or $pl.status != "building" then empty else
         [owed_rules($p)[] | . as $o
+          | any($r.checks[]; .id == $o.check and .main == true) as $main
           | select([$r.plans[].mutations[]? | select((.result == "red" or has("none")) and .rule.req == $o.req and .rule.k == $o.n)] | length == 0)
-          | "  \(.req).\(.n) \(.text)"] as $rules
+          | select(($main | not) or (($q | index("\($o.req).\($o.n)")) == null))
+          | "  \(.req).\(.n) \(.text)" + (if $main then " (only a main-session check tests it: queue one break of it with vbw mutate \($p) \(.req).\(.n) --queue WHAT FILE...; the main session runs it)" else "" end)] as $rules
         | if ($rules | length) == 0 then empty else
             (["Rules no recorded break has made a check fail:"] + $rules
               + ["Next: break what each rule promises in this plan'"'"'s code and run vbw mutate \($p) Rn.k \"what you broke\" FILE..., or vbw mutate \($p) Rn.k --none REASON when its check reads nothing the plans build"])
