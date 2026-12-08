@@ -38360,15 +38360,21 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P253.1: DEVN-04: the code is built and C755 and C756 pass; 5 breaks (R323.30-34) went red. vbw plan done now owes breaks for R323.9-16 (vbw add), because this plan completes R323 and C750 now passes. That code is plugin/lib/cmd-add.sh and plugin/lib/adds.sh (P252.2's), outside this plan's files, so the guard refused my edit (cmd-add.sh) and a break in record.sh or cmd-commit.sh would not be a break of those rules. Needs: replan P253.1 with plugin/lib/cmd-add.sh and plugin/lib/adds.sh among its files (vbw apply), or have P252.2's rules R323.9-16 marked as already broken. Then queue the breaks and run vbw plan done P253.1."
+        },
+        {
+          "at": "2026-12-08T19:54:17Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "QA needs a second round"
         }
       ],
       "qa": {
         "result": "fail",
         "tier": "deep",
-        "tree": "a1fee160414cd9f351466d8efcea95a327c2ad2848c732a4f0cee17c2fe8a000",
-        "at": "2026-12-08T18:02:47Z",
-        "note": "27/28 checks",
-        "rounds": 1
+        "tree": "e72032bb633756b7aba06ddd996542d4aef5814e4afcccafcb9fdfef19d3ccc7",
+        "at": "2026-12-08T19:54:17Z",
+        "note": "10/11 checks",
+        "rounds": 2
       }
     },
     {
@@ -102170,7 +102176,7 @@
       "req": "R323",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "A fix round does not treat an add-only file as an ordinary file when it groups fixes. plugin/lib/next.jq fix_files (lines 37-39) predicts a fix's files from the serving plans' .files and the fix's own files only, never their .adds, while vbw run start fix (cmd-run.sh:236, P253.1) now puts those adds into lease.files. Two open fixes whose requirements are served by plans that only add to docs/register.md therefore land in separate groups (detail.groups), and plugin/workflows/fixing.js runs groups in parallel on the promise 'groups have disjoint files'. Both Devs hold a write lease on the register and vbw commit PLAN now commits it whole, so one Dev's commit can take in the other's half-done edit. The criterion says the fixer changes the file whole, alone. A regression test should build a record with two open fixes on two requirements whose plans share only an add-only file, and assert vbw next --json puts both fixes in one group.",
       "phase": "P253",
       "files": [
@@ -102201,6 +102207,19 @@
       "phase": "P252",
       "files": [
         "docs/workflows.md"
+      ]
+    },
+    {
+      "id": "F522",
+      "req": "R323",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "F519 aligned the fix's files in next.jq with the lease (cmd-run.sh:236, which counts .adds), but a third copy of the same definition still leaves adds out: cmd_fix_files in plugin/lib/cmd-fix.sh:24-30 reads only .files of the serving plans. Evidence: for a record with plan P1 files [a.txt] adds [docs/register.md] serving R1 and fix F1 on R1, that jq returns only a.txt. Effects: vbw fix done (cmd-fix.sh:244-246) does not see an uncommitted register edit, so a fix that changed the add-only file whole but did not commit it is accepted as clean; and cmd_fix_checks (cmd-fix.sh:36-43) does not count the register among the fix's files, so a check listing the register is not re-run for the fix. The criterion says an add-only file is an ordinary file of the fix with today's scope rules, and the plan says no caller keeps its own copy. Regression test: with a plan that adds to docs/register.md and an open fix on its requirement, edit the register without committing and assert vbw fix done refuses naming docs/register.md (and that cmd_fix_files lists it).",
+      "phase": "P253",
+      "files": [
+        "plugin/lib/cmd-fix.sh",
+        "tests/addonly.bats"
       ]
     }
   ],
