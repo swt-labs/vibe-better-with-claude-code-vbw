@@ -71,7 +71,12 @@ def schema_features: [
    present: (((.plans | type) == "array" and any(.plans[]; type == "object" and has("adds")))
      or ((.lease | type) == "object" and (.lease | has("adds"))))},
   {schema: 21, feature: "a plan blocked on one of its tasks",
-   present: ((.plans | type) == "array" and any(.plans[]; type == "object" and has("blocked_task")))}
+   present: ((.plans | type) == "array" and any(.plans[]; type == "object" and has("blocked_task")))},
+  {schema: 22, feature: "a check the main session runs, a plan waiting for it or a rule whose trials it runs",
+   present: (((.checks | type) == "array" and any(.checks[]; type == "object" and has("main")))
+     or ((.plans | type) == "array" and any(.plans[]; type == "object" and .status == "waiting"))
+     or ((.requirements | type) == "array" and any(.requirements[]; type == "object" and (.rules | type) == "array"
+       and any(.rules[]; type == "object" and has("main")))))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;
