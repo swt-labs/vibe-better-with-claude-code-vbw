@@ -41,4 +41,5 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' '; }
   wf=$(flat "$REPO_ROOT/docs/workflows.md")
   [[ "$wf" == *"add-only"*"same wave"* || "$wf" == *"add-only"*"one wave"* ]] || { echo "docs/workflows.md does not say add-only plans share a wave"; false; }
   [[ "$wf" == *"builds alone"* || "$wf" == *"build alone"* ]] || { echo "docs/workflows.md does not say a plan that changes the file builds alone"; false; }
+  [[ "$wf" == *"in the same wave and never wait for each other"* ]] || { echo "docs/workflows.md does not say add-only plans build in the same wave and never wait for each other"; false; }
 }
