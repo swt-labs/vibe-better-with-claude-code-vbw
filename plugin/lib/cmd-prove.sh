@@ -317,10 +317,11 @@ PROVE_SCOPE_JQ='$c[0] as $c | $no[0] as $no | $park[0] as $park | $rec[0] as $r
   | ([$r.phases[] | select(.milestone == $r.milestone.id) | .id]) as $now
   | ($r.plans | map(select(.phase as $p | $now | index($p) != null)) | map({key: .id, value: .files}) | from_entries) as $files
   | ($r.plans | map(.id as $i | {key: $i, value: ($r | strengthen_files($i))}) | from_entries) as $own
+  | ($r.plans | map({key: .id, value: (.adds // [])}) | from_entries) as $adds
   | {pairs,
      cand: [$judge[] | select($park[.h] == null and $files[.p] != null) | .h as $h | .t as $t | .p as $p | .f[]
        | select(. as $f | (any($files[$p][]; covers($f)) or ($own[$p] | index($f) != null)) | not)
-       | {h: $h, t: $t, p: $p, f: .}],
+       | {h: $h, t: $t, p: $p, f: ., a: (. as $f | ($adds[$p] | index($f)) != null)}],
      undone: ([.cleared[], ($judge[] | select($park[.h] != null) | {commit: .h, plan: .p, by: $park[.h]})] | map(select($files[.plan] != null)))}'
 
 # prove_scope RECORD: {scope: the violations, undone: the cleared commits [{commit, plan, by}]}.
@@ -404,6 +405,24 @@ PROVE_SCOPE_THEN_JQ='$o[0] as $o | $t[0] as $t | $b[0] as $b | $v[0] as $v | $re
       | "\($c.h[0:12]) (\($c.p)) changed \($c.f), which is not in the plan"],
      undone: $o.undone}'
 
+# prove_scope_adds DIR: a candidate whose file is in its own plan's adds (add-only) and whose
+# commit only added lines to it (git's numstat, -z: no line removed, not binary) is inside the
+# plan: it leaves DIR/out. Any other change of the file stays a candidate, as does a commit
+# git cannot read.
+prove_scope_adds() {
+  local dir="$1" h f ns ok
+  jq -e '[.cand[] | select(.a)] | length > 0' "$dir/out" > /dev/null || return 0
+  : > "$dir/keep"
+  while IFS= read -r -d '' h && IFS= read -r -d '' f; do
+    ns=$(git -C "$VBW_ROOT" diff-tree --root --no-commit-id --no-renames --numstat -z -r "$h" -- "$f" 2> /dev/null | tr '\0' '\n') || ns=""
+    ok=$(printf '%s\n' "$ns" | awk -F'\t' 'NF >= 3 { if ($1 ~ /^[0-9]+$/ && $2 == "0") g = 1; else b = 1 } END { print (g && !b) ? "ok" : "no" }')
+    [ "$ok" = ok ] && printf '%s %s\n' "$h" "$f" >> "$dir/keep"
+  done < <(jq -j '.cand[] | select(.a) | .h, "\u0000", .f, "\u0000"' "$dir/out")
+  jq -R -s -c 'split("\n") | map(select(length > 0)) | map({key: ., value: true}) | from_entries' "$dir/keep" > "$dir/keep.json"
+  jq -c --slurpfile k "$dir/keep.json" '.cand |= map(select(($k[0]["\(.h) \(.f)"] // false) | not))' "$dir/out" > "$dir/out2" \
+    && mv "$dir/out2" "$dir/out" || vbw_die "internal error: the scope check failed"
+}
+
 # prove_scope_then RECORD DIR: the scope answer ({scope, undone}) from DIR/out. With no
 # candidate it is the check's own; else each candidate is judged again by the record
 # version it descends from (git ancestry, not clock time) and the user's decisions. A
@@ -414,6 +433,7 @@ PROVE_SCOPE_THEN_JQ='$o[0] as $o | $t[0] as $t | $b[0] as $b | $v[0] as $v | $re
 # the first record commit it meets.
 prove_scope_then() {
   local dir="$2" hs=() h base
+  prove_scope_adds "$dir"
   if ! jq -e '.cand | length > 0' "$dir/out" > /dev/null; then
     jq -c '{scope: [], undone}' "$dir/out"
     return 0
