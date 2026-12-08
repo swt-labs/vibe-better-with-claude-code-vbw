@@ -38450,9 +38450,17 @@
       "qa": {
         "result": "pass",
         "tier": "deep",
-        "tree": "c30e1b43c4ce36f3823f393807df28f404fa8abfd49321e07e5634c3a6500b47",
-        "at": "2026-12-08T18:02:45Z",
-        "note": "30/30 checks"
+        "tree": "74e647b48b5857f6762c31a2b38132376fca27d4924af7ad3fdf3fc3a00c0de4",
+        "at": "2026-12-08T19:55:05Z",
+        "note": "24/24 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
