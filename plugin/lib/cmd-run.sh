@@ -249,7 +249,9 @@ cmd_run() {
          | (if any(.fixes[] | select(.id as $i | any($ids[]; . == $i)); .source == "qa") then {new_tests: true} else {} end)
            + {editable: $own}
        else {} end) as $qa
+    | ([.plans[] | select($k == "build" and (.id as $i | any($ids[]; . == $i))) | (.adds // [])[]] | unique) as $adds
     | .lease = {run: $run, kind: $k, started_at: $at, files: $files}
+       + (if ($adds | length) > 0 then {adds: $adds} else {} end)
        + (if $me == "" then {} else {session: $me} end) + $qa
        + (if $cost == null then {} else {cost: $cost} end)
     | if $k == "build" then (.plans[] | select(.id as $i | any($ids[]; . == $i))).status = "building" else . end' \
