@@ -99660,7 +99660,9 @@
     {
       "id": "T312",
       "text": "vbw status during vbw fix done shows the estimate of the step that started the fix lease (2026-12-05: 'until around 11:51' for a fix done started 15:03); the now line must follow the running proof's own estimate",
-      "status": "open"
+      "status": "open",
+      "sort": "next",
+      "size": "small"
     },
     {
       "id": "T313",
