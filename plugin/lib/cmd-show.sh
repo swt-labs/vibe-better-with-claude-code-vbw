@@ -612,7 +612,7 @@ show_work() {
       else "    full output not kept: run vbw prove again" end;
     if .plan then
       .rules as $rules |
-      "\(.plan.id) \(.plan.title) [\(.plan.status)]\(if .plan.note then ": " + .plan.note else "" end)",
+      "\(.plan.id) \(.plan.title) [\(.plan.status)]\(if .plan.blocked_task then " on task \(.plan.blocked_task)\(if ((.plan.tasks // [])[.plan.blocked_task - 1] // "") != "" then " (" + .plan.tasks[.plan.blocked_task - 1] + ")" else "" end)" else "" end)\(if .plan.note then ": " + .plan.note else "" end)",
       "files: \(.plan.files | join(", "))",
       (if (.plan.adds // []) | length > 0 then "adds to \(.plan.adds | join(", "))" else empty end),
       (if (.plan.skills // []) | length > 0 then "skills: \(.plan.skills | join(", "))" else empty end),
