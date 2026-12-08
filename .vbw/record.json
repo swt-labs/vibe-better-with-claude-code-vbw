@@ -104155,6 +104155,13 @@
       "sort": "later",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T323",
+      "text": "No way to add a phase for a requirement that already has a not-started phase (field report from a user project on 2.1.36, 2026-12-08): vbw apply --add refuses a new phase for a requirement a not-started phase also covers and points to a full apply, and the full apply is refused because finished plans list test files that became protected after they were done (18 plans), so a review-fix phase could only be patched into the existing phase, losing its own criteria record. Real problem: a full apply judges finished plans' files as if they would build again. Candidate fix: a full apply ignores protected files on finished plans (they never build again), and/or --add may place a phase beside a not-started one for the same requirement. Judge in planning; fits 2.1.38 (planning path)",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
