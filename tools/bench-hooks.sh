@@ -376,8 +376,7 @@ jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_
   "python3 .vbw/runtime/scratch/x.py"}}' > "$work/script.json"
 # A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
 # the folder as a stack and reads the git command's paths from its -C folder.
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
-  "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > "$work/folders.json"
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > "$work/folders.json"
 jq -nc --arg d "$work" '{tool_name: "Read", cwd: $d, tool_input: {file_path: ($d + "/src/app.js")}}' > "$work/read.json"
 # A VBW QA agent calling an MCP tool the project's setting does not name: the tools guard's refusal path (R242).
 jq -nc --arg d "$work" '{hook_event_name: "PreToolUse", session_id: "bench", tool_name: "mcp__github__get_issue", cwd: $d, tool_input: {}, agent_id: "x2", agent_type: "vbw:qa"}' > "$work/tools.json"
