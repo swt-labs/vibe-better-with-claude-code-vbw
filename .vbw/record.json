@@ -1,6 +1,64 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "fix-20261208T180445Z",
+    "kind": "fix",
+    "started_at": "2026-12-08T18:04:45Z",
+    "files": [
+      "docs/proof.md",
+      "docs/record.md",
+      "docs/workflows.md",
+      "plugin/agents/dev.md",
+      "plugin/agents/lead.md",
+      "plugin/agents/qa.md",
+      "plugin/bin/vbw",
+      "plugin/hooks/common.jq",
+      "plugin/hooks/guard-bash.jq",
+      "plugin/lib/adds.sh",
+      "plugin/lib/cmd-add.sh",
+      "plugin/lib/cmd-apply.sh",
+      "plugin/lib/cmd-check.sh",
+      "plugin/lib/cmd-commit.sh",
+      "plugin/lib/cmd-mutate.sh",
+      "plugin/lib/cmd-next.sh",
+      "plugin/lib/cmd-plan.sh",
+      "plugin/lib/cmd-prove.sh",
+      "plugin/lib/cmd-run.sh",
+      "plugin/lib/cmd-show.sh",
+      "plugin/lib/cmd-status.sh",
+      "plugin/lib/contract.sh",
+      "plugin/lib/loop-step.sh",
+      "plugin/lib/mutate-queue.sh",
+      "plugin/lib/next.jq",
+      "plugin/lib/prove.jq",
+      "plugin/lib/record-schema.jq",
+      "plugin/lib/record.jq",
+      "plugin/lib/record.sh",
+      "plugin/skills/vibe/SKILL.md",
+      "plugin/workflows/building.js",
+      "tests/addonly.bats",
+      "tests/plan-block-task.bats",
+      "tools/l3-suite.sh"
+    ],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "new_tests": true,
+    "editable": [
+      "tests/addonly-docs.bats",
+      "tests/addonly-waves.bats",
+      "tests/addonly.bats",
+      "tests/block-task-build.bats",
+      "tests/l3-addonly.bats",
+      "tests/l3-mainchecks.bats",
+      "tests/main-checks-flow.bats",
+      "tests/main-checks.bats",
+      "tests/main-docs.bats",
+      "tests/main-trials.bats",
+      "tests/plan-block-task.bats"
+    ],
+    "cost": {
+      "usd": 235.14739
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -108958,6 +109016,12 @@
       "id": "D792",
       "at": "2026-12-08T16:16:50Z",
       "text": "Contract approved: 309 requirements, 770 checks, 752 plans (6c24784903d7)",
+      "plans": []
+    },
+    {
+      "id": "D793",
+      "at": "2026-12-08T19:07:54Z",
+      "text": "Contract approved: 309 requirements, 770 checks, 752 plans (3d773eabcee5)",
       "plans": []
     }
   ],
