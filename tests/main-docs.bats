@@ -34,3 +34,9 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' '; }
   [[ "$pr" == *"break"* && "$pr" == *"main session"* ]] || { echo "docs/proof.md does not say who runs their breaks"; false; }
   [[ "$pr" == *"left to the main session"* ]] || { echo "docs/proof.md does not say a proof inside an agent leaves them to the main session"; false; }
 }
+
+@test "R324 docs trials: docs/proof.md says a proof inside an agent reports them left to the main session and never counts them as passing" {
+  local pr
+  pr=$(flat "$REPO_ROOT/docs/proof.md")
+  [[ "$pr" == *"does not run main-session checks. It reports them as left to the main session and never counts them as passing"* ]] || { echo "docs/proof.md does not say a proof inside an agent leaves them to the main session and never counts them passing"; false; }
+}
