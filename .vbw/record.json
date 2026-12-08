@@ -99587,7 +99587,9 @@
     {
       "id": "T299",
       "text": "After a failed QA hashing step, cmd-prove.sh, cmd-req.sh and cmd-show.sh print the reason and carry on with an empty qa_combined value (vbw_scratch_json x \"$(qa_combined ...)\"); R310 stops vbw next, status and qa record only (P239.1's Dev, 2026-11-14)",
-      "status": "open"
+      "status": "open",
+      "sort": "next",
+      "size": "small"
     },
     {
       "id": "T300",
