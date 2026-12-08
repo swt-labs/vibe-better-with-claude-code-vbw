@@ -12,7 +12,7 @@
 
 cmd_status() {
   vbw_require_project
-  local slim interview step road out
+  local slim interview step road out blocked
   # One pass over the record (next_prepare): its slim form holds all that status shows,
   # and the road is worked out with vbw next's answer in the one run that judges it.
   next_prepare || exit $?
@@ -45,7 +45,11 @@ cmd_status() {
     }'
     return 0
   fi
-  printf '%s\n' "$slim" | jq -r --argjson iv "$interview" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
+  # A blocked plan: its named task (when there is one) and the reason, from the working record.
+  blocked=$(printf '%s' "$NP_WORK" | jq -r '.plans[] | select(.status == "blocked")
+    | "\(.id) blocked" + (if .blocked_task then " on task \(.blocked_task)\(if ((.tasks // [])[.blocked_task - 1] // "") != "" then " (" + .tasks[.blocked_task - 1] + ")" else "" end)" else "" end)
+      + (if .note then ": " + .note else "" end)')
+  printf '%s\n' "$slim" | jq -r --arg blocked "$blocked" --argjson iv "$interview" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
     "\(.project.name) · \(.milestone.id) \(.milestone.title) (\(.milestone.status))",
     "requirements: \([$cur[] | select(.status == "proven" or .status == "accepted")] | length)/\($cur | length) proven",
     ([.requirements[] | select(.queued) | .id] | if length > 0 then "queued: \(length) requirement\(if length == 1 then "" else "s" end) (\(join(", ")))" else empty end),
@@ -54,6 +58,7 @@ cmd_status() {
     (. as $r | .plans[] | select(.status == "done") | . as $p
       | [(.awaits // [])[] | select(($r.evidence.checks[.].status // "") != "pass")] | select(length > 0)
       | "\($p.id) built, awaiting \(join(", "))"),
+    (if $blocked != "" then $blocked else empty end),
     (if $step != null then "now: \(step_sentence($step; vbw_now | floor))" else empty end),
     (if $road != null then $road.say else empty end),
     (if (.shipped | length) > 0 then "shipped: \([.shipped[] | "\(.id) \(.title)"] | join(", "))" else empty end),
