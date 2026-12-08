@@ -105,10 +105,10 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   grep -q -- '-L "\$VBW_LIB"' "$PLUGIN_ROOT/lib/record.sh" || { echo "record.sh's writer does not load the module with -L"; false; }
 }
 
-@test "R247: no second copy of the rule: record.sh and record.jq hold no literal schema 5 to 19 beside the word schema (VBW_SCHEMA_MAX aside), no per-schema chain, and their header comments name the module" {
+@test "R247: no second copy of the rule: record.sh and record.jq hold no literal schema 5 to 22 beside the word schema (VBW_SCHEMA_MAX aside), no per-schema chain, and their header comments name the module" {
   local f hits
   for f in "$PLUGIN_ROOT/lib/record.sh" "$PLUGIN_ROOT/lib/record.jq"; do
-    hits=$(grep -iE 'schema' "$f" | grep -vE '^VBW_SCHEMA_MAX=' | grep -E '(^|[[:space:]"(,:=;])([56789]|1[0-9])([[:space:]",;:)]|$)' || true)
+    hits=$(grep -iE 'schema' "$f" | grep -vE '^VBW_SCHEMA_MAX=' | grep -E '(^|[[:space:]"(,:=;])([56789]|1[0-9]|2[0-2])([[:space:]",;:)]|$)' || true)
     [ -z "$hits" ] || { echo "a schema number is written in $f:"; echo "$hits"; false; }
   done
   ! grep -qE 'then [0-9]+ elif' "$PLUGIN_ROOT/lib/record.sh" || { echo "record_update still has an if/elif schema chain"; false; }
@@ -142,12 +142,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   jq -e '.schema == 7' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 7"; false; }
 }
 
-@test "R247: a schema above what the record holds is corrupt (exit 3) and the message names the feature that schema is only for: 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 8, 7, 6 and 5" {
+@test "R247: a schema above what the record holds is corrupt (exit 3) and the message names the feature that schema is only for: 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 8, 7, 6 and 5" {
   local n feature
   edit "$BARE | .schema = 4"
   "$VBW" decide "bare" > /dev/null
   jq -e '.schema == 4' .vbw/record.json
-  for n in 19 18 17 16 15 14 13 12 11 10 8 7 6 5; do
+  for n in 22 21 20 19 18 17 16 15 14 13 12 11 10 8 7 6 5; do
     edit ".schema = $n"
     feature=$(table "schema_features[] | select(.schema == $n) | .feature")
     vbw_run status
@@ -198,9 +198,9 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   done
 }
 
-@test "R247: protected is stated once against the floor: a record of schema 4 to 19 without it, or one below 4 with it, is corrupt saying 'schema 4 or above'; a schema that is not a number stays corrupt" {
+@test "R247: protected is stated once against the floor: a record of schema 4 to 22 without it, or one below 4 with it, is corrupt saying 'schema 4 or above'; a schema that is not a number stays corrupt" {
   local s
-  for s in 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19; do
+  for s in 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22; do
     run validate <(jq "del(.protected) | .schema = $s" .vbw/record.json)
     [[ "$output" == *"protected is missing: a record of schema 4 or above must carry the protected field"* ]] || { echo "schema $s without protected: $output"; false; }
   done
@@ -215,12 +215,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [ "$status" -eq 3 ] && [[ "$output" == *"corrupt"* ]] || { echo "$output"; false; }
 }
 
-@test "R247: this VBW reads up to schema 19: a schema-20 record exits 4 saying the project needs a newer VBW and that this VBW reads up to schema 19, never that it is corrupt" {
-  [ "$(max_read)" = 19 ] || { echo "VBW_SCHEMA_MAX is $(max_read)"; false; }
-  edit '.schema = 20'
+@test "R247: this VBW reads up to schema 22: a schema-23 record exits 4 saying the project needs a newer VBW and that this VBW reads up to schema 22, never that it is corrupt" {
+  [ "$(max_read)" = 22 ] || { echo "VBW_SCHEMA_MAX is $(max_read)"; false; }
+  edit '.schema = 23'
   vbw_run status
   [ "$status" -eq 4 ] || { echo "$output"; false; }
-  [[ "$output" == *"needs a newer VBW"* && "$output" == *"reads up to schema 19"* ]] || { echo "$output"; false; }
+  [[ "$output" == *"needs a newer VBW"* && "$output" == *"reads up to schema 22"* ]] || { echo "$output"; false; }
   [[ "$output" != *"corrupt"* ]] || { echo "$output"; false; }
   vbw_run doctor
   [[ "$output" == *"update VBW with /vbw:update"* && "$output" != *"corrupt"* ]] || { echo "$output"; false; }
@@ -449,6 +449,79 @@ leaks() {
   [ "$status" -eq 4 ] || { echo "exit $status: $output"; false; }
   [[ "$output" == *"this project needs a newer VBW"* && "$output" != *"corrupt"* ]] || { echo "$output"; false; }
   cmp -s .vbw/record.json "$TEST_ROOT/kept.json" || { echo "the older kernel changed the record"; false; }
+}
+
+# older_refuses MAX: a copy of this VBW whose VBW_SCHEMA_MAX is MAX asks to be updated for the
+# record as it stands (exit 4), never calling it corrupt, and leaves it unchanged.
+older_refuses() {
+  rm -rf "$TEST_ROOT/plugin"
+  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  sed -i.bak "s/^VBW_SCHEMA_MAX=.*\$/VBW_SCHEMA_MAX=$1/" "$TEST_ROOT/plugin/lib/record.sh"
+  cp .vbw/record.json "$TEST_ROOT/kept.json"
+  run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
+  [ "$status" -eq 4 ] || { echo "a VBW reading up to $1: exit $status: $output"; return 1; }
+  [[ "$output" == *"this project needs a newer VBW"* && "$output" != *"corrupt"* ]] || { echo "$output"; return 1; }
+  cmp -s .vbw/record.json "$TEST_ROOT/kept.json" || { echo "the older kernel changed the record"; return 1; }
+}
+
+# R323 (T237, D785): a plan declares the shared files it only adds lines to (plans[].adds), and
+# a build run's lease carries them (lease.adds): one row, so a record holding either is schema 20.
+@test "R323 schema: a plan's add-only files or a lease's are schema 20, a table row of its own; the validator accepts a non-empty list of distinct project paths; a VBW that reads up to 19 asks to be updated, never calling it corrupt" {
+  [ "$(schema_of '{plans: [{id: "P1.1", adds: ["docs/register.md"]}]}')" = 20 ]
+  [ "$(schema_of '{lease: {run: "b", kind: "build", started_at: "2026-01-01T00:00:00Z", files: ["src/pay.sh"], adds: ["docs/register.md"]}}')" = 20 ]
+  [ "$(table 'schema_features[] | select(.schema == 20) | .feature')" = '"a plan that adds lines to shared files"' ] || { table 'schema_features[] | select(.schema == 20)'; false; }
+  edit '.plans[0].adds = ["docs/register.md", "docs/catalog.md"]'
+  "$VBW" decide "plans add to shared files" > /dev/null
+  jq -e '.schema >= 20' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 20"; false; }
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  local bad
+  for bad in '[]' '["docs/register.md", "docs/register.md"]' '["/etc/passwd"]' '["../x.md"]' '"docs/register.md"' '[1]'; do
+    run validate <(jq --argjson b "$bad" '.plans[0].adds = $b' .vbw/record.json)
+    [[ "$output" == *"P1.1 adds"* ]] || { echo "the validator accepted the plan's adds $bad: $output"; false; }
+  done
+  run validate <(jq '.lease = {run: "b", kind: "build", started_at: "2026-01-01T00:00:00Z", files: ["src/pay.sh"], adds: "docs/register.md"}' .vbw/record.json)
+  [[ "$output" == *"lease"* ]] || { echo "the validator accepted a lease whose adds is not a list: $output"; false; }
+  older_refuses 19
+}
+
+# R324 (T227, D784, D786): a plan blocked on one of its tasks keeps the task's number
+# (plans[].blocked_task) at 21; a check the main session runs (checks[].main), a plan built and
+# waiting for it (status waiting) and a rule whose trials the main session runs (rules[].main) at 22.
+@test "R324 schema task: a plan blocked on a named task is schema 21, a row of its own; the validator accepts a task number of the plan's own list on a blocked plan only; a VBW that reads up to 20 asks to be updated" {
+  [ "$(schema_of '{plans: [{id: "P1.1", status: "blocked", note: "n", blocked_task: 2}]}')" = 21 ]
+  [ "$(schema_of '{plans: [{id: "P1.1", status: "blocked"}]}')" = 4 ]
+  [ "$(table 'schema_features[] | select(.schema == 21) | .feature')" = '"a plan blocked on one of its tasks"' ] || { table 'schema_features[] | select(.schema == 21)'; false; }
+  edit '.plans[0].status = "blocked" | .plans[0].note = "needs the merge gates" | .plans[0].blocked_task = 1'
+  "$VBW" decide "blocked on a task" > /dev/null
+  jq -e '.schema >= 21' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 21"; false; }
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  local bad
+  for bad in 0 '"1"' 1.5 2; do
+    run validate <(jq --argjson b "$bad" '.plans[0].blocked_task = $b' .vbw/record.json)
+    [[ "$output" == *"P1.1 blocked_task"* ]] || { echo "the validator accepted blocked_task $bad on a plan with one task: $output"; false; }
+  done
+  run validate <(jq '.plans[0].status = "planned"' .vbw/record.json)
+  [[ "$output" == *"P1.1 blocked_task"* ]] || { echo "the validator accepted blocked_task on a plan that is not blocked: $output"; false; }
+  older_refuses 20
+}
+
+@test "R324 schema main: a main-session check, a waiting plan or a rule with main-session trials is schema 22, a row of its own; the validator pins their shapes; a VBW that reads up to 21 asks to be updated" {
+  [ "$(schema_of '{checks: [{id: "C1", main: true}]}')" = 22 ]
+  [ "$(schema_of '{plans: [{id: "P1.1", status: "waiting"}]}')" = 22 ]
+  [ "$(schema_of '{requirements: [{id: "R1", rules: [{text: "t", check: "C1", main: true}]}]}')" = 22 ]
+  [ "$(table 'schema_features[] | select(.schema == 22) | .feature')" = '"a check the main session runs, a plan waiting for it or a rule whose trials it runs"' ] || { table 'schema_features[] | select(.schema == 22)'; false; }
+  edit '.plans[0].status = "waiting" | .checks[0].main = true | .requirements[0].rules[0].main = true'
+  "$VBW" decide "main-session checks" > /dev/null
+  jq -e '.schema == 22' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 22"; false; }
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  local bad
+  for bad in false '"yes"' 1; do
+    run validate <(jq --argjson b "$bad" '.checks[0].main = $b' .vbw/record.json)
+    [[ "$output" == *"C1 main"* ]] || { echo "the validator accepted a check's main $bad: $output"; false; }
+    run validate <(jq --argjson b "$bad" '.requirements[0].rules[0].main = $b' .vbw/record.json)
+    [[ "$output" == *"R1"*"main"* ]] || { echo "the validator accepted a rule's main $bad: $output"; false; }
+  done
+  older_refuses 21
 }
 
 @test "R286 schema: the validator refuses a break whose digests name a file twice, add a key, or name a file the break did not, and accepts the list and the older object" {

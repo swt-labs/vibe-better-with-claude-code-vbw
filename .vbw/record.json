@@ -2,8 +2,10 @@
   "schema": 18,
   "lease": null,
   "protected": [
-    "docs/guards.md",
     "tests/adaptive-results.bats",
+    "tests/addonly-docs.bats",
+    "tests/addonly-waves.bats",
+    "tests/addonly.bats",
     "tests/agent-scratch.bats",
     "tests/agents-tools.bats",
     "tests/amend.bats",
@@ -57,6 +59,7 @@
     "tests/big-record-hooks.bats",
     "tests/big-record-scratch.bats",
     "tests/big-record-writes.bats",
+    "tests/block-task-build.bats",
     "tests/break-by-place.bats",
     "tests/check-alone-contract.bats",
     "tests/check-alone-docs.bats",
@@ -136,6 +139,7 @@
     "tests/guard-cost.bats",
     "tests/guard-cross-project.bats",
     "tests/guard-fail-closed.bats",
+    "tests/guard-folders.bats",
     "tests/guard-interpreters.bats",
     "tests/guard-lead-apply.bats",
     "tests/guard-outside.bats",
@@ -179,6 +183,7 @@
     "tests/kernel-safety.bats",
     "tests/kernel-sessions.bats",
     "tests/kernel-surface.bats",
+    "tests/l3-addonly.bats",
     "tests/l3-approval.bats",
     "tests/l3-costs.bats",
     "tests/l3-fixwait.bats",
@@ -190,6 +195,7 @@
     "tests/l3-leaveout.bats",
     "tests/l3-legacy.bats",
     "tests/l3-loop.bats",
+    "tests/l3-mainchecks.bats",
     "tests/l3-mapnotrun.bats",
     "tests/l3-panel-comms.bats",
     "tests/l3-panel.bats",
@@ -251,6 +257,10 @@
     "tests/machine-tracking.bats",
     "tests/machine-turns.bats",
     "tests/machine-wait-line.bats",
+    "tests/main-checks-flow.bats",
+    "tests/main-checks.bats",
+    "tests/main-docs.bats",
+    "tests/main-trials.bats",
     "tests/mcp-docs.bats",
     "tests/mcp-probe.bats",
     "tests/measure-proof-speed.bats",
@@ -353,6 +363,7 @@
     "tests/panel/width.test.mjs",
     "tests/park-ids.bats",
     "tests/plan-block-done.bats",
+    "tests/plan-block-task.bats",
     "tests/plan-done-committed.bats",
     "tests/plan-run-once.bats",
     "tests/plan-scope.bats",
@@ -8783,7 +8794,6 @@
         "tests/guards-record-docs.bats"
       ],
       "files": [
-        "docs/guards.md",
         "tests/guards-record-docs.bats"
       ],
       "fix": "F417"
@@ -10030,6 +10040,468 @@
       ],
       "files": [
         "tests/l3-skills.bats"
+      ]
+    },
+    {
+      "id": "C744",
+      "req": "R322",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R322 follow",
+        "tests/guard-folders.bats"
+      ],
+      "files": [
+        "tests/guard-folders.bats"
+      ]
+    },
+    {
+      "id": "C745",
+      "req": "R322",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R322 place",
+        "tests/guard-folders.bats"
+      ],
+      "files": [
+        "tests/guard-folders.bats"
+      ]
+    },
+    {
+      "id": "C746",
+      "req": "R322",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R322 record",
+        "tests/guard-folders.bats"
+      ],
+      "files": [
+        "tests/guard-folders.bats"
+      ]
+    },
+    {
+      "id": "C747",
+      "req": "R322",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R322 docs",
+        "tests/guard-folders.bats"
+      ],
+      "files": [
+        "tests/guard-folders.bats"
+      ]
+    },
+    {
+      "id": "C748",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 schema",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C749",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 apply",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C750",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 add",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C751",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 commit",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C752",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 guard",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C753",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 prompts",
+        "tests/addonly-docs.bats"
+      ],
+      "files": [
+        "tests/addonly-docs.bats"
+      ]
+    },
+    {
+      "id": "C754",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 docs add",
+        "tests/addonly-docs.bats"
+      ],
+      "files": [
+        "tests/addonly-docs.bats"
+      ]
+    },
+    {
+      "id": "C755",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 (waves|build)",
+        "tests/addonly-waves.bats"
+      ],
+      "files": [
+        "tests/addonly-waves.bats"
+      ]
+    },
+    {
+      "id": "C756",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 fix",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C757",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 scenario",
+        "tests/l3-addonly.bats"
+      ],
+      "files": [
+        "tests/l3-addonly.bats"
+      ]
+    },
+    {
+      "id": "C758",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 docs waves",
+        "tests/addonly-docs.bats"
+      ],
+      "files": [
+        "tests/addonly-docs.bats"
+      ]
+    },
+    {
+      "id": "C759",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 schema task",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C760",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 block:",
+        "tests/plan-block-task.bats"
+      ],
+      "files": [
+        "tests/plan-block-task.bats"
+      ]
+    },
+    {
+      "id": "C761",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 block shown",
+        "tests/plan-block-task.bats"
+      ],
+      "files": [
+        "tests/plan-block-task.bats"
+      ]
+    },
+    {
+      "id": "C762",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 build",
+        "tests/block-task-build.bats"
+      ],
+      "files": [
+        "tests/block-task-build.bats"
+      ]
+    },
+    {
+      "id": "C763",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 docs block",
+        "tests/main-docs.bats"
+      ],
+      "files": [
+        "tests/main-docs.bats"
+      ]
+    },
+    {
+      "id": "C764",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 schema main",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C765",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 mark:",
+        "tests/main-checks.bats"
+      ],
+      "files": [
+        "tests/main-checks.bats"
+      ]
+    },
+    {
+      "id": "C766",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 main",
+        "tests/main-checks.bats"
+      ],
+      "files": [
+        "tests/main-checks.bats"
+      ]
+    },
+    {
+      "id": "C767",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 guard",
+        "tests/main-checks.bats"
+      ],
+      "files": [
+        "tests/main-checks.bats"
+      ]
+    },
+    {
+      "id": "C768",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 flow",
+        "tests/main-checks-flow.bats"
+      ],
+      "files": [
+        "tests/main-checks-flow.bats"
+      ]
+    },
+    {
+      "id": "C769",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 scenario",
+        "tests/l3-mainchecks.bats"
+      ],
+      "files": [
+        "tests/l3-mainchecks.bats"
+      ]
+    },
+    {
+      "id": "C770",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 docs main",
+        "tests/main-docs.bats"
+      ],
+      "files": [
+        "tests/main-docs.bats"
+      ]
+    },
+    {
+      "id": "C771",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 trials apply",
+        "tests/main-trials.bats"
+      ],
+      "files": [
+        "tests/main-trials.bats"
+      ]
+    },
+    {
+      "id": "C772",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 trials (builder|main)",
+        "tests/main-trials.bats"
+      ],
+      "files": [
+        "tests/main-trials.bats"
+      ]
+    },
+    {
+      "id": "C773",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 trials prove",
+        "tests/main-trials.bats"
+      ],
+      "files": [
+        "tests/main-trials.bats"
+      ]
+    },
+    {
+      "id": "C774",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 docs trials",
+        "tests/main-docs.bats"
+      ],
+      "files": [
+        "tests/main-docs.bats"
+      ]
+    },
+    {
+      "id": "C775",
+      "req": "R323",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R323 scope",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C776",
+      "req": "R324",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R324 mark shown",
+        "tests/main-checks.bats"
+      ],
+      "files": [
+        "tests/main-checks.bats"
       ]
     }
   ],
@@ -24509,27 +24981,420 @@
     },
     {
       "id": "R322",
-      "text": "A Dev may name a file of its plan however its shell spells the path: relative to the folder the Dev's shell is in (a crate inside a nested workspace), relative to the project root, or absolute; the guard judges the write after resolving it against that folder, so a plan file named from inside a nested folder is allowed and a path that leaves the plan's files is still refused (T238, field refusal from the Rust project: a test helper listed in the plan under its workspace folder was refused when named relative to the crate)",
+      "text": "The guard judges a write in the folder it really lands in: it follows pushd, popd and git -C as it follows cd, so after one of them a file of the plan is allowed and a file outside the plan is refused; a write it cannot place for certain (after a cd to a variable, to ~ or to -) is refused, saying why and to name the plain path; and a plan file named from inside a nested folder (a crate in a workspace) stays allowed, however the path is spelled (T238, T243; field refusal from the Rust project, and pushd or git -C let a write land outside the plan)",
       "proof": "auto",
       "status": "open",
       "milestone": "M64",
-      "rules": []
+      "rules": [
+        {
+          "text": "after pushd DIR a write by relative path (a redirect, heredoc, tee, touch, cp, sed -i, python3 -c, any writer the guard reads after cd) is judged at DIR/path: a plan file is allowed and a file outside the plan is refused",
+          "check": "C744",
+          "plan": "P251.1"
+        },
+        {
+          "text": "popd returns the judged folder to the one before its matching pushd, and nested pushd/popd pairs are followed in order",
+          "check": "C744",
+          "plan": "P251.1"
+        },
+        {
+          "text": "git -C DIR judges a git write's paths at DIR/PATH, several -C combine as git does, and -C moves only that git command",
+          "check": "C744",
+          "plan": "P251.1"
+        },
+        {
+          "text": "a change of folder inside a subshell ends at its closing bracket",
+          "check": "C744",
+          "plan": "P251.1"
+        },
+        {
+          "text": "a plan file named from inside a nested folder (a crate in a workspace) stays allowed however the path is spelled (relative, ./, ../, from the root, absolute; Write, Edit and Bash), and the same spellings outside the plan are refused",
+          "check": "C744",
+          "plan": "P251.1"
+        },
+        {
+          "text": "tools/bench-hooks.sh measures the guard on a build agent's command with pushd, popd and git -C against the 25 ms budget",
+          "check": "C744",
+          "plan": "P251.1"
+        },
+        {
+          "text": "under a run a write after a cd, pushd or git -C to a variable, ~, -, a command substitution or other expansion, after a bare pushd or pushd +N/-N, or after a popd with no pushd, is refused saying the folder could not be worked out and asking for the plain path (from the project root or absolute)",
+          "check": "C745",
+          "plan": "P251.1"
+        },
+        {
+          "text": "a command whose uncertain change of folder is followed by no write passes, writes before it are judged as today, an absolute path after it is judged as written, and the main session's writes are not refused for it",
+          "check": "C745",
+          "plan": "P251.1"
+        },
+        {
+          "text": "the record's protection follows pushd, popd and git -C, and a relative record.json written after a change of folder the guard cannot place is refused, for every caller",
+          "check": "C746",
+          "plan": "P251.1"
+        },
+        {
+          "text": "docs/guards.md says pushd, popd and git -C are followed and lists the changes of folder refused as not placeable",
+          "check": "C747",
+          "plan": "P251.2"
+        }
+      ]
     },
     {
       "id": "R323",
-      "text": "Plans that only add lines to the same shared file (a test catalog, an open-items register) build in one wave: a plan declares such a file as append-only, plans that only append to it no longer wait for each other, every appended line is kept with no conflict, each plan's commit carries only its own lines, and a plan that changes the file in any other way still builds alone as today (T237, field report from the Rust project: one shared register stretched a milestone to 11 build waves)",
+      "text": "Plans that only add lines to the same shared file (a test catalog, an open-items register) build in one wave: a plan declares such a file as append-only, where it may add lines anywhere (under a heading or at the end) but never change or remove a line already there, plans that only add to it no longer wait for each other, every appended line is kept with no conflict, each plan's commit carries only its own lines, and a plan that changes the file in any other way still builds alone as today (T237, field report from the Rust project: one shared register stretched a milestone to 11 build waves)",
       "proof": "auto",
       "status": "open",
       "milestone": "M64",
-      "rules": []
+      "rules": [
+        {
+          "text": "a plan can list the files it only adds lines to (adds) apart from the files it changes; a plan's or a lease's adds makes the record schema 20, and a VBW that reads up to 19 asks to be updated instead of calling it corrupt",
+          "check": "C748",
+          "plan": "P252.1"
+        },
+        {
+          "text": "the record accepts adds only as a non-empty list of distinct relative project paths",
+          "check": "C748",
+          "plan": "P252.1"
+        },
+        {
+          "text": "vbw apply refuses an add-only entry that is also among the plan's changed files, naming the plan, the file and why",
+          "check": "C749",
+          "plan": "P252.1"
+        },
+        {
+          "text": "vbw apply refuses an add-only entry that is not a tracked text file in HEAD (a new or binary file)",
+          "check": "C749",
+          "plan": "P252.1"
+        },
+        {
+          "text": "vbw apply refuses an add-only entry that is a check file or other protected file",
+          "check": "C749",
+          "plan": "P252.1"
+        },
+        {
+          "text": "vbw apply refuses an add-only entry under .vbw/",
+          "check": "C749",
+          "plan": "P252.1"
+        },
+        {
+          "text": "vbw apply refuses an add-only entry that is a workspace-wide file (Cargo.lock, Cargo.toml)",
+          "check": "C749",
+          "plan": "P252.1"
+        },
+        {
+          "text": "a refused add-only entry leaves the record unchanged",
+          "check": "C749",
+          "plan": "P252.1"
+        },
+        {
+          "text": "vbw add puts the lines from its input at the end of the file or at the end of the section under a named heading, changing no line already there",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "lines added to the same spot sit side by side in the order the adds finished",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "a file whose last line has no line ending never has an added line glued to it",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "vbw add refuses a plan that is not building",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "vbw add refuses a file that is not in the plan's add-only list",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "vbw add refuses a heading that is not in the file or appears more than once, saying which",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "vbw add refuses empty input and input holding a NUL byte, and a refused add leaves the file unchanged",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "adds from several processes at once keep every line exactly once, none lost or doubled",
+          "check": "C750",
+          "plan": "P252.2"
+        },
+        {
+          "text": "vbw commit PLAN commits HEAD's content plus only that plan's recorded lines in their places; other plans' lines stay in the working tree uncommitted and unchanged",
+          "check": "C751",
+          "plan": "P252.3"
+        },
+        {
+          "text": "once every plan has committed, HEAD holds the file as the working tree does, in the order the adds finished, whatever order the plans committed in",
+          "check": "C751",
+          "plan": "P252.3"
+        },
+        {
+          "text": "nothing the user staged is touched, and a user's staged change to the same file refuses the commit naming the file",
+          "check": "C751",
+          "plan": "P252.3"
+        },
+        {
+          "text": "vbw plan done accepts an add-only file when the plan's lines are in HEAD and every other difference is lines recorded for other building plans",
+          "check": "C751",
+          "plan": "P252.3"
+        },
+        {
+          "text": "vbw plan done refuses an existing line changed or removed, or an unrecorded line, in an add-only file, naming the file and the line",
+          "check": "C751",
+          "plan": "P252.3"
+        },
+        {
+          "text": "vbw plan reset takes the plan's uncommitted added lines out of the file and its kept list, leaving other plans' lines in place",
+          "check": "C751",
+          "plan": "P252.3"
+        },
+        {
+          "text": "the kept list of which plan added which lines survives an interrupted session (the run's end) until the plan is done or reset",
+          "check": "C751",
+          "plan": "P252.3"
+        },
+        {
+          "text": "a build run's lease carries its plans' add-only files apart from the files they change",
+          "check": "C752",
+          "plan": "P252.4"
+        },
+        {
+          "text": "a builder's direct write to an add-only file (Write, Edit, any Bash writer, a >> append) is refused naming vbw add",
+          "check": "C752",
+          "plan": "P252.4"
+        },
+        {
+          "text": "the scope check counts a plan's own added lines in an add-only file as inside the plan and any other change of that file as outside",
+          "check": "C775",
+          "plan": "P252.7"
+        },
+        {
+          "text": "the Lead's guidance says to declare a file add-only (adds) when the plan only adds lines to it, as to a test catalog or an open-items register",
+          "check": "C753",
+          "plan": "P252.5"
+        },
+        {
+          "text": "the Dev's guidance says to add lines to an add-only file only through vbw add, never by editing it",
+          "check": "C753",
+          "plan": "P252.5"
+        },
+        {
+          "text": "docs/workflows.md describes add-only files and vbw add, and docs/record.md the adds field, lease.adds and schema 20",
+          "check": "C754",
+          "plan": "P252.6"
+        },
+        {
+          "text": "plans whose only shared file is in the add-only list of both build in one wave: vbw next, the approval's waves line and vbw run start build agree",
+          "check": "C755",
+          "plan": "P253.1"
+        },
+        {
+          "text": "a plan that lists the file among the files it changes still clashes with every plan adding to it and builds alone; vbw run start build refuses them together, naming the file",
+          "check": "C755",
+          "plan": "P253.1"
+        },
+        {
+          "text": "the approval and vbw show plan show an add-only file as added to, apart from the files the plan changes",
+          "check": "C755",
+          "plan": "P253.1"
+        },
+        {
+          "text": "three plans adding to one register at the end and under headings build as one wave: every line once, each commit's diff holds only its plan's lines, every plan is done and the proof passes",
+          "check": "C755",
+          "plan": "P253.1"
+        },
+        {
+          "text": "a fix round treats an add-only file as an ordinary file of the fix: its lease lists it among the files and vbw commit commits it whole",
+          "check": "C756",
+          "plan": "P253.1"
+        },
+        {
+          "text": "a real-user scenario builds plans that add to one shared file and checks in the record and git that they ran in one wave with one commit each carrying its own lines",
+          "check": "C757",
+          "plan": "P253.2"
+        },
+        {
+          "text": "docs/workflows.md says plans that only add lines to one file share a wave and a plan that changes it builds alone",
+          "check": "C758",
+          "plan": "P253.3"
+        }
+      ]
     },
     {
       "id": "R324",
-      "text": "Work a Dev cannot do never counts as done: a check can be marked to run in the main session (it needs a lane, lock or resource only the main session holds, such as a project's merge gates), its plan is recorded as built and waiting until the main session runs that check through vbw and it passes, and a Dev that cannot carry out a task of its plan blocks the plan naming that task instead of finishing it (T227, field report from the Rust project 2026-11-03: a plan whose task was to run the merge gates closed without running them, and the kernel counted it done)",
+      "text": "Work a Dev cannot do never counts as done: a check can be marked to run in the main session (it needs a lane, lock or resource only the main session holds, such as a project's merge gates), its plan is recorded as built and waiting until the main session runs that check through vbw right after the build wave, before the next wave, and it passes, and a Dev that cannot carry out a task of its plan blocks the plan naming that task instead of finishing it (T227, field report from the Rust project 2026-11-03: a plan whose task was to run the merge gates closed without running them, and the kernel counted it done)",
       "proof": "auto",
       "status": "open",
       "milestone": "M64",
-      "rules": []
+      "rules": [
+        {
+          "text": "the record keeps the named task with the block (schema 21), only a task number of the plan's own list on a blocked plan, and a VBW that reads up to 20 asks to be updated",
+          "check": "C759",
+          "plan": "P254.1"
+        },
+        {
+          "text": "vbw plan block ID --task N REASON records the task's number with the reason",
+          "check": "C760",
+          "plan": "P254.1"
+        },
+        {
+          "text": "a task number the plan does not have is refused naming the plan, and the record is unchanged",
+          "check": "C760",
+          "plan": "P254.1"
+        },
+        {
+          "text": "a block with a reason and no task still works",
+          "check": "C760",
+          "plan": "P254.1"
+        },
+        {
+          "text": "vbw plan reset clears the block and the named task",
+          "check": "C760",
+          "plan": "P254.1"
+        },
+        {
+          "text": "vbw next's unblock action, vbw show plan and vbw status show the named task's text and the reason",
+          "check": "C761",
+          "plan": "P254.2"
+        },
+        {
+          "text": "a plan blocked on a task still stops only its dependents, and the build step names the task",
+          "check": "C761",
+          "plan": "P254.2"
+        },
+        {
+          "text": "the builder's answer reports each task of the plan as done or not done with a reason",
+          "check": "C762",
+          "plan": "P254.3"
+        },
+        {
+          "text": "when a task is not done the build workflow blocks the plan through vbw naming that task and the reason, and never records it done; a plan whose tasks were all done is left alone",
+          "check": "C762",
+          "plan": "P254.3"
+        },
+        {
+          "text": "the Dev's guidance says a task it cannot carry out (it lacks a lane, lock, resource, access or the main session; a check that cannot run in an agent) is blocked naming the task, never finished or skipped",
+          "check": "C762",
+          "plan": "P254.3"
+        },
+        {
+          "text": "docs/workflows.md describes the block that names a task and what the user does with it",
+          "check": "C763",
+          "plan": "P254.4"
+        },
+        {
+          "text": "a check can be marked to run in the main session; such a check, a waiting plan or a rule marked for main-session trials makes the record schema 22, and a VBW that reads up to 21 asks to be updated",
+          "check": "C764",
+          "plan": "P255.1"
+        },
+        {
+          "text": "vbw apply keeps a check's main mark, vbw spec sync keeps it, and changing it needs the approval again",
+          "check": "C765",
+          "plan": "P255.1"
+        },
+        {
+          "text": "the approval and vbw show plan show the main-session mark on each such check and on no other",
+          "check": "C776",
+          "plan": "P255.2"
+        },
+        {
+          "text": "vbw plan done of a plan whose requirement has a main-session check runs the other checks, skips the main-session ones and records the plan waiting, never done",
+          "check": "C766",
+          "plan": "P255.2"
+        },
+        {
+          "text": "while a plan waits its dependents and the next wave do not start; vbw run end keeps it waiting and vbw run start build refuses it",
+          "check": "C766",
+          "plan": "P255.2"
+        },
+        {
+          "text": "after the build wave vbw next answers main, naming the main-session checks and the waiting plans, before any next build",
+          "check": "C766",
+          "plan": "P255.2"
+        },
+        {
+          "text": "vbw check --main runs each main-session check once for the whole wave, and when they pass each waiting plan is recorded done",
+          "check": "C766",
+          "plan": "P255.2"
+        },
+        {
+          "text": "a failing main-session check keeps its output, leaves its plans waiting and creates a fix naming the check and the plans, and vbw next never moves to the next wave until a rerun after the fix passes",
+          "check": "C766",
+          "plan": "P255.2"
+        },
+        {
+          "text": "under a run lease an agent's vbw check --main, or its vbw check of a main-session check, is refused saying the main session runs it, while its other checks and the main session's own call pass",
+          "check": "C767",
+          "plan": "P255.3"
+        },
+        {
+          "text": "the router carries out the main action in the main session with vbw check --main, the loop hands it to the session, and the build workflow never runs a main-session check",
+          "check": "C768",
+          "plan": "P255.4"
+        },
+        {
+          "text": "a real-user scenario builds a plan with a main-session check and checks in the record that it waited and turned done only after the main session's passing run",
+          "check": "C769",
+          "plan": "P255.5"
+        },
+        {
+          "text": "docs/workflows.md and docs/proof.md describe main-session checks, the waiting state and the step between waves",
+          "check": "C770",
+          "plan": "P255.6"
+        },
+        {
+          "text": "vbw apply refuses a rule whose only check is a main-session check unless the rule is marked for main-session trials, naming the rule; a marked rule is accepted",
+          "check": "C771",
+          "plan": "P256.1"
+        },
+        {
+          "text": "a builder's vbw check --expect-red skips main-session checks, says they are left to the main session, and never records them red",
+          "check": "C772",
+          "plan": "P256.2"
+        },
+        {
+          "text": "a builder's vbw mutate (immediate, --queue and --run) never runs a main-session check and never records a break of a rule only it tests as caught or survived",
+          "check": "C772",
+          "plan": "P256.2"
+        },
+        {
+          "text": "vbw plan done leaves a main-only rule's trials to the main session and records the plan waiting",
+          "check": "C772",
+          "plan": "P256.2"
+        },
+        {
+          "text": "between the waves vbw next asks for a main-only rule's trials, and vbw check --main runs its red-first run on the code before the plan and its queued breaks, recorded as a builder's, before the plan counts as done",
+          "check": "C772",
+          "plan": "P256.2"
+        },
+        {
+          "text": "vbw prove inside an agent (QA's --full included) does not run main-session checks, reports them as left to the main session, and never counts them as passing",
+          "check": "C773",
+          "plan": "P256.3"
+        },
+        {
+          "text": "a requirement with a main-session check is proven only when a main-session run has passed it on the current code; the main session's vbw prove runs it with the others",
+          "check": "C773",
+          "plan": "P256.3"
+        },
+        {
+          "text": "the proof's reuse treats main-session checks like any other check",
+          "check": "C773",
+          "plan": "P256.3"
+        },
+        {
+          "text": "docs/proof.md describes how main-session checks are proved and how their rules get red-first runs and breaks",
+          "check": "C774",
+          "plan": "P256.4"
+        }
+      ]
     }
   ],
   "phases": [
@@ -37341,6 +38206,185 @@
         "qa_findings": 1,
         "escalations": 0
       }
+    },
+    {
+      "id": "P251",
+      "title": "The guard follows every change of folder, and refuses a write it cannot place",
+      "reqs": [
+        "R322"
+      ],
+      "milestone": "M64",
+      "goal": "A write a builder makes after pushd, popd or git -C is judged in the folder where it really lands, a write after a change of folder the guard cannot work out is refused with a plain reason, and a plan file named from inside a nested folder stays allowed.",
+      "criteria": [
+        "After `pushd DIR`, a write by relative path (redirect, heredoc, tee, cp, sed -i, touch, python3 -c, every writer the guard already reads after cd) is judged at DIR/path: a plan file is allowed, a file outside the plan is refused. Pinned cases: `pushd ws && printf x > src/pay.txt` is refused when only src/pay.txt is in the plan (today allowed), and `pushd ws/crates/foo && printf x > tests/helper.rs` is allowed when ws/crates/foo/tests/helper.rs is in the plan (today refused).",
+        "`popd` returns the judged folder to the one in effect before the matching `pushd` in the same command; several nested pushd/popd pairs are followed in order.",
+        "`git -C DIR` before any git form the guard reads as a write (checkout -- PATH, restore, and the others it already judges) is judged at DIR/PATH; several -C options combine as git does (each relative to the one before). Pinned case: `git -C ws checkout -- src/pay.txt` is refused when only src/pay.txt is in the plan (today allowed).",
+        "A write the guard cannot place for certain is refused: after `cd`, `pushd` or `git -C` to a variable ($W, \"$W\", ${W}), to ~, to -, to a command substitution or other expansion, after `pushd` with no folder or with +N/-N (which rotate the folder stack), and after a `popd` with no matching `pushd` in the same command. The refusal says the folder could not be worked out and asks to name the file by its plain path (from the project root or absolute). Pinned case: `cd \"$W\" && printf x > src/pay.txt` is refused.",
+        "A command whose uncertain change of folder is followed by no write passes (for example `cd \"$W\" && ls`, `pushd \"$X\" && cargo test`); writes before the uncertain change are judged as today.",
+        "A change of folder inside a subshell `( ... )` ends when the subshell closes: a write after the closing bracket is judged in the folder in effect before it.",
+        "The protection of VBW's own record files (record_written, R289/R300) is judged with the same folder rule, so `pushd .vbw && printf x > record.json` and `git -C .vbw checkout -- record.json` are refused as `cd .vbw && ...` is.",
+        "Regression tests pin the nested-crate case of T238 with plan file ws/crates/foo/tests/helper.rs and the session's folder at ws/crates/foo: Write and Edit by relative, root-relative, absolute and ./ or ../ spellings that resolve to the plan file are allowed; the same spellings resolving outside the plan are refused; Bash `cd ws/crates/foo && printf x > tests/helper.rs`, a subshell form and a bare redirect from the crate folder are allowed.",
+        "Every new answer the guard gives has a test pinning its meaning (hook answers are pinned); the tests pass under macOS /bin/bash 3.2 and bash 5 from a path containing a space.",
+        "The guard stays within its CPU budget per call (tools/bench-hooks.sh, 25 ms nominal) on the pushd, popd and git -C cases.",
+        "docs/guards.md describes pushd, popd and git -C as followed and lists the cases refused as not placeable, replacing the current text at docs/guards.md:320-326."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (166383 bytes)",
+        "files: more than 2 in a repository tracking 1338 files",
+        "risk: none",
+        "breaks: R276, R317",
+        "guarded: R15 (C14), R61 (C73, C74, C75, C76, C77), R75 (C101), R76 (C102, C103), R77 (C104), R83 (C119), R120 (C185), R128 (C200), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R151 (C231, C232), R160 (C247, C263, C264), R162 (C249), R165 (C252), R166 (C253, C254, C255, C256, C267), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R198 (C423), R210 (C474, C475, C476), R219 (C497, C498, C499), R222 (C505, C506), R224 (C512, C513, C514, C515, C516), R231 (C532, C533), R233 (C540, C541, C542, C543), R234 (C535, C536), R235 (C538, C539), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R243 (C558, C559, C561), R245 (C564, C565), R250 (C574, C575, C576, C577, C578, C585), R254 (C583), R255 (C584), R269 (C626, C627, C628, C629, C630), R273 (C639, C640, C641), R275 (C646, C647), R285 (C662, C663, C664), R289 (C658, C659, C665), R290 (C660, C661, C666), R296 (C685, C686), R302 (C693), R308 (C704)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P252",
+      "title": "A plan adds lines to a shared add-only file, and commits only its own lines",
+      "reqs": [
+        "R323"
+      ],
+      "milestone": "M64",
+      "goal": "A plan can declare a shared file as add-only and add lines to it through a vbw command that keeps every line, and that plan's commit and its done check cover only the lines it added.",
+      "criteria": [
+        "A plan in the record can list files it only adds lines to (an add-only list, separate from the files it changes); the record's schema number goes up for the new key, an older record still reads, and a record that uses the key under the old number is refused naming the feature (M51 rule).",
+        "vbw apply refuses an add-only entry that is: also in the same plan's changed files; not a tracked text file in HEAD (a new or binary file); a check file or other protected file; under .vbw/; or a workspace-wide file of a stack pack (Cargo.lock, Cargo.toml, R315). Each refusal names the plan, the file and the reason.",
+        "One vbw command (name chosen by the Lead) adds the lines given on its input to an add-only file of a building plan, either at the end of the file or at the end of the section under a named heading. It refuses: a plan that is not building; a file not in that plan's add-only list; a heading that is not in the file or appears more than once (saying which); empty input; input holding a NUL byte. A file whose last line has no line ending never has an added line glued to it.",
+        "The command holds a lock while it edits the file and records which plan added which lines, so two plans adding at the same moment (pinned by a test that runs adds from several processes at once) keep every line, each once, none lost or doubled; additions to the same spot sit side by side in the order the adds finished (D785).",
+        "A builder's direct write to a file in its plan's add-only list (Write, Edit, any Bash writer, a `>>` append included) is refused by the guard, naming the vbw command to use instead.",
+        "vbw commit PLAN commits, for each add-only file, HEAD's content plus only that plan's recorded lines in their places; other plans' added lines stay in the working tree, uncommitted and unchanged; nothing the user staged is touched, and when the user has staged a change to that same file the commit is refused naming the file.",
+        "vbw plan done accepts an add-only file when every line the plan added is in HEAD and every remaining difference between the working tree and HEAD is lines recorded for other building plans; any other difference (an existing line changed or removed, an unrecorded line) is refused naming the file and the line.",
+        "vbw plan reset PLAN removes that plan's uncommitted added lines from the file and from the kept list, leaving other plans' lines in place; the kept list survives an interrupted session until the plan is done or reset.",
+        "The scope check (commits changing files outside their plans) counts a plan's own added lines in an add-only file as inside the plan and anything else in that file as outside.",
+        "The Lead's planning guidance says when to declare a file add-only (the plan only adds lines, as to a test catalog or an open-items register), and the Dev's guidance says to add lines only through the vbw command; docs/ describe add-only files and the command."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 16 (383104 bytes)",
+        "files: more than 2 in a repository tracking 1338 files",
+        "risk: none",
+        "breaks: R247, R248, R258, R264, R265, R276, R286, R315, R317, R319",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R15 (C14), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R49 (C48), R50 (C51), R58 (C62, C63, C64, C67), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R93 (C140, C141, C142, C143, C144), R95 (C149, C150), R96 (C151, C152), R98 (C154), R99 (C155), R101 (C179), R102 (C158, C159), R103 (C160), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R173 (C281, C282, C283, C284, C285, C286, C289), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R228 (C522, C523, C524, C525), R230 (C530, C531), R233 (C540, C541, C542, C543), R236 (C537), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R254 (C583), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R289 (C658, C659, C665), R290 (C660, C661, C666), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P253",
+      "title": "Plans that only add to the same file build in one wave",
+      "reqs": [
+        "R323"
+      ],
+      "milestone": "M64",
+      "goal": "Plans whose only shared file is one they all just add lines to build side by side in one wave, every line is kept, each commit carries only its own lines, and a plan that changes the file otherwise still builds alone.",
+      "criteria": [
+        "The one wave rule (record.sh clash and wave, D166) no longer counts a file as a clash when it is in the add-only list of both plans; vbw next, the approval's waves line, vbw show plan, the road, vbw apply and vbw run start build all show the same waves.",
+        "A plan that lists the file among the files it changes still clashes with every plan that adds to it and with every other plan that changes it, so it builds alone as today; the workspace-wide file rule (R315) is unchanged.",
+        "Approval and vbw show plan show an add-only file as added to (for example 'adds to docs/register.md'), separate from the files the plan changes.",
+        "A build of three plans that each add lines to one shared register, in places at the end and under headings, runs as one wave in the shared working tree; afterwards the file holds every added line exactly once, each plan's commit diff (git show) holds only that plan's lines, every plan is done, and the proof passes.",
+        "A fix round that has to change an add-only file treats it as an ordinary file of the fix (the fixer changes it whole, alone), with the scope rules of today.",
+        "A real-user scenario in tools/l3-suite.sh builds a milestone whose plans add to one shared file and checks in the record and git that they ran in one wave with one commit each carrying its own lines.",
+        "docs/workflows.md describes when plans that add to one file share a wave."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 6 (477095 bytes)",
+        "files: more than 2 in a repository tracking 1338 files",
+        "risk: none",
+        "breaks: R41, R247, R258, R264, R265, R286, R315, R317, R319",
+        "guarded: R1 (C1), R2 (C2), R4 (C4), R5 (C5), R8 (C8), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R28 (C25), R31 (C27), R33 (C29), R34 (C30), R38 (C33, C34), R39 (C36), R42 (C38), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R51 (C52, C53, C66), R58 (C62, C63, C64, C67), R59 (C68, C92), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R70 (C114), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R123 (C190, C191), R129 (C196), R130 (C197), R132 (C199), R134 (C201), R135 (C202), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R173 (C281, C282, C283, C284, C285, C286, C289), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325, C326), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R236 (C537), R237 (C544), R238 (C545), R239 (C554, C555), R240 (C556, C557), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R255 (C584), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R297 (C687), R298 (C688), R304 (C697, C698, C699), R306 (C701, C702, C705), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P254",
+      "title": "A Dev that cannot do a task blocks its plan naming the task",
+      "reqs": [
+        "R324"
+      ],
+      "milestone": "M64",
+      "goal": "A plan never closes with a task its Dev did not carry out: the Dev blocks the plan naming that task, and the user sees which task and why.",
+      "criteria": [
+        "vbw plan block can name the task the Dev could not carry out (by its number in the plan's task list) along with the reason; it refuses a task number the plan does not have; a block with a reason and no task still works for causes that are not one task (a missing credential, DEVN-03, DEVN-04).",
+        "The record keeps the named task with the block; vbw next's unblock action, vbw show plan and the status show the task's text and the reason.",
+        "The build workflow's Dev answer reports each task of the plan as done or not done with a reason; when any task is not done the workflow blocks the plan through vbw naming that task and never calls vbw plan done for it.",
+        "The Dev's guidance (plugin/agents/dev.md) adds the rule: a task it cannot carry out (it needs a lane, lock, resource, access or the main session it does not have) is blocked naming the task, never finished or skipped; running a check that cannot run in an agent is such a task.",
+        "A blocked plan still stops only its dependents (docs/workflows.md:292); vbw plan reset clears the block and the named task.",
+        "docs/workflows.md describes the task-named block and what the user does with it."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 13 (332624 bytes)",
+        "files: more than 2 in a repository tracking 1338 files",
+        "risk: none",
+        "breaks: R247, R248, R258, R264, R265, R286, R315, R317, R319",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R10 (C9), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R33 (C29), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325, C326), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R223 (C507, C508, C509), R225 (C517, C518, C519), R228 (C522, C523, C524, C525), R230 (C530, C531), R236 (C537), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R255 (C584), R259 (C593, C594, C595), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R284 (C673, C674), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R297 (C687), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R306 (C701, C702, C705), R310 (C707), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P255",
+      "title": "A check marked for the main session holds its plans until the main session runs it after the wave",
+      "reqs": [
+        "R324"
+      ],
+      "milestone": "M64",
+      "goal": "A check that only the main session can run is marked so, its plans wait after their build instead of counting as done, and the main session runs it through vbw right after the build wave, before any next wave, with the plans counting as done only when it passes.",
+      "criteria": [
+        "A check in the record can be marked to run in the main session; the schema number goes up for the new key with the same old-record and refusal behaviour as other new keys; the spec form that sets the mark is documented and vbw spec sync carries it; the approval shows the mark on each such check.",
+        "vbw plan done of a plan whose requirement has a main-session check runs every other check it runs today, skips the main-session ones, and records the plan as built and waiting for the main session (a new plan state), never as done; the plan's dependents and the next wave do not start while it waits.",
+        "After a build wave, when any plan of it waits, vbw next answers a new action naming the main-session checks to run and the plans waiting on them, before any next build action; the main session runs them through one vbw command, each check once for the whole wave (D784).",
+        "When every main-session check of the wave passes, each waiting plan is recorded done; when one fails, its output is kept, the plans waiting on it stay not done, and vbw next names the failing check and those plans and never moves on to the next wave until a rerun passes (after a fix).",
+        "The /vbw:vibe router and the loop carry out the new action in the main session; the build workflow never runs a main-session check.",
+        "Under a run lease, a builder or any other agent that runs the main-session command, or vbw check of a main-session check, is refused (as the guard refuses vbw apply to agents, guard-bash.jq:166-171), with a message that the main session runs it.",
+        "docs/workflows.md and docs/proof.md describe main-session checks, the waiting state and the step between waves; a real-user scenario in tools/l3-suite.sh builds a plan with a main-session check and checks in the record that the plan waited and turned done only after the main session's passing run."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 18 (884603 bytes)",
+        "files: more than 2 in a repository tracking 1338 files",
+        "risk: none",
+        "breaks: R41, R247, R248, R258, R264, R265, R276, R286, R315, R317, R319",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R4 (C4), R5 (C5), R8 (C8), R12 (C11), R13 (C12), R14 (C13), R15 (C14), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R34 (C30), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R42 (C38), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R51 (C52, C53, C66), R58 (C62, C63, C64, C67), R59 (C68, C92), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372, C373), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R232 (C534), R233 (C540, C541, C542, C543), R236 (C537), R237 (C544), R238 (C545), R239 (C554, C555), R240 (C556, C557), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R243 (C558, C559, C561), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R254 (C583), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R271 (C634), R272 (C635, C636, C637, C638), R273 (C639, C640, C641), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R282 (C681), R287 (C655, C656, C657), R288 (C667, C668, C669), R289 (C658, C659, C665), R290 (C660, C661, C666), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R296 (C685, C686), R297 (C687), R298 (C688), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R310 (C707), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P256",
+      "title": "Main-session checks keep red-first, breaks and proofs honest",
+      "reqs": [
+        "R324"
+      ],
+      "milestone": "M64",
+      "goal": "A main-session check never makes a rule pass or fail by accident inside an agent: its rules keep their red-first and break trials, and a proof counts its result only from the main session.",
+      "criteria": [
+        "Following D786, vbw apply refuses a requirement whose rules are covered only by main-session checks unless each such rule is marked for main-session trials; every other rule of it needs a check a builder can run, and the refusal names the rule.",
+        "A builder's vbw check --expect-red and vbw mutate (both forms, --queue and --run) skip main-session checks and never read their absence or failure as red or as a caught break.",
+        "For a rule only a main-session check can test, its red-first run and its breaks are run by the main session through vbw before the plan counts as done, and vbw next asks for them as part of the step between waves; the record keeps them as it keeps a builder's.",
+        "vbw prove run inside an agent (QA's vbw prove --full included) does not run main-session checks and reports them as left to the main session, never as passing; the requirement is proven only when the main session's proof or between-wave run has passed them on the current code.",
+        "A proof the main session runs (vbw prove) runs main-session checks with the others, and the proof's reuse of earlier results treats them like any other check.",
+        "docs/proof.md describes how main-session checks are proved and how their rules get red-first and breaks."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 10 (304996 bytes)",
+        "files: more than 2 in a repository tracking 1338 files",
+        "risk: none",
+        "breaks: R258, R264, R265, R286, R315, R317",
+        "guarded: R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R61 (C73, C74, C75, C76, C77), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R220 (C500, C501, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R230 (C530, C531), R232 (C534), R238 (C545), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R296 (C685, C686), R297 (C687), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -93776,6 +94820,599 @@
           ]
         }
       ]
+    },
+    {
+      "id": "P251.1",
+      "phase": "P251",
+      "title": "The guard follows pushd, popd, git -C and subshells, and refuses a write it cannot place",
+      "reqs": [
+        "R322"
+      ],
+      "files": [
+        "plugin/hooks/programs.jq",
+        "plugin/hooks/guard-bash.jq",
+        "plugin/hooks/common.jq",
+        "tools/bench-hooks.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "programs.jq: commands() marks each simple command with the subshell ( ... ) it sits in, and with_cwd follows the folder as a stack: cd DIR and pushd DIR move it (pushd keeps the folder it left), popd returns to the folder before its matching pushd, nested pairs in order, and a subshell's changes end at its closing bracket. A cd, pushd or git -C to $W, \"$W\", ${W}, ~, -, a command substitution or any other expansion, a bare pushd, pushd +N or -N, and a popd with no pushd left make the folder unplaceable, remembering the change as written; a later cd to an absolute path places it again. The heredoc and script-file readers use the same folders. shell_writes reads touch's operands as files it writes (as tee's), so every writer the phase lists is judged after a change of folder",
+        "git -C DIR (several -C combine, each relative to the one before) sets the folder of that one git command only: its checkout and restore paths (git_paths) and the record's protection are judged at DIR/PATH; a -C the guard cannot place makes that command's relative paths unplaceable",
+        "guard-bash.jq and common.jq: under a run lease a write by relative path from an unplaceable folder (a redirect, a heredoc, a shell writer, a program's literal file, a git path, a script file run by name) is refused with the first line '<path as written> lands in a folder the guard cannot work out: <the change as written> moves to a folder held in a variable, ~, - or an expansion' (or 'rotates the folder stack' / 'has no pushd to return to') and 'Next: name the file by its plain path (from the project root or absolute), without changing folder first'. An absolute path is judged as written, a command with no write passes, writes before the change are judged as today, and the main session's writes are not refused for it (only the record, next task)",
+        "record_written judges a relative path from the followed folder (and still from the start folder where the F434 rule asks), so pushd .vbw and git -C .vbw protect the record as cd .vbw does; a relative path ending in record.json written from an unplaceable folder counts as the record for every caller; reaches/may_matter read a command running pushd or popd as one running cd",
+        "tools/bench-hooks.sh: a folders input in GUARD_INPUTS, written to folders.json beside the others: a build agent's (agent_type) command with pushd DIR, a write, popd and git -C DIR checkout -- PATH, measured and judged like the other guard inputs against the 25 ms budget"
+      ]
+    },
+    {
+      "id": "P251.2",
+      "phase": "P251",
+      "title": "Describe how the guard follows changes of folder",
+      "reqs": [
+        "R322"
+      ],
+      "files": [
+        "docs/guards.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/guards.md: replace the text at lines 320-326 (cd followed; pushd and git -C not resolved) with: cd, pushd, popd and git -C are followed (git -C for that one git command, several -C combined), and a change of folder inside a subshell ends at its closing bracket",
+        "List the changes of folder the guard cannot work out, naming commands in backticks as the page does (`pushd`, `popd`, `git -C`, `~`, `-`, +N): (a variable, ~, -, a command substitution or other expansion, a bare pushd, pushd +N/-N, a popd with no pushd), say that under a run a write after one is refused, that the refusal asks for the plain path (from the project root or absolute), and that a command with no write, or one naming an absolute path, passes",
+        "Say that a relative record.json written after such a change counts as VBW's record for every caller, and that a plan file named from inside a nested folder (a crate in a workspace) is judged from the folder the session is in"
+      ]
+    },
+    {
+      "id": "P252.1",
+      "phase": "P252",
+      "title": "Plans declare the shared files they only add lines to",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "plugin/lib/record.jq",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.sh",
+        "plugin/lib/cmd-apply.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record.jq: plans[].adds, an optional non-empty list of distinct relative project paths (the files[] path rules), the message naming '<plan> adds'; lease.adds the same shape, its message naming lease; 'adds' joins the plan and lease key lists. Add no other literal list of strings to record.jq",
+        "Schema 20: one row in record-schema.jq with the feature text exactly 'a plan that adds lines to shared files', present when a plan or the lease has adds; VBW_SCHEMA_MAX=20 in record.sh. The R248 pin in tests/standards.bats already holds M64's final shape (schema 22): this plan's exact part is 'adds' in the plan key list and in the lease key list, and row 20; it passes once P254.1 and P255.1 add theirs",
+        "cmd-apply.sh (full, --patch and --add): refuse an add-only entry naming the plan, the file and why, judged in this order: 'also among the files it changes'; 'under .vbw/'; a check file or other protected file ('check file'); a workspace-wide file of a stack pack or of the spec's workspace-wide list ('workspace-wide', the R315 input); not a tracked text file in HEAD, a new or binary one ('not a tracked text file'). Each refusal ends with its Next: step and the record stays unchanged",
+        "The contract carries a plan's adds with its files (an added or removed add-only file needs the approval again), and vbw show contract --changes names the change"
+      ]
+    },
+    {
+      "id": "P252.2",
+      "phase": "P252",
+      "title": "vbw add puts lines into a shared file and keeps every line",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "plugin/lib/cmd-add.sh",
+        "plugin/lib/adds.sh",
+        "plugin/bin/vbw"
+      ],
+      "after": [
+        "P252.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "plugin/bin/vbw: add joins the dispatch list, the help list ('add PLAN FILE [--under HEADING] < LINES   add lines to an add-only file of a building plan') and vbw_cmd_usage (tests/help-every-command.bats)",
+        "cmd-add.sh: vbw add PLAN FILE [--under HEADING] with the lines on standard input. Refused (exit 1, the file and the kept list unchanged, each with a Next: line): an unknown plan; '<PLAN> is not building'; '<FILE> is not one of <PLAN>'s add-only files'; a heading that is not in the file ('<heading> is not in <FILE>') or appears more than once ('<heading> appears N times in <FILE>'); empty input ('no lines to add'); input holding a NUL byte (naming NUL)",
+        "adds.sh, the placing: at the end of the file (a last line with no line ending gets one first, so nothing is glued) or at the end of the section under the heading: the heading is a whole line of the file, its section runs to the next markdown heading of the same or a higher level (else the end of the file), and the lines go after the section's last non-blank line. Lines travel as bytes through files, never on a command line",
+        "adds.sh, keeping every line: one lock for the project's adds (a mkdir lock under .vbw/runtime, broken when stale as the record lock is) held around reading the file, placing the lines, writing it (temporary file and rename) and the kept list .vbw/runtime/adds/<PLAN>.json: each add's file, place (heading or end), lines and a sequence number in finish order, written atomically and kept until the plan is done or reset. The helpers the commit, done and reset paths need live here"
+      ]
+    },
+    {
+      "id": "P252.3",
+      "phase": "P252",
+      "title": "A plan's commit, done and reset take only its own added lines",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "plugin/lib/adds.sh",
+        "plugin/lib/cmd-commit.sh",
+        "plugin/lib/cmd-plan.sh"
+      ],
+      "after": [
+        "P252.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw commit PLAN: for each add-only file with uncommitted recorded lines of the plan, the content committed is the working file with every other plan's uncommitted recorded lines taken out, and it must be HEAD plus exactly the plan's lines (else refused naming the file); it goes into the same commit as the plan's changed files, with the plan's trailers, built through a temporary index under .vbw/runtime, so the working file is untouched and, once every plan has committed, HEAD holds the file in the order the adds finished",
+        "The user's index is never disturbed: files the user staged stay staged, and a user's staged change to the add-only file refuses the commit naming the file; the plan's lines are marked committed in its kept list",
+        "vbw plan done: an add-only file of the plan is accepted when every line the plan added is in HEAD and every remaining difference between the working file and HEAD is lines recorded for other building plans; anything else (an existing line changed or removed, a line nobody recorded) is refused naming the file and the line. Once done, the plan's kept list goes",
+        "vbw plan reset PLAN: takes the plan's uncommitted added lines out of each file (other plans' lines stay in place) and removes its kept list; the kept list survives vbw run end and a new session until the plan is done or reset"
+      ]
+    },
+    {
+      "id": "P252.4",
+      "phase": "P252",
+      "title": "Builders reach a shared file only through vbw add; the scope check counts their own lines",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "plugin/lib/cmd-run.sh",
+        "plugin/hooks/common.jq"
+      ],
+      "after": [
+        "P252.1",
+        "P251.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw run start build: lease.adds holds the add-only files of the run's plans (unique), absent when there are none; lease.files stays the files they change",
+        "common.jq lease_write_denial: under a build run a file tool's write (Write, Edit) to a file in lease.adds is refused ahead of the outside-the-run's-files reason: '<file> is an add-only file of this run: lines are added to it with vbw add, which keeps every plan's lines' and 'Next: add your lines with printf ... | vbw add PLAN <file> [--under HEADING]'",
+        "The same refusal for every shell write the Bash guard reads (a redirect, a >> append, a heredoc, tee -a, sed -i, cp, a program's literal file), while the command vbw add itself passes"
+      ]
+    },
+    {
+      "id": "P252.7",
+      "phase": "P252",
+      "title": "The scope check counts a plan's own added lines as its own",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "plugin/lib/cmd-prove.sh"
+      ],
+      "after": [
+        "P252.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-prove.sh scope check: for a commit whose VBW-Plan names a plan with add-only files, read that commit's changes to those files (added and removed line counts, git's -z listings)",
+        "A commit that only adds lines to a file in its plan's adds (no line removed or changed) counts as inside the plan",
+        "Any other change of such a file (a line changed or removed, or a commit of another plan) counts as outside, as today, and evidence.scope names the file"
+      ]
+    },
+    {
+      "id": "P252.5",
+      "phase": "P252",
+      "title": "The Lead declares add-only files; the Dev adds through vbw add",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "plugin/agents/lead.md",
+        "plugin/agents/dev.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "lead.md, Stage 2: a file a plan only adds lines to (a test catalog, an open-items register) goes in the plan's \"adds\" field (an add-only file: the plan only adds lines to it), never in its files, so plans that only add lines to one file build in one wave",
+        "lead.md: a plan that changes or removes a line of such a file lists it in files and builds alone; a stack pack's workspace-wide file (Cargo.toml, Cargo.lock), a check file and a new file are never add-only; vbw apply refuses them",
+        "dev.md: an add-only file of your plan (vbw show plan: 'adds to FILE') gets lines only through vbw add P1.2 FILE [--under \"## Heading\"] with the lines on standard input, never Edit, Write or a shell writer; vbw commit commits only your own lines; a line you need changed there is a DEVN-04 block"
+      ]
+    },
+    {
+      "id": "P252.6",
+      "phase": "P252",
+      "title": "Describe add-only files and vbw add",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "docs/workflows.md",
+        "docs/record.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/workflows.md, Kernel commands agents use: a row for vbw add P1.2 FILE [--under HEADING] (the lines on standard input; where they go; the refusals; the lock and the kept list; same-spot lines in finish order)",
+        "docs/workflows.md: add-only files: what they are and when the Lead declares one; vbw commit commits a plan's own lines only; vbw plan done's acceptance; vbw plan reset takes the plan's uncommitted lines out; the guard refuses a direct write naming vbw add; the scope check counts a plan's own added lines as inside it",
+        "docs/record.md: the plans' `adds` field and lease.adds, the Versioning table's row for adds at 20, and VBW_SCHEMA_MAX moved"
+      ]
+    },
+    {
+      "id": "P253.1",
+      "phase": "P253",
+      "title": "Plans that only add to one file share a wave; a fix round changes it whole",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "plugin/lib/record.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/lib/cmd-run.sh",
+        "plugin/lib/cmd-commit.sh"
+      ],
+      "after": [
+        "P252.3",
+        "P252.4"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record.sh, the one wave rule (D166): a plan's files and adds both count, and two plans clash on a file when either changes it (files); a file in the adds of both is no clash; shared_file and the wait lines name the file (\"P1.3 waits for P1.1 (P1.3 changes docs/register.md, which P1.1 adds to)\"); the workspace-wide rule (R315) is unchanged, and no caller keeps its own copy",
+        "vbw run start build uses that definition: plans that only add to one file start together; a plan that changes it beside one that adds to it is refused naming the file, with today's Next: line",
+        "vbw show plan prints 'adds to FILE, FILE' on its own line, apart from 'files:'; vbw show contract prints it under each plan that has adds",
+        "Fix rounds: vbw run start fix lists the add-only files of the fix's plans among lease.files (no lease.adds), and vbw commit PLAN during a fix run commits such a file whole, as an ordinary file"
+      ]
+    },
+    {
+      "id": "P253.2",
+      "phase": "P253",
+      "title": "A real-user scenario: plans adding to one shared file",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "tools/l3-suite.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "scenario_addonly: a project with a committed docs/register.md (sections '## Open' and '## Done') and a request for three small features that each add an item to the register; rigor standard; the user types /vbw:vibe and the build runs to the end; fixture= says so",
+        "Its checks read the record and git, never the screen: the plans whose adds name the register (read from .adds), one_wave=true when their VBW-Plan commits all fall inside one build run of the record's run history, own_lines=true when each such commit's register diff (git show) holds only added lines; expect lines; result_write addonly with the fixture and a not-tested list",
+        "addonly joins ALL and the scenario list in the suite's header"
+      ]
+    },
+    {
+      "id": "P253.3",
+      "phase": "P253",
+      "title": "Describe when plans that add to one file share a wave",
+      "reqs": [
+        "R323"
+      ],
+      "files": [
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P252.6"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/workflows.md: plans whose only shared file is add-only for both build in one wave (the same wave), each commit carrying only its own lines",
+        "docs/workflows.md: a plan that changes the file builds alone, and the approval and vbw show plan say 'adds to FILE'",
+        "docs/workflows.md: a fix round changes an add-only file whole, as an ordinary file of the fix"
+      ]
+    },
+    {
+      "id": "P254.1",
+      "phase": "P254",
+      "title": "vbw plan block names the task the Dev could not do",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/record.jq",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.sh",
+        "plugin/lib/contract.sh",
+        "plugin/bin/vbw"
+      ],
+      "after": [
+        "P253.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw plan block ID [--task N] REASON: N must be a number of the plan's task list (1-based), else refused naming the plan ('<ID> has no task N (it has M tasks)'), the record unchanged; --task with nothing after it is a usage error (exit 2); a block with a reason and no task works as today; the usage lines in cmd-plan.sh and bin/vbw (help and vbw_cmd_usage) show the new form",
+        "The record keeps the task as plans[].blocked_task (an integer of the plan's task list, only on a blocked plan, the message naming '<plan> blocked_task'); schema 21: a row with the feature text exactly 'a plan blocked on one of its tasks', VBW_SCHEMA_MAX=21; this plan's exact part of the R248 pin (already moved to M64's final shape) is 'blocked_task' in the plan key list and row 21; add no other literal list of strings to record.jq",
+        "contract.sh: blocked_task stays out of the contract fingerprint as note and status do, so a block never asks for a new approval",
+        "vbw plan reset clears the block, its note and the named task"
+      ]
+    },
+    {
+      "id": "P254.2",
+      "phase": "P254",
+      "title": "The user sees which task blocked a plan and why",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/lib/next.jq",
+        "plugin/lib/cmd-show.sh",
+        "plugin/lib/cmd-status.sh"
+      ],
+      "after": [
+        "P254.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "next.jq: a blocked plan's entry in detail.blocked carries the task's number and text, and the unblock and build instructions say 'P1.1 (task 2, run the merge gates: <reason>)' beside today's reason; a blocked plan still stops only its dependents",
+        "vbw show plan: the plan's first line says it is blocked on task N with the task's text and the reason",
+        "vbw status: one line per blocked plan with its task's text (when named) and the reason"
+      ]
+    },
+    {
+      "id": "P254.3",
+      "phase": "P254",
+      "title": "A plan never closes with a task its builder did not do",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/workflows/building.js",
+        "plugin/agents/dev.md"
+      ],
+      "after": [
+        "P252.5"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "building.js BUILD_RESULT: a required tasks array, one item per task of the plan: {task: integer, done: boolean, reason: string}",
+        "After the wave, for each plan whose answer has a task not done, an agent on the closing model runs vbw plan reset ID when vbw show plan says it is done, then vbw plan block ID --task N \"<reason>\" for the first task not done (the others' reasons joined into it), before the run is confirmed; the plan's result is reported blocked and the workflow never asks for vbw plan done",
+        "dev.md: a task you cannot carry out (it needs a lane, lock, resource, access or the main session you do not have; running a check that cannot run in an agent is one) is blocked naming the task: vbw plan block P1.2 --task N \"<what is missing>\"; never finish, skip or mark it done; report every task as done or not done with its reason"
+      ]
+    },
+    {
+      "id": "P254.4",
+      "phase": "P254",
+      "title": "Describe the block that names a task",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "docs/workflows.md",
+        "docs/record.md"
+      ],
+      "after": [
+        "P253.3"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/workflows.md: vbw plan block P1.2 --task N \"reason\" in the kernel command table and the builder's per-task answer",
+        "docs/workflows.md: how the user sees the task and the reason (vbw next, vbw show plan, vbw status), what the user does (give what is missing, or let the main session do the task) and that vbw plan reset clears the block and the task",
+        "docs/record.md: plans[].blocked_task and the Versioning row 21"
+      ]
+    },
+    {
+      "id": "P255.1",
+      "phase": "P255",
+      "title": "A check can be marked to run in the main session",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/lib/record.jq",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.sh",
+        "plugin/lib/cmd-apply.sh"
+      ],
+      "after": [
+        "P254.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record.jq: checks[].main (only true; message '<check> main'), the plan status 'waiting', and requirements' rules[].main (only true; message naming the requirement and main); the key lists and the status enum grow by those words and no other literal list of strings is added",
+        "Schema 22: a row with the feature text exactly 'a check the main session runs, a plan waiting for it or a rule whose trials it runs', present for any of the three; VBW_SCHEMA_MAX=22. The R248 pin in tests/standards.bats already holds this final shape: 'main' in the check key list and in the rule key list, 'waiting' in the plan status enum, row 22; with this plan tools/check-record-shape.sh prints the pinned digest",
+        "vbw apply (full, --patch, --add) takes main on a check and on a rule; --patch with null removes it",
+        "The contract fingerprint carries the mark (checks and rules are already in it), so a change needs the approval again; vbw spec sync keeps it"
+      ]
+    },
+    {
+      "id": "P255.2",
+      "phase": "P255",
+      "title": "Plans wait after their wave until the main session runs its checks",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/cmd-check.sh",
+        "plugin/lib/next.jq",
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/cmd-run.sh",
+        "plugin/lib/record.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/bin/vbw"
+      ],
+      "after": [
+        "P255.1",
+        "P254.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw plan done of a plan whose requirement has a main-session check verifies everything it does today except running the main-session checks, then records the plan 'waiting' (never done) and prints which checks it waits for; the wave rule, vbw next and the road count a waiting plan as neither done nor ready, so its dependents and every later wave wait; vbw run end keeps it waiting and vbw run start build refuses it, naming vbw check --main",
+        "vbw check --main (the main session, no run open: refused while one is): runs every main-session check of the waiting plans' requirements once for the whole wave on the committed code; all pass: each waiting plan is recorded done (its done line); one fails: its full output kept in .vbw/runtime/output/<check>.log, the plans stay waiting, a requirement fix is created (as a failing proof creates one) whose note names the check, the waiting plans and the kept output, and it exits 1 naming them. bin/vbw's help shows check [--expect-red | --main] [CHECK...]",
+        "next.jq and cmd-next.sh: while any plan waits, no build starts: a fix not yet closed comes first (the fix action, its detail naming the check and the plans, even before a re-proof), else the new action main (no gate: the main session does it itself) with detail {checks, plans} and the instruction 'Run the main-session checks C2 for P1.1, P1.3 (built, waiting for them): vbw check --main'",
+        "After the fix round closes its fix, vbw next answers main again until a rerun of vbw check --main passes; the next wave starts only then",
+        "vbw show contract and vbw show plan mark a main-session check '[main session]' on its line, and no other check"
+      ]
+    },
+    {
+      "id": "P255.3",
+      "phase": "P255",
+      "title": "Agents are refused the main session's checks",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/hooks/guard-bash.jq",
+        "plugin/lib/record.sh"
+      ],
+      "after": [
+        "P255.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record.sh: the glance carries the ids of the main-session checks (written with every record write), so the Bash guard reads them without the record",
+        "guard-bash.jq: under a run lease an agent's vbw check --main is refused: 'vbw check --main is the main session's: it runs the main-session checks after the build wave' and 'Next: leave it to the main session; run your plan's other checks'",
+        "guard-bash.jq: under a run lease an agent's vbw check naming a main-session check (with or without --expect-red, after a cd, through a wrapper) is refused: '<check> is a main-session check: only the main session runs it, after the build wave (vbw check --main)' and 'Next: leave it to the main session; run your plan's other checks, and say in your notes that <check> waits for the main session'; vbw check of other checks, a bare vbw check --expect-red and the main session's own calls pass"
+      ]
+    },
+    {
+      "id": "P255.4",
+      "phase": "P255",
+      "title": "The router and the loop run the step between waves",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/skills/vibe/SKILL.md",
+        "plugin/lib/loop-step.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "SKILL.md: a **main** step: run vbw check --main yourself (never a workflow or an agent), then vbw next --json",
+        "SKILL.md, the main step's report: which checks passed and that the waiting plans are done, or which check failed, with its kept output and the fix VBW created (the fix step comes next)",
+        "loop-step.sh: main joins the actions the loop hands to the session (plan | build | fix | qa | prove | run | main), so the loop never ends on it"
+      ]
+    },
+    {
+      "id": "P255.5",
+      "phase": "P255",
+      "title": "A real-user scenario: a check only the main session runs",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "tools/l3-suite.sh"
+      ],
+      "after": [
+        "P253.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "scenario_mainchecks: a project whose requirement has a check marked for the main session (\"main\": true in the plan, a gate that would need the main session's lane), rigor standard; the user types /vbw:vibe and the build runs to the end; fixture= says so",
+        "Its checks read the record, never the screen: the check carries .main; waited=true when the plan was seen 'waiting' after its build (polled from the record while the session runs), done_after_main=true when the plan turned done only after the main session's passing vbw check --main; expect lines; result_write mainchecks with the fixture and a not-tested list",
+        "mainchecks joins ALL and the scenario list in the suite's header"
+      ]
+    },
+    {
+      "id": "P255.6",
+      "phase": "P255",
+      "title": "Describe main-session checks and the step between waves",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "docs/workflows.md",
+        "docs/proof.md",
+        "docs/record.md"
+      ],
+      "after": [
+        "P254.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/workflows.md: the \"main\": true mark on a check in vbw apply (when the Lead uses it), the waiting state, the step between waves (vbw next's main action, vbw check --main once per wave, a failure creating a fix and the rerun after it), the guard's refusal of agents",
+        "docs/proof.md: main-session checks: what they are, that plan done skips them and vbw check --main runs them after the build wave",
+        "docs/record.md: checks[].main, the waiting status, rules[].main and the Versioning row 22"
+      ]
+    },
+    {
+      "id": "P256.1",
+      "phase": "P256",
+      "title": "A rule only the main session can test is marked for main-session trials",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/lib/cmd-apply.sh"
+      ],
+      "after": [
+        "P255.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-apply.sh: an [auto] requirement's live rule whose check is a main-session check and that is not marked main is refused, naming the rule (Rn.k and its text), with the Next: step 'give the rule a check a builder can run, or mark it \"main\": true for main-session trials'; the record unchanged",
+        "A rule marked main is accepted; rules with a builder's check are judged as today, so a requirement mixes both",
+        "The same judgement in all three modes (full, --patch, --add), in the refusal form of each mode (apply_next)"
+      ]
+    },
+    {
+      "id": "P256.2",
+      "phase": "P256",
+      "title": "Builders skip main-session checks; the main session runs their trials",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/lib/cmd-check.sh",
+        "plugin/lib/cmd-mutate.sh",
+        "plugin/lib/mutate-queue.sh",
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/next.jq"
+      ],
+      "after": [
+        "P255.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Under a run lease vbw check (with or without --expect-red) never runs a main-session check: it says '<check> is left to the main session' and an --expect-red run never records it in red_runs",
+        "Under a run lease vbw mutate (immediate, --queue and --run) never runs a main-session check: a break of a rule only main-session checks test is kept queued for the main session (the immediate form included, saying so) and never recorded red or survivor; a break of another rule runs its other checks as today",
+        "plan done (plan_missing_breaks) owes no builder's break for a rule only main-session checks test, but asks one queued break (or a --none entry) for it, and keeps those queue entries for the main session instead of removing them",
+        "vbw check --main also runs each waiting plan's trials for such rules: the red-first run of the check on the commit before the plan's first code commit (in a clean copy), recorded in the plan's red_runs with first true, and every queued break, recorded in the plan's mutations as vbw mutate records them; a survivor keeps the plan waiting and is named as plan done names an uncaught rule",
+        "next.jq: the main action's detail lists those trials per plan (the rule Rn.k, red first, queued breaks) and the instruction says vbw check --main runs them"
+      ]
+    },
+    {
+      "id": "P256.3",
+      "phase": "P256",
+      "title": "A proof inside an agent leaves main-session checks to the main session",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/prove.jq",
+        "plugin/agents/qa.md"
+      ],
+      "after": [
+        "P256.2",
+        "P252.7"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw prove while a run lease is in place (an agent's proof, QA's vbw prove --full included) never runs a main-session check: each is reported '<check> left to the main session' and recorded as not run, never pass, so its requirement is proven by that proof only when an earlier result on the current code (the proof's reuse) vouches for it",
+        "vbw prove with no run in place (the main session) runs main-session checks with the others, and the proof's reuse treats them like any other check; vbw check --main's passing results are kept where the reuse reads them",
+        "qa.md: a check left to the main session is not a failure; name it in the notes"
+      ]
+    },
+    {
+      "id": "P256.4",
+      "phase": "P256",
+      "title": "Describe how main-session checks are proved",
+      "reqs": [
+        "R324"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [
+        "P255.6"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md: the quick builder checks every rule gets (D786) and the main-session check on top, run once per wave",
+        "docs/proof.md: a rule only the main session can test is marked main; its red-first run (on the code before the plan) and its queued breaks are run by vbw check --main between the waves and recorded as a builder's",
+        "docs/proof.md: a proof inside an agent reports them as left to the main session and never as passing; the main session's proof runs them and reuses them like any other check"
+      ]
     }
   ],
   "fixes": [
@@ -104359,6 +105996,30 @@
       "text": "Release order after 2.1.36: 2.1.37 Rust project leftovers (T238, T237, T227), 2.1.38 docs plans finish on their own (T231, T240, T300, T318, T319), 2.1.39 no silent stops (T297, T299, T304, T311, T312, T316), 2.1.40 faster proofs (T305, T242, T219, T194); then T252, T292 and the CI-flake set",
       "why": "owner chose the recommended order 2026-12-08: Rust project feedback first (standing rule), then the docs-plan block that needed the main session in two milestones running, then silent failures, then measured proof costs; nine delivered items closed (T225, T226, T228, T230, T274, T286, T291, T296, T308)",
       "at": "2026-12-08T01:12:23Z"
+    },
+    {
+      "id": "D783",
+      "text": "R322 narrowed to the gaps: the guard follows pushd, popd and git -C as it follows cd, refuses a write it cannot place for certain (after a cd to a variable, ~ or -) saying why, and the nested-crate case gets a regression test",
+      "why": "the nested-folder case already passes (Architect's L1 probe), so a requirement for it proves nothing; the real hole is pushd/git -C letting a write land outside the plan (T243 folds in); a builder that changes folder through a variable gets a clear refusal and uses the plain path",
+      "at": "2026-12-08T01:24:24Z"
+    },
+    {
+      "id": "D784",
+      "text": "A main-session check runs right after each build wave, before the next wave, one run covering every plan of that wave that needs it",
+      "why": "problems show while the work is fresh and no later plan builds on unchecked work; the cost is one run of the slow check per wave that needs it",
+      "at": "2026-12-08T01:24:26Z"
+    },
+    {
+      "id": "D785",
+      "text": "An append-only shared file takes added lines anywhere (under a heading or at the end) but never a change to or removal of an existing line",
+      "why": "files grouped by section stay tidy, which suits catalogs and registers; same-spot additions sit side by side in finish order; VBW does more work placing each plan's lines",
+      "at": "2026-12-08T01:24:28Z"
+    },
+    {
+      "id": "D786",
+      "text": "A main-session check is an extra gate: the Lead gives every rule a quick check the builder can run for red-first and breaks; the main-session check runs once per wave on top and skips those trials; a rule only the main session can test has its trials run by the main session",
+      "why": "strong proof and short waits, at the cost of a few more checks to approve; rerunning a slow gate for every trial would add hours, and skipping trials would leave the silent gap R324 closes",
+      "at": "2026-12-08T01:24:31Z"
     }
   ],
   "commands": {
@@ -117834,6 +119495,17 @@
         "ended": "2026-12-08T01:24:03Z",
         "cost": {
           "usd": 2.925015
+        }
+      },
+      {
+        "id": "plan-20261208T012512Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T01:25:12Z",
+        "ended": "2026-12-08T02:13:23Z",
+        "cost": {
+          "usd": 15.255029
         }
       }
     ],
