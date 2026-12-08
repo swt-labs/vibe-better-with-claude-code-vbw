@@ -328,6 +328,39 @@ What you do, either one:
 
 `vbw plan reset` clears the block, the reason and the named task together.
 
+## Main-session checks and the step between waves
+
+```json
+{"id": "C7", "req": "R3", "run": ["make", "merge-gates"], "main": true}
+```
+
+Some work needs a lane, a lock or a resource that only the main session holds,
+such as a project's merge gates. The Lead marks the check that does it with
+`"main": true` in `vbw apply`. It marks a check only for that reason, never to
+skip a slow one. The mark is part of the contract: `vbw spec sync` keeps it,
+and changing it needs the approval again. The approval and `vbw show plan` show
+it on each such check.
+
+What happens, in order:
+
+1. A Dev builds the plan. `vbw plan done` runs the plan's other checks, skips
+   the main-session ones and records the plan as `waiting`, never `done`.
+2. While a plan waits, its dependents and the next wave do not start. `vbw run
+   end` keeps it waiting, and `vbw run start build` refuses it.
+3. After each build wave, between waves, `vbw next` answers `main`, naming the
+   main-session checks and the waiting plans, before any next build.
+4. The router runs `vbw check --main` in the main session (the loop hands the
+   action to its session). It runs each main-session check once for the whole
+   wave. When they pass, each waiting plan is recorded `done`.
+5. When one fails, its output is kept, the plans stay waiting, and the kernel
+   creates a fix naming the check and the plans. `vbw next` does not move to the
+   next wave until a rerun of `vbw check --main` after the fix passes.
+
+The build workflow never runs a main-session check. The guard refuses an
+agent's `vbw check --main`, and its `vbw check` of a main-session check, saying
+the main session runs it; the agent's other checks and the main session's own
+call pass.
+
 ## Add-only files
 
 ```
