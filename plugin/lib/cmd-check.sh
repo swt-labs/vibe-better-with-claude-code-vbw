@@ -108,9 +108,26 @@ Next: vbw plan reset each of them, then build them again"
   done < <(printf '%s' "$results" | jq -r 'to_entries[] | select(.value.status == "fail" or .value.status == "timeout") | .key')
   check_report "$results" 0
   if printf '%s' "$results" | jq -e 'all(.[]; .status == "pass")' > /dev/null; then
-    record_update '(.plans[] | select(.status == "waiting")) |= (.status = "done" | del(.note))'
-    printf '%s done\n' "${plan_ids// /, }"
+    # The checks pass: the trials of the rules only they test come next (R324), a plan at a time. A plan
+    # with an uncaught rule stays waiting and is named; the others are done.
+    # shellcheck source=cmd-mutate.sh
+    . "$VBW_LIB/cmd-mutate.sh"
+    local pl bad='' good=''
+    for pl in $plan_ids; do
+      if check_main_trials "$pl"; then good="$good $pl"; else bad="$bad $pl"; fi
+    done
+    if [ -n "$good" ]; then
+      record_update '(.plans[] | select(.status == "waiting" and (.id as $i | $ok | index($i) != null))) |= (.status = "done" | del(.note))' \
+        --argjson ok "$(printf '%s\n' $good | jq -R . | jq -sc .)"
+      good=${good# }
+      printf '%s done\n' "${good// /, }"
+    fi
     slots_say
+    if [ -n "$bad" ]; then
+      bad=${bad# }
+      vbw_out 'the plans stay waiting: %s\n' "${bad// /, }"
+      return 1
+    fi
     return 0
   fi
   # A failing check opens a fix of its requirement, or counts a failed attempt of the fix a round
@@ -139,6 +156,84 @@ Next: vbw plan reset each of them, then build them again"
     --argjson res "$(printf '%s' "$results" | jq -c 'map_values({status})')" --argjson cap "$VBW_FIX_CAP" --arg at "$at"
   vbw_out 'the plans stay waiting: %s\n' "${plan_ids// /, }"
   slots_say
+  return 1
+}
+
+# check_main_red_first PLAN: the red-first run of each main-session check of a rule PLAN owns, run by
+# the main session because no agent may (R324): the check on the code before the plan (the plan's own
+# files as the parent of its first commit had them, in a clean copy of HEAD), recorded in the plan's
+# red_runs with first true, as vbw check --expect-red records a builder's. A check with such a row
+# already, a plan without a commit of its own and a plan that changed none of its files are left as
+# they are, and said.
+check_main_red_first() {
+  local plan="$1" record checks c first parent f paths=() changed=() copy res mark head HISTORY_ARGS=()
+  record=$(record_read)
+  checks=$(printf '%s' "$record" | jq -r --arg p "$plan" "$VBW_JQ_DEFS"'. as $r | [own_rules($p)[] | .check as $c
+    | select(any($r.checks[]; .id == $c and .main == true) and (any(([$r.plans[] | select(.id == $p)][0].red_runs // [])[]; .first == true and .checks[$c] != null) | not)) | .check] | unique[]')
+  [ -n "$checks" ] || return 0
+  history_args
+  first=$(git -C "$VBW_ROOT" log --reverse --format=%H --grep="^VBW-Plan: ${plan//./[.]}\$" "${HISTORY_ARGS[@]}" 2> /dev/null | head -n 1)
+  parent=''
+  [ -z "$first" ] || parent=$(git -C "$VBW_ROOT" rev-parse -q --verify "$first^" 2> /dev/null) || parent=''
+  if [ -z "$parent" ]; then
+    vbw_out '%s has no commit of its own with code before it: no red-first run of %s\n' "$plan" "$(printf '%s' "$checks" | paste -sd ' ' - | sed 's/ /, /g')"
+    return 0
+  fi
+  while IFS= read -r -d '' f; do
+    case "$f" in "*") f=. ;; esac
+    paths+=("$f")
+  done < <(printf '%s' "$record" | jq -j --arg p "$plan" '.plans[] | select(.id == $p) | .files[] | . + "\u0000"')
+  while IFS= read -r -d '' f; do changed+=("$f"); done < <(git -C "$VBW_ROOT" diff -z --name-only "$parent" HEAD -- "${paths[@]}")
+  if [ ${#changed[@]} -eq 0 ]; then
+    vbw_out '%s changed none of its files since %s: no red-first run\n' "$plan" "${parent:0:8}"
+    return 0
+  fi
+  head=$parent
+  checks_begin "$record"
+  proofcopy_create_slots 1
+  copy=${PROOF_COPIES[0]}
+  for f in "${changed[@]}"; do
+    # shellcheck disable=SC2115 # $copy is a made proof copy
+    rm -rf "$copy/$f"
+    if git -C "$VBW_ROOT" cat-file -e "$parent:$f" 2> /dev/null; then
+      mkdir -p "$copy/$(dirname "$f")"
+      git -C "$VBW_ROOT" archive "$parent" -- "$f" | tar -x -C "$copy" || vbw_die "cannot put $f as it was before $plan in the proof copy"
+    fi
+  done
+  vbw_stamp_newer "$copy" "${changed[@]}"
+  for c in $checks; do
+    res=$(checks_run_all "$record" "$c")
+    mark=red
+    printf '%s' "$res" | jq -e --arg c "$c" '.[$c].status == "pass"' > /dev/null && mark=green
+    record_update '(.plans[] | select(.id == $p)).red_runs = (((.plans[] | select(.id == $p)).red_runs // []) + [{at: $at, head: $h, first: true, checks: {($c): $m}}])' \
+      --arg p "$plan" --arg at "$(vbw_now)" --arg h "$head" --arg c "$c" --arg m "$mark"
+    if [ "$mark" = red ]; then
+      vbw_out '%s red before %s'"'"'s code (%s), as expected\n' "$c" "$plan" "${parent:0:8}"
+    else
+      vbw_out '%s passed before %s'"'"'s code (%s): it proves nothing\n' "$c" "$plan" "${parent:0:8}"
+    fi
+  done
+  mutate_clean "$copy" "${changed[@]}"
+  proofcopy_release
+  checks_end
+}
+
+# check_main_trials PLAN: the trials of the rules only a main-session check tests, for a waiting plan
+# whose main-session checks passed: the red-first run (check_main_red_first), then every queued break
+# of the plan, run and recorded as vbw mutate PLAN --run records a builder's. Returns 1 naming each
+# rule no recorded break has made a check fail, as plan done names one.
+check_main_trials() {
+  local plan="$1" unc
+  check_main_red_first "$plan"
+  if [ -n "$(mutate_queue_entries "$plan")" ]; then
+    mutate_queue_run "$plan" || true
+  fi
+  unc=$(record_read | jq -r --arg p "$plan" "$VBW_JQ_DEFS"'. as $r | [owed_rules($p)[] | . as $o
+    | select(any($r.checks[]; .id == $o.check and .main == true))
+    | select([$r.plans[].mutations[]? | select((.result == "red" or has("none")) and .rule.req == $o.req and .rule.k == $o.n)] | length == 0)
+    | "  \(.req).\(.n) \(.text)"][]')
+  [ -z "$unc" ] && return 0
+  vbw_out '%s has rules no recorded break has made a check fail:\n%s\nNext: vbw plan reset %s, then build it again with a break of each rule queued (vbw mutate %s Rn.k --queue WHAT FILE...) that its check catches\n' "$plan" "$unc" "$plan" "$plan"
   return 1
 }
 
