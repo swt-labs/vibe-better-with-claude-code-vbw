@@ -36,6 +36,11 @@ cmd_commit() {
   local adds=() addsel=() af
   while IFS= read -r -d '' f; do adds+=("$f"); done \
     < <(printf '%s' "$record" | jq -j --arg p "$plan" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
+  # A fix round changes an add-only file whole (R323): there it is an ordinary file of the plan.
+  if [ ${#adds[@]} -gt 0 ] && printf '%s' "$record" | jq -e '.lease.kind == "fix"' > /dev/null; then
+    files=(${files[@]+"${files[@]}"} "${adds[@]}")
+    adds=()
+  fi
   [ ${#files[@]} -gt 0 ] || [ ${#adds[@]} -gt 0 ] || vbw_die "plan $plan declares no files"
 
   local planned=$((${#files[@]} + ${#adds[@]}))
