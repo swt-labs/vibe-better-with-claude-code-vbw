@@ -97300,12 +97300,69 @@
       "after": [
         "P255.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record.sh: the glance carries the ids of the main-session checks (written with every record write), so the Bash guard reads them without the record",
         "guard-bash.jq: under a run lease an agent's vbw check --main is refused: 'vbw check --main is the main session's: it runs the main-session checks after the build wave' and 'Next: leave it to the main session; run your plan's other checks'",
         "guard-bash.jq: under a run lease an agent's vbw check naming a main-session check (with or without --expect-red, after a cd, through a wrapper) is refused: '<check> is a main-session check: only the main session runs it, after the build wave (vbw check --main)' and 'Next: leave it to the main session; run your plan's other checks, and say in your notes that <check> waits for the main session'; vbw check of other checks, a bare vbw check --expect-red and the main session's own calls pass"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T13:37:12Z",
+          "head": "af33129f60ba3a8f2a7a5dd216334896b1eea992",
+          "first": true,
+          "checks": {
+            "C767": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 20
+          },
+          "what": "the --main refusal never matches",
+          "files": [
+            "plugin/hooks/guard-bash.jq"
+          ],
+          "checks": {
+            "C767": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:39:16Z",
+          "head": "2f1e302588712a5a87ae34bb36678453dcacd61f",
+          "tree": "3daaad2040635ae71260466937612cde9039dba1",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/hooks/guard-bash.jq",
+              "sha256": "b66c74c2e9b245729998deb984b03e7e41060be7f75956e7b27291ce23aa535d"
+            }
+          ]
+        },
+        {
+          "task": 1,
+          "what": "glance without main_checks",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C767": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:39:39Z",
+          "head": "2f1e302588712a5a87ae34bb36678453dcacd61f",
+          "tree": "3daaad2040635ae71260466937612cde9039dba1",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "59ea34d1d753b40ee5d5680cbe4dc8ed090dc1a7935e749c39a9b675fa4632db"
+            }
+          ]
+        }
       ]
     },
     {
@@ -97633,7 +97690,7 @@
       "after": [
         "P255.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Under a run lease vbw check (with or without --expect-red) never runs a main-session check: it says '<check> is left to the main session' and an --expect-red run never records it in red_runs",
@@ -97641,6 +97698,135 @@
         "plan done (plan_missing_breaks) owes no builder's break for a rule only main-session checks test, but asks one queued break (or a --none entry) for it, and keeps those queue entries for the main session instead of removing them",
         "vbw check --main also runs each waiting plan's trials for such rules: the red-first run of the check on the commit before the plan's first code commit (in a clean copy), recorded in the plan's red_runs with first true, and every queued break, recorded in the plan's mutations as vbw mutate records them; a survivor keeps the plan waiting and is named as plan done names an uncaught rule",
         "next.jq: the main action's detail lists those trials per plan (the rule Rn.k, red first, queued breaks) and the instruction says vbw check --main runs them"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T13:37:14Z",
+          "head": "af33129f60ba3a8f2a7a5dd216334896b1eea992",
+          "first": true,
+          "checks": {
+            "C772": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 5,
+          "what": "the main action lists no trials",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C772": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:45:39Z",
+          "head": "a462f85708c2144dbda45efe9d0b11d40cd235f0",
+          "tree": "2b3ffcaf6b249835836b8081aa2f162593d15b7b",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "a0ea811dbfcd5fc095c0f76a063a812b13b79159a2ff1b20da02b7b53dab39ce"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 25
+          },
+          "what": "a builder's check no longer skips main-session checks",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C772": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:46:16Z",
+          "head": "a462f85708c2144dbda45efe9d0b11d40cd235f0",
+          "tree": "2b3ffcaf6b249835836b8081aa2f162593d15b7b",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "6d4f4773ce7bfc5cbc3864fe126fab53f782c6b9e5ad16ad9b73c6d3446db29c"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 26
+          },
+          "what": "an agent's break of a main-only rule runs at once",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C772": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:46:19Z",
+          "head": "a462f85708c2144dbda45efe9d0b11d40cd235f0",
+          "tree": "2b3ffcaf6b249835836b8081aa2f162593d15b7b",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "fbb5f869e32a6192b7ce1d08524b3c9c9c390a07b23ceefa6c28cd4c9de82c22"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 27
+          },
+          "what": "plan done asks a builder's break of a main-only rule",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C772": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:46:22Z",
+          "head": "a462f85708c2144dbda45efe9d0b11d40cd235f0",
+          "tree": "2b3ffcaf6b249835836b8081aa2f162593d15b7b",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "7acd6aa5600a1388b3fd6ff9d3c87cbe69b5790b1e70b02c341b04c94087c992"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 28
+          },
+          "what": "the main session runs no red-first run",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C772": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T13:46:25Z",
+          "head": "a462f85708c2144dbda45efe9d0b11d40cd235f0",
+          "tree": "2b3ffcaf6b249835836b8081aa2f162593d15b7b",
+          "contract": "acf36f68cc24b4e77f8aa13b592f922a55582d03ffe34bd59ef9eebefb65960d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "3796d44a00a9ad41092a34cb25e2a90b560c269937fe1d76f04845707e34b427"
+            }
+          ]
+        }
       ]
     },
     {
@@ -121963,6 +122149,17 @@
         "ended": "2026-12-08T13:36:19Z",
         "cost": {
           "usd": 1.921359
+        }
+      },
+      {
+        "id": "build-20261208T133639Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T13:36:39Z",
+        "ended": "2026-12-08T13:46:57Z",
+        "cost": {
+          "usd": 1.861739
         }
       }
     ],
