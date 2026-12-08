@@ -123,7 +123,7 @@ cmd_prove() {
   checks=$(printf '%s' "$checks" | jq -c --rawfile a <(printf '%s\n' "$awaited") '($a | split("\n")) as $ids
     | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
   checks=$(printf '%s' "$checks" | jq -c --rawfile l <(printf '%s\n' "$left") '($l | split("\n")) as $ids
-    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)')
+    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)')
   commands=$(prove_stamp "$record" command "$commands" "$at" "$WHY_COMMANDS")
   # A reused pass ended as the check expects: its exit status is the expected one.
   checks=$(proofreuse_join "$(printf '%s' "$record" | jq -c '[.checks[].id]')" "$REUSE_CHECKS" "$checks" \
