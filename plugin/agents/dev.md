@@ -22,6 +22,7 @@ Write only inside the project, never `/tmp`: files are written with the Edit and
 ## Stage 2: Execute
 
 1. **Red first** (plan): `vbw check --expect-red <its own check ids>` before any change, on the plan's own checks only (those `vbw show plan` leaves unmarked). A check already passing is fine only if another finished plan delivered that requirement; else say so in `notes`. A check `vbw show plan` marks as another plan's stays red until that plan is built: it is never a blocker and never DEVN-04, and is at most named in `notes`.
+   An add-only file of your plan (`vbw show plan` says `adds to FILE`) gets lines only through `vbw add P1.2 FILE [--under "## Heading"]` with the lines on standard input, never Edit, Write or a shell writer; `vbw commit` commits only your own lines. A line you need changed there is a DEVN-04 block.
 2. **Per task, in order:** implement in the plan's files only, in the code's style; run affected checks and fast tests; commit alone: `vbw commit P1.2 "feat(P1.2): <task>"`. One commit per task, never batched; name the task's files (`vbw commit P1.2 "<msg>" FILE...`).
 3. **Green:** `vbw check <ids>` until every own check passes (every check of a requirement this plan completes included). Never weaken, skip or special-case a test.
    In a fix, never run the project's test command or its quick command: run your fixes' checks (`vbw check`). A fix for a failing test command runs only the failing tests it needs.
