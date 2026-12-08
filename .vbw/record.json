@@ -96684,12 +96684,93 @@
       "after": [
         "P254.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "next.jq: a blocked plan's entry in detail.blocked carries the task's number and text, and the unblock and build instructions say 'P1.1 (task 2, run the merge gates: <reason>)' beside today's reason; a blocked plan still stops only its dependents",
         "vbw show plan: the plan's first line says it is blocked on task N with the task's text and the reason",
         "vbw status: one line per blocked plan with its task's text (when named) and the reason"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T12:28:05Z",
+          "head": "456f707dac66a78e6d0cb60a33b54d44cea3ea2f",
+          "first": true,
+          "checks": {
+            "C761": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 7
+          },
+          "what": "text drops the task part",
+          "files": [
+            "plugin/lib/next.jq"
+          ],
+          "checks": {
+            "C761": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:30:44Z",
+          "head": "abb00d34032e035eee9de49eecee602cb7d8e2c5",
+          "tree": "94227c12153434edc418404bd78228a78247d639",
+          "contract": "2845163524f84b47667e1a2b4bd76f0d82263d4eb2a603644d674c308155a186",
+          "digests": [
+            {
+              "file": "plugin/lib/next.jq",
+              "sha256": "a5af93ebaab2adee26fdace89421ce1fc1757459c895a110616fb9d53639d773"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 6
+          },
+          "what": "show plan drops the task text",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C761": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:30:48Z",
+          "head": "abb00d34032e035eee9de49eecee602cb7d8e2c5",
+          "tree": "94227c12153434edc418404bd78228a78247d639",
+          "contract": "2845163524f84b47667e1a2b4bd76f0d82263d4eb2a603644d674c308155a186",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "23a82c08e1b94e2e73cd8e82228ed70ae68620d7d0c1ac4c989ce6c944ddeabd"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "status drops the blocked line",
+          "files": [
+            "plugin/lib/cmd-status.sh"
+          ],
+          "checks": {
+            "C761": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:31:18Z",
+          "head": "abb00d34032e035eee9de49eecee602cb7d8e2c5",
+          "tree": "94227c12153434edc418404bd78228a78247d639",
+          "contract": "2845163524f84b47667e1a2b4bd76f0d82263d4eb2a603644d674c308155a186",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-status.sh",
+              "sha256": "44b7d484462c916776086ad1513979322b210bd355c7b0f94533053fc5914880"
+            }
+          ]
+        }
       ]
     },
     {
@@ -96862,13 +96943,129 @@
       "after": [
         "P254.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record.jq: checks[].main (only true; message '<check> main'), the plan status 'waiting', and requirements' rules[].main (only true; message naming the requirement and main); the key lists and the status enum grow by those words and no other literal list of strings is added",
         "Schema 22: a row with the feature text exactly 'a check the main session runs, a plan waiting for it or a rule whose trials it runs', present for any of the three; VBW_SCHEMA_MAX=22. The R248 pin in tests/standards.bats already holds this final shape: 'main' in the check key list and in the rule key list, 'waiting' in the plan status enum, row 22; with this plan tools/check-record-shape.sh prints the pinned digest",
         "vbw apply (full, --patch, --add) takes main on a check and on a rule; --patch with null removes it",
         "The contract fingerprint carries the mark (checks and rules are already in it), so a change needs the approval again; vbw spec sync keeps it"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T12:28:05Z",
+          "head": "456f707dac66a78e6d0cb60a33b54d44cea3ea2f",
+          "first": true,
+          "checks": {
+            "C764": "red",
+            "C765": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 12
+          },
+          "what": "schema 22 no longer seen for a waiting plan",
+          "files": [
+            "plugin/lib/record-schema.jq"
+          ],
+          "checks": {
+            "C764": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:32:56Z",
+          "head": "b32fd99f5db5bf1c3c805ba3d81f14882cc020c4",
+          "tree": "7ad18cab1d67916a9644382d8c369e80f721b4ec",
+          "contract": "2845163524f84b47667e1a2b4bd76f0d82263d4eb2a603644d674c308155a186",
+          "digests": [
+            {
+              "file": "plugin/lib/record-schema.jq",
+              "sha256": "69c25a9ae89e92fae661bbd1fc926eded83765b30187df07876e169f9c0edaf8"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 13
+          },
+          "what": "main dropped from the check key list",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C765": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:32:59Z",
+          "head": "b32fd99f5db5bf1c3c805ba3d81f14882cc020c4",
+          "tree": "7ad18cab1d67916a9644382d8c369e80f721b4ec",
+          "contract": "2845163524f84b47667e1a2b4bd76f0d82263d4eb2a603644d674c308155a186",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "c951c2b54d5994e9e779709ba2c4d641a32648ce583d70eb5bbee345b529119b"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "a full apply drops a rule main mark",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C764": "green",
+            "C765": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T12:33:32Z",
+          "head": "b32fd99f5db5bf1c3c805ba3d81f14882cc020c4",
+          "tree": "7ad18cab1d67916a9644382d8c369e80f721b4ec",
+          "contract": "2845163524f84b47667e1a2b4bd76f0d82263d4eb2a603644d674c308155a186",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "43c15ac98fef4bfa5cf3cd28b2ce1da00070e7d9842ddf8908939531f57e9f77"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "a full apply drops a rule main mark",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C764": "green",
+            "C765": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T12:34:53Z",
+          "head": "5549e8277fe41586cdfa8a95ad970c9dab84d86a",
+          "tree": "82fa699993bfa51e791e12003ccd1fdad3035c30",
+          "contract": "529d0287261148eabf0f85f52bff2f8677abe4d27179d5310b6e71f1dd1b38e5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "43c15ac98fef4bfa5cf3cd28b2ce1da00070e7d9842ddf8908939531f57e9f77"
+            }
+          ],
+          "strengthened": [
+            "tests/main-checks.bats"
+          ],
+          "pending": [
+            "tests/main-checks.bats"
+          ]
+        },
+        {
+          "task": 4,
+          "none": "no code of this plan: the contract fingerprint already hashes checks and rules whole; C765 checks that removing the mark asks the approval again",
+          "at": "2026-12-08T12:35:00Z"
+        }
       ]
     },
     {
@@ -121467,6 +121664,17 @@
         "ended": "2026-12-08T12:27:13Z",
         "cost": {
           "usd": 0.817041
+        }
+      },
+      {
+        "id": "build-20261208T122729Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T12:27:29Z",
+        "ended": "2026-12-08T12:35:44Z",
+        "cost": {
+          "usd": 1.20741
         }
       }
     ],
