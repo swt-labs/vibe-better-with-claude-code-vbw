@@ -99653,7 +99653,9 @@
     {
       "id": "T311",
       "text": "A proof or fix done that cannot fork hangs instead of failing (2026-12-05: process table full from an outside tool; two workers spun 50 min in the slot-store wait loops of lib/slots.sh, no unit ran): a failed fork in a worker or a slot step fails that unit and the run ends with a clear cause, under a test that injects the failure",
-      "status": "open"
+      "status": "open",
+      "sort": "next",
+      "size": "small"
     },
     {
       "id": "T312",
