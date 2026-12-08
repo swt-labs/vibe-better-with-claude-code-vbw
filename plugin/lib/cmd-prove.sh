@@ -35,7 +35,7 @@ cmd_prove() {
   esac
   vbw_require_project
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
-  local causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited
+  local causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited left
   # This session's Stop hook waits while the mark names a live process (R98).
   if [ -n "$(vbw_session)" ]; then
     mark="$VBW_RUNTIME/proving.$(vbw_session)"
@@ -67,6 +67,11 @@ cmd_prove() {
   if [ -n "$causes" ]; then prove_plan_all "$record"; fi
   # A clone with no recorded run has nothing to compare with: no line gives a reason of its own.
   if printf '%s' "$PROOFREUSE_STORE" | jq -e '(.runs | length) == 0' > /dev/null; then WHY_CHECKS='{}' WHY_COMMANDS='{}'; fi
+  # Inside an agent's run (a run lease) a main-session check never runs (R324): it is held,
+  # reported as left to the main session and recorded not run. An earlier result on the
+  # current code that the reuse vouches for still stands.
+  left=$(prove_left "$record")
+  [ -z "$left" ] || CHECK_HELD="${CHECK_HELD:+$CHECK_HELD$'\n'}$left"
   slots_release vbw:plan
   at=$(vbw_now)
   head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
@@ -117,6 +122,8 @@ cmd_prove() {
   checks=$(prove_stamp "$record" check "$checks" "$at" "$WHY_CHECKS")
   checks=$(printf '%s' "$checks" | jq -c --rawfile a <(printf '%s\n' "$awaited") '($a | split("\n")) as $ids
     | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
+  checks=$(printf '%s' "$checks" | jq -c --rawfile l <(printf '%s\n' "$left") '($l | split("\n")) as $ids
+    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)')
   commands=$(prove_stamp "$record" command "$commands" "$at" "$WHY_COMMANDS")
   # A reused pass ended as the check expects: its exit status is the expected one.
   checks=$(proofreuse_join "$(printf '%s' "$record" | jq -c '[.checks[].id]')" "$REUSE_CHECKS" "$checks" \
@@ -224,6 +231,14 @@ prove_unit_names() {
 prove_awaited() {
   printf '%s' "$1" | jq -r '. as $r | [$r.plans[] | . as $p | (.awaits // [])[] | . as $c
     | select(any($r.checks[]; .id == $c and (.req as $q | any($r.plans[]; .id != $p.id and ((.reqs // []) | index($q) != null) and .status != "done")))) | $c] | unique | .[]'
+}
+
+# prove_left RECORD: the main-session checks (R324) this proof must leave to the main session,
+# one per line: only under a run lease, and only those the proof would run (a reused one is not run).
+prove_left() {
+  printf '%s' "$1" | jq -e '.lease != null' > /dev/null || return 0
+  printf '%s' "$1" | jq -r --rawfile t <(printf '%s\n' ${TODO_CHECKS[@]+"${TODO_CHECKS[@]}"}) \
+    '($t | split("\n")) as $todo | .checks[] | select(.main == true and (.id | IN($todo[]))) | .id'
 }
 
 # prove_units RECORD: how many units this proof runs: the checks that are not held,
