@@ -145,6 +145,9 @@ def lease_write_denial($lease; $record):
   # vbw's own folder: scratch output belongs in .vbw/runtime/scratch/, never a replan (R290).
   elif ($lease.kind | test("^(build|fix)$")) and test("^\\.vbw/runtime/") and $lease.files != null and (. as $p | any($lease.files[]; covers($p)) | not) then
     "\(.) is vbw's own folder, outside this run's files: agents write only their plan's files, and scratch output belongs in .vbw/runtime/scratch/\nNext: leave \(.) as it is; write scratch files (debugging scripts, logs, mutation output) under .vbw/runtime/scratch/"
+  # An add-only file of a build run (lease.adds): lines reach it through vbw add, which keeps every plan's lines.
+  elif $lease.kind == "build" and (. as $p | any($lease.adds[]?; . == $p)) then
+    "\(.) is an add-only file of this run: lines are added to it with vbw add, which keeps every plan's lines\nNext: add your lines with printf '%s\\n' '<your line>' | vbw add PLAN \(.) [--under HEADING]"
   elif $lease.files != null and (. as $p | any($lease.files[]; covers($p)) | not) then
     "\(.) is outside this run's files (\($lease.files | join(", "))): agents write only their plan's files\nNext: leave \(.) as it is; report that the plan needs it, so the plan can be replanned with vbw apply"
   elif ($lease.kind | test("^(build|fix)$")) and ($record | has("protected") | not) then
