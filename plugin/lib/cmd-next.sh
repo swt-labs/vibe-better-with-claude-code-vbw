@@ -97,7 +97,10 @@ def record_slim:
      shipped: [(.shipped // [])[] | {id, title}], parked: [(.parked // [])[] | {id, reason}],
      requirements: [.requirements[] | {id, milestone, status} + (if .queued then {queued: true} else {} end)],
      phases: [.phases[] | {id, milestone}], fixes: [.fixes[] | {status}], todos: [.todos[] | {status}],
-     plans: $awaiting, recommendation: (.recommendation // null)}
+     plans: $awaiting, recommendation: (.recommendation // null),
+     blocked: [.plans[] | select(.status == "blocked")
+       | "\(.id) blocked" + (if .blocked_task then " on task \(.blocked_task)\(if ((.tasks // [])[.blocked_task - 1] // "") != "" then " (" + .tasks[.blocked_task - 1] + ")" else "" end)" else "" end)
+         + (if .note then ": " + .note else "" end)]}
   + (if has("test_files") then {test_files} else {} end) + (if has("converted") then {converted: true} else {} end);
 def record_work:
   ((.shipped // []) | map(.id)) as $old
