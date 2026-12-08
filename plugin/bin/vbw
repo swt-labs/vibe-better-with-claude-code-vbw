@@ -34,7 +34,7 @@ usage: vbw <command> [args]
   apply --patch < P change only the plans, checks and rules given, the rest untouched
   apply --add < P   add new phases with their plans, checks and rules, the rest untouched
   run start KIND [IDS] | run confirm ID... | run state ID... | run end [--owner-closed | --map < MAP]   open the run lease, check what its agents recorded, close it (a map run with its map)
-  plan done|block|reset ID   a plan's outcome (done is verified)
+  plan done|reset ID | plan block ID [--task N] REASON   a plan's outcome (done is verified; block names the task it could not do)
   fix done ID [ID...] | done --start ID... | done --wait [JOB] | retry ID | restore FILE...   fixes committed (checks they serve run once; --start runs them as a job the kernel owns and --wait waits for it, 300 seconds at most each); retry an escalated fix; restore a delivered file changed outside any plan
   req accept ID | req reject ID NOTE | req skip ID   the user's verdict on a [human] requirement, or Skip for now
   qa finding [PHASE] REQ TEXT [--file PATH]... | qa record PHASE pass|fail TIER [NOTE]   the QA agent's findings and verdict on a built phase
@@ -101,7 +101,7 @@ vbw_cmd_usage() {
       echo "       vbw apply --patch < P   change only the plans, checks and rules given"
       echo "       vbw apply --add < P   add new phases with their plans, checks and rules" ;;
     run) echo "usage: vbw run start KIND [IDS] | run confirm ID... | run state ID... | run end [--owner-closed | --map < MAP]   open the run lease, check what its agents recorded, close it (a map run with its map)" ;;
-    plan) echo "usage: vbw plan done|block|reset ID   a plan's outcome (done is verified; block takes a reason)" ;;
+    plan) echo "usage: vbw plan done|reset ID | vbw plan block ID [--task N] REASON   a plan's outcome (done is verified; block takes a reason and the number of the task it could not do)" ;;
     fix)
       echo "usage: vbw fix done ID [ID...]   fixes committed; the checks they serve run once"
       echo "       vbw fix done --start ID...   run that re-check as a job the kernel owns; answers its state as one JSON line after a wait of 300 seconds at most"

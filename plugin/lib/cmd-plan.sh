@@ -19,11 +19,15 @@
 . "$VBW_LIB/adds.sh"
 
 cmd_plan() {
-  local sub="${1:-}" id="${2:-}"
+  local sub="${1:-}" id="${2:-}" task="" why=""
   case "$sub" in
     done|reset) [ $# -eq 2 ] || vbw_usage_error "usage: vbw plan $sub ID" ;;
-    block) [ $# -eq 3 ] && [ -n "$3" ] || vbw_usage_error "usage: vbw plan block ID REASON" ;;
-    *) vbw_usage_error "usage: vbw plan done ID | block ID REASON | reset ID" ;;
+    block)
+      if [ $# -eq 5 ] && [ "$3" = "--task" ]; then task="$4"; why="$5"
+      elif [ $# -eq 3 ] && [ "$3" != "--task" ]; then why="$3"
+      else vbw_usage_error "usage: vbw plan block ID [--task N] REASON"; fi
+      [ -n "$why" ] || vbw_usage_error "usage: vbw plan block ID [--task N] REASON" ;;
+    *) vbw_usage_error "usage: vbw plan done ID | block ID [--task N] REASON | reset ID" ;;
   esac
   vbw_require_project
   local record
@@ -123,12 +127,23 @@ $missing"
     block)
       printf '%s' "$record" | jq -e --arg p "$id" 'any(.plans[]; .id == $p and .status == "done") | not' > /dev/null \
         || vbw_die "$id is already done: a finished plan cannot be blocked (vbw plan reset $id first if it must be built again)"
+      # --task N names a task of the plan's own list (1-based); no task records none.
+      if [ -n "$task" ]; then
+        local count
+        count=$(printf '%s' "$record" | jq -r --arg p "$id" '.plans[] | select(.id == $p) | (.tasks // []) | length')
+        case "$task" in
+          ""|*[!0-9]*|0|0[0-9]*) vbw_die "$id has no task $task (it has $count tasks)" ;;
+        esac
+        [ "$task" -le "$count" ] || vbw_die "$id has no task $task (it has $count tasks)"
+      else
+        task=0
+      fi
       # A blocked Dev raises the plan's phase one step, in the same update.
       record_update "$VBW_JQ_DEFS"'(.plans[] | select(.id == $p)) as $pl
-        | (.plans[] | select(.id == $p)) |= (.status = "blocked" | .note = $why)
+        | (.plans[] | select(.id == $p)) |= (.status = "blocked" | .note = $why | del(.blocked_task) | if $task > 0 then .blocked_task = $task else . end)
         | escalate_phases([$pl.phase]; null; "Dev blocked \($p): \($why)"; $at)' \
-        --arg p "$id" --arg why "$3" --arg at "$(vbw_now)"
-      printf '%s blocked: %s\n' "$id" "$3"
+        --arg p "$id" --arg why "$why" --argjson task "$task" --arg at "$(vbw_now)"
+      printf '%s blocked: %s\n' "$id" "$why"
       ;;
     reset)
       # The plan's uncommitted added lines come out of its add-only files, other plans' stay, and its
@@ -143,7 +158,7 @@ $missing"
         adds_forget "$id"
         adds_unlock
       fi
-      record_update '(.plans[] | select(.id == $p)) |= (.status = "planned" | del(.note))' --arg p "$id"
+      record_update '(.plans[] | select(.id == $p)) |= (.status = "planned" | del(.note, .blocked_task))' --arg p "$id"
       printf '%s planned\n' "$id"
       ;;
   esac
