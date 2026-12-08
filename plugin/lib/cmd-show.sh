@@ -477,7 +477,8 @@ def check_line: (.run | argv_line)
   + (if (.exit // 0) != 0 then " (exit \(.exit))" else "" end)
   + (if .output then " (output ~ /\(.output)/)" else "" end)
   + (if .files then " [protects \(.files | join(", "))]" else "" end)
-  + (if .alone then " [alone]" else "" end);
+  + (if .alone then " [alone]" else "" end)
+  + (if .main then " [main session]" else "" end);
 '
 
 # Commits of the record's own history (lib/history.sh) whose VBW-Req trailer
