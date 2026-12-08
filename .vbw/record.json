@@ -104308,6 +104308,13 @@
       "sort": "later",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T326",
+      "text": "One definition of a plan's paths (M64 QA, 2026-12-08): 'the files a plan may touch' (.files plus .adds) is spelled in three places, next.jq fix_files, cmd-run.sh's fix lease and cmd-fix.sh cmd_fix_files/cmd_fix_checks; F519 and F522 each patched one copy after QA found it. Move it into one shared jq def beside strengthen_files in record.sh and have all callers use it, with a standards test that no caller spells .adds on its own. With T323 in 2.1.38",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
