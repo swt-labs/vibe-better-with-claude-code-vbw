@@ -38506,11 +38506,12 @@
         }
       ],
       "qa": {
-        "result": "pass",
+        "result": "fail",
         "tier": "deep",
-        "tree": "aef31b77b0c4125c5e27fc4de9c47a1519bb897efa8d28f176a8d6667ddc5139",
-        "at": "2026-12-08T19:56:30Z",
-        "note": "32/32 checks"
+        "tree": "9ec4d97fe4b39c624bdd8fa511eb6686688016c9885a3ddda2e8f179d94916c1",
+        "at": "2026-12-08T21:01:42Z",
+        "note": "24/25 checks",
+        "rounds": 1
       },
       "outcome": {
         "tier": "deep",
@@ -102234,6 +102235,18 @@
       "files": [
         "plugin/lib/cmd-fix.sh",
         "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "F523",
+      "req": "R324",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "Test gap (P256.2 task 4, R324.28): vbw check --main keeps a plan waiting and names the rule when no queued break of a main-only rule is caught (check_main_trials returns 1, prints 'has rules no recorded break has made a check fail' and 'the plans stay waiting: ...', plugin/lib/cmd-check.sh lines ~139-143 and ~228-236). No test pins it: tests/main-trials.bats has one 'trials main' case, and it only runs the happy path where the queued break is caught and the plan turns done; the only 'stay waiting' test (tests/main-checks.bats) is for a failing check, not an uncaught break. A change that made check_main_trials always return 0 (any survivor, or no break queued, would let the plan turn done and skip the break trial D786 promises) passes every check of the phase, and the recorded mutations (R324.25 to R324.28, task5) never break that gate. Regression test: a fixture whose main-only rule has no queued break, or a queued break the gate does not catch, then vbw check --main exits non-zero, names R1.2, prints 'the plans stay waiting: P1.1', and the plan stays waiting in the record; it must fail with the gate forced to success.",
+      "phase": "P256",
+      "files": [
+        "tests/main-trials.bats"
       ]
     }
   ],
