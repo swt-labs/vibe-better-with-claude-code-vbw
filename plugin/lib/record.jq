@@ -258,7 +258,8 @@ if type != "object" then ["record must be a JSON object"] else
         ( . as $q | select(.rules | type == "array") | .rules[]
           | select(type != "object" or ((.text | nonempty) | not)) | "\($q.id) has a rule without text" ),
         ( . as $q | select(.rules | type == "array") | .rules[] | select(type == "object")
-          | ( keys[] | select(one_of(["text","check","plan","retired"]) | not) | "\($q.id) has a rule with an unknown field: \(.)" ),
+          | ( keys[] | select(one_of(["text","check","plan","retired","main"]) | not) | "\($q.id) has a rule with an unknown field: \(.)" ),
+            ( . as $x | select(has("main") and .main != true) | "\($q.id) rule \"\($x.text)\" main can only be true" ),
             # A retired rule (T168) keeps its place, words and reason; the check and plan it named may be gone.
             ( . as $x | select(has("retired") and ((.retired | nonempty) | not))
               | "\($q.id) rule \"\($x.text)\" is retired without a reason" ),
@@ -275,7 +276,7 @@ if type != "object" then ["record must be a JSON object"] else
         ( select(.proof == "auto" and (.status | one_of(["accepted","rejected"]))) | "\(.id) is auto-proved and cannot be \(.status)" ) ),
 
     ( $checks[]
-      | field_rule(["id","req","run","files","exit","output","timeout","alone","fix","amendments"]),
+      | field_rule(["id","req","run","files","exit","output","timeout","alone","main","fix","amendments"]),
         ( select(has("amendments") and ((.amendments | amendments_ok) | not)) | "\(.id) amendments must be [{what, at, session}]" ),
         ( . as $c | select(has("fix") and ((.fix | type) != "string" or (arr("fixes") | has_id($c.fix) | not))) | "\(.id) fix must be the id of an existing fix" ),
         ( . as $o | select(($reqs | has_id($o.req)) | not) | "\(.id) references unknown requirement \(.req)" ),
@@ -286,6 +287,7 @@ if type != "object" then ["record must be a JSON object"] else
         ( select(has("exit") and ((.exit | int_in(0; 255)) | not)) | "\(.id) exit must be an integer 0-255" ),
         ( select(has("output") and ((.output | nonempty and (try (test(.) | true) catch false)) | not)) | "\(.id) output must be a valid regular expression" ),
         ( select(has("alone") and (.alone | type) != "boolean") | "\(.id) alone must be a boolean" ),
+        ( select(has("main") and .main != true) | "\(.id) main can only be true" ),
         ( select(has("timeout") and ((.timeout | int_in(1; 3600)) | not)) | "\(.id) timeout must be 1-3600 seconds" ) ),
 
     ( $phases[]
@@ -340,7 +342,7 @@ if type != "object" then ["record must be a JSON object"] else
         ( . as $p | (.files // [])[] | select(safe_path | not) | "\($p.id) has an unsafe path: \(.)" ),
         ( select(((.files // []) | length) != ((.files // []) | unique | length)) | "\(.id) lists a file twice" ),
         ( . as $p | (.after // [])[] | . as $x | select(($plans | has_id($x)) | not) | "\($p.id) references unknown plan \(.)" ),
-        status_rule(["planned","building","done","blocked"]),
+        status_rule(["planned","building","done","blocked","waiting"]),
         ( select(.id as $id | reachable($graph; $id) | any(.[]; . == $id)) | "plan dependency cycle through \(.id)" ) ),
 
     ( arr("fixes")[]
