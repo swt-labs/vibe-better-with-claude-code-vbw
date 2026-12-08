@@ -99560,7 +99560,7 @@
       "text": "Claude Code 2.1.323 with the sandbox on refuses git worktree add: 'could not create directory of .git/worktrees/tree: Operation not permitted', so vbw mutate --run (and any proof copy made by plugin/lib/proofcopy.sh) fails and a Dev blocks when auto mode denies running outside the sandbox (M58 L3: all five scenarios hit it, road's build stopped). Make the clean copy write nothing under .git (for example a clone or checkout into .vbw/runtime with its own git directory there), probe what the 2.1.323 sandbox allows first, and add an L3 case under the sandbox; hotfix 2.1.32",
       "sort": "next",
       "size": "medium",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T297",
