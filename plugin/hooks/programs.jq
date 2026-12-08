@@ -331,13 +331,33 @@ def step($c; resolve):
       elif (.dirs | length) == 0 then unplace($text; "has no pushd to return to")
       else .dirs[-1] as $d | .cwd = $d.cwd | .un = $d.un | .dirs |= .[:-1] end
     else . end;
+# The -C values of a git command, in order (git's own options that take a value are skipped).
+def git_c_dirs:
+  (reduce .args[] as $a ({d: [], skip: null, stop: false};
+     if .stop then .
+     elif .skip != null then (if .skip == "C" then .d += [$a] else . end) | .skip = null
+     elif $a == "-C" then .skip = "C"
+     elif $a | test("^(-c|--git-dir|--work-tree|--namespace|--exec-path|--super-prefix|--config-env)$") then .skip = "o"
+     elif $a | startswith("-") then .
+     else .stop = true end)).d;
+# The folder a git command's paths are read from (R322): git -C DIR moves it for that one command, several -C each
+# relative to the one before. .gcwd, and .gunplaced when it cannot be placed (a -C to a variable, ~, - or an
+# expansion, or the folder was not placed already and the first -C is not absolute); no -C, no .gcwd.
+def git_folder($f; resolve):
+  select(.cmd == "git") | git_c_dirs as $d | select(($d | length) > 0)
+  | reduce $d[] as $x ({gcwd: $f.cwd, gunplaced: $f.un};
+      if $x | unplaceable then .gunplaced //= "git -C \($x) moves to a folder held in a variable, ~, - or an expansion"
+      else .gcwd as $w | .gcwd = ({path: $x, cwd: $w} | resolve) | if $x | startswith("/") then .gunplaced = null else . end end)
+  | with_entries(select(.value != null));
+# A git command's folder cannot be placed: .gunplaced when it names a -C, else the folder of the shell.
+def git_unplaced: if .gcwd != null then .gunplaced else .unplaced end;
 def with_cwd_state($st; resolve):
   reduce .[] as $c ($st + {out: []};
     ($c.sub // []) as $p
     | until(.frames[-1].path as $t | $p[:($t | length)] == $t; .frames |= .[:-1])
     | until(.frames[-1].path | length >= ($p | length); .frames += [.frames[-1] + {path: $p[:(.frames[-1].path | length) + 1]}])
     | .frames[-1] as $f
-    | .out += [$c + {cwd: $f.cwd} + (if $f.un != null then {unplaced: $f.un} else {} end)]
+    | .out += [$c + {cwd: $f.cwd} + (if $f.un != null then {unplaced: $f.un} else {} end) + ($c | git_folder($f; resolve) // {})]
     | .frames[-1] |= step($c; resolve));
 def with_cwd($start; resolve):
   with_cwd_state({frames: [{path: [], cwd: $start, un: null, dirs: []}]}; resolve) | .out;
@@ -381,9 +401,11 @@ def heredoc_programs($start; resolve):
 # The files a command writes by name, as written: what the run's rules judge (in_run) and
 # what a guard asks read.sh about when one lies in another project (R254).
 def git_paths:
-  select(.cmd == "git") | git_words as $w | ($w[0] // "") as $s | $w[1:] as $a
+  select(.cmd == "git") | (if .gunplaced == null then .gcwd else null end) as $dir | git_words as $w | ($w[0] // "") as $s | $w[1:] as $a
   | select($s == "checkout" or ($s == "restore" and ((any($a[]; . == "--staged") and (any($a[]; test("^(--worktree|-W)$")) | not)) | not)))
-  | (if $s == "checkout" then $a[(($a | index("--")) + 1):] else [$a[] | select(startswith("-") | not)] end)[];
+  # git -C DIR: a path is read from DIR (R322), so it is named by its absolute place.
+  | (if $s == "checkout" then $a[(($a | index("--")) + 1):] else [$a[] | select(startswith("-") | not)] end)[]
+  | if $dir != null and ((startswith("/") or test("^~|[$`]")) | not) then "\($dir)/\(.)" else . end;
 def write_targets:
   shell_writes, git_paths,
   ( select(.cmd | interpreter) | [((.args | join("\n")) | program_writes | map(.target)), inplace_files] | add | .[] );
@@ -443,7 +465,8 @@ def script_findings($interp; $start; resolve):
   | if $interp | runner then
       ([$t | commands(3)] | with_cwd($start; resolve)) as $cs
       | ( $cs[] | . as $c
-          | ( ($c | shell_writes, git_paths) | {call: $c.text, target: ., cwd: $c.cwd, unplaced: $c.unplaced} ),
+          | ( ($c | shell_writes) | {call: $c.text, target: ., cwd: $c.cwd, unplaced: $c.unplaced} ),
+            ( ($c | git_paths) | {call: $c.text, target: ., cwd: $c.cwd, unplaced: ($c | git_unplaced)} ),
             ( $c | select(.cmd | interpreter)
               | ((.args | join("\n")) | program_findings($c.cwd; $c.unplaced)),
                 (inplace_files[] | {call: $c.text, target: ., cwd: $c.cwd, unplaced: $c.unplaced}) ) ),
