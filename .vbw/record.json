@@ -38413,9 +38413,9 @@
       "qa": {
         "result": "pass",
         "tier": "deep",
-        "tree": "2397cb24a5daa19a07b26be6643ab8388a68425f68c20466737a414f9726208c",
-        "at": "2026-12-08T19:53:51Z",
-        "note": "10/10 checks"
+        "tree": "236556cdbfb3445a2e4cb44befa7cf85135baa770ddcfcdd102f30a682ec45dd",
+        "at": "2026-12-08T21:02:25Z",
+        "note": "32/32 checks"
       },
       "outcome": {
         "tier": "deep",
@@ -38455,11 +38455,12 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "pass",
+        "result": "fail",
         "tier": "deep",
-        "tree": "74e647b48b5857f6762c31a2b38132376fca27d4924af7ad3fdf3fc3a00c0de4",
-        "at": "2026-12-08T19:55:05Z",
-        "note": "24/24 checks"
+        "tree": "dba5368110bab9299d4f1c0aa1347bb94eafc91d6720b8c96ff5299523a8af9a",
+        "at": "2026-12-08T21:02:23Z",
+        "note": "30/31 checks",
+        "rounds": 1
       },
       "outcome": {
         "tier": "deep",
@@ -102247,6 +102248,19 @@
       "phase": "P256",
       "files": [
         "tests/main-trials.bats"
+      ]
+    },
+    {
+      "id": "F524",
+      "req": "R324",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "docs/next.md (the Decision order table of every vbw next action) and docs/loop.md (line 242, the actions the loop hands back to the session: plan, build, fix, qa, prove) do not name the new main action that plugin/lib/next.jq now answers (77d781cc) and loop-step.sh now hands to the session (af6fee93); the next.md row 5 still says a plan is ready when it is 'not done, not blocked, every after plan done', but a waiting plan is now neither ready nor done, and no row says a waiting plan holds every later wave until vbw check --main passes (a fix of its failed check comes first). A user reading the decision table would find an action it does not list. grep 'main' docs/next.md finds nothing. A regression test should fail when docs/next.md has no row naming the main action and the waiting plan, or docs/loop.md does not list main among the actions handed back.",
+      "phase": "P255",
+      "files": [
+        "docs/next.md",
+        "docs/loop.md"
       ]
     }
   ],
