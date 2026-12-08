@@ -68,12 +68,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   # A module with a main expression cannot be included.
   run table '1'
   [ "$status" -eq 0 ] && [ "$output" = "1" ] || { echo "$output"; false; }
-  run table 'schema_features | all(.[]; type == "object" and (.schema | type) == "number" and (.feature | type) == "string" and has("present")) and (map(.schema) == [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18])'
+  run table 'schema_features | all(.[]; type == "object" and (.schema | type) == "number" and (.feature | type) == "string" and has("present")) and (map(.schema) == [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19])'
   [ "$output" = "true" ] || { echo "rows: $(table 'schema_features | map({schema, feature})')"; false; }
   run table 'schema_features | map(.feature)'
-  [ "$output" = '["settings.efforts","a decision that names its plans","settings.mcp","a recorded break that carries tree or contract","an amendment, an awaited check or a queued requirement","a list of test file forms","a proof that kept its clean copies","a break that names its rule by place or a requirement reworded with its rules kept","a recorded break that carries digests","a rule'"'"'s --none entry marked git (its check reads the project through git)","a break whose digests are a list, or a plan'"'"'s red-first runs","a test file form with a filter, rest or join line","project.workspace_files","a fix that names its files"]' ] || { echo "$output"; false; }
+  [ "$output" = '["settings.efforts","a decision that names its plans","settings.mcp","a recorded break that carries tree or contract","an amendment, an awaited check or a queued requirement","a list of test file forms","a proof that kept its clean copies","a break that names its rule by place or a requirement reworded with its rules kept","a recorded break that carries digests","a rule'"'"'s --none entry marked git (its check reads the project through git)","a break whose digests are a list, or a plan'"'"'s red-first runs","a test file form with a filter, rest or join line","project.workspace_files","a fix that names its files","settings.skills or a plan that names skills"]' ] || { echo "$output"; false; }
   [ "$(table 'schema_floor')" = 4 ]
-  [ "$(table 'schema_top')" = 18 ]
+  [ "$(table 'schema_top')" = 19 ]
   [ "$(max_read)" = "$(table 'schema_top')" ] || { echo "VBW_SCHEMA_MAX $(max_read) is not the table's top $(table 'schema_top')"; false; }
   # Single-quoted jq literals only: bash 3.2 unescapes \" inside "$( "..." )" and splits the text.
   [ "$(schema_of 'null')" = 4 ]
@@ -105,10 +105,10 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   grep -q -- '-L "\$VBW_LIB"' "$PLUGIN_ROOT/lib/record.sh" || { echo "record.sh's writer does not load the module with -L"; false; }
 }
 
-@test "R247: no second copy of the rule: record.sh and record.jq hold no literal schema 5 to 18 beside the word schema (VBW_SCHEMA_MAX aside), no per-schema chain, and their header comments name the module" {
+@test "R247: no second copy of the rule: record.sh and record.jq hold no literal schema 5 to 19 beside the word schema (VBW_SCHEMA_MAX aside), no per-schema chain, and their header comments name the module" {
   local f hits
   for f in "$PLUGIN_ROOT/lib/record.sh" "$PLUGIN_ROOT/lib/record.jq"; do
-    hits=$(grep -iE 'schema' "$f" | grep -vE '^VBW_SCHEMA_MAX=' | grep -E '(^|[[:space:]"(,:=;])([56789]|1[0-8])([[:space:]",;:)]|$)' || true)
+    hits=$(grep -iE 'schema' "$f" | grep -vE '^VBW_SCHEMA_MAX=' | grep -E '(^|[[:space:]"(,:=;])([56789]|1[0-9])([[:space:]",;:)]|$)' || true)
     [ -z "$hits" ] || { echo "a schema number is written in $f:"; echo "$hits"; false; }
   done
   ! grep -qE 'then [0-9]+ elif' "$PLUGIN_ROOT/lib/record.sh" || { echo "record_update still has an if/elif schema chain"; false; }
@@ -142,12 +142,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   jq -e '.schema == 7' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 7"; false; }
 }
 
-@test "R247: a schema above what the record holds is corrupt (exit 3) and the message names the feature that schema is only for: 18, 17, 16, 15, 14, 13, 12, 11, 10, 8, 7, 6 and 5" {
+@test "R247: a schema above what the record holds is corrupt (exit 3) and the message names the feature that schema is only for: 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 8, 7, 6 and 5" {
   local n feature
   edit "$BARE | .schema = 4"
   "$VBW" decide "bare" > /dev/null
   jq -e '.schema == 4' .vbw/record.json
-  for n in 18 17 16 15 14 13 12 11 10 8 7 6 5; do
+  for n in 19 18 17 16 15 14 13 12 11 10 8 7 6 5; do
     edit ".schema = $n"
     feature=$(table "schema_features[] | select(.schema == $n) | .feature")
     vbw_run status
@@ -198,9 +198,9 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   done
 }
 
-@test "R247: protected is stated once against the floor: a record of schema 4 to 18 without it, or one below 4 with it, is corrupt saying 'schema 4 or above'; a schema that is not a number stays corrupt" {
+@test "R247: protected is stated once against the floor: a record of schema 4 to 19 without it, or one below 4 with it, is corrupt saying 'schema 4 or above'; a schema that is not a number stays corrupt" {
   local s
-  for s in 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do
+  for s in 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19; do
     run validate <(jq "del(.protected) | .schema = $s" .vbw/record.json)
     [[ "$output" == *"protected is missing: a record of schema 4 or above must carry the protected field"* ]] || { echo "schema $s without protected: $output"; false; }
   done
@@ -215,12 +215,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [ "$status" -eq 3 ] && [[ "$output" == *"corrupt"* ]] || { echo "$output"; false; }
 }
 
-@test "R247: this VBW reads up to schema 18: a schema-19 record exits 4 saying the project needs a newer VBW and that this VBW reads up to schema 18, never that it is corrupt" {
-  [ "$(max_read)" = 18 ] || { echo "VBW_SCHEMA_MAX is $(max_read)"; false; }
-  edit '.schema = 19'
+@test "R247: this VBW reads up to schema 19: a schema-20 record exits 4 saying the project needs a newer VBW and that this VBW reads up to schema 19, never that it is corrupt" {
+  [ "$(max_read)" = 19 ] || { echo "VBW_SCHEMA_MAX is $(max_read)"; false; }
+  edit '.schema = 20'
   vbw_run status
   [ "$status" -eq 4 ] || { echo "$output"; false; }
-  [[ "$output" == *"needs a newer VBW"* && "$output" == *"reads up to schema 18"* ]] || { echo "$output"; false; }
+  [[ "$output" == *"needs a newer VBW"* && "$output" == *"reads up to schema 19"* ]] || { echo "$output"; false; }
   [[ "$output" != *"corrupt"* ]] || { echo "$output"; false; }
   vbw_run doctor
   [[ "$output" == *"update VBW with /vbw:update"* && "$output" != *"corrupt"* ]] || { echo "$output"; false; }
@@ -390,10 +390,9 @@ leaks() {
 
 # R317 (T315, T301): the files a fix needs are stored on the fix as fixes[].files, a new key,
 # so a record holding one is schema 18; a record of schema 17 still loads unchanged.
-@test "R317 schema: a record holding a fix that names its files is schema 18, the table's top; the validator refuses a malformed list; a VBW that reads up to 17 asks to be updated, never calling it corrupt; a schema-17 record with fixes loads as it is" {
+@test "R317 schema: a record holding a fix that names its files is schema 18; the validator refuses a malformed list; a VBW that reads up to 17 asks to be updated, never calling it corrupt; a schema-17 record with fixes loads as it is" {
   [ "$(schema_of '{fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n", files: ["lib/road.sh"]}]}')" = 18 ]
   [ "$(schema_of '{fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}], project: {name: "shop", workspace_files: ["Cargo.lock"]}}')" = 17 ]
-  [ "$(table 'schema_top')" = 18 ]
   # A schema-17 record whose fixes name no files loads, is valid and keeps its schema.
   edit '.project.workspace_files = ["Cargo.lock"] | .fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}]'
   "$VBW" decide "a fix with no files" > /dev/null
@@ -412,6 +411,39 @@ leaks() {
   done
   cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=17/' "$TEST_ROOT/plugin/lib/record.sh"
+  cp .vbw/record.json "$TEST_ROOT/kept.json"
+  run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
+  [ "$status" -eq 4 ] || { echo "exit $status: $output"; false; }
+  [[ "$output" == *"this project needs a newer VBW"* && "$output" != *"corrupt"* ]] || { echo "$output"; false; }
+  cmp -s .vbw/record.json "$TEST_ROOT/kept.json" || { echo "the older kernel changed the record"; false; }
+}
+
+# R319 (T286, #756): the skills granted to VBW's agents are stored as settings.skills and a
+# plan names the ones its work needs as plans[].skills (R320): two new keys, one row, so a
+# record holding either is schema 19; a record of schema 18 still loads unchanged.
+@test "R319 schema: a record holding settings.skills or a plan that names skills is schema 19; the validator accepts each only as a non-empty list of distinct skill names; a VBW that reads up to 18 asks to be updated, never calling it corrupt" {
+  [ "$(schema_of '{settings: {skills: ["tdd"]}}')" = 19 ]
+  [ "$(schema_of '{plans: [{id: "P1.1", skills: ["tdd"]}]}')" = 19 ]
+  [ "$(schema_of '{settings: {skills: ["tdd"]}, fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n", files: ["lib/road.sh"]}]}')" = 19 ]
+  [ "$(schema_of '{settings: {mcp: [{server: "github", read_only: true}]}, plans: [{id: "P1.1"}]}')" = 7 ]
+  edit '.settings.skills = ["tdd", "style-guide", "a1"] | .plans[0].skills = ["tdd"]'
+  "$VBW" decide "the agents get the granted skills" > /dev/null
+  jq -e '.schema == 19' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 19"; false; }
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  vbw_run status
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  local bad long
+  long="[\"$(printf 'a%.0s' $(seq 1 65))\"]"
+  for bad in '[]' '["tdd", "tdd"]' '["Tdd"]' '["a/b"]' '[".."]' '["a b"]' '[""]' '"tdd"' '[1]' '{"tdd": true}' "$long"; do
+    run validate <(jq --argjson b "$bad" '.settings.skills = $b' .vbw/record.json)
+    [[ "$output" == *"settings.skills"* ]] || { echo "the validator accepted settings.skills $bad: $output"; false; }
+    run validate <(jq --argjson b "$bad" '.plans[0].skills = $b' .vbw/record.json)
+    [[ "$output" == *"P1.1 skills"* ]] || { echo "the validator accepted the plan's skills $bad: $output"; false; }
+  done
+  run validate <(jq --arg n "$(printf 'a%.0s' $(seq 1 64))" '.settings.skills = [$n]' .vbw/record.json)
+  [ "$output" = "[]" ] || { echo "a 64-character name was refused: $output"; false; }
+  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=18/' "$TEST_ROOT/plugin/lib/record.sh"
   cp .vbw/record.json "$TEST_ROOT/kept.json"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
   [ "$status" -eq 4 ] || { echo "exit $status: $output"; false; }

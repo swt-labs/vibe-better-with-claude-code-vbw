@@ -97,6 +97,16 @@ nothing and the router ends the run as before. With it:
   for decisions or an error. Its closing agent also checks each planned phase
   with `vbw show phase`; a phase with no plans makes the workflow return
   `status: "blocked"` with the Lead's report instead of `planned`.
+- `vbw:planning` gives the Lead each granted skill's name and description
+  (`skills.granted` in the plan answer of `vbw next --json`, one line each, in
+  grant order; no other agent gets them, and with none granted the Lead sees no
+  skills text). The Lead names on a plan only the skills its work needs, as
+  `"skills": ["NAME"]` in the plan row. `vbw apply` refuses a plan that names a
+  skill that is not granted, and one that names the same skill twice; the
+  message names the plan and the skill, and nothing is written. To grant a
+  skill, run `vbw config set skills NAME` or `/vbw:skills`. If a granted
+  skill's `SKILL.md` cannot be read, the plan step stops and names the skill
+  and the path it read.
 - `vbw:mapping` never ends its run, with or without `args.session` (#731). It
   returns the map, and its caller (`/vbw:map`, or the router's map step) ends
   the run with it: `vbw run end --map`, the map on stdin (from a saved result,
@@ -719,6 +729,34 @@ needed.
   diagnose; in fix mode a minimal root-cause fix with a regression test.
 - **Docs**: documentation plans (README, changelog, guides, API and inline
   docs), concise and example-first; documentation files only.
+
+**Skills by role.** A plan names the skills it needs (`"skills": ["NAME"]`, see
+`vbw:planning` above). Each helper gets only what its job needs:
+
+| Helper | Gets |
+|---|---|
+| Dev or Docs building a plan | the full text of each skill the plan names, under a heading with the skill's name and folder, so it can read the files the skill points to |
+| Dev fixing a finding | the full text of the skills of the plans the finding serves (the requirement's plans, or the plans listing the finding's file), each skill once |
+| Lead | each granted skill's name and description only |
+| QA, Architect, Scout, Debugger | nothing: QA gets no skill text and never sees one |
+
+A plan that names no skill gets the same prompt as before. The text is
+delivered as written and never run: a shell block or `$ARGUMENTS` in it stays
+text. Skill text in the prompt was granted by you for that plan; the agent
+follows it where it applies, and the plan's rules and checks win over a
+skill's advice.
+
+Two cases stop the build or fix step before any agent starts, and the record
+stays unchanged:
+
+- A named skill whose SKILL.md cannot be read (deleted or empty) stops it. The message
+  names the skill and the exact path VBW read.
+- A plan that names a skill no longer granted. The message names the plan and
+  the skill, and points to `vbw config set skills NAME` to grant it again or
+  `vbw apply --patch` to change the plan.
+
+The Skill tool stays refused for every agent. No agent can load the session's
+whole skill catalog, which would add thousands of tokens to each first turn.
 
 **MCP tools by role.** A project names the MCP servers its agents may use with
 `vbw config set mcp`. Dev, Debugger and Docs get every named tool; Architect,

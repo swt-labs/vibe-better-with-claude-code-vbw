@@ -22,6 +22,8 @@
 . "$VBW_LIB/workspace.sh"
 # shellcheck source=fixjob.sh
 . "$VBW_LIB/fixjob.sh"
+# shellcheck source=skills.sh
+. "$VBW_LIB/skills.sh"
 
 # next_holder RECORD: the display name of the lease's session, empty without a lease session.
 next_holder() {
@@ -114,7 +116,8 @@ def record_work:
   ([$r | qa_listing(null)] | tojson),
   (if ($r.project.results // []) != [] then [$r | qa_listing($r.project.results)] | tojson else "" end),
   ($r | qa_prog(null; null) | .closure | tojson),
-  ($r | qa_settle_in | tojson)'
+  ($r | qa_settle_in | tojson),
+  ({plans: [$r.plans[] | select((.skills // []) | length > 0) | {id, skills, reqs, files}], fixes: [$r.fixes[] | {id, status, req, files}]} | tojson)'
 
 # next_prepare: read the record and make everything vbw next and vbw status judge
 # from, in one pass (VBW_NEXT_PASS). Sets, in the caller's shell: NP_RECORD (the
@@ -140,6 +143,7 @@ next_prepare() {
   NP_LISTING_RES=$(sed -n 7p "$NP_PASS")
   NP_CLOSURE=$(sed -n 8p "$NP_PASS")
   NP_SETTLE=$(sed -n 9p "$NP_PASS")
+  NP_SKILLED=$(sed -n 10p "$NP_PASS")
 }
 
 # next_answer: vbw next's answer without the step and the road (lib/next.jq), on
@@ -292,11 +296,24 @@ next_tracked() {
 # next_decide's answer, holding the plans' packs; no record reaches this call. A pack file is
 # read only for its manifest. A project with no match gets neither packs nor packs_root.
 next_with_root() {
-  local mf
+  local mf sk=""
   mf=$(next_manifests) || return $?
-  printf '%s\n' "$1" | jq -c --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(printf '%s' "$mf") --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
+  # The granted skills (R320), at the plan action only and only in this answer: the kept one holds none.
+  case $1 in *'"action":"plan"'*) sk=$(skills_granted_json "$NP_SLIM") || exit $? ;; esac
+  [ -n "$sk" ] || sk=null
+  # The skills of the plans a build or fix step serves (R321), with their texts: only in this answer too.
+  local dl=""
+  case $1 in
+    *'"action":"build"'* | *'"action":"fix"'*)
+      dl=$(skills_delivery_json "$1" "$NP_SKILLED" "$(printf '%s' "$NP_SLIM" | jq -c '.settings.skills // []')") || exit $?
+      ;;
+  esac
+  [ -n "$dl" ] || dl=null
+  printf '%s\n' "$1" | jq -c --argjson sk "$sk" --slurpfile dl <(printf '%s' "$dl") --arg root "$VBW_ROOT" --arg pr "$VBW_PLUGIN" --slurpfile mf <(printf '%s' "$mf") --slurpfile o <(printf '%s' "$2") --rawfile tracked <(next_tracked "$1") \
     "$NEXT_PACKS_DEFS"'($o[0].packs // []) as $pl
     | . + {root: $root}
+    | (if $sk == null or .action != "plan" then . else . + {skills: {granted: $sk}} end)
+    | (if $dl[0] == null then . else . + {skills: $dl[0]} end)
     | (if .action == "plan" then packs_of($tracked | split("\u0000") | map(select(. != ""))) else [] end) as $tp
     | {plans: ($pl | map({(.id): .p}) | add // {}),
        phases: ($pl | group_by(.phase) | map({(.[0].phase): ([.[].p[]] | unique)}) | add // {}),

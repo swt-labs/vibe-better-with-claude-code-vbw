@@ -1,0 +1,18 @@
+{
+  "scenario": "skills",
+  "fixture": "greet.sh from scratch with a committed project skill .claude/skills/house-style/SKILL.md (marker comment '# house-style: checked' on the second line of every shell script), granted with vbw config set skills house-style before the session; rigor standard; the user types /vbw:vibe and the build runs to the end",
+  "cost_usd": 2.72,
+  "evidence_level": "L3",
+  "at": "2026-12-07T17:53:15Z",
+  "passed": true,
+  "facts": {
+    "plan_named_skill": true,
+    "builder_followed": true
+  },
+  "not_tested": [
+    "a skill with files beside its SKILL.md that the builder reads",
+    "an unreadable SKILL.md stopping the step (tests/skills-delivery.bats holds it)",
+    "a fix round given the skill",
+    "the Lead choosing the skill unprompted on a larger project"
+  ]
+}

@@ -22,7 +22,10 @@
 # sound plays from that folder; "default" removes it and the panel picks among every shipped sound;
 # this clone's own choice, kept with check_jobs in the clone's settings file, not in the record),
 # mcp (entries separated by spaces: SERVER, SERVER:read-only or SERVER:read-only=TOOL,TOOL; the MCP
-# servers whose tools the agents may use, "default" removes it; a record holding one is schema 7).
+# servers whose tools the agents may use, "default" removes it; a record holding one is schema 7),
+# skills (names separated by spaces: installed skills VBW's agents may use, each with a SKILL.md in
+# the project's .claude/skills/NAME or the user's skills folder, never one of VBW's own; "default"
+# removes it; a skill a plan not yet done names cannot be dropped; a record holding one is schema 19).
 
 # Profiles name a model per workflow role (lib/profiles.json, shared with the
 # status line). The session itself always runs the user's model, which must be
@@ -33,6 +36,8 @@
 . "$VBW_LIB/effort.sh"
 # shellcheck source=qa-inputs.sh
 . "$VBW_LIB/qa-inputs.sh"
+# shellcheck source=skills.sh
+. "$VBW_LIB/skills.sh"
 VBW_PROFILES=$(jq -c . "$VBW_LIB/profiles.json")
 VBW_ROLES="architect lead dev qa scout debugger docs"
 
@@ -175,13 +180,54 @@ config_mcp_set() {
     | {server: .[0], read_only: (if .[1] == "open" then false elif .[1] == "all" then true else (.[2] | split(",")) end)}]' --arg l "$lines"
 }
 
+# config_skills_set NAME... | default: store the names as settings.skills (default removes
+# it). Every name is judged, and a drop an unfinished plan forbids refused, before anything
+# is written.
+config_skills_set() {
+  local n seen=" " p1 p2 drop=0 blocked
+  [ $# -gt 0 ] || vbw_usage_error "usage: vbw config set skills NAME [NAME...] (or default)"
+  if [ "$1" = default ] && [ $# -eq 1 ]; then
+    drop=1
+  else
+    for n in "$@"; do
+      skills_name_ok "$n" || vbw_usage_error "a skill name is lowercase letters, digits and hyphens, at most 64 characters (got '$n')"
+    done
+    for n in "$@"; do
+      if skills_own "$n"; then vbw_usage_error "$n is one of VBW's own skills and is never granted"; fi
+      case "$seen" in *" $n "*) vbw_usage_error "$n is named twice" ;; esac
+      seen="$seen$n "
+      if ! skills_find "$n" > /dev/null; then
+        p1=$(skills_paths "$n" | sed -n 1p)
+        p2=$(skills_paths "$n" | sed -n 2p)
+        vbw_usage_error "no skill $n: no SKILL.md at $p1 or $p2"
+      fi
+    done
+  fi
+  blocked=$(record_read | jq -r --arg keep "$seen" '.plans[] | select(.status != "done") | . as $p
+    | ($p.skills // [])[] | . as $s | select(($keep | contains(" " + $s + " ")) | not) | "plan \($p.id) still names the skill \(.)"')
+  if [ -n "$blocked" ]; then
+    vbw_usage_error "that would drop a skill a plan not yet done still names: $(printf '%s' "$blocked" | tr '\n' ';')"
+  fi
+  if [ "$drop" -eq 1 ]; then
+    record_update '.settings |= del(.skills)'
+  else
+    record_update '.settings.skills = ($l | split(" ") | map(select(. != "")))' --arg l "$seen"
+  fi
+  printf 'skills = %s\n' "$*"
+}
+
 cmd_config() {
   local sub="${1:-}"
   case "$sub" in
     "") [ $# -eq 0 ] || vbw_usage_error "usage: vbw config" ;;
     rigor) [ $# -le 2 ] || vbw_usage_error "usage: vbw config rigor [auto|express|standard|deep]" ;;
     models|autonomy|effort) [ $# -eq 1 ] || vbw_usage_error "usage: vbw config $sub" ;;
-    set) [ $# -eq 3 ] || vbw_usage_error "usage: vbw config set KEY VALUE" ;;
+    set)
+      if [ "${2:-}" = skills ]; then
+        [ $# -ge 3 ] || vbw_usage_error "usage: vbw config set skills NAME [NAME...] (or default)"
+      else
+        [ $# -eq 3 ] || vbw_usage_error "usage: vbw config set KEY VALUE"
+      fi ;;
     *) vbw_usage_error "usage: vbw config | config models | config autonomy | config effort | config rigor [MODE] | config set KEY VALUE" ;;
   esac
   vbw_require_project
@@ -196,7 +242,8 @@ cmd_config() {
           "check_budget: \($s.check_budget // 120) seconds a unit (reported, never enforced)",
           ($p[$s.profile] + ($s.models // {}) | (if ((.qa // "") | ascii_downcase | contains("haiku")) then .qa = "sonnet" else . end) | to_entries[] | "model.\(.key): \(.value)"),
           ($p[$s.profile] | keys_unsorted[] as $r | "effort.\($r): \(($s.efforts // {})[$r] // "default")"),
-          "mcp: \(if ($s.mcp // null) == null then "none" else [$s.mcp[] | .server + (if .read_only == false then "" elif .read_only == true then ":read-only" else ":read-only=" + (.read_only | join(",")) end)] | join(" ") end)"'
+          "mcp: \(if ($s.mcp // null) == null then "none" else [$s.mcp[] | .server + (if .read_only == false then "" elif .read_only == true then ":read-only" else ":read-only=" + (.read_only | join(",")) end)] | join(" ") end)",
+          "skills: \(if ($s.skills // null) == null then "none" else $s.skills | join(", ") end)"'
       ;;
     models)
       record_read | jq -c --argjson p "$VBW_PROFILES" '$p[.settings.profile] + (.settings.models // {}) | (if ((.qa // "") | ascii_downcase | contains("haiku")) then .qa = "sonnet" else . end)'
@@ -209,7 +256,12 @@ cmd_config() {
       ;;
     rigor) config_rigor "${2:-}" ;;
     set)
-      local key="$2" value="$3"
+      local key="$2" value="${3:-}"
+      if [ "$key" = skills ]; then
+        shift 2
+        config_skills_set "$@"
+        return 0
+      fi
       case "$key" in
         profile)
           printf '%s' "$VBW_PROFILES" | jq -e --arg v "$value" 'has($v)' > /dev/null \
@@ -281,7 +333,7 @@ cmd_config() {
             low|medium|high|xhigh|max) record_update '.settings.efforts = ((.settings.efforts // {}) + {($r): $v})' --arg r "${key#effort.}" --arg v "$value" ;;
             *) vbw_usage_error "$key must be low, medium, high, xhigh or max (or default): how hard that helper thinks at every step, over the profile's choice" ;;
           esac ;;
-        *) vbw_usage_error "unknown setting $key (profile, autonomy, autonomy_cap, motion, sound, check_jobs, command_timeout, check_budget, mcp, model.ROLE or effort.ROLE for $VBW_ROLES)" ;;
+        *) vbw_usage_error "unknown setting $key (profile, autonomy, autonomy_cap, motion, sound, check_jobs, command_timeout, check_budget, mcp, skills, model.ROLE or effort.ROLE for $VBW_ROLES)" ;;
       esac
       printf '%s = %s\n' "$key" "$value"
       ;;

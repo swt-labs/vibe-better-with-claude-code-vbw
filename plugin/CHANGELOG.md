@@ -1,5 +1,55 @@
 # Changelog
 
+## [2.1.36] - 2026-12-07
+
+The skills you install now reach VBW's own helpers: grant a skill once, and the
+helper that builds or fixes a plan gets its full instructions when that plan
+needs it. Thanks to halindrome for the report and the measurements behind this
+(#756).
+
+### Added
+
+- **Grant skills to VBW's helpers.** Until now a skill you installed (for
+  example a framework's style guide) reached only your own chat, never the
+  helpers VBW starts to plan, build and fix. Now:
+  - `/vbw:skills` first lists the skills already installed for this project and
+    for all your projects, and asks which ones VBW's helpers may use. It then
+    goes on to its usual search, and grants each new skill you approve and it
+    installs, recommending this project as the place to install it.
+  - `vbw config set skills NAME...` grants skills by name, and
+    `vbw config set skills default` grants none. A name with no `SKILL.md` in the
+    project's `.claude/skills` or your own Claude Code skills folder is refused,
+    naming both places VBW looked. VBW's own skills are never granted.
+  - `vbw tools` lists each granted skill with the folder it was found in, and
+    `vbw tools installed` lists what could be granted.
+- **Each plan names the skills its work needs.** The Lead sees each granted
+  skill's name and description while it plans, and names the ones a plan needs.
+  `vbw show plan` lists them, and `vbw apply` refuses a skill that is not
+  granted.
+- **The helper gets exactly its plan's skills.** The helper that builds a plan,
+  and the one that fixes a problem in it, gets the full instructions of each
+  skill the plan names, with the skill's folder so it can read the files the
+  skill points to, and no other skill's text. A plan that names no skill adds
+  nothing to the helper's prompt. If a named skill cannot be read, the step
+  stops and names the skill and the path VBW read; it never builds without it.
+  The helpers still cannot load the whole skill catalog themselves, which in the
+  contributor's measure added 7,944 tokens to each helper's first turn.
+
+### Fixed
+
+- **Two proofs at once no longer end one of them silently.** When two proofs
+  started together, one could stop with exit code 1 and no message while
+  tidying the other's leftovers (about 1 run in 8 of a test that starts two at
+  once). It now skips what the other proof already removed.
+
+### For you to do
+
+- Update, then restart Claude Code.
+- If you installed skills before this version, run `/vbw:skills` once to grant
+  the ones VBW's helpers should use. Nothing is granted until you do.
+
+Sizes, for information (file bytes): kernel 1036 KB (`plugin/bin/vbw` and `plugin/lib`), mods 364 KB (hooks, panel and status line), workflows 85 KB, prompts 122 KB (agents and skills), packs 5 KB.
+
 ## [2.1.35] - 2026-12-06
 
 A fix round now finishes however long its re-check takes, a fix can reach every

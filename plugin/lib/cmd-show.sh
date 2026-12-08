@@ -610,6 +610,7 @@ show_work() {
       .rules as $rules |
       "\(.plan.id) \(.plan.title) [\(.plan.status)]\(if .plan.note then ": " + .plan.note else "" end)",
       "files: \(.plan.files | join(", "))",
+      (if (.plan.skills // []) | length > 0 then "skills: \(.plan.skills | join(", "))" else empty end),
       (if .plan.tasks then "tasks:", (.plan.tasks | to_entries[] | "  \(.key + 1). \(.value)") else empty end),
       (if (.plan.after | length) > 0 then "after: \(.plan.after | join(", "))" else empty end),
       (.waits[]?),

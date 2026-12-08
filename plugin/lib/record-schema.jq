@@ -63,7 +63,10 @@ def schema_features: [
   {schema: 17, feature: "project.workspace_files",
    present: ((.project | type) == "object" and (.project.workspace_files // null) != null)},
   {schema: 18, feature: "a fix that names its files",
-   present: ((.fixes | type) == "array" and any(.fixes[]; type == "object" and has("files")))}
+   present: ((.fixes | type) == "array" and any(.fixes[]; type == "object" and has("files")))},
+  {schema: 19, feature: "settings.skills or a plan that names skills",
+   present: (((.settings | type) == "object" and (.settings | has("skills")))
+     or ((.plans | type) == "array" and any(.plans[]; type == "object" and has("skills"))))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;

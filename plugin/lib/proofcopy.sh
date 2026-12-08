@@ -945,7 +945,7 @@ proofcopy_tidy_repo() {
     case "$l" in "$real"/.vbw/runtime/proof.*/.git | "$VBW_ROOT"/.vbw/runtime/proof.*/.git) ;; *) continue ;; esac
     # Still its worktree: the folder's .git file names this entry.
     w=; [ ! -f "$l" ] || read -r w < "$l" || :
-    n=$(cd -P "$g" 2> /dev/null && pwd -P)
+    n=$(cd -P "$g" 2> /dev/null && pwd -P) || continue # another cleanup removed the entry meanwhile
     [ "${w#gitdir: }" != "$g" ] && [ "${w#gitdir: }" != "$n" ] || continue
     rm -rf "$g" > /dev/null 2>&1 || true
   done

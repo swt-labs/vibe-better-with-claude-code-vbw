@@ -2,7 +2,7 @@
 # vbw apply < PLAN_JSON: the Lead's one write (docs/workflows.md). Replaces
 # the current milestone's phases, plans and checks in a single validated update:
 #   {"phases": [{id, title, reqs, goal?, criteria?, tier?}],   (the Architect's)
-#    "plans":  [{id, phase, title, reqs, files, after, tasks?, role?}],   (the Lead's)
+#    "plans":  [{id, phase, title, reqs, files, after, tasks?, role?, skills?}],   (the Lead's)
 #    "checks": [{id, req, run, files?, exit?, output?, timeout?, alone?}],
 #    "rules":  [{req, text, check, plan?}]}   (optional, the Lead's: R31)
 # A check may carry "alone": true (a boolean): it never runs beside another VBW check (R45).
@@ -401,7 +401,7 @@ cmd_apply() {
       | ([.requirements[] | select(.milestone == $m)]) as $rq
       | {phases: [($ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
             + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)), $p.phases[]],
-         plans: ([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role")))] + $p.plans),
+         plans: ([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills")))] + $p.plans),
          checks: ([.checks[] | select(.req as $x | any($rq[]; .id == $x))] + $p.checks),
          rules: ([$rq[] | .id as $q | (.rules // [])[] | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end)] + $p.rules)}') \
       || apply_internal "cannot merge the added phases"
@@ -452,7 +452,7 @@ cmd_apply() {
           + [$new[] | . as $n | select(any($old[]; .id == $n.id) | not) | with_entries(select(.value != null))];
       {phases: [$ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
           + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)],
-       plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role")))]; $p.plans),
+       plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills")))]; $p.plans),
        checks: mergef([.checks[] | select(.req as $x | any($rq[]; .id == $x))]; $p.checks),
        rules: merge([$rq[] | .id as $q | (.rules // []) | to_entries[] | .key as $k | .value | rule_edit($ops; "\($q).\($k + 1)")
            | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end)]; $p.rules; ["req", "text"])}') \
@@ -480,8 +480,16 @@ cmd_apply() {
   fi
   problem=$(printf '%s' "$doc" | jq -r '[
       (.phases[] | . as $o | keys[] | select(IN("id", "title", "reqs", "goal", "criteria", "tier") | not) | "\($o.id // "a phase") has an unknown field: \(.)"),
-      (.plans[] | . as $o | keys[] | select(IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "awaits") | not) | "\($o.id // "a plan") has an unknown field: \(.)")
+      (.plans[] | . as $o | keys[] | select(IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "awaits", "skills") | not) | "\($o.id // "a plan") has an unknown field: \(.)")
     ] | .[0] // empty')
+  [ -z "$problem" ] || apply_refuse "$problem"
+  # A plan's skills (R320): granted ones (settings.skills), each once. A wrong name form is the record's to judge.
+  problem=$(record_read | jq -r --slurpfile f_d <(printf '%s' "$doc") '(.settings.skills // []) as $g
+    | [$f_d[0].plans[] | select((.skills | type) == "array") | . as $p | .skills | to_entries[] | select(.value | type == "string") | . as $e
+        | if ($p.skills[0:$e.key] | index($e.value)) != null then "\($p.id) names the skill \($e.value) twice: name each skill once"
+          elif ($g | index($e.value)) == null then "\($p.id) names the skill \($e.value), which is not granted: grant it with vbw config set skills (or /vbw:skills), or take it off the plan"
+          else empty end]
+    | .[0] // empty') || apply_internal "cannot judge the plans' skills"
   [ -z "$problem" ] || apply_refuse "$problem"
   problem=$(printf '%s' "$doc" | jq -r '.phases[] | select(has("tier") and (.tier | IN("express", "standard", "deep") | not))
     | "\(.id // "a phase") has the tier \(.tier | tojson): the tier must be express, standard or deep"' | head -n 1)
@@ -639,7 +647,7 @@ cmd_apply() {
           + (if $mut[.id] then {mutations: $mut[.id]} else {} end)
           + (if $note[.id] then {note: $note[.id]} else {} end)
           + ($kept[.id] // {})
-          + (with_entries(select((.key | IN("tasks", "role", "awaits")) and .value != null)))]) as $np
+          + (with_entries(select((.key | IN("tasks", "role", "awaits", "skills")) and .value != null and ((.key == "skills" and .value == []) | not))))]) as $np
     | .plans = (if $patch or $add then [.plans[] | . as $o | ([$np[] | select(.id == $o.id)][0]) // $o] + [$np[] | select($status[.id] == null)]
         else [(.plans[] | select(.phase as $p | any($mine[]; . == $p) | not)), $np[]] end)
     | .checks = (if $patch or $add then [$c0[] | . as $o | ([$pd.checks[] | select(.id == $o.id)][0]) // $o] + [$pd.checks[] | select(.id as $i | $c0 | any(.id == $i) | not)]
