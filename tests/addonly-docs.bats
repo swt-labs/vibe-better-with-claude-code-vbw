@@ -18,6 +18,7 @@ flat() { tr '\n' ' ' < "$1" | tr -s ' '; }
   [[ "$lead" == *'"adds"'* ]] || { echo "lead.md does not name the plan's adds field"; false; }
   [[ "$lead" == *"add-only"* && "$lead" == *"only adds lines"* ]] || { echo "lead.md does not say a file the plan only adds lines to is declared add-only"; false; }
   [[ "$lead" == *"register"* || "$lead" == *"catalog"* ]] || { echo "lead.md gives no example of an add-only file"; false; }
+  [[ "$lead" == *"builds alone"* && "$lead" == *"Cargo.lock"* && "$lead" == *"never add-only"* ]] || { echo "lead.md does not say a changed file builds alone and that pack files, check files and new files are never add-only"; false; }
   [[ "$dev" == *"vbw add P"* && "$dev" == *"--under"* ]] || { echo "dev.md does not show vbw add with --under"; false; }
   [[ "$dev" == *"add-only"* ]] || { echo "dev.md does not name add-only files"; false; }
   [[ "$dev" == *"never"*"Edit"* || "$dev" == *"never"*"Write"* ]] || { echo "dev.md does not say an add-only file is never edited directly"; false; }
