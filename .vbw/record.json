@@ -99124,7 +99124,7 @@
     {
       "id": "T228",
       "text": "plan done when the blocking check belongs to a later plan (field report 2026-11-03): allow it with the dependency recorded (built, awaiting Cnnn); the requirement stays unproven until that check runs. Case: P10.3 waited on P16.3's live-session check",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T229",
