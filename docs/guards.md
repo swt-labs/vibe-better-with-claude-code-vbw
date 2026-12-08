@@ -320,10 +320,24 @@ runs `cd`, because each can write into another project.
 **A write is judged by the project it lands in, wherever the command runs
 from.** Every write target (a redirect, a copier's destination, a program's
 literal file, a `git checkout` or `git restore` path, a file tool's path) is
-made absolute after any `cd` earlier in the command (a `cd DIR` joined by `&&`
-or `;` moves the working folder for the commands after it; a `cd` to `~`, a
-variable or `-`, a `pushd` and a `git -C` are not resolved and leave it, so a
-relative path after one of them is judged in the folder the call started in). One that stays inside the hook's
+made absolute after any change of folder earlier in the command. `cd`,
+`pushd`, `popd` and `git -C` are followed: a `cd DIR` joined by `&&` or `;`
+moves the working folder for the commands after it, `pushd` and `popd` move it
+there and back in order, and `git -C DIR` moves it for that one git command
+only (several `-C` combine, as git does). A change of folder inside a subshell
+`( ... )` ends at its closing bracket. A relative record.json written after
+such a change counts as VBW's record, for every caller. A plan file named from
+inside a nested folder (a crate in a workspace) is judged from the folder the
+session is in.
+
+Some changes of folder the guard cannot work out: a `cd`, `pushd` or `git -C`
+to a variable, `~`, `-`, a command substitution or another expansion, a bare
+`pushd`, `pushd +N` or `-N`, and a `popd` with no `pushd`. Under a run, a write
+after one of them is refused. The refusal says the folder could not be worked
+out and asks for the plain path (from the project root, or absolute). A command
+with no write after it passes, and so does one that names an absolute path.
+
+A write that stays inside the hook's
 project is judged there by its record and run, as above. One that leaves it
 is judged by the project it lands in: the nearest folder above the target
 holding `.vbw/record.json` beside `.git`, a linked worktree included. Two VBW
