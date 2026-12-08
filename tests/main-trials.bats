@@ -66,10 +66,13 @@ builder_wave() {
   printf 'unpaid\n' > src/pay.txt
   run "$VBW" mutate P1.1 R1.1 "records unpaid" src/pay.txt < /dev/null
   [ "$status" -eq 0 ] || { echo "the break of R1.1: $output"; return 1; }
-  printf 'nothing\n' > src/pay.txt
-  run "$VBW" mutate P1.1 R1.2 "records nothing" src/pay.txt < /dev/null
-  [ "$(runs_of gate)" = 0 ] && [ "$(r12_breaks)" = '[]' ] || { echo "an immediate break of R1.2 ran or judged the gate: $output $(r12_breaks)"; return 1; }
-  printf 'free\n' > src/pay.txt
+  if [ -z "${1:-}" ]; then
+    printf 'nothing\n' > src/pay.txt
+    run "$VBW" mutate P1.1 R1.2 "records nothing" src/pay.txt < /dev/null
+    [ "$(runs_of gate)" = 0 ] && [ "$(r12_breaks)" = '[]' ] || { echo "an immediate break of R1.2 ran or judged the gate: $output $(r12_breaks)"; return 1; }
+  fi
+  # the queued break: the gate sees "free" unless the caller passes a break the gate cannot see
+  printf '%s\n' "${1:-free}" > src/pay.txt
   run "$VBW" mutate P1.1 R1.2 --queue "the gate sees free" src/pay.txt < /dev/null
   [ "$status" -eq 0 ] || { echo "queueing the break of R1.2: $output"; return 1; }
   printf 'paid\n' > src/pay.txt
@@ -178,4 +181,15 @@ builder_wave() {
   g=$(runs_of gate)
   "$VBW" prove > /dev/null 2>&1 || true
   [ $(( $(runs_of gate) - g )) = $(( $(runs_of c1) - c1 )) ] || { echo "the second proof treated C2 and C1 differently: gate +$(( $(runs_of gate) - g )), C1 +$(( $(runs_of c1) - c1 ))"; false; }
+}
+
+@test "R324 trials main uncaught: vbw check --main keeps the plan waiting and names the rule when no queued break of the main-only rule makes the gate fail" {
+  # the queued break leaves a line the gate still accepts ("paid" stays on its own line)
+  builder_wave 'paid
+extra'
+  run "$VBW" check --main < /dev/null
+  [ "$status" -ne 0 ] || { echo "vbw check --main succeeded with an uncaught break of R1.2: $output"; false; }
+  [[ "$output" == *"R1.2"* ]] || { echo "the rule is not named: $output"; false; }
+  [[ "$output" == *"the plans stay waiting: P1.1"* ]] || { echo "$output"; false; }
+  [ "$(status_of P1.1)" = waiting ] || { echo "P1.1 is $(status_of P1.1)"; false; }
 }
