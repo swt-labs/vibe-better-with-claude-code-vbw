@@ -612,7 +612,7 @@ def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b.files + $b.adds; .)) | 
 def shared_file($a; $b): first((($a.files // [])[], ($b.files // [])[] | select(. == "*")),
   (($a.files // [])[] as $x | (($b.files // []) + ($b.adds // []))[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end),
   (($a.adds // [])[] as $x | ($b.files // [])[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
-def clash($a; $b): shared_file($a; $b) != null or clash_ws($a; $b) != null;
+def clash($a; $b): ([shared_file($a; $b)][0]) != null or clash_ws($a; $b) != null;
 def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[]; . == $a)))]
   | map(ws_plan($ws))
   | reduce .[] as $p ({ids: [], acc: []}; if any(.acc[]; clash(.; $p)) then . else .ids += [$p.id] | .acc += [$p] end) | .ids;
