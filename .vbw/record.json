@@ -38270,7 +38270,15 @@
         "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R15 (C14), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R49 (C48), R50 (C51), R58 (C62, C63, C64, C67), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R93 (C140, C141, C142, C143, C144), R95 (C149, C150), R96 (C151, C152), R98 (C154), R99 (C155), R101 (C179), R102 (C158, C159), R103 (C160), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R173 (C281, C282, C283, C284, C285, C286, C289), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R228 (C522, C523, C524, C525), R230 (C530, C531), R233 (C540, C541, C542, C543), R236 (C537), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R254 (C583), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R289 (C658, C659, C665), R290 (C660, C661, C666), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-08T11:51:47Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P252.2: DEVN-04: vbw add is built and tests 1-3 of C750 (R323.9-15) pass, and test 4 (R323.16) passes its concurrency part (every line once, 25 lines), but its last step runs vbw commit P1.1 on an add-only file, which is P252.3's work (R323.17, cmd-commit.sh, not in this plan's files): it fails with 'nothing to commit for P1.1'. C750 cannot go green, and so no mutation run, until P252.3 builds. Suggest moving the commit assertions of that test to C751 or building P252.3 first."
+        }
+      ]
     },
     {
       "id": "P253",
@@ -95368,14 +95376,25 @@
       "after": [
         "P252.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "plugin/bin/vbw: add joins the dispatch list, the help list ('add PLAN FILE [--under HEADING] < LINES   add lines to an add-only file of a building plan') and vbw_cmd_usage (tests/help-every-command.bats)",
         "cmd-add.sh: vbw add PLAN FILE [--under HEADING] with the lines on standard input. Refused (exit 1, the file and the kept list unchanged, each with a Next: line): an unknown plan; '<PLAN> is not building'; '<FILE> is not one of <PLAN>'s add-only files'; a heading that is not in the file ('<heading> is not in <FILE>') or appears more than once ('<heading> appears N times in <FILE>'); empty input ('no lines to add'); input holding a NUL byte (naming NUL)",
         "adds.sh, the placing: at the end of the file (a last line with no line ending gets one first, so nothing is glued) or at the end of the section under the heading: the heading is a whole line of the file, its section runs to the next markdown heading of the same or a higher level (else the end of the file), and the lines go after the section's last non-blank line. Lines travel as bytes through files, never on a command line",
         "adds.sh, keeping every line: one lock for the project's adds (a mkdir lock under .vbw/runtime, broken when stale as the record lock is) held around reading the file, placing the lines, writing it (temporary file and rename) and the kept list .vbw/runtime/adds/<PLAN>.json: each add's file, place (heading or end), lines and a sequence number in finish order, written atomically and kept until the plan is done or reset. The helpers the commit, done and reset paths need live here"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:48:19Z",
+          "head": "24cd5be02b1aabd6cbe115ccd7e6e52e82c11498",
+          "first": true,
+          "checks": {
+            "C750": "red"
+          }
+        }
+      ],
+      "note": "DEVN-04: vbw add is built and tests 1-3 of C750 (R323.9-15) pass, and test 4 (R323.16) passes its concurrency part (every line once, 25 lines), but its last step runs vbw commit P1.1 on an add-only file, which is P252.3's work (R323.17, cmd-commit.sh, not in this plan's files): it fails with 'nothing to commit for P1.1'. C750 cannot go green, and so no mutation run, until P252.3 builds. Suggest moving the commit assertions of that test to C751 or building P252.3 first."
     },
     {
       "id": "P252.3",
@@ -95416,12 +95435,72 @@
         "P252.1",
         "P251.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw run start build: lease.adds holds the add-only files of the run's plans (unique), absent when there are none; lease.files stays the files they change",
         "common.jq lease_write_denial: under a build run a file tool's write (Write, Edit) to a file in lease.adds is refused ahead of the outside-the-run's-files reason: '<file> is an add-only file of this run: lines are added to it with vbw add, which keeps every plan's lines' and 'Next: add your lines with printf ... | vbw add PLAN <file> [--under HEADING]'",
         "The same refusal for every shell write the Bash guard reads (a redirect, a >> append, a heredoc, tee -a, sed -i, cp, a program's literal file), while the command vbw add itself passes"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:48:19Z",
+          "head": "24cd5be02b1aabd6cbe115ccd7e6e52e82c11498",
+          "first": true,
+          "checks": {
+            "C752": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 24
+          },
+          "what": "lease.adds never written",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C752": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:50:36Z",
+          "head": "5583a1a8406682d000b4d734f7d515f51958ed03",
+          "tree": "44ea87b725dec5a34fc8922182efae2db011afea",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "57ea6e0f612e528f5782cc2ca326fe0200a0417f2e6231b4f8a2a44a3b9eb250"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 25
+          },
+          "what": "add-only guard never matches",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C752": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:50:42Z",
+          "head": "5583a1a8406682d000b4d734f7d515f51958ed03",
+          "tree": "44ea87b725dec5a34fc8922182efae2db011afea",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "4bb98544dd044642eda9e89f57db560a20fc731337ebfe2086c50d67fb7dc0f0"
+            }
+          ]
+        }
       ]
     },
     {
@@ -95737,12 +95816,68 @@
       "after": [
         "P252.6"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md: plans whose only shared file is add-only for both build in one wave (the same wave), each commit carrying only its own lines",
         "docs/workflows.md: a plan that changes the file builds alone, and the approval and vbw show plan say 'adds to FILE'",
         "docs/workflows.md: a fix round changes an add-only file whole, as an ordinary file of the fix"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 36
+          },
+          "what": "add-only plans said to wait in separate waves",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C758": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T11:48:34Z",
+          "head": "24cd5be02b1aabd6cbe115ccd7e6e52e82c11498",
+          "tree": "3b0563acb38c319df9ab6a1a0f43629b599f18c2",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "8fb4831fc58841b7954d953cf1a3b6260c23e026cb113a734a2f4c53a7cc9bc1"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 36
+          },
+          "what": "add-only plans said to wait in separate waves",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C758": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:49:06Z",
+          "head": "3d03362ea9d013a890159458c68a40739ca3d0cb",
+          "tree": "f77d57056b023b64a85c567664cee1d7ad9e9a47",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "8fb4831fc58841b7954d953cf1a3b6260c23e026cb113a734a2f4c53a7cc9bc1"
+            }
+          ],
+          "strengthened": [
+            "tests/addonly-docs.bats"
+          ],
+          "pending": [
+            "tests/addonly-docs.bats"
+          ]
+        }
       ]
     },
     {
@@ -95809,12 +95944,96 @@
       "after": [
         "P252.5"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "building.js BUILD_RESULT: a required tasks array, one item per task of the plan: {task: integer, done: boolean, reason: string}",
         "After the wave, for each plan whose answer has a task not done, an agent on the closing model runs vbw plan reset ID when vbw show plan says it is done, then vbw plan block ID --task N \"<reason>\" for the first task not done (the others' reasons joined into it), before the run is confirmed; the plan's result is reported blocked and the workflow never asks for vbw plan done",
         "dev.md: a task you cannot carry out (it needs a lane, lock, resource, access or the main session you do not have; running a check that cannot run in an agent is one) is blocked naming the task: vbw plan block P1.2 --task N \"<what is missing>\"; never finish, skip or mark it done; report every task as done or not done with its reason"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:48:08Z",
+          "head": "53ab7b140ee80afd5ec9ad771abef8069af28c17",
+          "first": true,
+          "checks": {
+            "C762": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 10
+          },
+          "what": "dev.md drops the check that cannot run in an agent",
+          "files": [
+            "plugin/agents/dev.md"
+          ],
+          "checks": {
+            "C762": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:49:47Z",
+          "head": "5583a1a8406682d000b4d734f7d515f51958ed03",
+          "tree": "44ea87b725dec5a34fc8922182efae2db011afea",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/agents/dev.md",
+              "sha256": "1a4b708e8803ae2b4285c74df7c76b19ac898a2a65cce9f94f42a7de244b42a1"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 8
+          },
+          "what": "tasks no longer required in the builder schema",
+          "files": [
+            "plugin/workflows/building.js"
+          ],
+          "checks": {
+            "C762": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:50:34Z",
+          "head": "5583a1a8406682d000b4d734f7d515f51958ed03",
+          "tree": "44ea87b725dec5a34fc8922182efae2db011afea",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/workflows/building.js",
+              "sha256": "414078840ffde5c993e5ccbf9307901da73cd51d26fa9b4deef1de571ca6f43b"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 9
+          },
+          "what": "a task not done no longer blocks",
+          "files": [
+            "plugin/workflows/building.js"
+          ],
+          "checks": {
+            "C762": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:50:39Z",
+          "head": "5583a1a8406682d000b4d734f7d515f51958ed03",
+          "tree": "44ea87b725dec5a34fc8922182efae2db011afea",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "plugin/workflows/building.js",
+              "sha256": "d2702d753359babd9f3eb2d99ceb45b9f5bed309c5072f22afcae4cf7529988b"
+            }
+          ]
+        }
       ]
     },
     {
@@ -95996,12 +96215,79 @@
       "after": [
         "P253.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "scenario_mainchecks: a project whose requirement has a check marked for the main session (\"main\": true in the plan, a gate that would need the main session's lane), rigor standard; the user types /vbw:vibe and the build runs to the end; fixture= says so",
         "Its checks read the record, never the screen: the check carries .main; waited=true when the plan was seen 'waiting' after its build (polled from the record while the session runs), done_after_main=true when the plan turned done only after the main session's passing vbw check --main; expect lines; result_write mainchecks with the fixture and a not-tested list",
         "mainchecks joins ALL and the scenario list in the suite's header"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:48:08Z",
+          "head": "53ab7b140ee80afd5ec9ad771abef8069af28c17",
+          "first": true,
+          "checks": {
+            "C769": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 22
+          },
+          "what": "done_after_main is never set true",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C769": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:50:48Z",
+          "head": "cde3ff485c10b5b3d48adcf2d7d1abdecd30bea6",
+          "tree": "2db5fac4b30046ced9d7db4a43152f9d2cf12f46",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "cc25f948a14071223741e1b4433bb4c52509342e8f3fd64a8660a960a898fb93"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "mainchecks left out of ALL",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C769": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:51:08Z",
+          "head": "cde3ff485c10b5b3d48adcf2d7d1abdecd30bea6",
+          "tree": "2db5fac4b30046ced9d7db4a43152f9d2cf12f46",
+          "contract": "4b15fe11a73d7449f8e87f7bbb4112d4a50d50fafca650853b263027715d0d5c",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "326ca75184ebfc1c609edbf2fd80b4dcd3b01401bc64c30524f0daef8f2a5117"
+            }
+          ]
+        },
+        {
+          "task": 1,
+          "none": "scenario_mainchecks body is reached by the rule R324.22 break",
+          "at": "2026-12-08T11:51:15Z"
+        },
+        {
+          "task": 2,
+          "none": "the checks lines are reached by the R324.22 break",
+          "at": "2026-12-08T11:51:18Z"
+        }
       ]
     },
     {
@@ -120256,6 +120542,17 @@
         "ended": "2026-12-08T11:47:04Z",
         "cost": {
           "usd": 5.094622
+        }
+      },
+      {
+        "id": "build-20261208T114732Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T11:47:32Z",
+        "ended": "2026-12-08T11:52:03Z",
+        "cost": {
+          "usd": 1.741119
         }
       }
     ],
