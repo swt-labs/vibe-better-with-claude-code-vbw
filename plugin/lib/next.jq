@@ -35,7 +35,7 @@ def qa_rank: {quick: 0, standard: 1, deep: 2}[.];
 # The files a fix may touch (as in vbw run start fix): the files of the plans
 # serving its requirement; any file for a project command.
 def fix_files($r): if .command then ["*"]
-  else ((.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | .files[]]) + (.files // []) | unique)
+  else ((.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | (.files + (.adds // []))[]]) + (.files // []) | unique)
        | if length == 0 then ["*"] else . end end;
 
 # Red first (R292, D690), per plan of the phases to verify: the plan's own checks that never ran red

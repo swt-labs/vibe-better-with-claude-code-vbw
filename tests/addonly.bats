@@ -324,3 +324,15 @@ EOF"; do
   [ "$(commit_diff docs/register.md)" = '-- open one
 +- open 1' ] || { commit_diff docs/register.md; false; }
 }
+
+@test "R323 fix: two open fixes whose requirements' plans share only an add-only file form one group in vbw next, as the lease lists that file for both" {
+  printf -- "- R2 [auto] The register lists every fix\n" >> .vbw/spec.md
+  "$VBW" spec sync > /dev/null
+  jq -nc '{plans: [{id: "P1.2", phase: "P1", title: "B", reqs: ["R2"], files: ["src/b.txt"], adds: ["docs/register.md"], after: [], tasks: ["b"]}], checks: [{id: "C2", req: "R2", run: ["sh", "tests/c1.sh"], files: ["tests/c1.sh"]}], rules: [{req: "R2", text: "the register lists every fix", check: "C2"}]}' | "$VBW" apply --patch > /dev/null
+  "$VBW" approve > /dev/null
+  edit '(.plans[].status) = "done"'
+  "$VBW" prove > /dev/null 2>&1 || true
+  edit '.fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "a"}, {id: "F2", req: "R2", attempts: 0, status: "open", note: "b"}]'
+  run "$VBW" next --json < /dev/null
+  echo "$output" | jq -e '.action == "fix" and .detail.groups == [["F1", "F2"]]' > /dev/null || { echo "$output" | cut -c1-600; false; }
+}
