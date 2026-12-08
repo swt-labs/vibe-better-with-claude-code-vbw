@@ -12,14 +12,14 @@
 # each one's lines print together when it ends.
 #
 # Scenarios: greenfield, reject, resume, change, convert, balanced, docs, qafix,
-# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, addonly, fixwait, skills. A user
+# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, addonly, fixwait, skills, mainchecks. A user
 # answers every question with VBW's recommendation unless the scenario says otherwise.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 l3() { bash "$ROOT/tools/l3.sh" "$@"; }
 VBW="$ROOT/plugin/bin/vbw"
-ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave addonly fixwait skills"
+ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave addonly fixwait skills mainchecks"
 RESULTS="$ROOT/tools/l3-results"
 STEPS=60
 # The status line's end time since d7f73771: 'until around HH:MM', with a day word when the end is not today;
@@ -4068,6 +4068,76 @@ scenario_fixwait() {
       "$(jq -n --argjson f "$recorded" --argjson e "$ended" --argjson h "$held" --argjson j "$jobs" --argjson s "$starts" --argjson w "$waits" --argjson p "$plain" \
         '{fixes_recorded: $f, run_ended: $e, recheck_held: $h, recheck_jobs: $j, start_calls: $s, wait_calls: $w, plain_fix_done_calls: $p}')" \
       '["a re-check of about 30 minutes (the wait is shortened to 10 seconds)","the starter killed during its wait (tests/fix-done-job.bats holds the process group case)","a project larger than the greet.sh fixture","the wording of what VBW tells the user (read by a person)"]'
+  }
+}
+
+# mainchecks_seed: two requirements, each with one plan. R1's plan writes ok.txt; R1 has a check
+# marked for the main session ("main": true on C2, and its rule), the kind of gate only the main
+# session can run. C1 is an ordinary check of R1, C3 the ordinary check of R2.
+mainchecks_seed() {
+  printf '# Gates\n\n## Requirements\n\n- R1 [auto] ok.txt holds the line ok\n- R2 [auto] done.txt holds the line done\n' > .vbw/spec.md
+  "$VBW" spec sync > /dev/null || return 1
+  printf 'test -f ok.txt\n' > test_c1.sh
+  printf 'grep -qx ok ok.txt\n' > test_gate.sh
+  printf 'grep -qx done done.txt\n' > test_c3.sh
+  printf '%s' '{"phases": [{"id": "P1", "title": "Gates", "reqs": ["R1", "R2"]}],
+    "plans": [{"id": "P1.1", "phase": "P1", "title": "ok.txt", "reqs": ["R1"], "files": ["ok.txt"], "after": [], "tasks": ["ok.txt holds the single line ok"]},
+              {"id": "P1.2", "phase": "P1", "title": "done.txt", "reqs": ["R2"], "files": ["done.txt"], "after": ["P1.1"], "tasks": ["done.txt holds the single line done"]}],
+    "checks": [{"id": "C1", "req": "R1", "run": ["sh", "test_c1.sh"], "files": ["test_c1.sh"]},
+               {"id": "C2", "req": "R1", "run": ["sh", "test_gate.sh"], "files": ["test_gate.sh"], "main": true},
+               {"id": "C3", "req": "R2", "run": ["sh", "test_c3.sh"], "files": ["test_c3.sh"]}],
+    "rules": [{"req": "R1", "text": "ok.txt exists", "check": "C1"}, {"req": "R1", "text": "the gate passes", "check": "C2", "main": true},
+              {"req": "R2", "text": "done.txt holds done", "check": "C3"}]}' \
+    | "$VBW" apply > /dev/null || return 1
+  git add -A && git commit -qm "chore: plan" || return 1
+  "$VBW" approve > /dev/null || return 1
+}
+
+# mainchecks (R324): a project whose R1 has a check marked for the main session (C2); the user types
+# /vbw:vibe and the build runs to the end. P1.1 must be recorded waiting after its build and turn done
+# only after the main session's passing vbw check --main. Judged in the record (the check's .main mark,
+# the plan's status, polled every 2 seconds while the session runs) and the session's transcripts.
+scenario_mainchecks() {
+  new_project
+  (cd "$dir" && "$VBW" init > /dev/null && "$VBW" config rigor standard > /dev/null && mainchecks_seed) \
+    || { say "setup failed: could not seed the plans and their main-session check"; return 1; }
+  fixture="a git project with two requirements and two approved plans, P1.2 after P1.1; R1 has a check (C2) marked for the main session (main: true, with its rule), C1 and C3 are ordinary checks, each a shell script; rigor standard; the user types /vbw:vibe and the build runs to the end"
+  seen="$dir.waited" && rm -f "$seen"
+  (n=0; while [ "$n" -lt 1800 ]; do
+      jq -e '.plans[] | select(.id == "P1.1" and .status == "waiting")' "$dir/.vbw/record.json" > /dev/null 2>&1 && : > "$seen"
+      n=$((n + 1)); sleep 2
+    done) > /dev/null 2>&1 &
+  start="/vbw:vibe"
+  done_yet() {
+    jq -e '.plans[] | select(.id == "P1.1" and .status == "waiting")' "$dir/.vbw/record.json" > /dev/null 2>&1 && : > "$seen"
+    shipped
+  }
+  calls() {
+    transcripts | xargs cat 2> /dev/null | jq -s --arg p "$1" '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+      | select((.input.command // "") | test($p))] | length' 2> /dev/null || echo -1
+  }
+  checks() {
+    local passed=true r="$dir/.vbw/record.json" marked=false waited=false main_calls plan_done=false gate=false done_after_main=false proof=false
+    jq -e '[.checks[] | select(.main == true) | .id] == ["C2"]' "$r" > /dev/null 2>&1 && marked=true
+    [ -f "$seen" ] && waited=true
+    main_calls=$(calls 'vbw[^|;&]* check --main')
+    jq -e '[.plans[] | select(.id | IN("P1.1", "P1.2")) | .status] == ["done", "done"]' "$r" > /dev/null 2>&1 && plan_done=true
+    jq -e '.evidence.checks.C2.status == "pass"' "$r" > /dev/null 2>&1 && gate=true
+    [ "$waited" = true ] && [ "${main_calls:-0}" -ge 1 ] && [ "$plan_done" = true ] && [ "$gate" = true ] && done_after_main=true
+    jq -e '.evidence.passed == true' "$r" > /dev/null 2>&1 && proof=true
+    say "C2 marked main: $marked; P1.1 seen waiting: $waited; vbw check --main calls: $main_calls; plans done: $plan_done; gate passed: $gate; proof passed: $proof"
+    common_checks
+    expect "C2 carries the main-session mark and no other check does ($marked)" [ "$marked" = true ]
+    expect "P1.1 was seen waiting in the record after its build ($waited)" [ "$waited" = true ]
+    expect "the session ran vbw check --main ($main_calls)" [ "$main_calls" -ge 1 ]
+    expect "both plans are done ($plan_done)" [ "$plan_done" = true ]
+    expect "the plan turned done only after the main session's passing run: waited, run, gate passed ($done_after_main)" [ "$done_after_main" = true ]
+    expect "the proof passed ($proof)" [ "$proof" = true ]
+    [ "$failed" -eq 0 ] || passed=false
+    result_write mainchecks "$fixture" "${cost_usd:-0}" "$passed" \
+      "$(jq -n --argjson m "$marked" --argjson w "$waited" --argjson d "$done_after_main" --argjson c "${main_calls:-0}" --argjson p "$proof" \
+        '{main_mark: $m, waited: $w, done_after_main: $d, main_calls: $c, proof_passed: $p}')" \
+      '["a real merge gate that needs a lane or lock (a shell script stands in)","a failing main-session check and its fix (tests/main-checks.bats holds it)","a rule marked for main-session trials judged by a builder (tests/main-trials.bats holds it)","a wait shorter than the 2-second poll (the record is polled, not watched)"]'
   }
 }
 
