@@ -172,7 +172,7 @@ The rule:
   next write (D582), as a record of schema 1 to 3 already is.
 - A record above its content is corrupt; the message names the feature that
   schema is only for.
-- A VBW reads every schema up to its own (`VBW_SCHEMA_MAX`, currently 21), which is
+- A VBW reads every schema up to its own (`VBW_SCHEMA_MAX`, currently 22), which is
   the table's top. A newer record makes it ask to be updated: an older kernel
   refuses a schema-9 record as newer (M51).
 - An older VBW that meets a schema-18 record refuses it with the "needs a newer VBW" line, never calling it corrupt, and leaves it unchanged: update it (`/vbw:update`) and restart Claude Code.
