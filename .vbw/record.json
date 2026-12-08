@@ -99620,7 +99620,7 @@
     {
       "id": "T308",
       "text": "Status line context share (first item of 2.1.34): since Claude Code 2.1.336 context_window.used_percentage counts against the auto-compact window, not the whole window; plugin/scripts/statusline.jq:145-146 must show the share the user can still use, with a test on both meanings",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T309",
