@@ -97847,13 +97847,14 @@
       "files": [
         "plugin/lib/cmd-prove.sh",
         "plugin/lib/prove.jq",
-        "plugin/agents/qa.md"
+        "plugin/agents/qa.md",
+        "plugin/lib/cmd-check.sh"
       ],
       "after": [
         "P256.2",
         "P252.7"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw prove while a run lease is in place (an agent's proof, QA's vbw prove --full included) never runs a main-session check: each is reported '<check> left to the main session' and recorded as not run, never pass, so its requirement is proven by that proof only when an earlier result on the current code (the proof's reuse) vouches for it",
@@ -97872,7 +97873,117 @@
           }
         }
       ],
-      "note": "Task 2 not done: vbw check --main's passing results must be kept where the proof's reuse reads them, which needs proofreuse_save in cmd_check_main (plugin/lib/cmd-check.sh), a file outside this plan. Tasks 1 and 3 are committed; C773 passes."
+      "amendments": [
+        {
+          "what": "file plugin/lib/cmd-check.sh added",
+          "at": "2026-12-08T13:56:50Z",
+          "session": "0ee781c3"
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 29
+          },
+          "what": "prove_left returns nothing",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C773": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T14:00:03Z",
+          "head": "1021ca8bd1ba2fea9854dd2c966508f48c0220bb",
+          "tree": "1f29e817cac155f51533aefb47c2dbc14158ecd8",
+          "contract": "8b769bd6fd184e2df76210b663fc10618e0eb7e2f1ac3bfb49b576fd27a74371",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "06bc95f5dfc2d9c4ced86677ea738287e04aab49e36c253d0207708086f31801"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 30
+          },
+          "what": "a left check marks the requirement proven",
+          "files": [
+            "plugin/lib/prove.jq"
+          ],
+          "checks": {
+            "C773": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T14:00:06Z",
+          "head": "1021ca8bd1ba2fea9854dd2c966508f48c0220bb",
+          "tree": "1f29e817cac155f51533aefb47c2dbc14158ecd8",
+          "contract": "8b769bd6fd184e2df76210b663fc10618e0eb7e2f1ac3bfb49b576fd27a74371",
+          "digests": [
+            {
+              "file": "plugin/lib/prove.jq",
+              "sha256": "e6874ca02c6bd2b178cbd956770f0bfeb8c5147241974f7766419eafc55ccc35"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 31
+          },
+          "what": "check --main keeps no result",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C773": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T14:00:08Z",
+          "head": "1021ca8bd1ba2fea9854dd2c966508f48c0220bb",
+          "tree": "1f29e817cac155f51533aefb47c2dbc14158ecd8",
+          "contract": "8b769bd6fd184e2df76210b663fc10618e0eb7e2f1ac3bfb49b576fd27a74371",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "7075a873fa754d01146df464788b81a6eabc07318f419d5d793afdb0a78894ef"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R324",
+            "k": 31
+          },
+          "what": "check --main keeps no result for the reuse",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C773": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T14:03:16Z",
+          "head": "bbe3a58dd2c85df2f141723995ed61f587c1d7e3",
+          "tree": "0662a61c47ba28ecd2008fbaf57227f890669503",
+          "contract": "3093d7fd7b8d6247ffc30132cb483c5ffa5c8d6f968d4b8e3f97efbbb75dbe72",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "7e2bf01644516b4d58a04df61459dc345b0d89a46fb604c8e8f84dcde24b3c9c"
+            }
+          ],
+          "strengthened": [
+            "tests/main-trials.bats"
+          ],
+          "pending": [
+            "tests/main-trials.bats"
+          ]
+        }
+      ]
     },
     {
       "id": "P256.4",
@@ -122204,6 +122315,17 @@
         "ended": "2026-12-08T13:55:17Z",
         "cost": {
           "usd": 1.209732
+        }
+      },
+      {
+        "id": "build-20261208T135706Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T13:57:06Z",
+        "ended": "2026-12-08T14:05:37Z",
+        "cost": {
+          "usd": 0.858288
         }
       }
     ],
