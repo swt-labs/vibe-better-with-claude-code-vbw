@@ -53,7 +53,8 @@ def red_first_round($ids): . as $r
 | [.requirements[] | select(.milestone == $m)] as $current
 | (.plans | map(select(.status == "done") | .id)) as $done
 | . as $r
-| ([.plans[] | select(.status != "done" and .status != "blocked")] | wave($done; $ws)) as $ready
+# A plan waiting for the main session's checks (R324) is neither done nor ready: its dependents wait.
+| ([.plans[] | select(.status != "done" and .status != "blocked" and .status != "waiting")] | wave($done; $ws)) as $ready
 | ([.plans[] | select(.status == "blocked") | .id]) as $blocked
 | ([.plans[] | select(.status == "blocked") | {id, note: (.note // "")}
     + (if .blocked_task then {task: .blocked_task, task_text: ((.tasks // [])[.blocked_task - 1] // "")} else {} end)]) as $blocked_why

@@ -82,15 +82,15 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
       while IFS= read -r f; do [ -n "$f" ] && completes+=("$f"); done < <(printf '%s' "$record" | jq -r --arg p "$id" '
         . as $r | (.plans[] | select(.id == $p)) as $pl
         | $pl.reqs[] as $q
-        | select(all($r.plans[]; .id == $p or .status == "done" or (any(.reqs[]; . == $q) | not)))
-        | $r.checks[] | select(.req == $q) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
+        | select(all($r.plans[]; .id == $p or .status == "done" or .status == "waiting" or (any(.reqs[]; . == $q) | not)))
+        | $r.checks[] | select(.req == $q and .main != true) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
       # shellcheck source=checks.sh
       . "$VBW_LIB/checks.sh"
       if [ "$trailer" -eq 0 ]; then
         # Without a trailer, the plan's own requirements need a passing check.
         local own=()
         while IFS= read -r f; do [ -n "$f" ] && own+=("$f"); done < <(printf '%s' "$record" | jq -r --arg p "$id" '
-          . as $r | (.plans[] | select(.id == $p)) as $pl | $r.checks[] | select(.req as $q | $pl.reqs | any(. == $q)) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
+          . as $r | (.plans[] | select(.id == $p)) as $pl | $r.checks[] | select(.main != true and (.req as $q | $pl.reqs | any(. == $q))) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
         [ ${#own[@]} -gt 0 ] || vbw_die "$id has no commit with its trailer and no check of its requirements to prove its committed files"
         checks_must_pass "$record" "$id is committed but its checks do not pass" "${own[@]}"
       fi
@@ -115,13 +115,26 @@ $missing"
             | if ($never | length) > 0 then "Red first: \($never | names) never ran red before this plan'"'"'s first code commit; QA judges this"
               else "Red first: every check of this plan ran red before its first code commit (\($own | join(", ")))" end
           end' --arg p "$id")
-      record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note))' --arg p "$id"
-      step_plan_done
+      # A requirement with a check only the main session runs (R324): the plan is built, not done. It
+      # waits, recorded "waiting", until the main session's vbw check --main passes those checks.
+      local mainchecks
+      mainchecks=$(printf '%s' "$record" | jq -r --arg p "$id" '. as $r | (.plans[] | select(.id == $p)) as $pl
+        | [$r.checks[] | select(.main == true and (.req as $q | $pl.reqs | any(. == $q))) | .id] | join(", ")')
+      if [ -n "$mainchecks" ]; then
+        record_update '(.plans[] | select(.id == $p)) |= (.status = "waiting" | del(.note))' --arg p "$id"
+      else
+        record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note))' --arg p "$id"
+        step_plan_done
+      fi
       # The plan's kept list of added lines goes (R323).
       if [ ${#addfiles[@]} -gt 0 ]; then adds_lock; adds_forget "$id"; adds_unlock; fi
       [ -z "$red_line" ] || printf '%s\n' "$red_line"
       vbw_guard_drop "$VBW_RUNTIME/plan-done.$id.pid"
-      printf '%s done\n' "$id"
+      if [ -n "$mainchecks" ]; then
+        printf '%s built, waiting for the main-session checks %s (not done until they pass)\nNext: the main session runs vbw check --main\n' "$id" "$mainchecks"
+      else
+        printf '%s done\n' "$id"
+      fi
       slots_say
       ;;
     block)

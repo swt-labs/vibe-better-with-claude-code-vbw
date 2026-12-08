@@ -202,6 +202,7 @@ cmd_run() {
       (.plans | map(select(.status == "done") | .id)) as $done
       | $ids[] as $i | [.plans[] | select(.id == $i)][0] as $p
       | if $p == null then "unknown plan \($i). Next: check the id with vbw status"
+        elif $p.status == "waiting" then "\($i) is waiting for the main session'"'"'s checks: it is built, not done yet. Next: the main session runs vbw check --main; a waiting plan is never built again"
         elif ($p.status | IN("planned", "building") | not) then "\($i) is \($p.status), not ready to build. Next: build a plan that is planned (vbw next shows which)"
         elif any($p.after[]; . as $a | any($done[]; . == $a) | not) then "\($i) waits for \($p.after | join(", ")). Next: build those first, or run vbw next"
         else empty end,

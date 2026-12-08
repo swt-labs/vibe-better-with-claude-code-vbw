@@ -620,8 +620,8 @@ def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[];
 # (blocked plans are skipped): the ids of the plans each wave runs, in wave order.
 # The approval'"'"'s waves line (vbw show contract) and the road (lib/road.jq) both use it.
 def waves($m; $ws): . as $r
-  | {done: [.plans[] | select(.status == "done") | .id],
-     left: [.plans[] | select(.status != "done" and .status != "blocked" and (.phase as $p | any($r.phases[]; .id == $p and .milestone == $m)))], w: []}
+  | {done: [.plans[] | select(.status == "done" or .status == "waiting") | .id],
+     left: [.plans[] | select(.status != "done" and .status != "blocked" and .status != "waiting" and (.phase as $p | any($r.phases[]; .id == $p and .milestone == $m)))], w: []}
   | until(.left | length == 0; .done as $d
       | (.left | wave($d; $ws)) as $ids
       | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)
