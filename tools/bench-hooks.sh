@@ -90,7 +90,7 @@ STATUS_MS="${VBW_STATUSLINE_BUDGET_MS:-60}"
 HANDBACK_MS="${VBW_HANDBACK_BUDGET_MS:-10}"
 RUNS="${VBW_BENCH_RUNS:-100}"
 PLUGIN="${VBW_BENCH_PLUGIN_ROOT:-$ROOT/plugin}"
-GUARD_INPUTS="git npm big interp script read answer tools"
+GUARD_INPUTS="git npm big interp script folders read answer tools"
 SIZES="51 500 2000"
 # The reference workload's nominal cost (R222): CPU ms per call of the workload in the
 # reference block below, on the two nominal machines, measured NOMINAL_WHEN. This is a
@@ -374,6 +374,10 @@ jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_
 # read.sh's git lookup, and the second pass reading the file.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
   "python3 .vbw/runtime/scratch/x.py"}}' > "$work/script.json"
+# A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
+# the folder as a stack and reads the git command's paths from its -C folder.
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
+  "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > "$work/folders.json"
 jq -nc --arg d "$work" '{tool_name: "Read", cwd: $d, tool_input: {file_path: ($d + "/src/app.js")}}' > "$work/read.json"
 # A VBW QA agent calling an MCP tool the project's setting does not name: the tools guard's refusal path (R242).
 jq -nc --arg d "$work" '{hook_event_name: "PreToolUse", session_id: "bench", tool_name: "mcp__github__get_issue", cwd: $d, tool_input: {}, agent_id: "x2", agent_type: "vbw:qa"}' > "$work/tools.json"
