@@ -69,7 +69,9 @@ def schema_features: [
      or ((.plans | type) == "array" and any(.plans[]; type == "object" and has("skills"))))},
   {schema: 20, feature: "a plan that adds lines to shared files",
    present: (((.plans | type) == "array" and any(.plans[]; type == "object" and has("adds")))
-     or ((.lease | type) == "object" and (.lease | has("adds"))))}
+     or ((.lease | type) == "object" and (.lease | has("adds"))))},
+  {schema: 21, feature: "a plan blocked on one of its tasks",
+   present: ((.plans | type) == "array" and any(.plans[]; type == "object" and has("blocked_task")))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;

@@ -316,7 +316,9 @@ if type != "object" then ["record must be a JSON object"] else
         ( . as $p | (.reqs // [])[] | . as $x | select(($reqs | has_id($x)) | not) | "\($p.id) references unknown requirement \(.)" ) ),
 
     ( $plans[]
-      | field_rule(["id","phase","title","reqs","files","after","status","note","tasks","role","mutations","amendments","awaits","red_runs","skills","adds"]),
+      | field_rule(["id","phase","title","reqs","files","after","status","note","tasks","role","mutations","amendments","awaits","red_runs","skills","adds","blocked_task"]),
+        ( select(has("blocked_task") and ((.status == "blocked" and (.blocked_task | type) == "number" and .blocked_task == (.blocked_task | floor) and .blocked_task >= 1 and .blocked_task <= ((.tasks // []) | length)) | not))
+          | "\(.id) blocked_task must be a task number of the plan's own list, on a blocked plan only" ),
         ( select(has("adds") and ((.adds | path_list) | not)) | "\(.id) adds must be a non-empty list of distinct relative project paths" ),
         ( select(has("skills") and ((.skills | skill_names_ok) | not)) | "\(.id) skills must be a non-empty array of distinct skill names (lowercase letters, digits and hyphens, 1 to 64 characters)" ),
         ( select(has("red_runs") and ((.red_runs | type == "array" and all(.[]; red_run_ok)) | not)) | "\(.id) red_runs must be [{at, head, checks, first}] (vbw check --expect-red)" ),
