@@ -210,7 +210,7 @@ cmd_run() {
       # workspace: the wave rule'"'"'s own clash definition (record.sh, R315).
       ([.plans[] | select(.id as $i | any($ids[]; . == $i)) | ws_plan($ws)]) as $w
       | ([range(0; $w | length) as $a | range($a + 1; $w | length) as $b
-          | ([shared_file($w[$a].files; $w[$b].files)][0]) as $sf | clash_ws($w[$a]; $w[$b]) as $cw
+          | ([shared_file($w[$a]; $w[$b])][0]) as $sf | clash_ws($w[$a]; $w[$b]) as $cw
           | if $sf != null then {file: $sf} elif $cw != null then $cw else empty end]
          | unique[]
          | if has("ws") then "more than one plan of workspace \(.ws) in this wave: \(.plan) changes \(.file), which every check of \(.ws) reads: build them in separate waves. Next: start one of them now and the other after it ends (vbw next shows the waves)"
@@ -232,7 +232,7 @@ cmd_run() {
      elif $k == "fix" then
        ([.fixes[] | select(.id as $i | any($ids[]; . == $i))]) as $fx
        | if any($fx[]; has("command")) then null
-         else ([$fx[].req as $q | .plans[] | select(any(.reqs[]; . == $q)) | .files[]] + [$fx[] | (.files // [])[]]) | unique end
+         else ([$fx[].req as $q | .plans[] | select(any(.reqs[]; . == $q)) | (.files + (.adds // []))[]] + [$fx[] | (.files // [])[]]) | unique end
      elif $k == "qa" or $k == "map" then []
      else [".vbw/"] end) as $files
     | ([.fixes[] | select($k == "fix" and (.id as $i | any($ids[]; . == $i))) | (.files // [])[]] | unique) as $rec
