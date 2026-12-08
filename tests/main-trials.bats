@@ -102,6 +102,33 @@ builder_wave() {
   [ "$status" -eq 0 ] || { echo "a marked rule was refused: $output"; false; }
 }
 
+@test "R324 trials apply: a full apply and a patch judge the same way" {
+  local sum
+  sum=$(cksum < .vbw/record.json)
+  run "$VBW" apply --patch <<< '{"rules": [{"req": "R1", "text": "the gate passes again", "check": "C2"}]}'
+  [ "$status" -ne 0 ] || { echo "--patch accepted an unmarked rule on a main-session check: $output"; false; }
+  [[ "$output" == *"the gate passes again"* && "$output" == *"main"* ]] || { echo "the --patch refusal does not name the rule: $output"; false; }
+  [[ "$output" != *"the receipt prints"* ]] || { echo "the --patch refusal names a rule a builder's check covers: $output"; false; }
+  [ "$(cksum < .vbw/record.json)" = "$sum" ] || { echo "the --patch refusal changed the record"; false; }
+  run "$VBW" apply --patch <<< '{"rules": [{"req": "R1", "text": "the gate passes again", "check": "C2", "main": true}]}'
+  [ "$status" -eq 0 ] || { echo "a marked rule was refused by --patch: $output"; false; }
+  local doc
+  doc='{"phases": [{"id": "P1", "title": "Shop", "reqs": ["R1", "R2"], "goal": "g", "criteria": ["c"], "tier": "standard"}],
+    "plans": [{"id": "P1.1", "phase": "P1", "title": "Pay", "reqs": ["R1"], "files": ["src/pay.txt"], "after": [], "tasks": ["pay"]},
+              {"id": "P1.2", "phase": "P1", "title": "Receipt", "reqs": ["R2"], "files": ["src/receipt.txt"], "after": ["P1.1"], "tasks": ["receipt"]}],
+    "checks": [{"id": "C1", "req": "R1", "run": ["sh", "tests/c1.sh"], "files": ["tests/c1.sh"]},
+               {"id": "C2", "req": "R1", "run": ["sh", "tests/gate.sh"], "files": ["tests/gate.sh"], "main": true},
+               {"id": "C3", "req": "R2", "run": ["sh", "tests/c3.sh"], "files": ["tests/c3.sh"]}],
+    "rules": [{"req": "R1", "text": "paying records paid", "check": "C1"},
+              {"req": "R1", "text": "the merge gates pass", "check": "C2"},
+              {"req": "R2", "text": "the receipt prints", "check": "C3"}]}'
+  run "$VBW" apply <<< "$doc"
+  [ "$status" -ne 0 ] || { echo "a full apply accepted an unmarked rule on a main-session check: $output"; false; }
+  [[ "$output" == *"the merge gates pass"* ]] || { echo "the full-apply refusal does not name the rule: $output"; false; }
+  run "$VBW" apply <<< "$(printf '%s' "$doc" | jq -c '.rules[1].main = true')"
+  [ "$status" -eq 0 ] || { echo "a marked rule was refused by a full apply: $output"; false; }
+}
+
 @test "R324 trials builder: a builder's red-first run, immediate, queued and queued-run breaks skip the main-session check and never judge it; plan done leaves the main-only rule's trials to the main session" {
   builder_wave
 }
