@@ -342,7 +342,7 @@ cmd_mutate() {
   # An agent never runs a main-session check: a task break runs the others (R324).
   if [ "$kind" = task ] && [ "$ids" != '[]' ] && mutate_leased "$record"; then
     local mids
-    mids=$(printf '%s' "$record" | jq -c --argjson ids "$ids" '[$ids[] | select(. as $i | any(.checks[]; .id == $i and .main == true) | not)]')
+    mids=$(printf '%s' "$record" | jq -c --argjson ids "$ids" '. as $r | [$ids[] | select(. as $i | any($r.checks[]; .id == $i and .main == true) | not)]')
     if [ "$mids" != "$ids" ]; then
       [ "$mids" != '[]' ] || vbw_die "the checks of $target are all main-session checks, which an agent never runs: the main session runs them; record vbw mutate $plan $target --none \"REASON\" when the task has nothing a break could show"
       ids=$mids
