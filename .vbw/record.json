@@ -94835,7 +94835,7 @@
         "tools/bench-hooks.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "programs.jq: commands() marks each simple command with the subshell ( ... ) it sits in, and with_cwd follows the folder as a stack: cd DIR and pushd DIR move it (pushd keeps the folder it left), popd returns to the folder before its matching pushd, nested pairs in order, and a subshell's changes end at its closing bracket. A cd, pushd or git -C to $W, \"$W\", ${W}, ~, -, a command substitution or any other expansion, a bare pushd, pushd +N or -N, and a popd with no pushd left make the folder unplaceable, remembering the change as written; a later cd to an absolute path places it again. The heredoc and script-file readers use the same folders. shell_writes reads touch's operands as files it writes (as tee's), so every writer the phase lists is judged after a change of folder",
@@ -94843,6 +94843,236 @@
         "guard-bash.jq and common.jq: under a run lease a write by relative path from an unplaceable folder (a redirect, a heredoc, a shell writer, a program's literal file, a git path, a script file run by name) is refused with the first line '<path as written> lands in a folder the guard cannot work out: <the change as written> moves to a folder held in a variable, ~, - or an expansion' (or 'rotates the folder stack' / 'has no pushd to return to') and 'Next: name the file by its plain path (from the project root or absolute), without changing folder first'. An absolute path is judged as written, a command with no write passes, writes before the change are judged as today, and the main session's writes are not refused for it (only the record, next task)",
         "record_written judges a relative path from the followed folder (and still from the start folder where the F434 rule asks), so pushd .vbw and git -C .vbw protect the record as cd .vbw does; a relative path ending in record.json written from an unplaceable folder counts as the record for every caller; reaches/may_matter read a command running pushd or popd as one running cd",
         "tools/bench-hooks.sh: a folders input in GUARD_INPUTS, written to folders.json beside the others: a build agent's (agent_type) command with pushd DIR, a write, popd and git -C DIR checkout -- PATH, measured and judged like the other guard inputs against the 25 ms budget"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:13:11Z",
+          "head": "1b71a3836533c3ba1feeb4dca9651fd366752c07",
+          "first": true,
+          "checks": {
+            "C744": "red",
+            "C745": "red",
+            "C746": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R322",
+            "k": 1
+          },
+          "what": "pushd saves the folder but does not move to DIR",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C744": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:16Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "6a913e4aa14bab0551f4e3d633f74da5c82adc08e1189c798a98ed22165426bc"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 2
+          },
+          "what": "popd does not return to the folder it left",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C744": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:19Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "dfe0fbe8915b5be175e926f00e8db843c2f086481d0ce01589ff453b2f6f8fed"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 3
+          },
+          "what": "several git -C: only the first counts",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C744": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:22Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "e217b96302fb238508416058496ae21fed7a4fa6379ea2346212ae695723836f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 4
+          },
+          "what": "a closing bracket does not end the subshell",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C744": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:26Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "0989d5f62bfae06f6cc5112f165debbce8c4a4b6f11194a81b4f60a7d7720e26"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 5
+          },
+          "what": "a .. segment is dropped instead of going up a folder",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C744": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:29Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "4bdbc0908f55af230495bd814ac1e27e691edfe9891aaf64e8f520266b4f3671"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 6
+          },
+          "what": "folders is no longer a measured guard input",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C744": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:33Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "76e4b0ea80758cc38101496d82dca28cbb61910b25589deda8c4655cdccae8f9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 7
+          },
+          "what": "a write from an unplaced folder is never refused",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C745": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:36Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "47743db2f9bd0f72cd317663cd1dab6adfddffc7c29e1940fd263c5759c7cadc"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 8
+          },
+          "what": "an absolute path after an unplaced change is refused too",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C745": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:39Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "5b976060cbc7aabe8b364f8aa866f6fae6073279359c0e65cbc990187619f9a2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R322",
+            "k": 9
+          },
+          "what": "the record's git -C folder is not followed",
+          "files": [
+            "plugin/hooks/guard-bash.jq"
+          ],
+          "checks": {
+            "C746": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:45:43Z",
+          "head": "e8944410d1acba47565379358918d320226ddb5c",
+          "tree": "f2a829073a46ca076047f72aba2a311da5efb488",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/hooks/guard-bash.jq",
+              "sha256": "45024015672d12bb82109358eefbf23c184da6549b7577e5706d742032c6b049"
+            }
+          ]
+        }
       ]
     },
     {
@@ -94856,12 +95086,38 @@
         "docs/guards.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/guards.md: replace the text at lines 320-326 (cd followed; pushd and git -C not resolved) with: cd, pushd, popd and git -C are followed (git -C for that one git command, several -C combined), and a change of folder inside a subshell ends at its closing bracket",
         "List the changes of folder the guard cannot work out, naming commands in backticks as the page does (`pushd`, `popd`, `git -C`, `~`, `-`, +N): (a variable, ~, -, a command substitution or other expansion, a bare pushd, pushd +N/-N, a popd with no pushd), say that under a run a write after one is refused, that the refusal asks for the plain path (from the project root or absolute), and that a command with no write, or one naming an absolute path, passes",
         "Say that a relative record.json written after such a change counts as VBW's record for every caller, and that a plan file named from inside a nested folder (a crate in a workspace) is judged from the folder the session is in"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R322",
+            "k": 10
+          },
+          "what": "said pushd and git -C are not resolved",
+          "files": [
+            "docs/guards.md"
+          ],
+          "checks": {
+            "C747": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:13:34Z",
+          "head": "7060732e35ce0a165f07969293e19af60b24e237",
+          "tree": "de009e80e5abf3d0fe5136750102290b92be755e",
+          "contract": "2ad57471e6bf489e12c0851bf4e652759969a7b64b2fe1571a3126536d9d5226",
+          "digests": [
+            {
+              "file": "docs/guards.md",
+              "sha256": "427b14ae4aa45ce3513fb9bf28be11b31b806e2a569f2813d09d346fe85c3f77"
+            }
+          ]
+        }
       ]
     },
     {
@@ -94878,13 +95134,223 @@
         "plugin/lib/cmd-apply.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record.jq: plans[].adds, an optional non-empty list of distinct relative project paths (the files[] path rules), the message naming '<plan> adds'; lease.adds the same shape, its message naming lease; 'adds' joins the plan and lease key lists. Add no other literal list of strings to record.jq",
         "Schema 20: one row in record-schema.jq with the feature text exactly 'a plan that adds lines to shared files', present when a plan or the lease has adds; VBW_SCHEMA_MAX=20 in record.sh. The R248 pin in tests/standards.bats already holds M64's final shape (schema 22): this plan's exact part is 'adds' in the plan key list and in the lease key list, and row 20; it passes once P254.1 and P255.1 add theirs",
         "cmd-apply.sh (full, --patch and --add): refuse an add-only entry naming the plan, the file and why, judged in this order: 'also among the files it changes'; 'under .vbw/'; a check file or other protected file ('check file'); a workspace-wide file of a stack pack or of the spec's workspace-wide list ('workspace-wide', the R315 input); not a tracked text file in HEAD, a new or binary one ('not a tracked text file'). Each refusal ends with its Next: step and the record stays unchanged",
         "The contract carries a plan's adds with its files (an added or removed add-only file needs the approval again), and vbw show contract --changes names the change"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:13:06Z",
+          "head": "1b71a3836533c3ba1feeb4dca9651fd366752c07",
+          "first": true,
+          "checks": {
+            "C748": "red",
+            "C749": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 4,
+          "none": "the contract already carries a plan's adds: contract_core drops only status, note, mutations, amendments, awaits and red_runs, so adds is hashed with files and --changes names it as 'other fields changed (vbw show plan)'; no file of this plan holds code to break",
+          "at": "2026-12-08T11:16:01Z"
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 1
+          },
+          "what": "VBW_SCHEMA_MAX back to 19",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C748": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:02Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "1440c9082fa5ee5ce42e577a69c23e26d49e65540a96fbed68ae46e864131d86"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 2
+          },
+          "what": "adds no longer required distinct",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C748": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:06Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "6417eca862501728215a015e5ae3091de938b027dfd3ca74c16d83cb163e2de3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 3
+          },
+          "what": "changed-file overlap never matches",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C749": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:09Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "c70fb5351aa3fa892f9d4b7ac9071ee23375d07514d5950ab4532eae7bc905b9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 4
+          },
+          "what": "binary check compares size with itself",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C749": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:12Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "d6fa2d7ec10c6a52be6ba8fb6634f5dcbb9f21948eea77fb0ca16077bcb6ad5a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 5
+          },
+          "what": "protected check file not matched",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C749": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:15Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "0248df964196b5def12f23fbba007ad0bbb506abb1ccb37c9bdf072d99efea60"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 6
+          },
+          "what": "under .vbw/ not matched",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C749": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:19Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "1b04949f7cdb221ba2a68905d05057a8fc61f7fc4147ff47f1953ebfc1f7b289"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 7
+          },
+          "what": "workspace-wide file not matched",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C749": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:22Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "ed82cf65282dc254cf782f82264ffb4eed5e12538e329fb13c8d9027e343da1e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 8
+          },
+          "what": "a refused add-only entry writes the record",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C749": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:19:25Z",
+          "head": "59d1ef0c2bf05256384756836bec4118ff544c78",
+          "tree": "70e6d9ffe27bcd74a18604e5b78633f5eda586f6",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "690fc71ffad48dcdb9ca574d1497d0139be3e49c5a093bc3de3ee9f0e147f11e"
+            }
+          ]
+        }
       ]
     },
     {
@@ -94991,12 +95457,120 @@
         "plugin/agents/dev.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "lead.md, Stage 2: a file a plan only adds lines to (a test catalog, an open-items register) goes in the plan's \"adds\" field (an add-only file: the plan only adds lines to it), never in its files, so plans that only add lines to one file build in one wave",
         "lead.md: a plan that changes or removes a line of such a file lists it in files and builds alone; a stack pack's workspace-wide file (Cargo.toml, Cargo.lock), a check file and a new file are never add-only; vbw apply refuses them",
         "dev.md: an add-only file of your plan (vbw show plan: 'adds to FILE') gets lines only through vbw add P1.2 FILE [--under \"## Heading\"] with the lines on standard input, never Edit, Write or a shell writer; vbw commit commits only your own lines; a line you need changed there is a DEVN-04 block"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:12:58Z",
+          "head": "1b71a3836533c3ba1feeb4dca9651fd366752c07",
+          "first": true,
+          "checks": {
+            "C753": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 27
+          },
+          "what": "lead: adds field renamed add",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C753": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:14:15Z",
+          "head": "ad852542eb09cafc5152321ee57e3656e2f618d9",
+          "tree": "5fbd3c8fb2b19031bf4ee34dafc6a853095d27ee",
+          "contract": "2ad57471e6bf489e12c0851bf4e652759969a7b64b2fe1571a3126536d9d5226",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "64339cf556766fd90015114560fd01ef9e60a9ed99ae6dc7c2183bcdd155c77a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 28
+          },
+          "what": "dev: vbw add renamed",
+          "files": [
+            "plugin/agents/dev.md"
+          ],
+          "checks": {
+            "C753": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:14:18Z",
+          "head": "ad852542eb09cafc5152321ee57e3656e2f618d9",
+          "tree": "5fbd3c8fb2b19031bf4ee34dafc6a853095d27ee",
+          "contract": "2ad57471e6bf489e12c0851bf4e652759969a7b64b2fe1571a3126536d9d5226",
+          "digests": [
+            {
+              "file": "plugin/agents/dev.md",
+              "sha256": "2e2b5d8fa674492960a94a681fcea2748ea19f4199f0c40de2b68c35b5d0046f"
+            }
+          ]
+        },
+        {
+          "task": 2,
+          "what": "lead: dropped changes-alone sentence",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C753": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-08T11:14:32Z",
+          "head": "ad852542eb09cafc5152321ee57e3656e2f618d9",
+          "tree": "5fbd3c8fb2b19031bf4ee34dafc6a853095d27ee",
+          "contract": "2ad57471e6bf489e12c0851bf4e652759969a7b64b2fe1571a3126536d9d5226",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "8ce2054f5b7b2e9d175016bfcf46762670dab8f218d19f077abb200f84ef2b35"
+            }
+          ]
+        },
+        {
+          "task": 2,
+          "what": "lead: dropped changes-alone and never-add-only sentences",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C753": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:15:05Z",
+          "head": "a225966a4cea1d6efc7f8fd121c2ca3f759f8ad5",
+          "tree": "1b734ce0c94aba2425f5526ac12a633a6fb730c1",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "9323424a3dd36bf1ca03299cdeb40618e9709924506866af72f9a04f8aec73dc"
+            }
+          ],
+          "strengthened": [
+            "tests/addonly-docs.bats"
+          ],
+          "pending": [
+            "tests/addonly-docs.bats"
+          ]
+        }
       ]
     },
     {
@@ -95011,12 +95585,62 @@
         "docs/record.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md, Kernel commands agents use: a row for vbw add P1.2 FILE [--under HEADING] (the lines on standard input; where they go; the refusals; the lock and the kept list; same-spot lines in finish order)",
         "docs/workflows.md: add-only files: what they are and when the Lead declares one; vbw commit commits a plan's own lines only; vbw plan done's acceptance; vbw plan reset takes the plan's uncommitted lines out; the guard refuses a direct write naming vbw add; the scope check counts a plan's own added lines as inside it",
         "docs/record.md: the plans' `adds` field and lease.adds, the Versioning table's row for adds at 20, and VBW_SCHEMA_MAX moved"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 29
+          },
+          "what": "schema row for adds says 19",
+          "files": [
+            "docs/record.md"
+          ],
+          "checks": {
+            "C754": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:13:56Z",
+          "head": "ad852542eb09cafc5152321ee57e3656e2f618d9",
+          "tree": "5fbd3c8fb2b19031bf4ee34dafc6a853095d27ee",
+          "contract": "2ad57471e6bf489e12c0851bf4e652759969a7b64b2fe1571a3126536d9d5226",
+          "digests": [
+            {
+              "file": "docs/record.md",
+              "sha256": "f105aeff61b8706ee635aedfcc3b46331ab584ff429ec8701f8eeb285b0bf59d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R323",
+            "k": 36
+          },
+          "what": "a plan that changes the file waits its turn, not builds alone",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C758": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:14:12Z",
+          "head": "ad852542eb09cafc5152321ee57e3656e2f618d9",
+          "tree": "5fbd3c8fb2b19031bf4ee34dafc6a853095d27ee",
+          "contract": "2ad57471e6bf489e12c0851bf4e652759969a7b64b2fe1571a3126536d9d5226",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "88fbd84aa497caf02fbd7ba0e554d2b28297a7a9f86699f00ed3b3015203d4c9"
+            }
+          ]
+        }
       ]
     },
     {
@@ -95056,12 +95680,48 @@
         "tools/l3-suite.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "scenario_addonly: a project with a committed docs/register.md (sections '## Open' and '## Done') and a request for three small features that each add an item to the register; rigor standard; the user types /vbw:vibe and the build runs to the end; fixture= says so",
         "Its checks read the record and git, never the screen: the plans whose adds name the register (read from .adds), one_wave=true when their VBW-Plan commits all fall inside one build run of the record's run history, own_lines=true when each such commit's register diff (git show) holds only added lines; expect lines; result_write addonly with the fixture and a not-tested list",
         "addonly joins ALL and the scenario list in the suite's header"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:13:01Z",
+          "head": "1b71a3836533c3ba1feeb4dca9651fd366752c07",
+          "first": true,
+          "checks": {
+            "C757": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R323",
+            "k": 35
+          },
+          "what": "the scenario never sets one_wave=true",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C757": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:15:20Z",
+          "head": "64058d9e1609648460ad840e55dacdd9002d96c8",
+          "tree": "34f70c039c8e989d46112c4923059ade9f8c9ef1",
+          "contract": "12b0c934fbf7e84797c1f441a0c8e700021a621b8e716bccbb4cff69d6d3f27a",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "23acde0b41a5ffb13d28b896f60472df7b1b01038a15a8902beecd9d968321c1"
+            }
+          ]
+        }
       ]
     },
     {
@@ -95269,12 +95929,58 @@
         "plugin/lib/loop-step.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "SKILL.md: a **main** step: run vbw check --main yourself (never a workflow or an agent), then vbw next --json",
         "SKILL.md, the main step's report: which checks passed and that the waiting plans are done, or which check failed, with its kept output and the fix VBW created (the fix step comes next)",
         "loop-step.sh: main joins the actions the loop hands to the session (plan | build | fix | qa | prove | run | main), so the loop never ends on it"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-08T11:12:58Z",
+          "head": "1b71a3836533c3ba1feeb4dca9651fd366752c07",
+          "first": true,
+          "checks": {
+            "C768": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R324",
+            "k": 21
+          },
+          "what": "loop hand-back case without main",
+          "files": [
+            "plugin/lib/loop-step.sh"
+          ],
+          "checks": {
+            "C768": "red"
+          },
+          "result": "red",
+          "at": "2026-12-08T11:13:38Z",
+          "head": "af6fee93dc1c15ec0d166c09a0b1a792dba46fa9",
+          "tree": "c8b49197735d2e487cabdeb103dbe45560936694",
+          "contract": "2ad57471e6bf489e12c0851bf4e652759969a7b64b2fe1571a3126536d9d5226",
+          "digests": [
+            {
+              "file": "plugin/lib/loop-step.sh",
+              "sha256": "dd47789c11feb5ba7a74ad92b0e64e2cc1857f72a79ee4411487443eab8e48ff"
+            }
+          ]
+        },
+        {
+          "task": 2,
+          "none": "the report wording is prose; no check judges it, and the check of the rule reads only the step's commands, which task 1 owns",
+          "at": "2026-12-08T11:13:46Z"
+        },
+        {
+          "task": 1,
+          "none": "the step's check is the completing plan's own rule R324.21 whose check reads this file; broken below",
+          "at": "2026-12-08T11:13:48Z"
+        }
       ]
     },
     {
@@ -119539,6 +120245,17 @@
         "ended": "2026-12-08T02:13:23Z",
         "cost": {
           "usd": 15.255029
+        }
+      },
+      {
+        "id": "build-20261208T111227Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T11:12:27Z",
+        "ended": "2026-12-08T11:47:04Z",
+        "cost": {
+          "usd": 5.094622
         }
       }
     ],
