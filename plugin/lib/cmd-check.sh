@@ -54,8 +54,93 @@ red_keep() {
     --argjson firsts "$rows" --argjson res "$(printf '%s' "$results" | jq -c 'map_values({status})')" --arg at "$(vbw_now)" --arg head "$head"
 }
 
+# check_report RESULTS RED: one line per result, as vbw check says them, and for a failure the
+# place its full output was kept (a red-first run keeps none).
+check_report() {
+  local results="$1" red="$2" key line status
+  while IFS=$'\x1f' read -r key status line; do
+    vbw_out '%s\n' "$line"
+    if [ "$red" -eq 0 ] && { [ "$status" = fail ] || [ "$status" = timeout ]; } && [ -f "$VBW_ROOT/$(checks_kept check "$key")" ]; then
+      vbw_out '  full output: %s\n' "$(checks_kept check "$key")"
+    fi
+  done < <(printf '%s' "$results" | jq -r --argjson red "$red" "$UNITTIME_DEFS"'to_entries[]
+    | "\(.key)\u001f\(.value.status)\u001f" + (if $red == 1 then
+        (if .value.status == "pass" then "\(.key) passed before building: it proves nothing"
+         else "\(.key) red (\(.value.status)), as expected" end)
+      else
+        "\(.key) \(.value.status) \(.value.seconds | sec)s" + (if .value.status == "pass" then ""
+          else ": " + (.value.tail | split("\n") | last // "") end)
+      end)')
+}
+
+# cmd_check_main: vbw check --main (R324), the main session's own step between two build waves.
+# It runs every main-session check of the waiting plans' requirements once, on the committed code,
+# for the whole wave. All pass: each waiting plan is recorded done. One fails: its full output is
+# kept, the plans stay waiting, and a fix of its requirement is opened (as a failing proof opens
+# one) whose note names the check, the waiting plans and the kept output; exit 1.
+cmd_check_main() {
+  vbw_require_project
+  cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+  local record held plan_ids ids results
+  record=$(record_read)
+  held=$(printf '%s' "$record" | jq -r '.lease | select(. != null) | .run')
+  [ -z "$held" ] || vbw_die "the run $held is open: the main session runs vbw check --main between the waves, with no run open
+Next: let the run finish, or end it with vbw run end, then run vbw check --main"
+  plan_ids=$(printf '%s' "$record" | jq -r '[.plans[] | select(.status == "waiting") | .id] | join(" ")')
+  [ -n "$plan_ids" ] || vbw_die "no plan is waiting for main-session checks
+Next: vbw next says what comes now"
+  ids=$(printf '%s' "$record" | jq -r '[.plans[] | select(.status == "waiting") | .reqs[]] as $q
+    | [.checks[] | select(.main == true and (.req as $r | $q | index($r) != null)) | .id] | join(" ")')
+  [ -n "$ids" ] || vbw_die "the waiting plans ($plan_ids) have no main-session check left: the record is out of step
+Next: vbw plan reset each of them, then build them again"
+  checks_begin "$record"
+  # shellcheck disable=SC2086 # one word per check id
+  results=$(checks_run_all "$record" $ids)
+  checks_keep "$results" '{}' '{}'
+  checks_end
+  check_report "$results" 0
+  if printf '%s' "$results" | jq -e 'all(.[]; .status == "pass")' > /dev/null; then
+    record_update '(.plans[] | select(.status == "waiting")) |= (.status = "done" | del(.note))'
+    printf '%s done\n' "${plan_ids// /, }"
+    slots_say
+    return 0
+  fi
+  # A failing check opens a fix of its requirement, or counts a failed attempt of the fix a round
+  # worked for it, exactly as a failing proof does.
+  # shellcheck source=cmd-prove.sh
+  . "$VBW_LIB/cmd-prove.sh"
+  local at
+  at=$(vbw_now)
+  record_update "$VBW_JQ_DEFS"'. as $r
+    | [$res | to_entries[] | select(.value.status != "pass") | .key] as $failed
+    | ([$failed[] as $c | ($r.checks[] | select(.id == $c) | .req)] | unique) as $reqs
+    | [$r.plans[] | select(.status == "waiting") | .id] as $plans
+    | reduce $reqs[] as $q (.;
+        ([$failed[] | select(. as $c | any($r.checks[]; .id == $c and .req == $q))]) as $cs
+        | ("main-session check \($cs | join(", ")) failed for \($plans | join(", ")) (built, waiting for it); full output kept in \($cs | map(".vbw/runtime/output/\(.).log") | join(", ")). After the fix the main session reruns vbw check --main") as $note
+        | ([.fixes | to_entries[] | select(.value.req == $q and (.value.source // "") != "qa" and (.value | has("restore") | not)
+            and (.value.status | IN("open","fixed","escalated"))) | .key][0]) as $i
+        | if $i == null then
+            .fixes += [{id: next_fix_id, req: $q, attempts: 0, status: "open", note: $note}]
+          elif .fixes[$i].status == "fixed" then
+            .fixes[$i].attempts += 1 | .fixes[$i].note = $note
+            | .fixes[$i].status = (if .fixes[$i].attempts >= $cap then "escalated" else "open" end)
+            | .fixes[$i] as $fx
+            | escalate_phases([.phases[] | select($fx.req != null and (.reqs | index($fx.req))) | .id]; null; "fix \($fx.id) needs a second round"; $at)
+          else .fixes[$i].note = $note end)' \
+    --argjson res "$(printf '%s' "$results" | jq -c 'map_values({status})')" --argjson cap "$VBW_FIX_CAP" --arg at "$at"
+  vbw_out 'the plans stay waiting: %s\n' "${plan_ids// /, }"
+  slots_say
+  return 1
+}
+
 cmd_check() {
   local red=0
+  if [ "${1:-}" = "--main" ]; then
+    [ $# -eq 1 ] || vbw_usage_error "usage: vbw check [--expect-red | --main] [CHECK...]"
+    cmd_check_main
+    return $?
+  fi
   if [ "${1:-}" = "--expect-red" ]; then
     red=1
     shift
@@ -72,20 +157,7 @@ cmd_check() {
   # --expect-red keeps the run in the evidence of the plans it concerns (R292).
   [ $red -eq 0 ] || [ "$results" = "{}" ] || red_keep "$record" "$results"
   [ "$results" != "{}" ] || vbw_die "no checks to run"
-  local key line status
-  while IFS=$'\x1f' read -r key status line; do
-    vbw_out '%s\n' "$line"
-    if [ $red -eq 0 ] && { [ "$status" = fail ] || [ "$status" = timeout ]; } && [ -f "$VBW_ROOT/$(checks_kept check "$key")" ]; then
-      vbw_out '  full output: %s\n' "$(checks_kept check "$key")"
-    fi
-  done < <(printf '%s' "$results" | jq -r --argjson red "$red" "$UNITTIME_DEFS"'to_entries[]
-    | "\(.key)\u001f\(.value.status)\u001f" + (if $red == 1 then
-        (if .value.status == "pass" then "\(.key) passed before building: it proves nothing"
-         else "\(.key) red (\(.value.status)), as expected" end)
-      else
-        "\(.key) \(.value.status) \(.value.seconds | sec)s" + (if .value.status == "pass" then ""
-          else ": " + (.value.tail | split("\n") | last // "") end)
-      end)')
+  check_report "$results" "$red"
   slots_say
   if [ $red -eq 1 ]; then
     printf '%s' "$results" | jq -e 'all(.[]; .status != "pass")' > /dev/null
