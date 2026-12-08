@@ -38446,7 +38446,22 @@
           "to": "deep",
           "reason": "Dev blocked P256.3: Task 2 not done: vbw check --main's passing results must be kept where the proof's reuse reads them, which needs proofreuse_save in cmd_check_main (plugin/lib/cmd-check.sh), a file outside this plan. Tasks 1 and 3 are committed; C773 passes."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "8ae93a2f95af016f9b8252feaf571cfdd3de3379592654c703734b87c6215e28",
+        "at": "2026-12-08T18:02:23Z",
+        "note": "32/32 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 1
+      }
     }
   ],
   "plans": [
