@@ -57,6 +57,16 @@ teardown_file() { fixture_teardown; }
     || { jq -c '.plans[] | select(.id == "P1.1")' .vbw/record.json; false; }
 }
 
+@test "R324 block: the contract stays approved, with the same fingerprint, when a plan is blocked on a task: the block never asks for a new approval" {
+  local before after
+  before=$("$VBW" show contract < /dev/null | sed -n 1p)
+  [[ "$before" == *"(approved)"* ]] || { echo "$before"; false; }
+  "$VBW" plan block P1.1 --task 2 "the merge gates need the main session's lane" > /dev/null
+  after=$("$VBW" show contract < /dev/null | sed -n 1p)
+  [ "$after" = "$before" ] || { echo "before: $before"; echo "after:  $after"; false; }
+  [[ "$after" == *"(approved)"* ]] || { echo "$after"; false; }
+}
+
 @test "R324 block shown: vbw next's unblock action, vbw show plan and vbw status show the named task's text and the reason" {
   "$VBW" plan block P1.1 --task 2 "the merge gates need the main session's lane" > /dev/null
   "$VBW" plan block P1.3 "the API key is missing" > /dev/null
