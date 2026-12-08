@@ -99542,7 +99542,7 @@
     {
       "id": "T292",
       "text": "R301 again, its own milestone: the Bash guard has headroom under its budget (20 ms per call at the nominal speed, 40 ms for a script run by name) so CI's macOS shards stop failing the hook bench. Research first: profile where jq spends the guard's compile (16.5 of 19-20 ms per call on the M1 Max, jq 1.7.1; compile split: parse 0.3, modules 2.7, builtins 1.2), across the M1 Max, GitHub's macOS runner and the Linux images; then design. P233.1's options (D711, D712): interp judged at 40 ms with inline programs read in the second pass (about 2 ms off single-pass calls); or a rewrite cutting about 20% of the guard's instructions. 2.1.30 CI (Linux, ratio 1.47): git 33.6, npm 32.8, big 37.1 OVER, interp 34.3, loop 32.3, script 62.1 ms",
-      "sort": "next",
+      "sort": "later",
       "size": "large",
       "status": "open"
     },
