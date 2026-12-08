@@ -99623,7 +99623,9 @@
     {
       "id": "T305",
       "text": "tests/proofcopy-keep.bats is the slowest unit of every proof (598 to 607 s on 2026-11-14, budget 120 s): find what waits (the interrupted-proof case's 300 s pattern) and make it wait on a condition, so a clean-copy change does not cost ten minutes of each proof",
-      "status": "open"
+      "status": "open",
+      "sort": "next",
+      "size": "small"
     },
     {
       "id": "T306",
