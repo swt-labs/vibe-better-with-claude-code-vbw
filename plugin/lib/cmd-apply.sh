@@ -123,6 +123,7 @@ apply_next() {
   case "$1" in
     *"is not an amendment"* | *"must be an array of objects"* | *"would lose "*) echo "send that change with vbw apply --patch, then the user approves it; --amend takes only files added to a plan or a check and the checks a plan awaits" ;;
     *" is a protected check file: "*) apply_protected_way "$1" ;;
+    *" adds "*": it is "*) echo "take that file out of the plan's adds (a file a plan changes goes in files; a check file, a workspace-wide file, a new or binary file and anything under .vbw/ is never add-only), then send the plan again" ;;
     "the contract is not approved"*) echo "send the change with vbw apply --patch, then the user approves it (vbw show contract)" ;;
     "a patch carries plans"*) echo "remove \"phases\" from the document, or send it to a full apply (vbw apply) to change phases" ;;
     "--add needs"*) echo "send --add a JSON object whose \"phases\" array holds the new phases, with their plans, checks and rules" ;;
@@ -161,6 +162,40 @@ apply_next() {
     *"is express: one plan"*) echo "merge the phase's plans into one, or raise the phase's tier to standard" ;;
     *) echo "fix what the message names in the document, then run vbw apply again (vbw doctor checks the record)" ;;
   esac
+}
+
+# apply_adds_problem MERGED WS: the first add-only entry (plans[].adds, R323) of the milestone's plans in
+# the merged record MERGED that a plan may not add lines to, in words naming the plan, the file and why;
+# nothing when every entry is fine. Judged per entry in this order: also among the files the plan changes,
+# under .vbw/, a check file (the merged record's protected files), a workspace-wide file (WS, the R315
+# input), then not a tracked text file in HEAD (new, untracked or binary: its bytes hold a NUL).
+apply_adds_problem() {
+  local rows plan file why size text
+  rows=$(jq -r --argjson ws "$2" "$VBW_JQ_DEFS"'.milestone.id as $m | ([.phases[] | select(.milestone == $m) | .id]) as $mine
+    | (.protected // []) as $prot
+    | .plans[] | select(.phase as $p | any($mine[]; . == $p)) | select((.adds | type) == "array") | . as $p
+    | .adds[] | select(type == "string") | . as $f
+    | [$p.id, $f,
+       (if ($p.files | index($f)) != null then "it is also among the files it changes"
+        elif ($f | startswith(".vbw/")) then "it is under .vbw/, the record'"'"'s own folder"
+        elif ($prot | index($f)) != null then "it is a check file, which a build never edits"
+        elif ws_name($f; $ws) then "it is a workspace-wide file, read by every check of its workspace"
+        else "" end)] | @tsv' "$1") || apply_internal "cannot read the plans' add-only files"
+  while IFS=$'\t' read -r plan file why; do
+    [ -n "$plan" ] || continue
+    if [ -z "$why" ]; then
+      size=$(git -C "$VBW_ROOT" cat-file -s "HEAD:$file" 2> /dev/null) || size=''
+      text=$(git -C "$VBW_ROOT" cat-file -p "HEAD:$file" 2> /dev/null | LC_ALL=C tr -d '\000' | wc -c | tr -d ' ') || text=''
+      if [ -z "$size" ] || [ "$size" != "$text" ]; then
+        why="it is not a tracked text file in HEAD (a new or binary file)"
+      fi
+    fi
+    if [ -n "$why" ]; then
+      printf '%s adds %s: %s' "$plan" "$file" "$why"
+      return 0
+    fi
+  done <<< "$rows"
+  return 0
 }
 
 # apply_empty_filter DOCFILE: for each check of the document that runs bats with a case filter
@@ -401,7 +436,7 @@ cmd_apply() {
       | ([.requirements[] | select(.milestone == $m)]) as $rq
       | {phases: [($ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
             + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)), $p.phases[]],
-         plans: ([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills")))] + $p.plans),
+         plans: ([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills", "adds")))] + $p.plans),
          checks: ([.checks[] | select(.req as $x | any($rq[]; .id == $x))] + $p.checks),
          rules: ([$rq[] | .id as $q | (.rules // [])[] | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end)] + $p.rules)}') \
       || apply_internal "cannot merge the added phases"
@@ -452,7 +487,7 @@ cmd_apply() {
           + [$new[] | . as $n | select(any($old[]; .id == $n.id) | not) | with_entries(select(.value != null))];
       {phases: [$ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
           + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)],
-       plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills")))]; $p.plans),
+       plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills", "adds")))]; $p.plans),
        checks: mergef([.checks[] | select(.req as $x | any($rq[]; .id == $x))]; $p.checks),
        rules: merge([$rq[] | .id as $q | (.rules // []) | to_entries[] | .key as $k | .value | rule_edit($ops; "\($q).\($k + 1)")
            | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end)]; $p.rules; ["req", "text"])}') \
@@ -480,7 +515,7 @@ cmd_apply() {
   fi
   problem=$(printf '%s' "$doc" | jq -r '[
       (.phases[] | . as $o | keys[] | select(IN("id", "title", "reqs", "goal", "criteria", "tier") | not) | "\($o.id // "a phase") has an unknown field: \(.)"),
-      (.plans[] | . as $o | keys[] | select(IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "awaits", "skills") | not) | "\($o.id // "a plan") has an unknown field: \(.)")
+      (.plans[] | . as $o | keys[] | select(IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "awaits", "skills", "adds") | not) | "\($o.id // "a plan") has an unknown field: \(.)")
     ] | .[0] // empty')
   [ -z "$problem" ] || apply_refuse "$problem"
   # A plan's skills (R320): granted ones (settings.skills), each once. A wrong name form is the record's to judge.
@@ -647,7 +682,7 @@ cmd_apply() {
           + (if $mut[.id] then {mutations: $mut[.id]} else {} end)
           + (if $note[.id] then {note: $note[.id]} else {} end)
           + ($kept[.id] // {})
-          + (with_entries(select((.key | IN("tasks", "role", "awaits", "skills")) and .value != null and ((.key == "skills" and .value == []) | not))))]) as $np
+          + (with_entries(select((.key | IN("tasks", "role", "awaits", "skills", "adds")) and .value != null and ((.key == "skills" and .value == []) | not))))]) as $np
     | .plans = (if $patch or $add then [.plans[] | . as $o | ([$np[] | select(.id == $o.id)][0]) // $o] + [$np[] | select($status[.id] == null)]
         else [(.plans[] | select(.phase as $p | any($mine[]; . == $p) | not)), $np[]] end)
     | .checks = (if $patch or $add then [$c0[] | . as $o | ([$pd.checks[] | select(.id == $o.id)][0]) // $o] + [$pd.checks[] | select(.id as $i | $c0 | any(.id == $i) | not)]
@@ -698,6 +733,7 @@ cmd_apply() {
     | $mixed // $order // empty' "$merged" 2> /dev/null | head -n 1) || true
   [ -n "$problem" ] || problem=$(apply_empty_filter "$df" | head -n 1) || true
   [ -n "$problem" ] || problem=$(record_violation "$merged") || true
+  [ -n "$problem" ] || problem=$(apply_adds_problem "$merged" "$ws") || true
   rm -f "$merged"
   vbw_guard_drop "$merged"
   [ -z "$problem" ] || apply_refuse "$problem"
