@@ -678,12 +678,15 @@ cmd_apply() {
     | ([.plans[] | select(has("mutations")) | {key: .id, value: .mutations}] | from_entries) as $mut
     # and its note, the blocked reason, the same way (R213).
     | ([.plans[] | select(has("note")) | {key: .id, value: .note}] | from_entries) as $note
+    # and the task it is blocked on (R324), which the Lead never re-sends.
+    | ([.plans[] | select(has("blocked_task")) | {key: .id, value: .blocked_task}] | from_entries) as $btask
     # and its amendments and awaited checks, and the amendments of a check (R250): history the Lead never re-sends.
     | ([.plans[] | select(has("amendments") or has("awaits") or has("red_runs")) | {key: .id, value: with_entries(select(.key | IN("amendments", "awaits", "red_runs")))}] | from_entries) as $kept
     | ([.checks[] | select(has("amendments")) | {key: .id, value: .amendments}] | from_entries) as $camd
     | ([($pd.plans // $d.plans)[] | {id, phase, title, reqs, files, after: (.after // []), status: ($status[.id] // "planned")}
           + (if $mut[.id] then {mutations: $mut[.id]} else {} end)
           + (if $note[.id] then {note: $note[.id]} else {} end)
+          + (if $btask[.id] then {blocked_task: $btask[.id]} else {} end)
           + ($kept[.id] // {})
           + (with_entries(select((.key | IN("tasks", "role", "awaits", "skills", "adds")) and .value != null and ((.key == "skills" and .value == []) | not))))]) as $np
     | .plans = (if $patch or $add then [.plans[] | . as $o | ([$np[] | select(.id == $o.id)][0]) // $o] + [$np[] | select($status[.id] == null)]

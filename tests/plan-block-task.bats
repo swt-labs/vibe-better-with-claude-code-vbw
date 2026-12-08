@@ -90,3 +90,20 @@ teardown_file() { fixture_teardown; }
   [ "$(printf '%s' "$next" | jq -c '[.action, .detail.plans]')" = '["build",["P1.3"]]' ] || { echo "$next"; false; }
   printf '%s' "$next" | jq -e '.instruction | contains("run the merge gates")' > /dev/null || { printf '%s' "$next" | jq -r .instruction; false; }
 }
+
+@test "R324 block: vbw apply, full or --patch, keeps the task a plan is blocked on, as it keeps the note" {
+  "$VBW" plan block P1.1 --task 2 "the merge gates need the main session's lane" > /dev/null
+  local doc
+  doc=$(jq -nc '{phases: [{id: "P1", title: "Pay", reqs: ["R1"], goal: "Pay", criteria: ["pay"], tier: "standard"}],
+    plans: [{id: "P1.1", phase: "P1", title: "Payments", reqs: ["R1"], files: ["src/a.js"], after: [], tasks: ["write the payment form", "run the merge gates", "document the form"]},
+            {id: "P1.2", phase: "P1", title: "Receipt", reqs: ["R1"], files: ["src/b.js"], after: ["P1.1"], tasks: ["receipt"]},
+            {id: "P1.3", phase: "P1", title: "Refund", reqs: ["R1"], files: ["src/c.js"], after: [], tasks: ["refund"]}],
+    checks: [{id: "C1", req: "R1", run: ["true"], files: []}],
+    rules: [{req: "R1", text: "pays", check: "C1"}]}')
+  printf '%s' "$doc" | jq -c '{plans, checks, rules}' | "$VBW" apply --patch > /dev/null
+  jq -e '.plans[] | select(.id == "P1.1") | .status == "blocked" and .blocked_task == 2' .vbw/record.json || { jq -c '.plans[0]' .vbw/record.json; false; }
+  printf '%s' "$doc" | "$VBW" apply > /dev/null
+  jq -e '.plans[] | select(.id == "P1.1") | .status == "blocked" and .blocked_task == 2' .vbw/record.json || { jq -c '.plans[0]' .vbw/record.json; false; }
+  run "$VBW" show plan P1.1 < /dev/null
+  [[ "$output" == *"run the merge gates"* ]] || { echo "$output"; false; }
+}
