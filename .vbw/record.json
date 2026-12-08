@@ -101984,105 +101984,105 @@
       "id": "F504",
       "req": "R68",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C97 fail (exit 1)"
     },
     {
       "id": "F505",
       "req": "R102",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C158 fail (exit 1)"
     },
     {
       "id": "F506",
       "req": "R149",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C221 fail (exit 1)"
     },
     {
       "id": "F507",
       "req": "R150",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C227 fail (exit 1)"
     },
     {
       "id": "F508",
       "req": "R151",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C231 fail (exit 1)"
     },
     {
       "id": "F509",
       "req": "R188",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C354 fail (exit 1)"
     },
     {
       "id": "F510",
       "req": "R196",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C415 fail (exit 1)"
     },
     {
       "id": "F511",
       "req": "R217",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C494 fail (exit 1)"
     },
     {
       "id": "F512",
       "req": "R224",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C516 fail (exit 1)"
     },
     {
       "id": "F513",
       "req": "R233",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C542 fail (exit 1)"
     },
     {
       "id": "F514",
       "req": "R247",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C569 fail (exit 1)"
     },
     {
       "id": "F515",
       "req": "R249",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C573 fail (exit 1)"
     },
     {
       "id": "F516",
       "req": "R250",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C574 fail (exit 1)"
     },
     {
       "id": "F517",
       "req": "R315",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C714 fail (exit 1)"
     },
     {
       "id": "F518",
       "command": "test",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "test fail",
       "files": [
         "tests/mutate-fastest-first.bats"
@@ -122866,6 +122866,17 @@
         "ended": "2026-12-08T14:05:37Z",
         "cost": {
           "usd": 0.858288
+        }
+      },
+      {
+        "id": "fix-20261208T155459Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-08T15:54:59Z",
+        "ended": "2026-12-08T16:15:08Z",
+        "cost": {
+          "usd": 1.321787
         }
       }
     ],
