@@ -1,6 +1,15 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261208T205436Z",
+    "kind": "qa",
+    "started_at": "2026-12-08T20:54:36Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 239.779547
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -38359,12 +38368,19 @@
         }
       ],
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
-        "tree": "e72032bb633756b7aba06ddd996542d4aef5814e4afcccafcb9fdfef19d3ccc7",
-        "at": "2026-12-08T19:54:17Z",
-        "note": "10/11 checks",
-        "rounds": 2
+        "tree": "f894ed7ed9d7a78cd96725fb26c71fdb6608f9a28cf6ed2719bc9402fcd3d473",
+        "at": "2026-12-08T21:00:30Z",
+        "note": "7/7 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 3,
+        "qa_findings": 3,
+        "escalations": 2
       }
     },
     {
@@ -102212,7 +102228,7 @@
       "req": "R323",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "F519 aligned the fix's files in next.jq with the lease (cmd-run.sh:236, which counts .adds), but a third copy of the same definition still leaves adds out: cmd_fix_files in plugin/lib/cmd-fix.sh:24-30 reads only .files of the serving plans. Evidence: for a record with plan P1 files [a.txt] adds [docs/register.md] serving R1 and fix F1 on R1, that jq returns only a.txt. Effects: vbw fix done (cmd-fix.sh:244-246) does not see an uncommitted register edit, so a fix that changed the add-only file whole but did not commit it is accepted as clean; and cmd_fix_checks (cmd-fix.sh:36-43) does not count the register among the fix's files, so a check listing the register is not re-run for the fix. The criterion says an add-only file is an ordinary file of the fix with today's scope rules, and the plan says no caller keeps its own copy. Regression test: with a plan that adds to docs/register.md and an open fix on its requirement, edit the register without committing and assert vbw fix done refuses naming docs/register.md (and that cmd_fix_files lists it).",
       "phase": "P253",
       "files": [
