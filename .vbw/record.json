@@ -98994,7 +98994,7 @@
     {
       "id": "T208",
       "text": "R235 cause (M48 narrowed R235 to observability): find and fix why the status line once missed the running step on a Linux runner (PR #740, Linux bash 5 shard 3); use .vbw/runtime/statusline.err and the bench's fuller failure line from the next occurrence; P189.2's findings are the start",
-      "sort": "next",
+      "sort": "later",
       "size": "small",
       "status": "open"
     },
