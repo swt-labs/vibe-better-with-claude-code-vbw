@@ -60,13 +60,20 @@ def written(rule):
 
 # The command writes the record (R276): a redirect to it, or a writer below naming it (a copier
 # as its destination). A command that only reads it (find -path, ls, grep, cat, jq, git log)
-# passes: naming it is not writing it. Judged from .cwd and .alt (F434).
+# passes: naming it is not writing it. Judged from .cwd and .alt (F434); a git -C DIR reads its arguments
+# from DIR (R322). A relative path ending in record.json written from a folder the guard could not place
+# counts as the record, for every caller (R322): the folder may be the one that holds it.
 def record_written:
-  . as $c | any(.cwd // $ARGS.named.dir, .alt // empty; . as $w | $c | (.out | any(.[]; record_at($w)))
-  or (.cmd == "dd" and any(.args[]; startswith("of=") and (.[3:] | record_at($w))))
-  or (any(.args[]; record_at($w)) and
+  . as $c | any(.cwd // $ARGS.named.dir, .alt // empty;
+    . as $w
+    | ($w | reduce (if $c.cmd == "git" then $c | git_c_dirs[] else empty end) as $x (.;
+         if $x | unplaceable then . else . as $cur | $x | abs_path($cur) end)) as $wa
+    | def rec($w; $un): record_at($w) or ($un != null and test("record\\.json$") and (startswith("/") | not));
+    $c | (.out | any(.[]; rec($w; $c.unplaced)))
+  or (.cmd == "dd" and any(.args[]; startswith("of=") and (.[3:] | rec($w; $c.unplaced))))
+  or (any(.args[]; rec($wa; $c | git_unplaced)) and
       (if .cmd | test("^(cp|install|rsync|ln)$") then
-         ([.args[] | select(startswith("-") | not)] | (last // "") | record_at($w))
+         ([.args[] | select(startswith("-") | not)] | (last // "") | rec($wa; $c | git_unplaced))
          or any(.args[]; test("^(-t|--target-directory.*|--remove-source-files)$"))
        elif .cmd | test("^(mv|tee|rm|unlink|truncate|shred|ed|ex|sponge)$") then true
        elif .cmd == "sed" then any(.args[]; test("^-[A-Za-z]*i|^--in-place"))
