@@ -155,8 +155,27 @@ cmd_check() {
   fi
   vbw_require_project
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
-  local record results
+  local record results skipped='' sk ids=()
   record=$(record_read)
+  # Under a run lease (a builder's) a main-session check never runs: it is left to the main
+  # session, and an --expect-red run never records it red (R324).
+  if printf '%s' "$record" | jq -e '.lease != null' > /dev/null; then
+    skipped=$(printf '%s' "$record" | jq -r --argjson n "$#" --rawfile given <(printf '%s\0' "$@") '(if $n == 0 then [] else $given | split("\u0000")[:-1] end) as $g
+      | .checks[] | select(.main == true and (($g | length) == 0 or (.id as $i | $g | index($i) != null))) | .id')
+    for sk in $skipped; do vbw_out '%s is left to the main session (it runs vbw check --main between the waves)\n' "$sk"; done
+    if [ -n "$skipped" ]; then
+      if [ $# -eq 0 ]; then
+        while IFS= read -r sk; do [ -n "$sk" ] && ids+=("$sk"); done < <(printf '%s' "$record" | jq -r '.checks[] | select(.main != true) | .id')
+      else
+        # Given ids the record does not know still reach checks_run_all, which names them.
+        for sk in "$@"; do
+          case " $(printf '%s' "$skipped" | tr '\n' ' ') " in *" $sk "*) ;; *) ids+=("$sk") ;; esac
+        done
+      fi
+      [ ${#ids[@]} -gt 0 ] || { slots_say; return 0; }
+      set -- "${ids[@]}"
+    fi
+  fi
   checks_begin "$record"
   results=$(checks_run_all "$record" "$@")
   # A failure's complete output is kept (a pass removes nothing); --expect-red keeps no output.
