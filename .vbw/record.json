@@ -102212,7 +102212,7 @@
       "req": "R323",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "F519 aligned the fix's files in next.jq with the lease (cmd-run.sh:236, which counts .adds), but a third copy of the same definition still leaves adds out: cmd_fix_files in plugin/lib/cmd-fix.sh:24-30 reads only .files of the serving plans. Evidence: for a record with plan P1 files [a.txt] adds [docs/register.md] serving R1 and fix F1 on R1, that jq returns only a.txt. Effects: vbw fix done (cmd-fix.sh:244-246) does not see an uncommitted register edit, so a fix that changed the add-only file whole but did not commit it is accepted as clean; and cmd_fix_checks (cmd-fix.sh:36-43) does not count the register among the fix's files, so a check listing the register is not re-run for the fix. The criterion says an add-only file is an ordinary file of the fix with today's scope rules, and the plan says no caller keeps its own copy. Regression test: with a plan that adds to docs/register.md and an open fix on its requirement, edit the register without committing and assert vbw fix done refuses naming docs/register.md (and that cmd_fix_files lists it).",
       "phase": "P253",
       "files": [
@@ -109004,6 +109004,12 @@
       "id": "D793",
       "at": "2026-12-08T19:07:54Z",
       "text": "Contract approved: 309 requirements, 770 checks, 752 plans (3d773eabcee5)",
+      "plans": []
+    },
+    {
+      "id": "D794",
+      "at": "2026-12-08T20:35:46Z",
+      "text": "Contract approved: 309 requirements, 770 checks, 752 plans (d5dd5eb0edbe)",
       "plans": []
     }
   ],
