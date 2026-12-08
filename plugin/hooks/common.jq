@@ -194,8 +194,14 @@ def run_write_denial($g):
 def protected_glob($record):
   ("^" + gsub("(?<c>[.+(){}^$|\\\\]|\\*\\*/|\\*|\\?|\\[!)"; {"**/": "(.*/)?", "*": ".*", "?": "[^/]", "[!": "[^"}[.c] // "\\" + .c) + "(/.*)?$") as $re
   | try [$record.protected[]? | select(test($re))] catch [$record.protected[]?];
+# A relative path written after a change of folder the guard cannot place (R322): $g.unplaced is the
+# change as written and what is wrong with it (programs.jq's with_cwd). programs.jq's script_denials
+# words the same refusal for a script, as modules cannot share a definition.
+def unplaced_denial($g):
+  "\(.) lands in a folder the guard cannot work out: \($g.unplaced)\nNext: name the file by its plain path (from the project root or absolute), without changing folder first";
 def shell_write_denial($g):
-  if unresolved_path then outside_denial($g.lease; "cannot be resolved by the guard (~ or a shell expansion), so it counts as outside the project")
+  if ($g.unplaced // null) != null and ((startswith("/") or unresolved_path) | not) then unplaced_denial($g)
+  elif unresolved_path then outside_denial($g.lease; "cannot be resolved by the guard (~ or a shell expansion), so it counts as outside the project")
   elif test("[*?\\[]") and (($g.lease.kind // "") | test("^(build|fix)$")) then
     ((project_path(session_dir($g); $root) // "") as $p | $p | protected_glob($g.record) | select(. != [])
      | "\($p) matches a protected check file (\(join(", "))): the contract is fixed while building\nNext: leave the protected check files as they are; name only the files you write")

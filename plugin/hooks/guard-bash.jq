@@ -148,7 +148,8 @@ def in_project($g):
 # The absolute path of {path, cwd}, for with_cwd (programs.jq cannot call abs_path).
 def resolve: . as $o | $o.path | abs_path($o.cwd);
 
-def here($g): . as $k | $g | .hook.cwd = $k.cwd;
+# $g as a command sees it: its working folder, and the change of folder the guard could not place (R322).
+def here($g): . as $k | $g | .hook.cwd = $k.cwd | .unplaced = ($k.unplaced // null);
 
 
 # VBW's own chat (no agent_type) while its autonomous run is armed or a loop runs
@@ -176,7 +177,7 @@ def in_run($g):
       ( select(($s == "stash" and (($a[0] // "") | test("^(list|show)$") | not)) or ($s | test("^(switch|reset)$"))
                or ($s == "checkout" and (any($a[]; . == "--") | not)))
         | "git \($s) by a builder changes the working tree other builders share: undo your own change by editing your files" ) ),
-  ( git_paths | shell_write_denial($g) ),
+  ( . as $c | git_paths | shell_write_denial($g | .unplaced = ($c | git_unplaced)) ),
   ( shell_writes | shell_write_denial($g) ),
   ( select(.cmd | interpreter) | [((.args | join("\n")) | program_writes | map(.target)), inplace_files] | add | program_denial(shell_write_denial($g)) ),
   ( select(.cmd | interpreter) | (.args | join("\n")) | unreadable_calls | unreadable_denial );
@@ -193,7 +194,7 @@ def may_matter: test("rm|git|vbw|gh|npm|cargo|twine|gem|docker|vercel|netlify|fl
 
 # A write can land in another project (R254): an agent's call, and a command that names an
 # absolute path, a .. segment or cd, are read whatever the words.
-def reaches: test("(^|[^\\w.])/\\w|(^|[\\s/\"'=])\\.\\.($|[\\s/\"';&|)])|(^|[^\\w.-])cd($|[^\\w.-])");
+def reaches: test("(^|[^\\w.])/\\w|(^|[\\s/\"'=])\\.\\.($|[\\s/\"';&|)])|(^|[^\\w.-])(cd|pushd|popd)($|[^\\w.-])");
 
 # --- script files run by name (R255) ----------------------------------------
 #
@@ -211,6 +212,8 @@ def reaches: test("(^|[^\\w.])/\\w|(^|[\\s/\"'=])\\.\\.($|[\\s/\"';&|)])|(^|[^\\
 def script_requests($g; $cmds; $raw):
   $cmds[] | . as $k | script_call | . + {cwd: $k.cwd} | . as $s
   | if ($s.file | unresolved_path or test("[\t\n]")) then {deny: script_unreadable($s.file; $s.interp)}
+    # A relative script path after a change of folder the guard cannot place is not a file it can find (R322).
+    elif $k.unplaced != null and ($s.file | startswith("/") | not) then {deny: ($s.file | unplaced_denial($k | {unplaced}))}
     else {request: [($g.holder.head // "-"), $s.interp, $s.file, ($s.file | abs_path($s.cwd)), $s.cwd,
                     (if ($raw | split($s.file) | length) > 2 then "text" else "file" end)]} end;
 
@@ -230,7 +233,7 @@ def run:
   | session_dir($g) as $start
   | ([$c | commands(3)] | with_cwd($start; resolve)) as $cmds
   # F434: the start folder counts too unless a plain && chain of cds all followed.
-  | (if any($cmds[]; .cwd != $start) and (any($cmds[]; .cmd == "cd" and [cd_to] == [])
+  | (if any($cmds[]; .cwd != $start) and (any($cmds[]; (.cmd | test("^(cd|pushd|popd)$")) and [cd_to] == [])
       or ($c | strip_heredocs | mask | .text | gsub("&&|[<>]&|&>"; " ") | test("[;|&(){}`\\n]"))) then [$cmds[] | .alt = $start] else $cmds end) as $cmds
   | [$c | select(test("<<") and runs_interpreter) | heredoc_programs($start; resolve)] as $hds
   | (if $g.lease != null then [script_requests($g; $cmds; $c)] else [] end) as $sr
@@ -241,7 +244,7 @@ def run:
             // [$cmds[] | chat_drives($g)][0]
             // (select($g.lease != null)
                 | [$cmds[] | here($g) as $k | in_run($k)][0]
-                  // ([$hds[] | . as $h | ($g | .hook.cwd = $h.cwd) as $k | $h.text | program_writes | map(.target) | program_denial(shell_write_denial($k))][0])
+                  // ([$hds[] | . as $h | ($g | .hook.cwd = $h.cwd | .unplaced = $h.unplaced) as $k | $h.text | program_writes | map(.target) | program_denial(shell_write_denial($k))][0])
                   // ([$hds[] | .text | unreadable_calls | unreadable_denial][0])
                   // ([$sr[] | .deny | select(. != null)][0]))) // null) as $deny
   | if $deny != null then $deny | deny
