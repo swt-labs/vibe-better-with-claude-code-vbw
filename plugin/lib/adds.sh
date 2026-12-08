@@ -243,13 +243,14 @@ adds_commit() {
 
 # adds_reset PLAN FILE: take the plan's uncommitted lines out of FILE (other plans' lines stay).
 adds_reset() {
-  local out
+  local out dir
   [ -f "$2" ] || return 0
   adds_inspect "$2"
-  out=$(mktemp "$(dirname "$2")/.vbw-add.XXXXXX") || vbw_die "cannot create a temporary file beside $2"
+  dir=$(dirname "$2")
+  out=$(mktemp "$dir/.vbw-add.XXXXXX") || vbw_die "cannot create a temporary file beside $2"
   vbw_guard_add file "$out"
   adds_without "$1" own > "$out"
-  chmod "$(stat -f %Lp "$2" 2> /dev/null || stat -c %a "$2")" "$out" 2> /dev/null || true
+  chmod "$(vbw_mode "$2")" "$out" 2> /dev/null || true
   mv "$out" "$2" || vbw_die "cannot write $2"
   vbw_guard_forget "$out"
   adds_release

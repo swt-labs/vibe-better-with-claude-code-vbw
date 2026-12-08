@@ -32,7 +32,7 @@ Next: a file the plan only adds lines to is listed in its adds; edit any other f
 
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
   mkdir -p "$(adds_dir)" || vbw_die "cannot create $(adds_dir)"
-  local lines out
+  local lines out dir
   lines=$(mktemp "$(adds_dir)/lines.XXXXXX") || vbw_die "cannot create a temporary file in $(adds_dir)"
   vbw_guard_add file "$lines"
   cat > "$lines"
@@ -54,10 +54,11 @@ Next: name a heading line that is in the file, or add at the end without --under
     [ "$n" -eq 1 ] || vbw_die "$heading appears $n times in $file
 Next: name a heading that appears once, or add at the end without --under"
   fi
-  out=$(mktemp "$(dirname "$file")/.vbw-add.XXXXXX") || vbw_die "cannot create a temporary file beside $file"
+  dir=$(dirname "$file")
+  out=$(mktemp "$dir/.vbw-add.XXXXXX") || vbw_die "cannot create a temporary file beside $file"
   vbw_guard_add file "$out"
   adds_place "$file" "$lines" "$heading" "$out" || vbw_die "cannot place the lines in $file"
-  chmod "$(stat -f %Lp "$file" 2> /dev/null || stat -c %a "$file")" "$out" 2> /dev/null || true
+  chmod "$(vbw_mode "$file")" "$out" 2> /dev/null || true
   mv "$out" "$file" || vbw_die "cannot write $file"
   vbw_guard_forget "$out"
   adds_record "$plan" "$file" "$heading" "$lines" "$(adds_next_seq)"
