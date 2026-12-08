@@ -10041,7 +10041,11 @@
     ],
     "leave_out": [
       "a_non_prod_docs/"
-    ]
+    ],
+    "tools": {
+      "answer": "yes",
+      "at": "2026-12-08T00:50:30Z"
+    }
   },
   "milestone": {
     "id": "M63",
@@ -99691,6 +99695,13 @@
     {
       "id": "T321",
       "text": "Skills beyond M63 (#756 follow-ups, 2026-12-07, each an idea to judge): skills from other plugins, skills for QA and the Debugger, grants per role, granting automatically what /vbw:skills installs without asking, and copying a user-level skill into the project so it travels with the repository",
+      "sort": "later",
+      "size": "medium",
+      "status": "open"
+    },
+    {
+      "id": "T322",
+      "text": "Tool ideas from /vbw:skills (2026-12-08, owner chose not yet): Gitleaks (https://github.com/gitleaks/gitleaks) to scan files and history for leaked secrets, in CI; shfmt (https://github.com/mvdan/sh) to keep shell layout consistent and refuse syntax past bash 3.2 (a whole-tree reformat, so a milestone of its own). Judge each before adopting; Biome for the workflow JS and kcov for coverage on Linux CI were also found",
       "sort": "later",
       "size": "medium",
       "status": "open"
