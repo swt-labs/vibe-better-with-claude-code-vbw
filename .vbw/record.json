@@ -99175,7 +99175,7 @@
       "text": "A file several plans may append to in one wave (a test catalog, an open-items register): today one such ledger serializes every plan that touches it (the Rust project: 11 build waves, the widest 5 plans); evaluate a declared append-only file in the plan schema",
       "status": "open",
       "sort": "next",
-      "size": "small"
+      "size": "medium"
     },
     {
       "id": "T238",
