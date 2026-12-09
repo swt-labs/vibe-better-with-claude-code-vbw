@@ -105322,6 +105322,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T342",
+      "text": "Its own milestone right after M65 (D808), planned as one approved test-file change: VBW's own test suite pays no fixed cost twice: vbw_setup writes the test git config in one write, a test that needs an executable makes it once per file and links it into each case (macOS checks a newly written executable on its first run: 175 to 530 ms, once 21 s), repeated case openings in tests/loop-retry-park.bats, tests/loop-budget-stop.bats and tests/proof-reuse.bats become fixture stages (the submodule through a relative URL), and each of the ten slowest test files of the last proof runs alone in at most 120 s on the nominal Mac",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
