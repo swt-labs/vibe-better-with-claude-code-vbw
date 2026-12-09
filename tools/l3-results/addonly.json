@@ -1,0 +1,20 @@
+{
+  "scenario": "addonly",
+  "fixture": "a git project with a committed docs/register.md (sections '## Open' and '## Done') and a request for three small scripts, each listed in the register by its own build (the scripts never write to the register when they run); rigor standard; the user types /vbw:vibe and the build runs to the end",
+  "cost_usd": 3.07,
+  "evidence_level": "L3",
+  "at": "2026-12-09T10:59:05Z",
+  "passed": true,
+  "facts": {
+    "add_plans": 3,
+    "one_wave": true,
+    "own_lines": true,
+    "proof_passed": true
+  },
+  "not_tested": [
+    "a register edited by a plan that also changes it (such a plan builds alone), tests/addonly-waves.bats holds it",
+    "a heading other than Open",
+    "a register with long lines or no final line ending",
+    "whether the Lead declares the register add-only on its own: a run where it did not shows in the plans count"
+  ]
+}
