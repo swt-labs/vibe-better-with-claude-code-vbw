@@ -104543,7 +104543,7 @@
       "text": "Guard false positives (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)): (a) plan text 'open questions 2 and 3 ... (D239)' read as a file write: find which parse took prose for a redirection and fix it; (b) a path through a shell variable counts as outside the project: by design a write the guard cannot place is refused (R322), but say so in the refusal (name the variable, ask for the plain path) rather than 'outside the project'; (c) test scripts that mktemp outside the project cannot run during a plan run: by design (nothing outside the project); the refusal should name TMPDIR inside the project as the way",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "dropped"
     },
     {
       "id": "T335",
