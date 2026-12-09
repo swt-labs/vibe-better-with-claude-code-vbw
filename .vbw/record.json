@@ -38471,12 +38471,11 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
-        "tree": "4c00308d5e51873378a44f70f609d8d720df68d26e5abada0d7218834c87a9db",
-        "at": "2026-12-09T02:24:50Z",
-        "note": "24/25 checks",
-        "rounds": 1
+        "tree": "d3acacaafc4c4b84956ab8b3d1ca949cac2c3a684ae2d6e9c8cf183a80cd1224",
+        "at": "2026-12-09T09:54:44Z",
+        "note": "6/6 checks"
       },
       "outcome": {
         "tier": "deep",
@@ -102310,7 +102309,7 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "vbw run confirm and vbw run state count only done or blocked as recorded (plugin/lib/cmd-run.sh:52 and :91), so a plan correctly left waiting for the main session (the new normal after a wave with a main-session check) reads 'P1.1: not recorded (still waiting)', confirm exits 1 and run state gives recorded=false. The build workflow's close step (plugin/workflows/building.js:116-121, 182) then logs 'not everything was recorded: check by hand', returns complete:false, and the router passes 'anything not recorded' to the user, for a plan that is exactly where the design wants it. No test covers confirm or state on a waiting plan (tests/run-confirm.bats has none; tests/main-checks.bats does not touch them). Regression test: in tests/run-confirm.bats, with an open build run and a plan recorded waiting, vbw run confirm exits 0 and says it is recorded (waiting for the main session), and vbw run state gives recorded true for it, while a plan still building stays not recorded.",
       "phase": "P255",
       "files": [
