@@ -138,9 +138,7 @@ vbw_now() {
 # panel reads {"sound": "<value>"} from this file; unset means any voice).
 vbw_clone_settings_file() {
   local common
-  # Asked of the project, not of the folder the code runs in: inside a clean copy
-  # (lib/proofcopy.sh) the current folder is a repository of its own.
-  common=$(git -C "${VBW_ROOT:-.}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || vbw_die "not a git repository"
+  common=$(vbw_git_common) || vbw_die "not a git repository"
   vbw_out '%s/vbw/settings.json\n' "$common"
 }
 
@@ -250,16 +248,79 @@ vbw_check_jobs_set() {
   vbw_clone_setting_set check_jobs "$1"
 }
 
-# Absolute path of the enclosing git repository, or die.
+# What git is asked once per vbw process (R326). The git common folder, the top
+# folder, HEAD's tree and the code tree are worked out once and kept in this
+# process's variables, never on disk: the next vbw process asks git again. A
+# command substitution runs in a subshell and loses what it works out, so a
+# caller asks in its own shell (vbw_head_tree_into, vbw_code_tree_into) and the
+# shared helpers (vbw_git_common, vbw_head_tree, vbw_code_tree) answer from what
+# that shell kept. An answer is kept only for the project's own folder (VBW_ROOT
+# as vbw_project or vbw_require_project set it); a proof copy, a submodule or any
+# other folder asks git every time. What the command itself changes (a commit, the
+# index) calls vbw_git_forget, and the next read asks again.
+vbw_git_forget() {
+  VBW_GC_HEAD_SET=
+  VBW_GC_CODE_SET=
+  VBW_GC_BASE_SET=
+}
+
+# vbw_gc_here: VBW_ROOT is the project's folder this process kept answers for.
+vbw_gc_here() {
+  [ -n "${VBW_GC_PROJECT:-}" ] && [ "${VBW_ROOT:-}" = "$VBW_GC_PROJECT" ]
+}
+
+# vbw_git_common: the git common folder of the project (absolute), from this
+# process's answer when it has one.
+vbw_git_common() {
+  if [ -n "${VBW_GC_COMMON:-}" ] && [ "${VBW_GC_COMMON_ROOT:-}" = "${VBW_ROOT:-.}" ]; then
+    vbw_out '%s\n' "$VBW_GC_COMMON"
+    return 0
+  fi
+  # Asked of the project, not of the folder the code runs in: inside a clean copy
+  # (lib/proofcopy.sh) the current folder is a repository of its own.
+  git -C "${VBW_ROOT:-.}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null
+}
+
+# vbw_git_common_keep: ask once in the caller's shell, so the later vbw_git_common
+# calls (in a command substitution too) answer from this process.
+vbw_git_common_keep() {
+  local c
+  { [ "${VBW_GC_COMMON_ROOT:-}" = "${VBW_ROOT:-.}" ] && [ -n "${VBW_GC_COMMON:-}" ]; } && return 0
+  c=$(vbw_git_common) || return 1
+  VBW_GC_COMMON=$c
+  VBW_GC_COMMON_ROOT=${VBW_ROOT:-.}
+}
+
+# Absolute path of the enclosing git repository, or die. One question gives the top
+# folder and the common folder; the same folder asked again (vbw next runs
+# vbw_require_project twice) answers from the first.
 vbw_git_root() {
-  local root
-  root=$(git rev-parse --show-toplevel 2>/dev/null) || vbw_die "not a git repository (VBW needs git: it commits with provenance)"
-  vbw_out '%s\n' "$root"
+  local out
+  if [ "${VBW_GC_PWD:-}" != "$PWD" ] || [ -z "${VBW_GC_TOP:-}" ]; then
+    out=$(git rev-parse --path-format=absolute --show-toplevel --git-common-dir 2> /dev/null) || out=
+    case "$out" in
+      *$'\n'*)
+        VBW_GC_TOP=${out%%$'\n'*}
+        VBW_GC_COMMON=${out#*$'\n'}
+        ;;
+      *)
+        VBW_GC_TOP=$(git rev-parse --show-toplevel 2> /dev/null) \
+          || vbw_die "not a git repository (VBW needs git: it commits with provenance)"
+        VBW_GC_COMMON=
+        ;;
+    esac
+    VBW_GC_COMMON_ROOT=$VBW_GC_TOP
+    VBW_GC_PWD=$PWD
+    vbw_git_forget
+  fi
+  vbw_out '%s\n' "$VBW_GC_TOP"
 }
 
 # Sets VBW_ROOT, VBW_DIR, VBW_RECORD and VBW_RUNTIME for the current project.
 vbw_project() {
-  VBW_ROOT=$(vbw_git_root)
+  vbw_git_root > /dev/null
+  VBW_ROOT=$VBW_GC_TOP
+  VBW_GC_PROJECT=$VBW_ROOT
   VBW_DIR="$VBW_ROOT/.vbw"
   VBW_RECORD="$VBW_DIR/record.json"
   VBW_RUNTIME="$VBW_DIR/runtime"
@@ -287,6 +348,9 @@ vbw_require_project() {
   done
   if [ "$up" != "$VBW_ROOT" ] && [ -f "$up/.vbw/record.json" ] && [ -e "$up/.git" ]; then
     VBW_ROOT=$up
+    VBW_GC_PROJECT=$up
+    vbw_git_forget
+    vbw_git_common_keep || true
     VBW_DIR="$VBW_ROOT/.vbw"
     VBW_RECORD="$VBW_DIR/record.json"
     VBW_RUNTIME="$VBW_DIR/runtime"
@@ -445,12 +509,14 @@ Next: put it on a branch (git -C $r switch BRANCH), then commit again"
     # with no path would commit the user's index).
     [ ${#changed[@]} -gt 0 ] || continue
     ok=1
+    vbw_git_forget
     [ ${#untracked[@]} -eq 0 ] || git -C "$VBW_ROOT${r:+/$r}" add -- "${untracked[@]}" || ok=0
     if [ "$ok" = 1 ] && [ -n "$trailers" ]; then
       git -C "$VBW_ROOT${r:+/$r}" commit --quiet --only -m "$msg" -m "$trailers" -- "${changed[@]}" || ok=0
     elif [ "$ok" = 1 ]; then
       git -C "$VBW_ROOT${r:+/$r}" commit --quiet --only -m "$msg" -- "${changed[@]}" || ok=0
     fi
+    vbw_git_forget
     if [ "$ok" = 1 ]; then
       hash=$(git -C "$VBW_ROOT${r:+/$r}" rev-parse --short HEAD)
       VBW_COMMITS+=("$r	$hash	${#changed[@]}")
@@ -533,6 +599,30 @@ vbw_sha256() {
 # A checked-out submodule counts at its own HEAD (vbw_subs), not at the commit
 # the project points it at: what the proof copy holds (lib/proofcopy.sh).
 vbw_head_tree() {
+  if vbw_gc_here && [ -n "${VBW_GC_HEAD_SET:-}" ]; then
+    [ -z "$VBW_GC_HEAD" ] || vbw_out '%s\n' "$VBW_GC_HEAD"
+    return 0
+  fi
+  vbw_head_tree_ask
+}
+
+# vbw_head_tree_into VAR: VAR is HEAD's tree (empty when there is no commit), worked out
+# once in the caller's shell and kept for the next ask; fails as vbw_head_tree does.
+vbw_head_tree_into() {
+  local t
+  if vbw_gc_here && [ -n "${VBW_GC_HEAD_SET:-}" ]; then
+    printf -v "$1" '%s' "$VBW_GC_HEAD"
+    return 0
+  fi
+  t=$(vbw_head_tree_ask) || return 1
+  if vbw_gc_here; then
+    VBW_GC_HEAD=$t
+    VBW_GC_HEAD_SET=1
+  fi
+  printf -v "$1" '%s' "$t"
+}
+
+vbw_head_tree_ask() {
   local idx status p sha subs=()
   git -C "$VBW_ROOT" rev-parse -q --verify HEAD > /dev/null 2>&1 || return 0
   while IFS= read -r -d '' p; do
@@ -554,6 +644,29 @@ vbw_head_tree() {
 }
 
 vbw_code_tree() {
+  if vbw_gc_here && [ -n "${VBW_GC_CODE_SET:-}" ]; then
+    vbw_out '%s\n' "$VBW_GC_CODE"
+    return 0
+  fi
+  vbw_code_tree_ask
+}
+
+# vbw_code_tree_into VAR: as vbw_head_tree_into, for the project's files as they are.
+vbw_code_tree_into() {
+  local t
+  if vbw_gc_here && [ -n "${VBW_GC_CODE_SET:-}" ]; then
+    printf -v "$1" '%s' "$VBW_GC_CODE"
+    return 0
+  fi
+  t=$(vbw_code_tree_ask) || return 1
+  if vbw_gc_here; then
+    VBW_GC_CODE=$t
+    VBW_GC_CODE_SET=1
+  fi
+  printf -v "$1" '%s' "$t"
+}
+
+vbw_code_tree_ask() {
   local idx real
   idx=$(mktemp "$VBW_RUNTIME/index.XXXXXX") || return 1
   vbw_guard_add file "$idx"
