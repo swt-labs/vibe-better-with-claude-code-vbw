@@ -126,9 +126,9 @@ $missing"
       mainchecks=$(printf '%s' "$record" | jq -r --arg p "$id" '. as $r | (.plans[] | select(.id == $p)) as $pl
         | [$r.checks[] | select(.main == true and (.req as $q | $pl.reqs | any(. == $q))) | .id] | join(", ")')
       if [ -n "$mainchecks" ]; then
-        record_update '(.plans[] | select(.id == $p)) |= (.status = "waiting" | del(.note))' --arg p "$id"
+        record_update '(.plans[] | select(.id == $p)) |= (.status = "waiting" | del(.note, .blocked_task))' --arg p "$id"
       else
-        record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note))' --arg p "$id"
+        record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note, .blocked_task))' --arg p "$id"
         step_plan_done
       fi
       # The plan's kept list of added lines goes (R323).
