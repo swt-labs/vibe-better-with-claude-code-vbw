@@ -216,7 +216,8 @@ prove_stopped() {
   off=false
   [ -z "${noreads:-}" ] || off=true
   checks_keep "$checks" "$commands" "$files"
-  proofcopy_release
+  # The proof's copies are removed with the rest of what the guard holds (an interrupted
+  # proof keeps none, #738); the unit-run folder goes with them.
   checks_end
   checks=$(printf '%s' "$checks" | jq -c --argjson off "$off" "$PROVE_FLAT")
   commands=$(printf '%s' "$commands" | jq -c --argjson off "$off" "$PROVE_FLAT")
