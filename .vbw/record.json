@@ -104558,6 +104558,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T337",
+      "text": "Wave width hint (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)): waves stay at 4-6 plans because plans share lockfiles and manifests (correct). Tell the Lead and the user which file serializes which plans ('these N plans wait on Cargo.lock') so a planner can split it or declare it add-only (R323) to widen the wave",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
