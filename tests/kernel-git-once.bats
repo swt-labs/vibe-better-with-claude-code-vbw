@@ -144,10 +144,10 @@ no_repeats() {
 
 @test "R326 git: after the kernel commits inside one command, HEAD's tree is read again and is the new one" {
   # shellcheck disable=SC2016 # expanded by vbw_kernel
-  run vbw_kernel 'before=$(vbw_head_tree)
+  run vbw_kernel 'vbw_head_tree_into before
     printf "more\n" >> src/pay.txt
     vbw_commit_paths "feat(shop): more" "" src/pay.txt || exit 1
-    after=$(vbw_head_tree)
+    vbw_head_tree_into after
     want=$(git rm -r -q --cached --ignore-unmatch -- .vbw > /dev/null 2>&1; git write-tree)
     git reset -q
     printf "%s %s %s\n" "$before" "$after" "$want"'
