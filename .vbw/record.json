@@ -104434,6 +104434,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T329",
+      "text": "Bash guard headroom (2026-12-09): after M64 the guard's own CPU per call on the nominal M1 Max is 23.4 to 24.9 ms against its 25 ms budget (git and folders cases, every record size), and 0.78 to 0.85 of the bench reference on GitHub's macOS runner. Find where the per-call compile goes (VBW_BENCH_STEPS=compile) and win back at least 15%, so the release bench on CI is not decided by noise",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -109172,6 +109179,12 @@
       "at": "2026-12-09T10:45:18Z",
       "text": "Contract approved: 309 requirements, 770 checks, 752 plans (bf0bb83cae59)",
       "plans": []
+    },
+    {
+      "id": "D801",
+      "text": "The bench pin returns to 28.9 ms, the nominal Mac's figure; a figure from another machine is recorded, never pinned",
+      "why": "PR #765 failed GitHub's macOS runner on 26 guard cases with the pin at 33.7 (a Linux container figure): a pin above the nominal Mac's own measure judges slower machines more strictly than the nominal one. Each guard case kept its 2.1.36 proportion to the reference (git 0.78). 28.9 is the low end of the M1 Max range today (28.9 to 30.6 over ten runs) and what 2.1.36 shipped with. Trade-off accepted: the Mac sits at ratio about 1.02, so a case up to 2% over its budget there reads slow.",
+      "at": "2026-12-09T13:01:28Z"
     }
   ],
   "commands": {
