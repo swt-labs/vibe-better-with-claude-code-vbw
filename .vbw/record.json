@@ -104529,7 +104529,7 @@
       "text": "vbw plan done once exited 0, printed nothing and left the plan planned (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)); a refusal must always say why (fits no silent stops, T297 family). Ask for the repro; also: plan done re-runs every check of every requirement the plan touches (17 min there), so it should reuse fresh unchanged results as a proof does (fits faster proofs)",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "dropped"
     },
     {
       "id": "T333",
@@ -109346,6 +109346,12 @@
       "text": "Field report from a user project on 2.1.37 (2026-12-09), judged point by point: adopted 1 one-transaction apply, 2 read-only apply --check, 3 plan done says why and reuses fresh results, 4 contract hash stable, 7 --none needs verified evidence, 8 wave width hint (later); adapted 5 guard false positives (a fixed as a bug, b and c keep the rule and name the way in the refusal), 6 docs tier floor checked; declined 9 (Claude Code re-attaching a resumed background session to its old process is Claude Code's behaviour; vbw doctor already names a loaded version older than the installed one)",
       "why": "VBW serves every user: each point was judged as an idea against the design; the rules a point bumped into (refuse an unplaceable write, nothing outside the project) stay and their refusals get clearer",
       "at": "2026-12-09T18:29:30Z"
+    },
+    {
+      "id": "D807",
+      "text": "D806 point 9 corrected: adapted, not declined. Claude Code's re-attach is its own behaviour, but VBW can notice a session running an older copy than the installed one and say so (T338); D806 wrongly said vbw doctor already does",
+      "why": "checked plugin/lib/cmd-doctor.sh: doctor_path compares the vbw on PATH with the loaded copy only, never with the newest installed copy",
+      "at": "2026-12-09T18:29:49Z"
     }
   ],
   "commands": {
