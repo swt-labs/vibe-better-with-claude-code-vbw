@@ -38419,11 +38419,12 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "pass",
+        "result": "fail",
         "tier": "deep",
-        "tree": "236556cdbfb3445a2e4cb44befa7cf85135baa770ddcfcdd102f30a682ec45dd",
-        "at": "2026-12-08T21:02:25Z",
-        "note": "32/32 checks"
+        "tree": "8351dfe4ca66fc4079019655a93533d0cc506d6a7c66096c699b5abef48aa4a3",
+        "at": "2026-12-09T00:59:20Z",
+        "note": "29/30 checks",
+        "rounds": 1
       },
       "outcome": {
         "tier": "deep",
@@ -102267,6 +102268,20 @@
       "files": [
         "docs/next.md",
         "docs/loop.md"
+      ]
+    },
+    {
+      "id": "F525",
+      "req": "R324",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "A plan blocked on a named task cannot be completed with vbw plan done, though docs/workflows.md (Blocking a plan on a task, 'What you do') offers 'let the main session do the task itself, then reset or complete the plan'. plugin/lib/cmd-plan.sh 'done' (lines 129 and 131) clears only the note ('del(.note)'), not blocked_task, and the validator (plugin/lib/record.jq) allows blocked_task only on a blocked plan. Evidence (read-only run of the validator on the real record with P254.1 set to status done and blocked_task 2): [\"P254.1 blocked_task must be a task number of the plan's own list, on a blocked plan only\"]. So the done update is refused with that validator message AFTER all checks ran, and the plan stays blocked; before P254 vbw plan done on a blocked plan worked. The same stale field makes vbw apply (full or --patch) refuse when a re-plan of a blocked plan gives fewer tasks than blocked_task (cmd-apply.sh keeps blocked_task since F520). Fix: vbw plan done (done and waiting branches) clears blocked_task with the note, and vbw apply keeps blocked_task only while it is still a task number of the new plan's list (drop it otherwise). Regression test: in tests/plan-block-task.bats, block a plan with --task 2, commit its work, run vbw plan done on it and expect success, status done, no blocked_task and no note; and apply --patch of the same plan with one task leaves it valid.",
+      "phase": "P254",
+      "files": [
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/cmd-apply.sh",
+        "tests/plan-block-task.bats"
       ]
     }
   ],
