@@ -25400,6 +25400,62 @@
           "plan": "P256.4"
         }
       ]
+    },
+    {
+      "id": "R325",
+      "text": "A proof told to stop stops: vbw prove that receives TERM or INT ends its running checks and exits within a few seconds, keeping the results of the units that finished, instead of waiting until the running unit ends or times out (300 s by default); tests/proofcopy-keep.bats's interrupted-proof case then waits on that condition, not on the check's timeout (T305; the case cost about 300 s of every proof)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M65",
+      "rules": []
+    },
+    {
+      "id": "R326",
+      "text": "Every kernel command reads each git fact once: the git common folder, the top folder, HEAD's tree and the code tree are worked out once per vbw process and reused, so a command runs no git call twice for the same answer (one vbw prove ran 45 git calls, 19 of them the same rev-parse --git-common-dir), and vbw prove draws its road note from the next step it already computed instead of computing vbw next again; on a one-check project a vbw prove that reuses every result takes at most half its time in 2.1.37, measured by a timed test",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M65",
+      "rules": []
+    },
+    {
+      "id": "R327",
+      "text": "vbw loop next works out the next step once per call: it computes vbw next once around the loop's own approval instead of twice, so a loop step costs about half the kernel work it costs in 2.1.37, measured by a timed test",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M65",
+      "rules": []
+    },
+    {
+      "id": "R328",
+      "text": "Read tracking costs little per unit: the record of what each proof unit read is kept at a cost that does not grow with the files the project ignores (a monorepo with 250k node_modules entries paid about 97 s per proof; VBW's 102-check twin paid 85 s of tracking for 15.7 s of checks), with a timed test on a project with a large ignored tree (T219)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M65",
+      "rules": []
+    },
+    {
+      "id": "R329",
+      "text": "vbw next on a large real record stays within R249's 1.5 s: an unapproved contract and the proof and approve steps read the record once, and tests/timed-big-record.bats times the plans-heavy twin (T242)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M65",
+      "rules": []
+    },
+    {
+      "id": "R330",
+      "text": "Reuse survives a root commit when a check runs ./script: running a script by path does not put the project root's listing on the check's read list unless the check itself lists the folder, so adding a file at the root reruns only the checks that depend on it (T194)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M65",
+      "rules": []
+    },
+    {
+      "id": "R331",
+      "text": "VBW's own test suite pays no fixed cost twice: vbw_setup writes the test git config in one write, a test that needs an executable makes it once per file and links it into each case (macOS checks a newly written executable on its first run: 175 to 530 ms, once 21 s), repeated case openings in tests/loop-retry-park.bats, tests/loop-budget-stop.bats and tests/proof-reuse.bats become fixture stages (the submodule through a relative URL), and each of the ten slowest test files of the last proof runs alone in at most 120 s on the nominal Mac",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M65",
+      "rules": []
     }
   ],
   "phases": [
@@ -123341,6 +123397,17 @@
         "ended": "2026-12-09T09:56:42Z",
         "cost": {
           "usd": 1.614811
+        }
+      },
+      {
+        "id": "plan-20261209T180240Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-09T18:02:40Z",
+        "ended": "2026-12-09T18:10:24Z",
+        "cost": {
+          "usd": 2.577595
         }
       }
     ],
