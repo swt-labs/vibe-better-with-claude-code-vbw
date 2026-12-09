@@ -25760,14 +25760,6 @@
           "plan": "P261.2"
         }
       ]
-    },
-    {
-      "id": "R331",
-      "text": "VBW's own test suite pays no fixed cost twice: vbw_setup writes the test git config in one write, a test that needs an executable makes it once per file and links it into each case (macOS checks a newly written executable on its first run: 175 to 530 ms, once 21 s), repeated case openings in tests/loop-retry-park.bats, tests/loop-budget-stop.bats and tests/proof-reuse.bats become fixture stages (the submodule through a relative URL), and each of the ten slowest test files of the last proof runs alone in at most 120 s on the nominal Mac",
-      "proof": "auto",
-      "status": "open",
-      "milestone": "M65",
-      "rules": []
     }
   ],
   "phases": [
@@ -110109,6 +110101,30 @@
       "text": "D806 point 9 corrected: adapted, not declined. Claude Code's re-attach is its own behaviour, but VBW can notice a session running an older copy than the installed one and say so (T338); D806 wrongly said vbw doctor already does",
       "why": "checked plugin/lib/cmd-doctor.sh: doctor_path compares the vbw on PATH with the loaded copy only, never with the newest installed copy",
       "at": "2026-12-09T18:29:49Z"
+    },
+    {
+      "id": "D808",
+      "text": "R331 (VBW's own test suite fixed costs, the ten slowest files under 120 s) moves to its own milestone right after M65, planned as one test-file change approved once",
+      "why": "the Lead cannot plan it here: most of its work edits protected test files (tests/helper.bash and about 60 others) that builders may never touch; its 120 s target also needs P257's stop fix first, and the helper edit costs a full proof, so it is done once, at the end",
+      "at": "2026-12-09T19:05:10Z"
+    },
+    {
+      "id": "D809",
+      "at": "2026-12-09T19:09:59Z",
+      "text": "Contract approved: 315 requirements, 778 checks, 763 plans (2e76fac7c4f0)",
+      "plans": [
+        "P257.1",
+        "P257.2",
+        "P257.3",
+        "P258.1",
+        "P259.3",
+        "P259.2",
+        "P259.1",
+        "P260.1",
+        "P261.1",
+        "P261.2",
+        "P261.3"
+      ]
     }
   ],
   "commands": {
