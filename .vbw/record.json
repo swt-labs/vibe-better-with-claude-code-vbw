@@ -98714,7 +98714,7 @@
         "tests/timed-proof-stop.bats"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Start every check in a process group of its own and remember each group as VBW's own; checks_signal_group in plugin/lib/checks.sh is the one place that sends a signal, always to such a group (TERM, then KILL after a short grace)",
@@ -98722,6 +98722,404 @@
         "Save the results of the checks that finished to runs.json on the way out (one atomic write, as proofreuse_merge does), record no proof result, never record a stopped check as passed, and exit non-zero saying the proof was stopped; the copy, gate places, slots and locks are released as today; vbw check and vbw fix done stop the same way and their tests still pass",
         "Timed release-run test tests/timed-proof-stop.bats: TERM, INT and HUP on both paths and a check that ignores TERM each end the proof within 5 seconds (bench reference ratio applied)",
         "Run tests/proof-stop.bats, tests/proofcopy-keep.bats, the command-timeout tests and the R325 standards cases under /bin/bash 3.2 and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-09T19:13:45Z",
+          "head": "2292f1241047edfc968bf67ec67bfd790bb0bf0c",
+          "first": true,
+          "checks": {
+            "C777": "red",
+            "C778": "red",
+            "C779": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 4,
+          "none": "task 4 is the timed release-run test itself (tests/timed-proof-stop.bats): it is a test file, no behaviour of the product to break; the rules' breaks of tasks 1 to 3 are what it times",
+          "at": "2026-12-09T20:45:18Z"
+        },
+        {
+          "task": 5,
+          "none": "task 5 only runs existing test files under two shells; it changes no code",
+          "at": "2026-12-09T20:45:21Z"
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 1
+          },
+          "what": "no TERM trap in checks_capture",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:35Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "e6b32c80f799238ce0bd97d47d7c40193ce8e35869ac77ee947fca9bd7bfb7c6"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 2
+          },
+          "what": "no INT trap in checks_capture",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:38Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "7890ccb1646f8e010026fc23b28323a0cca2997b2c97ebfcdec3d8ba9668d6f4"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 3
+          },
+          "what": "no HUP trap in checks_capture",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:42Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "7cf0ddb0acd0b1bb7feaebe713bd37ea30eb069325166ed4f6d3a70bf9527b8c"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 4
+          },
+          "what": "signals go to the group leader only, not the group",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:45Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "38dac08faa35039450133ccedb720f11c3fd5580f6b0c7465fabcc7d1e964ba4"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 6
+          },
+          "what": "no KILL after the grace",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:48Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "bca8057ab42d655ed12f3adc72495f17bd6c43eee638e900866497d1517c31ea"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 7
+          },
+          "what": "the wait at the gate ignores the stop flag",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:51Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "584555399e621e56c2dce05efc693cef4a404e5f25cc48395a360016a6ec72a9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 5
+          },
+          "what": "the stop also signals the sleep programs its caller started",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:55Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "1451665792976a65b2eeb08ed621aead38c708e83e3880f379d35b5624ed5e8f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 8
+          },
+          "what": "a stopped proof saves no results",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:58:58Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "9bb2423f59bd8088f8a3616b8fcb1111106bf9383f71d876c1d4699bd1253af5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 9
+          },
+          "what": "a stopped proof exits 0",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:59:01Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "3466eb08c2043599db67cacc73c4835f1af40f6a28090b013f6b67daf0ca33c7"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 10
+          },
+          "what": "later signals are not ignored during the stop",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T20:59:04Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "e36e86208ef06c37ac15c02587c6069c23f88825b15d7c9b2fa58d2d626cd06e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 11
+          },
+          "what": "the stop leaves without releasing what it holds",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:59:07Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "09036c3fb804781d1e77df84d49767ffddffde3bfcc57abf3594cde8a914adbf"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 12
+          },
+          "what": "the stop signals no check",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C778": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:59:10Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "c8a689dc2158796d0e34470a446e98dff239aa43f4258b724c02aa0f0a8a3118"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 13
+          },
+          "what": "a stray kill of one pid outside checks_signal_group",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C779": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T20:59:13Z",
+          "head": "8cbb2558761f48911368890df3497bfdd4b67309",
+          "tree": "79f0c125ab202e8c51340eb6563e574296bc9b7e",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "27de0da9024577b8fd56ce45e08c5e40e9b66e558a0831dc2f3851437ae5396f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 10
+          },
+          "what": "later signals are not ignored during the stop",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C777": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T21:03:08Z",
+          "head": "5392a0b6ff69ae4d4d9aeb2ded395d1b6cdd8cfa",
+          "tree": "f3bced250343c69f0899e46dff9b38ac1456d0a9",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "e36e86208ef06c37ac15c02587c6069c23f88825b15d7c9b2fa58d2d626cd06e"
+            }
+          ],
+          "strengthened": [
+            "tests/proof-stop.bats",
+            "tests/standards.bats"
+          ],
+          "pending": [
+            "tests/proof-stop.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R325",
+            "k": 13
+          },
+          "what": "a stray kill of one pid outside checks_signal_group",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C779": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T21:03:12Z",
+          "head": "5392a0b6ff69ae4d4d9aeb2ded395d1b6cdd8cfa",
+          "tree": "f3bced250343c69f0899e46dff9b38ac1456d0a9",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "27de0da9024577b8fd56ce45e08c5e40e9b66e558a0831dc2f3851437ae5396f"
+            }
+          ],
+          "strengthened": [
+            "tests/proof-stop.bats",
+            "tests/standards.bats"
+          ],
+          "pending": [
+            "tests/standards.bats"
+          ]
+        }
       ]
     },
     {
@@ -98820,12 +99218,29 @@
         "tests/timed-big-record.bats"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Write tests/big-record-plans.bash: builds a twin record at VBW's own size (at least 300 requirements, 750 checks, 750 plans) once per file",
         "Add timed cases to tests/timed-big-record.bats: vbw next on that twin for the contract, approve and prove steps, each within 1.5 s on the nominal Mac with the bench reference ratio",
         "Run the file with the installed 2.1.37 kernel to record today's figures, and check the existing R149-twin cases still pass"
+      ],
+      "mutations": [
+        {
+          "task": 1,
+          "none": "the twin builder is read only by the timed cases, whose rule checks (C782, R329.1-R329.4) are P259.2's, built after this plan; a break of the builder leaves no own check to run",
+          "at": "2026-12-09T19:16:27Z"
+        },
+        {
+          "task": 2,
+          "none": "the timed cases run only in the release run, never in vbw prove, and they are red by design until P259.2's fix is built; no own check of this plan reads them",
+          "at": "2026-12-09T19:16:31Z"
+        },
+        {
+          "task": 3,
+          "none": "task 3 is a measurement run and changes no file",
+          "at": "2026-12-09T19:19:49Z"
+        }
       ]
     },
     {
@@ -98893,7 +99308,7 @@
         "tests/timed-reads-ignored.bats"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Test first: tests/timed-reads-ignored.bats on a project with a git-ignored folder of 50,000 entries (built once per file): one unit's tracking costs at most 100 ms more than with no ignored folder (bench reference ratio applied)",
@@ -98901,6 +99316,207 @@
         "Keep the kept-copy refresh to one walk of each ignored path per proof, still finding what units wrote there",
         "Measure the tracking time of a proof of VBW's own 102-check twin before and after and report both figures in the done note for the progress log",
         "Run tests/reads-*.bats, tests/proof-reuse.bats and tests/proofcopy-*.bats under /bin/bash 3.2 and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-09T19:11:24Z",
+          "head": "66e93b781fb643657941d333062808d7de8c3aeb",
+          "first": true,
+          "checks": {
+            "C783": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 3,
+          "none": "the refresh walks each ignored path once per proof already (proofcopy_fill, unchanged); R328.5's break reaches it",
+          "at": "2026-12-09T19:54:28Z"
+        },
+        {
+          "task": 4,
+          "none": "a measurement, no code",
+          "at": "2026-12-09T19:54:32Z"
+        },
+        {
+          "task": 5,
+          "none": "a test run, no code",
+          "at": "2026-12-09T19:54:38Z"
+        },
+        {
+          "rule": {
+            "req": "R328",
+            "k": 1
+          },
+          "what": "the prune test names no ignored path, so every ignored folder is walked",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C783": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:01:07Z",
+          "head": "188e52677bbe33d027dc5dbe6e12726fdb3fd7d3",
+          "tree": "91e0302e68112c4233551712edbbedfc7a8959ba",
+          "contract": "2e76fac7c4f00c0bf8f579f779bb1bbd6c2be793db802cc75b5a33676952438a",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "5045e8ce42e97378b87599c86a4e2715d2bf277e48b217e0db8531050e474317"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R328",
+            "k": 2
+          },
+          "what": "ignored files are read files again: nothing is pruned and every moved path counts as read, not only the tracked ones",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C783": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:01:12Z",
+          "head": "188e52677bbe33d027dc5dbe6e12726fdb3fd7d3",
+          "tree": "91e0302e68112c4233551712edbbedfc7a8959ba",
+          "contract": "2e76fac7c4f00c0bf8f579f779bb1bbd6c2be793db802cc75b5a33676952438a",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "45b5e9421722914a72d441b57f5b93abd8f535c78e9efbf49d7c1b50cb4e7d4d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R328",
+            "k": 3
+          },
+          "what": "files made in a changed ignored folder are looked for as links, so none is recorded as written",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C783": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:01:17Z",
+          "head": "188e52677bbe33d027dc5dbe6e12726fdb3fd7d3",
+          "tree": "91e0302e68112c4233551712edbbedfc7a8959ba",
+          "contract": "2e76fac7c4f00c0bf8f579f779bb1bbd6c2be793db802cc75b5a33676952438a",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "a017077c76cd8755a7a92e6522f85df173c52d9632b548f42a2fd5bb7b0c1b33"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R328",
+            "k": 4
+          },
+          "what": "the files written inside ignored folders are not added to the run's written files, so build output there is never removed",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C783": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:01:21Z",
+          "head": "188e52677bbe33d027dc5dbe6e12726fdb3fd7d3",
+          "tree": "91e0302e68112c4233551712edbbedfc7a8959ba",
+          "contract": "2e76fac7c4f00c0bf8f579f779bb1bbd6c2be793db802cc75b5a33676952438a",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "cb4b4a7d5dd6df1ca50af52a0dfaf01c0f70dce0cc333e908c9b9288c6713996"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R328",
+            "k": 5
+          },
+          "what": "the kept copy's refresh ignores what a unit wrote in an ignored path",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C783": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T20:01:26Z",
+          "head": "188e52677bbe33d027dc5dbe6e12726fdb3fd7d3",
+          "tree": "91e0302e68112c4233551712edbbedfc7a8959ba",
+          "contract": "2e76fac7c4f00c0bf8f579f779bb1bbd6c2be793db802cc75b5a33676952438a",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "b3a58d60a0c70082805ad9950eb7c0da65af8b16b8073ace68a73adc70a85e7f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R328",
+            "k": 6
+          },
+          "what": "every unit's collection walks all ignored paths again",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C783": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:01:32Z",
+          "head": "188e52677bbe33d027dc5dbe6e12726fdb3fd7d3",
+          "tree": "91e0302e68112c4233551712edbbedfc7a8959ba",
+          "contract": "2e76fac7c4f00c0bf8f579f779bb1bbd6c2be793db802cc75b5a33676952438a",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "31cb96b8ed815d9e2536e24d1598903481da986b1f9127b903ae1aa7f9406d9a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R328",
+            "k": 5
+          },
+          "what": "the kept copy's refresh ignores what a unit wrote in an ignored path",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C783": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T20:15:42Z",
+          "head": "4642305e282ff86d8973bc60d99d176bdd2193a4",
+          "tree": "75331eca147ab4dd31be3929fb0a9187d4df708d",
+          "contract": "8cdce5e9bc22e10080ad71eb09bbe64da8054b0fc27fe8fe7076deb21e89cf24",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "b3a58d60a0c70082805ad9950eb7c0da65af8b16b8073ace68a73adc70a85e7f"
+            }
+          ],
+          "strengthened": [
+            "tests/reads-ignored.bats"
+          ],
+          "pending": [
+            "tests/reads-ignored.bats"
+          ]
+        }
       ]
     },
     {
@@ -98914,12 +99530,29 @@
         "tools/probe-exec-listing.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Write tools/probe-exec-listing.sh: in a scratch copy, a runner starts ./greet.sh by its path (not the first word), a direct start does the same, and a test lists the folder itself (ls, a glob, find)",
         "Run it on the nominal Mac under /bin/bash 3.2 and on Linux, and read whether the start-up listing appears for a start from inside a test and whether anything tells it apart from the test's own listing",
         "Report the measurement with its evidence level in the done note, for the main session to record as a decision before P261.2 starts"
+      ],
+      "mutations": [
+        {
+          "task": 1,
+          "none": "its only checks are C784, P261.2's rule checks, red until P261.2 is built; the probe is a measurement script no check of this plan reads",
+          "at": "2026-12-09T19:12:48Z"
+        },
+        {
+          "task": 2,
+          "none": "a measurement run and a report, no code of this plan to break",
+          "at": "2026-12-09T19:12:56Z"
+        },
+        {
+          "task": 3,
+          "none": "a measurement run and a report, no code of this plan to break",
+          "at": "2026-12-09T19:12:59Z"
+        }
       ]
     },
     {
@@ -124291,6 +124924,17 @@
         "ended": "2026-12-09T19:04:36Z",
         "cost": {
           "usd": 9.967688
+        }
+      },
+      {
+        "id": "build-20261209T191026Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-09T19:10:26Z",
+        "ended": "2026-12-09T21:05:04Z",
+        "cost": {
+          "usd": 9.175546
         }
       }
     ],
