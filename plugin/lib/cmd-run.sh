@@ -50,6 +50,7 @@ cmd_run() {
             ([.plans[] | select(.id == $i)][0]) as $p
             | if $p == null then "error: unknown plan \($i)"
               elif ($p.status | IN("done", "blocked")) then "\($i): recorded (\($p.status))"
+              elif $p.status == "waiting" then "\($i): recorded (waiting for the main session)"
               else "\($i): not recorded (still \($p.status))" end
           elif $l.kind == "fix" then
             ([.fixes[] | select(.id == $i)][0]) as $f
@@ -88,7 +89,7 @@ cmd_run() {
       ([(.costs.runs // [])[] | select(.kind == "qa") | .started | select(. != null)]
         + [.lease | select(. != null and .kind == "qa") | .started_at] | max) as $qa
       | [$ids[] as $i
-        | if any(.plans[]; .id == $i) then {k: $i, v: ([.plans[] | select(.id == $i)][0].status | IN("done", "blocked"))}
+        | if any(.plans[]; .id == $i) then {k: $i, v: ([.plans[] | select(.id == $i)][0].status | IN("done", "blocked", "waiting"))}
           elif any(.fixes[]; .id == $i) then {k: $i, v: ([.fixes[] | select(.id == $i)][0].status != "open")}
           elif any(.phases[]; .id == $i) then
             {k: $i, v: (([.phases[] | select(.id == $i)][0].qa.at // null) as $at
