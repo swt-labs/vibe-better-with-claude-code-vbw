@@ -48,6 +48,32 @@ failing_rules_for() {
   [[ "$output" == *"never terminates"* ]]
 }
 
+# failing_rules_in FILE TEXT: as failing_rules_for, with TEXT (several lines) as the
+# plugin's lib/FILE.
+failing_rules_in() {
+  local bad="$TEST_ROOT/bad-plugin"
+  rm -rf "$bad"
+  mkdir -p "$bad/bin" "$bad/lib" "$bad/hooks" "$bad/.claude-plugin"
+  cp "$PLUGIN_ROOT/.claude-plugin/plugin.json" "$bad/.claude-plugin/plugin.json"
+  cp "$PLUGIN_ROOT/VERSION" "$bad/VERSION"
+  printf '#!/usr/bin/env bash\n%s\n' "$2" > "$bad/lib/$1"
+  VBW_TEST_PLUGIN_ROOT="$bad" bats "$REPO_ROOT/tests/standards.bats" 2>/dev/null | sed -n 's/^not ok [0-9]* //p'
+}
+
+@test "R325: a group signal inside checks_signal_group of lib/checks.sh passes; the same kill elsewhere, a signal to one pid there, or pkill there is caught (D804)" {
+  run failing_rules_in checks.sh $'checks_signal_group() {\n  kill -TERM -- "-$1" 2> /dev/null || true\n}'
+  [[ "$output" != *"never terminates"* ]] || { echo "$output"; false; }
+  [[ "$output" != *"R325"* ]] || { echo "$output"; false; }
+  run failing_rules_in checks.sh $'checks_other() {\n  kill -TERM -- "-$1"\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
+  run failing_rules_in proofcopy.sh $'checks_signal_group() {\n  kill -TERM -- "-$1"\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
+  run failing_rules_in checks.sh $'checks_signal_group() {\n  kill -TERM -- "$1"\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
+  run failing_rules_in checks.sh $'checks_signal_group() {\n  kill -TERM -- "-$1"\n  pkill -f vbw\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
+}
+
 @test "/tmp paths are caught" {
   run failing_rules_for 'echo x > /tmp/vbw-link'
   [[ "$output" == *"/tmp"* ]]

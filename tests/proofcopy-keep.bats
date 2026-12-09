@@ -302,7 +302,16 @@ add_sub() {
   for i in $(seq 1 100); do [ "$(count start)" -ge 1 ] && break; sleep 0.1; done
   [ "$(count start)" -ge 1 ]
   [ -f "$(slot 1)/pid" ] && [ "$(cat "$(slot 1)/pid")" = "$pid" ] || { ls -la "$(slot 1)"; false; }
+  # The stop ends the held check itself (R325): the proof is waited for as a condition,
+  # at most 15 s, never through the check's 300 s timeout.
   kill -TERM "$pid"
+  for i in $(seq 1 150); do kill -0 "$pid" 2> /dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2> /dev/null; then
+    touch "$MARK/release"
+    wait "$pid" || true
+    echo "the interrupted proof still ran 15 s after TERM"
+    false
+  fi
   wait "$pid" || true
   touch "$MARK/release"
   [ ! -e "$(slot 1)" ] || { echo "the interrupted proof left its copy"; ls -la "$(slot 1)"; false; }

@@ -29,9 +29,43 @@ code_grep() {
   [ -z "$output" ]
 }
 
-@test "never terminates processes (ledger D54, D285–D288)" {
-  run code_grep '(^|[^[:alnum:]_])(pkill|killall)[[:space:]]|(^|[^[:alnum:]_])kill[[:space:]]+(-([^0]|0[^[:space:]])|[^-])|tmux[[:space:]]+kill-'
-  [ -z "$output" ]
+# signal_lines: every line of shipped shell code (comments aside) that sends a signal
+# (kill other than the liveness probe kill -0, pkill, killall, tmux kill-...), as
+# FILE:LINE:FUNCTION:TEXT, FUNCTION the shell function the line sits in ("-" outside one).
+signal_lines() {
+  local file
+  while IFS= read -r file; do
+    awk -v f="$file" '
+      /^[[:space:]]*#/ { next }
+      /^[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(\)/ { fn = $1; sub(/\(.*/, "", fn) }
+      /^}/ { fn = "" }
+      /(^|[^[:alnum:]_])(pkill|killall)[[:space:]]|(^|[^[:alnum:]_])kill[[:space:]]+(-([^0]|0[^[:space:]])|[^-])|tmux[[:space:]]+kill-/ {
+        print f ":" NR ":" (fn == "" ? "-" : fn) ":" $0 }' "$file"
+  done < <(kernel_files)
+}
+
+# D804 (R325): VBW signals only the checks it started itself. The one signal sender is
+# checks_signal_group in lib/checks.sh, and it signals a process group (a negative pid:
+# kill -SIGNAL -- "-$group"), never a single process. Any other signal anywhere fails.
+@test "never terminates processes but its own checks' process groups, through checks_signal_group (ledger D54, D285–D288, D804)" {
+  local line bad=""
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    case "$line" in
+      */lib/checks.sh:*:checks_signal_group:*)
+        printf '%s\n' "$line" | grep -qE '(^|[^[:alnum:]_])kill[[:space:]]+-[A-Z0-9]+[[:space:]]+--[[:space:]]+"-\$' \
+          && ! printf '%s\n' "$line" | grep -qE '(^|[^[:alnum:]_])(pkill|killall)[[:space:]]|tmux[[:space:]]+kill-' && continue ;;
+    esac
+    bad="$bad$line"$'\n'
+  done < <(signal_lines)
+  [ -z "$bad" ] || { printf '%s' "$bad"; false; }
+}
+
+@test "R325: checks_signal_group in plugin/lib/checks.sh is the kernel's one signal sender, and it signals process groups" {
+  grep -qE '^checks_signal_group[[:space:]]*\(\)' "$PLUGIN_ROOT/lib/checks.sh" || { echo "plugin/lib/checks.sh defines no checks_signal_group"; false; }
+  run signal_lines
+  printf '%s\n' "$output" | grep -qE '/lib/checks\.sh:[0-9]+:checks_signal_group:.*kill[[:space:]]+-[A-Z0-9]+[[:space:]]+--[[:space:]]+"-\$' \
+    || { echo "checks_signal_group sends no signal to a process group:"; echo "$output"; false; }
 }
 
 @test "no predictable /tmp paths or writes outside the project (K3, ledger D296)" {

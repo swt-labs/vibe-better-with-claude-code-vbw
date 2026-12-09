@@ -284,3 +284,73 @@ kept_bulk() {
   [ "$CODE" -eq 0 ] || { echo "$OUT"; false; }
   [ "$(calls big)" -le 2 ] || { echo "vbw status parsed a record-sized input $(calls big) times:"; cat "$TEST_ROOT/big.log"; false; }
 }
+
+# R329 (T242): on the large twin, vbw next answers the contract, approve and prove
+# steps from one read of the record, as it answers the build step (R249): the replan
+# note (step_replan_say), the approval problems (approve_problems) and the proof plan
+# (step_proof_plan) work from that one read. The bulk sits where the working record
+# keeps it (kept_bulk: the plans-heavy shape of VBW's own record), and an input of
+# 100 KB or more counts as record-sized. After a warm digest, each answer reads the
+# record through at most two record-sized jq calls (the pass and the decision, as
+# R249's one-pass case counts them). The answers themselves are the R149 twin
+# comparisons' (big-record.bats); the budgets are the release run's
+# (tests/timed-big-record.bats, the plans-heavy twin).
+
+# one_read ACTION: after a warm digest, vbw next --json on the large twin answers ACTION
+# through at most two record-sized jq calls.
+one_read() {
+  (cd "$BIG" && "$VBW" status > /dev/null 2>&1 < /dev/null) || true
+  counted next --json
+  [ "$CODE" -eq 0 ] || { echo "$OUT"; return 1; }
+  printf '%s' "$OUT" | jq -e --arg a "$1" '.action == $a' > /dev/null || { echo "not the $1 step: $(printf '%s' "$OUT" | jq -c '{action, instruction}')"; return 1; }
+  [ "$(calls big)" -le 2 ] || { echo "vbw next --json parsed the record $(calls big) times for the $1 step:"; cat "$TEST_ROOT/big.log"; return 1; }
+}
+
+@test "R329 one read: an unapproved contract whose check file is missing (the contract step) is answered from one read of the large record" {
+  shim
+  kept_bulk
+  export SHIM_BIG=100000
+  twin_doc | jq -c '.checks[1].files = ["tests/missing.sh"] | .checks[1].run = ["sh", "tests/missing.sh"]' > "$TEST_ROOT/doc.json"
+  (cd "$BIG" && "$VBW" apply < "$TEST_ROOT/doc.json" > /dev/null) || { echo "the large twin could not be planned"; false; }
+  one_read contract
+}
+
+@test "R329 one read: a contract planned and not approved (the approve step) is answered from one read of the large record" {
+  shim
+  kept_bulk
+  export SHIM_BIG=100000
+  twin_doc > "$TEST_ROOT/doc.json"
+  (cd "$BIG" && "$VBW" apply < "$TEST_ROOT/doc.json" > /dev/null) || { echo "the large twin could not be planned"; false; }
+  one_read approve
+}
+
+@test "R329 one read: a contract changed since its approval (the approve step with the replan note) is answered from one read of the large record" {
+  shim
+  kept_bulk
+  export SHIM_BIG=100000
+  twin_doc > "$TEST_ROOT/doc.json"
+  (cd "$BIG" && "$VBW" apply < "$TEST_ROOT/doc.json" > /dev/null && "$VBW" approve > /dev/null) || { echo "the large twin could not be planned and approved"; false; }
+  jq -nc '{plans: [{id: "P52.2", phase: "P52", title: "Note b", reqs: ["R53"], files: ["src/b2.txt"], after: [], role: "dev", tasks: ["write b2", "check b2", "note b2"]}]}' > "$TEST_ROOT/patch.json"
+  (cd "$BIG" && "$VBW" apply --patch < "$TEST_ROOT/patch.json" > /dev/null) || { echo "the large twin could not be changed"; false; }
+  one_read approve
+}
+
+@test "R329 one read: an approved contract whose plans are built (the prove step) is answered from one read of the large record" {
+  shim
+  kept_bulk
+  export SHIM_BIG=100000
+  twin_doc > "$TEST_ROOT/doc.json"
+  (cd "$BIG" && "$VBW" apply < "$TEST_ROOT/doc.json" > /dev/null && "$VBW" approve > /dev/null) || { echo "the large twin could not be planned and approved"; false; }
+  (
+    cd "$BIG" || exit 1
+    printf 'a\n' > src/a.txt
+    printf 'b\n' > src/b.txt
+    VBW_SESSION_ID=s1 "$VBW" run start build P51.1 P52.1 > /dev/null
+    "$VBW" commit P51.1 "feat(a): a" src/a.txt > /dev/null
+    "$VBW" commit P52.1 "feat(b): b" src/b.txt > /dev/null
+    "$VBW" plan "done" P51.1 > /dev/null
+    "$VBW" plan "done" P52.1 > /dev/null
+    VBW_SESSION_ID=s1 "$VBW" run end > /dev/null
+  ) || { echo "the large twin's plans could not be built"; false; }
+  one_read prove
+}

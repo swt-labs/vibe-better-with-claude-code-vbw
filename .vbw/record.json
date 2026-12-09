@@ -1,17 +1,6 @@
 {
   "schema": 18,
-  "lease": {
-    "run": "plan-20261209T182407Z",
-    "kind": "plan",
-    "started_at": "2026-12-09T18:24:07Z",
-    "files": [
-      ".vbw/"
-    ],
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "cost": {
-      "usd": 276.701975
-    }
-  },
+  "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -190,6 +179,7 @@
     "tests/kernel-approval.bats",
     "tests/kernel-auto-sessions.bats",
     "tests/kernel-diagnostics.bats",
+    "tests/kernel-git-once.bats",
     "tests/kernel-qafresh.bats",
     "tests/kernel-safety.bats",
     "tests/kernel-sessions.bats",
@@ -245,6 +235,7 @@
     "tests/loop-helper.bash",
     "tests/loop-human-skip.bats",
     "tests/loop-lease-guards.bats",
+    "tests/loop-next-once.bats",
     "tests/loop-outward-guard.bats",
     "tests/loop-park-guard.bats",
     "tests/loop-park-report.bats",
@@ -415,6 +406,8 @@
     "tests/proof-speed-reuse-docs.bats",
     "tests/proof-speed-timed.bats",
     "tests/proof-stale-links.bats",
+    "tests/proof-stop.bats",
+    "tests/proofcopy-keep.bats",
     "tests/proofreuse-rule.bats",
     "tests/protected-docs.bats",
     "tests/protected-helper.bash",
@@ -447,6 +440,8 @@
     "tests/reads-docs.bats",
     "tests/reads-fixed-jq.bats",
     "tests/reads-gates.bats",
+    "tests/reads-ignored.bats",
+    "tests/reads-listing-own.bats",
     "tests/reads-listing.bats",
     "tests/reads-reuse.bats",
     "tests/reads-traced.bats",
@@ -517,6 +512,7 @@
     "tests/small-change.bats",
     "tests/small-request.bats",
     "tests/spec-queue.bats",
+    "tests/standards-selftest.bats",
     "tests/standards.bats",
     "tests/statusline-handback.bats",
     "tests/statusline-off-bench.bats",
@@ -10513,6 +10509,125 @@
       ],
       "files": [
         "tests/main-checks.bats"
+      ]
+    },
+    {
+      "id": "C777",
+      "req": "R325",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R325 stop",
+        "tests/proof-stop.bats"
+      ],
+      "files": [
+        "tests/proof-stop.bats"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "C778",
+      "req": "R325",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "interrupted proof removes the copy",
+        "tests/proofcopy-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-keep.bats"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "C779",
+      "req": "R325",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R325",
+        "tests/standards.bats",
+        "tests/standards-selftest.bats"
+      ],
+      "files": [
+        "tests/standards.bats",
+        "tests/standards-selftest.bats"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "C780",
+      "req": "R326",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R326",
+        "tests/kernel-git-once.bats"
+      ],
+      "files": [
+        "tests/kernel-git-once.bats"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "C781",
+      "req": "R327",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R327",
+        "tests/loop-next-once.bats"
+      ],
+      "files": [
+        "tests/loop-next-once.bats"
+      ]
+    },
+    {
+      "id": "C782",
+      "req": "R329",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R329",
+        "tests/big-record-fast.bats"
+      ],
+      "files": [
+        "tests/big-record-fast.bats"
+      ],
+      "timeout": 900
+    },
+    {
+      "id": "C783",
+      "req": "R328",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R328",
+        "tests/reads-ignored.bats"
+      ],
+      "files": [
+        "tests/reads-ignored.bats"
+      ]
+    },
+    {
+      "id": "C784",
+      "req": "R330",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R330",
+        "tests/reads-listing-own.bats"
+      ],
+      "files": [
+        "tests/reads-listing-own.bats"
       ]
     }
   ],
@@ -25418,7 +25533,73 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
-      "rules": []
+      "rules": [
+        {
+          "text": "vbw prove that receives TERM while a check runs ends that check and exits within seconds (10 s here; 5 s in the release run's timed test), one check at a time and side by side",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "INT (what Ctrl+C sends) stops it the same way, on both paths, even where a background check starts with INT ignored",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "HUP (what a closed terminal sends) stops it the same way, on both paths",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "after the stop no process a check started is still alive, the check's own children included",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "only VBW's own checks are signalled: a program the proof did not start, in the proof's own process group, is still alive after the stop",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "a check that ignores TERM is ended with KILL after a short grace, and the stop still finishes within the bound",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "a stop while no check runs (the next one waits at the gate) ends the proof at once and starts no new check",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "checks that finished before the stop keep their results in runs.json, and the next proof reuses them and runs only the stopped check and the ones never started",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "a stopped check is never recorded as passed, the record gets no proof result, and the proof exits non-zero with a message saying it was stopped",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "a second signal during the stop leaves runs.json whole (the old store or the new one, never half a file)",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "the stopped proof releases its proof copy, its gate places, its machine-wide slots and the record lock",
+          "check": "C777",
+          "plan": "P257.1"
+        },
+        {
+          "text": "tests/proofcopy-keep.bats's interrupted-proof case waits on the proof ending, at most 15 s, not on the check's 300 s timeout",
+          "check": "C778",
+          "plan": "P257.1"
+        },
+        {
+          "text": "VBW sends signals only through checks_signal_group in plugin/lib/checks.sh, always to a process group; any other kill, pkill or killall in kernel code fails tests/standards.bats, and tests/standards-selftest.bats shows the rule catching each",
+          "check": "C779",
+          "plan": "P257.1"
+        }
+      ]
     },
     {
       "id": "R326",
@@ -25426,7 +25607,43 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
-      "rules": []
+      "rules": [
+        {
+          "text": "vbw prove (reusing every result, or running its check), vbw next --json and vbw status ask git no question twice from the same folder, except once again after the command itself changed the answer",
+          "check": "C780",
+          "plan": "P258.1"
+        },
+        {
+          "text": "HEAD's tree and the code tree are each worked out at most once per command for one folder",
+          "check": "C780",
+          "plan": "P258.1"
+        },
+        {
+          "text": "after the kernel commits inside one command, HEAD's tree is read again and is the new one",
+          "check": "C780",
+          "plan": "P258.1"
+        },
+        {
+          "text": "the answers stay right from a subfolder, from a git worktree of the project and in a project with a submodule",
+          "check": "C780",
+          "plan": "P258.1"
+        },
+        {
+          "text": "nothing is kept between commands: a commit made between two commands is seen by the second",
+          "check": "C780",
+          "plan": "P258.1"
+        },
+        {
+          "text": "vbw prove works out the next step once for its road note (lib/next.jq runs once per proof)",
+          "check": "C780",
+          "plan": "P258.1"
+        },
+        {
+          "text": "on a one-check project a vbw prove that reuses every result takes at most half its 2.1.37 time on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-kernel-git.bats, never in vbw prove",
+          "check": "C780",
+          "plan": "P258.1"
+        }
+      ]
     },
     {
       "id": "R327",
@@ -25434,7 +25651,23 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
-      "rules": []
+      "rules": [
+        {
+          "text": "vbw loop next on an approve step approves on the user's behalf and works out the next step once per call (lib/next.jq runs once)",
+          "check": "C781",
+          "plan": "P259.1"
+        },
+        {
+          "text": "the step the loop answers after its approval is the step a fresh vbw next gives at that moment (same action and instruction)",
+          "check": "C781",
+          "plan": "P259.1"
+        },
+        {
+          "text": "a vbw loop next step costs at most 55% of its 2.1.37 time on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-loop-next.bats, never in vbw prove",
+          "check": "C781",
+          "plan": "P259.1"
+        }
+      ]
     },
     {
       "id": "R328",
@@ -25442,7 +25675,38 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
-      "rules": []
+      "rules": [
+        {
+          "text": "the tracking around a unit (the access-time reset before it, the walks after it) lists no git-ignored folder the unit did not list, so its cost does not grow with the ignored entries the unit did not read",
+          "check": "C783",
+          "plan": "P260.1"
+        },
+        {
+          "text": "a check is reused when an ignored file changes and nothing it read did",
+          "check": "C783",
+          "plan": "P260.1"
+        },
+        {
+          "text": "a file a unit writes inside an ignored folder carries that unit's read list to a later unit that reads it (written.json)",
+          "check": "C783",
+          "plan": "P260.1"
+        },
+        {
+          "text": "build output a unit writes inside an ignored folder is gone before the next unit runs in that copy",
+          "check": "C783",
+          "plan": "P260.1"
+        },
+        {
+          "text": "the kept copy's refresh still removes what units wrote in ignored paths before the next proof's first unit",
+          "check": "C783",
+          "plan": "P260.1"
+        },
+        {
+          "text": "with 50,000 ignored entries one unit's tracking costs at most 100 ms more than with none on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-reads-ignored.bats, never in vbw prove",
+          "check": "C783",
+          "plan": "P260.1"
+        }
+      ]
     },
     {
       "id": "R329",
@@ -25450,7 +25714,33 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
-      "rules": []
+      "rules": [
+        {
+          "text": "on a large record, an unapproved contract the approval would refuse (the contract step) is answered from one read: at most two record-sized jq runs, the pass and the decision",
+          "check": "C782",
+          "plan": "P259.2"
+        },
+        {
+          "text": "a contract planned and not yet approved (the approve step) is answered from one read of the large record",
+          "check": "C782",
+          "plan": "P259.2"
+        },
+        {
+          "text": "a contract changed since its approval (the approve step with its replan note) is answered from one read of the large record",
+          "check": "C782",
+          "plan": "P259.2"
+        },
+        {
+          "text": "an approved contract whose plans are built (the prove step, with its proof plan) is answered from one read of the large record",
+          "check": "C782",
+          "plan": "P259.2"
+        },
+        {
+          "text": "on the plans-heavy twin (at least 300 requirements, 750 checks, 750 plans) vbw next answers the contract, approve and prove steps each within R249's 1.5 s on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-big-record.bats, never in vbw prove",
+          "check": "C782",
+          "plan": "P259.2"
+        }
+      ]
     },
     {
       "id": "R330",
@@ -25458,8 +25748,18 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
-      "rules": [],
-      "reworded": true
+      "rules": [
+        {
+          "text": "a check run as ./script whose script also lists its own folder keeps that listing on its read list, and a file added to the folder runs it again",
+          "check": "C784",
+          "plan": "P261.2"
+        },
+        {
+          "text": "a test that starts a script by its path and lists that folder itself keeps the listing, so a file added there runs the check again: a wrongly reused result never happens",
+          "check": "C784",
+          "plan": "P261.2"
+        }
+      ]
     },
     {
       "id": "R331",
@@ -38600,6 +38900,166 @@
         "qa_findings": 0,
         "escalations": 1
       }
+    },
+    {
+      "id": "P257",
+      "title": "A stopped proof stops within seconds and keeps what it finished",
+      "reqs": [
+        "R325"
+      ],
+      "milestone": "M65",
+      "goal": "When vbw prove is told to stop (Ctrl+C, TERM or HUP), it ends the checks it started itself within a few seconds, keeps the results of the checks that already finished, and never touches any other program.",
+      "criteria": [
+        "On macOS /bin/bash 3.2 and on bash 5, vbw prove that receives TERM while a check is running exits within 5 seconds, for both the one-check-at-a-time path (check_jobs 1) and the parallel path (check_jobs above 1).",
+        "The same holds for INT (what Ctrl+C sends) and HUP (what a closed terminal sends), including on macOS where the time limit runs through perl and a background check starts with INT ignored.",
+        "After the stop, no process the proof started is still alive: a test records the pids of the running checks (and anything they started) and finds each gone with kill -0.",
+        "VBW signals only what it started itself: each check runs in its own process group, VBW signals only those groups, and a test shows a program started outside the proof (a sibling process the test starts) is still alive after the stop.",
+        "A check that ignores TERM is still ended: after a short grace period VBW sends KILL to that check's group, and the whole stop still finishes within 5 seconds.",
+        "A stop that arrives between two checks (nothing running) ends the proof at once, with no new check started.",
+        "Checks that finished before the stop keep their results in runs.json; the next vbw prove reuses them and runs only the stopped check and the ones never started.",
+        "A stopped check is never recorded as passed, and a stopped proof records no proof result in the record; it exits non-zero with a message saying it was stopped.",
+        "A stop that arrives while runs.json is being written leaves a valid runs.json (the old one or the new one, never a half file).",
+        "The stopped proof still cleans up as today: its proof copy, its machine-wide slots and its run lock are released (no slot or copy left behind).",
+        "Normal time limits are unchanged: a check that runs past its timeout is still ended and reported as timed out.",
+        "The no-process-killing rule is narrowed as decided (D804): tests/standards.bats allows signalling only through one kernel function that signals a process group VBW recorded as its own check; any other kill, pkill or killall in kernel code still fails the standards test; tests/standards-selftest.bats and CLAUDE.md are updated to the new wording.",
+        "A recorded probe inside Claude Code's sandbox (sandbox on) shows the group signal ends a running check there too, with the evidence level named.",
+        "tests/proofcopy-keep.bats's interrupted-proof case waits on the proof ending (a condition), not on the check's 300 s timeout, and that case finishes in under 15 seconds.",
+        "docs/proof.md describes what a stop does (seconds, finished results kept, only VBW's own checks signalled)."
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 10 (302559 bytes)",
+        "files: more than 2 in a repository tracking 1354 files",
+        "risk: none",
+        "breaks: R274, R300",
+        "guarded: R1 (C1), R2 (C2), R12 (C11), R13 (C12), R14 (C13), R21 (C16), R25 (C24), R31 (C27), R32 (C28), R33 (C29), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R128 (C200), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R151 (C231, C232), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R164 (C251), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R218 (C496), R220 (C500, C501, C502, C503), R221 (C504), R222 (C505, C506), R223 (C507, C508, C509), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R275 (C646, C647), R279 (C678, C679, C680), R284 (C673, C674), R285 (C662, C663, C664), R287 (C655, C656, C657), R288 (C667, C668, C669), R289 (C658, C659, C665), R290 (C660, C661, C666), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P258",
+      "title": "Every kernel command asks git each question once",
+      "reqs": [
+        "R326"
+      ],
+      "milestone": "M65",
+      "goal": "Each vbw command works out the git common folder, the top folder, HEAD's tree and the code tree once and reuses them, and vbw prove takes its road note from the next step it already computed, so a fully reused proof on a small project takes at most half its 2.1.37 time.",
+      "criteria": [
+        "A test counts the git calls of vbw prove, vbw next and vbw status (a counting git placed first on PATH) and finds no git call with the same arguments from the same folder run twice in one vbw process.",
+        "The git common folder (git rev-parse --git-common-dir), the top folder (--show-toplevel), HEAD's tree and the code tree are each computed at most once per vbw process for the same folder; every place that asked for them before (core.sh, consent.sh, qa-inputs.sh, steps.sh, proofreuse.sh, unittime.sh, interview.sh) uses the shared answer.",
+        "When a command itself changes what git would answer (it commits, writes the index, or works in another folder such as a proof copy), the changed fact is read again once after the change, and an answer for one folder is never used for another folder; a test covers a commit inside one command followed by a HEAD read.",
+        "The answers stay right when vbw runs from a subfolder, from a git worktree (common folder differs from the git folder) and in a project with a submodule; a test covers each.",
+        "Nothing is cached between vbw processes: the shared answers live only in the running process, so a second command always sees the current repository.",
+        "vbw prove draws its road note from the next step it already computed: cmd-next.sh's next_answer runs once per vbw prove, not again for the road note (step_road_input), and the road note text is the same as 2.1.37 gives for the same state.",
+        "A timed test on a one-check project shows a vbw prove that reuses every result takes at most half the time 2.1.37 took, against the 2.1.37 figure measured on the nominal Mac and judged with the bench's reference ratio (a uniformly slow machine reads slow, not failed)."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 18 (287140 bytes)",
+        "files: more than 2 in a repository tracking 1354 files",
+        "risk: none",
+        "breaks: R249, R274",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R32 (C28), R33 (C29), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R44 (C44, C45), R46 (C46), R47 (C47), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R71 (C115, C121), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R98 (C154), R103 (C160), R104 (C161, C162), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R113 (C177), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R123 (C190, C191), R127 (C194), R132 (C199), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R153 (C235, C236, C239), R160 (C247, C263, C264), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R221 (C504), R223 (C507, C508, C509), R229 (C526, C527, C528, C529), R236 (C537), R241 (C546, C547, C548, C549, C550, C560), R247 (C568, C569), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R255 (C584), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R260 (C596, C597), R261 (C598, C599, C600), R264 (C613, C614, C615, C616), R265 (C605, C606, C607, C608, C609, C610, C611, C612), R268 (C622, C623, C624, C625), R269 (C626, C627, C628, C629, C630), R270 (C631, C632, C633), R272 (C635, C636, C637, C638), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R285 (C662, C663, C664), R286 (C653, C654), R287 (C655, C656, C657), R291 (C675, C676, C677), R292 (C670, C671, C672), R293 (C682), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R310 (C707), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R319 (C731, C732, C733, C734, C735), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P259",
+      "title": "vbw next and the loop work out each step once, fast on a large record",
+      "reqs": [
+        "R327",
+        "R329"
+      ],
+      "milestone": "M65",
+      "goal": "vbw loop next computes the next step once per call around its own approval, and vbw next on a large real record answers the unapproved-contract, proof and approve steps within 1.5 seconds by reading the record once.",
+      "criteria": [
+        "vbw loop next on an approve step runs the next-step computation (cmd_next) once per call, not twice; a test counts the runs.",
+        "The step the loop takes after its delegated approval is the same step a fresh vbw next gives at that moment (same action and same instruction); a test compares them.",
+        "A timed test shows a vbw loop next step costs at most 55% of its 2.1.37 time on the same fixture, against the 2.1.37 figure measured on the nominal Mac and judged with the bench's reference ratio.",
+        "A plans-heavy twin fixture exists: a record generated at the size of VBW's own (at least 300 requirements, 750 checks and 750 plans), built by a script kept beside the timed tests.",
+        "tests/timed-big-record.bats times vbw next on the plans-heavy twin for the unapproved-contract step, the proof step and the approve step, each within R249's 1.5 seconds on the nominal Mac (reference ratio applied); the existing R149-twin cases still pass.",
+        "For those three steps vbw next reads .vbw/record.json once: the replan note (step_replan_say), the approval problems (approve_problems) and the proof plan (step_proof_plan) work from that one read; a test counts the reads.",
+        "vbw next's answers for these steps are unchanged from 2.1.37 for the same record (same JSON output)."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 12 (198519 bytes)",
+        "files: more than 2 in a repository tracking 1354 files",
+        "risk: none",
+        "breaks: R249, R274",
+        "guarded: R10 (C9), R13 (C12), R14 (C13), R22 (C19), R24 (C23), R25 (C24), R26 (C22), R31 (C27), R32 (C28), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R47 (C47), R49 (C48), R61 (C73, C74, C75, C76, C77), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R71 (C115, C121), R79 (C107), R81 (C109, C111, C112, C113), R93 (C140, C141, C142, C143, C144), R98 (C154), R103 (C160), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R132 (C199), R144 (C208, C209), R149 (C217, C218, C219, C220, C221, C222), R153 (C235, C236, C239), R160 (C247, C263, C264), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R171 (C270), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R208 (C464, C465, C466, C468), R210 (C474, C475, C476), R218 (C496), R221 (C504), R229 (C526, C527, C528, C529), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R256 (C586, C587), R257 (C588, C589), R260 (C596, C597), R261 (C598, C599, C600), R264 (C613, C614, C615, C616), R269 (C626, C627, C628, C629, C630), R270 (C631, C632, C633), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R287 (C655, C656, C657), R291 (C675, C676, C677), R292 (C670, C671, C672), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R309 (C706), R310 (C707), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P260",
+      "title": "Read tracking costs the same however many ignored files a project has",
+      "reqs": [
+        "R328"
+      ],
+      "milestone": "M65",
+      "goal": "The record of what each proof unit read costs per unit about the same whether the project has no ignored files or hundreds of thousands (such as node_modules), while reuse stays exactly as safe as today.",
+      "criteria": [
+        "A timed test on a project with a git-ignored folder of at least 50,000 entries (built once per file) shows the read tracking of one unit takes at most 100 ms more than on the same project with no ignored folder, on the nominal Mac with the reference ratio applied.",
+        "The two walks per unit in reads_collect and the access-time reset in reads_reset no longer visit every entry of git-ignored folders; how much they visit does not grow with the number of ignored entries a unit did not read.",
+        "Reuse stays as safe as today: a check that read a file inside an ignored folder runs again when that file changes, and is reused when an ignored file it did not read changes; tests cover both.",
+        "docs/proof.md's promise on files a unit writes is kept: a file a unit writes inside an ignored folder carries that unit's read list to a later unit that reads it, through written.json; a test covers a writer and a reader in an ignored folder.",
+        "Build output a unit writes is still removed before the next unit runs in the same copy, including output inside ignored folders.",
+        "The kept-copy refresh still finds entries units wrote in ignored paths, with one walk of each ignored path per proof at most (as proofcopy.sh does today), not one per unit.",
+        "On VBW's own 102-check twin, the proof's tracking time is measured before and after and both figures are recorded in the progress log (from 85 s of tracking for 15.7 s of checks in 2.1.37).",
+        "Every existing read-tracking and reuse test (tests/reads-*.bats, tests/proof-reuse.bats, tests/proofcopy-*.bats) passes on macOS /bin/bash 3.2 and bash 5."
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 3 (66391 bytes)",
+        "files: more than 2 in a repository tracking 1354 files",
+        "risk: none",
+        "breaks: R274",
+        "guarded: R32 (C28), R73 (C98), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R166 (C253, C254, C255, C256, C267), R183 (C327), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R214 (C485, C486, C487), R218 (C496), R226 (C510, C511), R253 (C581, C582), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R299 (C689, C690), R309 (C706), R311 (C708), R312 (C710, C711)",
+        "tests: project test command",
+        "raised by the Architect"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P261",
+      "title": "Reuse stays safe and wide around scripts run by their path",
+      "reqs": [
+        "R330"
+      ],
+      "milestone": "M65",
+      "goal": "A check that runs a script by its path and also lists that script's folder reruns when a file is added there, and a script started by path from inside a test leaves its folder off the read list only where a Mac measurement proves the listing comes from starting the script alone.",
+      "criteria": [
+        "A measurement on the nominal Mac (macOS /bin/bash 3.2) is recorded as a decision before any code: whether a test runner that starts ./greet.sh (the script is not the check's first word) produces the same folder listing a direct start does, and whether that listing can be told apart from a listing the test asks for itself (ls, a glob, find); the evidence level is named.",
+        "A check whose command is ./script and whose script also lists its own folder keeps that listing on its read list: adding an unrelated file to that folder makes the next proof run the check again (the hole docs/proof.md names today is closed); a test covers it.",
+        "A check whose command is ./script and whose script does not list its folder keeps R226's behaviour: adding an unrelated file there does not rerun it (checks C510 and C511 still pass).",
+        "If the measurement shows the two listings can be told apart: a script started by path from inside a test leaves its folder off the read list, and adding an unrelated file there does not rerun the check; a test covers it.",
+        "If they cannot be told apart, VBW keeps the listing: adding a file to that folder reruns the check, and docs/proof.md says so; a wrongly reused result never happens in either case.",
+        "On Linux (which has no start-up listing) the read lists are unchanged; the tests run on both systems.",
+        "docs/proof.md's paragraph on scripts run by path describes the new behaviour and its remaining limit, if any."
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 4 (186141 bytes)",
+        "files: more than 2 in a repository tracking 1354 files",
+        "risk: none",
+        "breaks: none",
+        "guarded: R12 (C11), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R220 (C500, C501, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
+        "tests: project test command",
+        "raised by the Architect"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -98245,6 +98705,275 @@
           ]
         }
       ]
+    },
+    {
+      "id": "P257.1",
+      "phase": "P257",
+      "title": "A stopped proof ends its own checks within seconds and keeps what finished",
+      "reqs": [
+        "R325"
+      ],
+      "files": [
+        "plugin/lib/checks.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/core.sh",
+        "plugin/lib/slots.sh",
+        "plugin/lib/proofreuse.sh",
+        "tests/timed-proof-stop.bats"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Start every check in a process group of its own and remember each group as VBW's own; checks_signal_group in plugin/lib/checks.sh is the one place that sends a signal, always to such a group (TERM, then KILL after a short grace)",
+        "On TERM, INT or HUP, the one-at-a-time runner and the side-by-side launcher stop their running checks through checks_signal_group, start no new check, and wait for their runners; a stop while a check waits at the gate or for a slot ends at once",
+        "Save the results of the checks that finished to runs.json on the way out (one atomic write, as proofreuse_merge does), record no proof result, never record a stopped check as passed, and exit non-zero saying the proof was stopped; the copy, gate places, slots and locks are released as today; vbw check and vbw fix done stop the same way and their tests still pass",
+        "Timed release-run test tests/timed-proof-stop.bats: TERM, INT and HUP on both paths and a check that ignores TERM each end the proof within 5 seconds (bench reference ratio applied)",
+        "Run tests/proof-stop.bats, tests/proofcopy-keep.bats, the command-timeout tests and the R325 standards cases under /bin/bash 3.2 and bash 5"
+      ]
+    },
+    {
+      "id": "P257.2",
+      "phase": "P257",
+      "title": "Docs: what a stop does, and the narrowed no-process-killing rule",
+      "reqs": [
+        "R325"
+      ],
+      "files": [
+        "docs/proof.md",
+        "CLAUDE.md",
+        "AGENTS.md"
+      ],
+      "after": [
+        "P257.1"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md: what Ctrl+C, TERM or a closed terminal does to a proof (ends within seconds, finished results kept and reused next time, only VBW's own checks signalled, KILL after a short grace)",
+        "CLAUDE.md and AGENTS.md: the no-process-killing rule narrowed to D804's wording (VBW signals only the process groups of the checks it started, through checks_signal_group)",
+        "Check every other doc that says VBW never stops a process and bring it in line"
+      ]
+    },
+    {
+      "id": "P257.3",
+      "phase": "P257",
+      "title": "Probe: the group stop inside Claude Code's sandbox",
+      "reqs": [
+        "R325"
+      ],
+      "files": [
+        "tools/probe-sandbox-stop.sh"
+      ],
+      "after": [
+        "P257.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Write tools/probe-sandbox-stop.sh: a throwaway project under .vbw/runtime/scratch with sandbox on, where a headless claude -p session starts vbw prove on a held check and stops it",
+        "Run it (L2) and read whether the held check and its child are gone and the proof ended within 5 seconds",
+        "Report the result with its evidence level and Claude Code version in the plan's done note, for the main session to record as a decision"
+      ]
+    },
+    {
+      "id": "P258.1",
+      "phase": "P258",
+      "title": "Each command asks git each question once",
+      "reqs": [
+        "R326"
+      ],
+      "files": [
+        "plugin/bin/vbw",
+        "plugin/lib/core.sh",
+        "plugin/lib/consent.sh",
+        "plugin/lib/qa-inputs.sh",
+        "plugin/lib/steps.sh",
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/unittime.sh",
+        "plugin/lib/interview.sh",
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/cmd-status.sh",
+        "plugin/lib/commit-failure.sh",
+        "plugin/lib/history.sh",
+        "plugin/lib/sessions.sh",
+        "plugin/lib/testfiles.sh",
+        "plugin/lib/proofsteps.sh",
+        "plugin/lib/record.sh",
+        "tests/timed-kernel-git.bats"
+      ],
+      "after": [
+        "P257.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Test first: measure a fully reused vbw prove on a one-check project with the installed 2.1.37 kernel on the nominal Mac, pin that figure in tests/timed-kernel-git.bats (half of it is the budget, bench reference ratio applied)",
+        "Work out the git common folder, the top folder, HEAD's tree and the code tree once per vbw process and per folder, in the running process only (never on disk), and read a fact again once after the command itself commits or writes the index",
+        "Move every caller (core.sh, consent.sh, qa-inputs.sh, steps.sh, proofreuse.sh, unittime.sh, interview.sh and the others the counting git names) to the shared answers, and remove the other repeated questions of vbw prove, next and status (parents of a commit, ls-files, diff, log, git-path)",
+        "Keep vbw prove's road note on the one next-step answer it already works out, and keep answers right from a subfolder, a worktree and with a submodule",
+        "Run tests/kernel-git-once.bats and the kernel, proof and consent tests under /bin/bash 3.2 and bash 5"
+      ]
+    },
+    {
+      "id": "P259.3",
+      "phase": "P259",
+      "title": "A plans-heavy twin and its timed vbw next cases",
+      "reqs": [
+        "R329"
+      ],
+      "files": [
+        "tests/big-record-plans.bash",
+        "tests/timed-big-record.bats"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Write tests/big-record-plans.bash: builds a twin record at VBW's own size (at least 300 requirements, 750 checks, 750 plans) once per file",
+        "Add timed cases to tests/timed-big-record.bats: vbw next on that twin for the contract, approve and prove steps, each within 1.5 s on the nominal Mac with the bench reference ratio",
+        "Run the file with the installed 2.1.37 kernel to record today's figures, and check the existing R149-twin cases still pass"
+      ]
+    },
+    {
+      "id": "P259.2",
+      "phase": "P259",
+      "title": "vbw next answers the contract, approve and proof steps from one read",
+      "reqs": [
+        "R329"
+      ],
+      "files": [
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/steps.sh",
+        "plugin/lib/cmd-approve.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/testfiles.sh",
+        "plugin/lib/contract.sh",
+        "plugin/lib/proofcauses.sh"
+      ],
+      "after": [
+        "P258.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Give the replan note (step_replan_say) and the approval problems (approve_problems) the pass vbw next already made, instead of reading the record again",
+        "Give the proof plan (step_proof_plan and the unit plan behind it) the same pass, so the prove step reads the record once",
+        "Keep every answer the same as 2.1.37 for the same record (the R149 twin comparisons) and run tests/big-record-fast.bats, tests/big-record*.bats and the next and proof tests under /bin/bash 3.2 and bash 5",
+        "Run tests/timed-big-record.bats on the plans-heavy twin and report the figures in the done note"
+      ]
+    },
+    {
+      "id": "P259.1",
+      "phase": "P259",
+      "title": "The loop works out the next step once around its own approval",
+      "reqs": [
+        "R327"
+      ],
+      "files": [
+        "plugin/lib/loop-step.sh",
+        "plugin/lib/cmd-next.sh",
+        "tests/timed-loop-next.bats"
+      ],
+      "after": [
+        "P259.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Test first: measure a vbw loop next approve step with the installed 2.1.37 kernel on the nominal Mac and pin it in tests/timed-loop-next.bats (55% of it is the budget, bench reference ratio applied)",
+        "Make vbw loop next decide the step once: the loop's delegated approval happens before the one next-step answer, which then names the step after the approval",
+        "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats and the loop tests under /bin/bash 3.2 and bash 5"
+      ]
+    },
+    {
+      "id": "P260.1",
+      "phase": "P260",
+      "title": "Read tracking that never walks the ignored folders a unit did not touch",
+      "reqs": [
+        "R328"
+      ],
+      "files": [
+        "plugin/lib/reads.sh",
+        "plugin/lib/proofcopy.sh",
+        "tests/timed-reads-ignored.bats"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Test first: tests/timed-reads-ignored.bats on a project with a git-ignored folder of 50,000 entries (built once per file): one unit's tracking costs at most 100 ms more than with no ignored folder (bench reference ratio applied)",
+        "reads_reset and reads_collect stop walking git-ignored folders: what a unit read and listed comes from the tracked paths and the written files the copy knows, and written files and build output inside ignored folders are still found without a walk per unit",
+        "Keep the kept-copy refresh to one walk of each ignored path per proof, still finding what units wrote there",
+        "Measure the tracking time of a proof of VBW's own 102-check twin before and after and report both figures in the done note for the progress log",
+        "Run tests/reads-*.bats, tests/proof-reuse.bats and tests/proofcopy-*.bats under /bin/bash 3.2 and bash 5"
+      ]
+    },
+    {
+      "id": "P261.1",
+      "phase": "P261",
+      "title": "Measure on the Mac: a script started from inside a test",
+      "reqs": [
+        "R330"
+      ],
+      "files": [
+        "tools/probe-exec-listing.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Write tools/probe-exec-listing.sh: in a scratch copy, a runner starts ./greet.sh by its path (not the first word), a direct start does the same, and a test lists the folder itself (ls, a glob, find)",
+        "Run it on the nominal Mac under /bin/bash 3.2 and on Linux, and read whether the start-up listing appears for a start from inside a test and whether anything tells it apart from the test's own listing",
+        "Report the measurement with its evidence level in the done note, for the main session to record as a decision before P261.2 starts"
+      ]
+    },
+    {
+      "id": "P261.2",
+      "phase": "P261",
+      "title": "A script's own listing of its folder stays a read",
+      "reqs": [
+        "R330"
+      ],
+      "files": [
+        "plugin/lib/reads.sh",
+        "plugin/lib/checks.sh"
+      ],
+      "after": [
+        "P260.1",
+        "P261.1",
+        "P257.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Tell the start-up listing of a check's ./script apart from the script's own listing of its folder, and keep the script's own listing on the read list; where the two cannot be told apart, keep the listing",
+        "Follow the recorded measurement for a script started from inside a test: leave its folder off only where the measurement proves the listing comes from the start alone, else keep it",
+        "Run tests/reads-listing-own.bats, tests/reads-listing.bats (C510) and tests/reads-docs.bats (C511) on macOS /bin/bash 3.2 and on Linux bash 5"
+      ]
+    },
+    {
+      "id": "P261.3",
+      "phase": "P261",
+      "title": "Docs: scripts run by their path",
+      "reqs": [
+        "R330"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [
+        "P261.2",
+        "P257.2"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "Rewrite docs/proof.md's paragraph on scripts run by their path: the own listing now stays a read, what the measurement found for a start from inside a test, and the limit left, if any",
+        "Remove the old limit sentence that names the hole as open"
+      ]
     }
   ],
   "fixes": [
@@ -123528,6 +124257,17 @@
         "ended": "2026-12-09T18:10:24Z",
         "cost": {
           "usd": 2.577595
+        }
+      },
+      {
+        "id": "plan-20261209T182407Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-09T18:24:07Z",
+        "ended": "2026-12-09T19:04:36Z",
+        "cost": {
+          "usd": 9.967688
         }
       }
     ],
