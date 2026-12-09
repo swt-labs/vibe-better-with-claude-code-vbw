@@ -115,3 +115,17 @@ commit() { git add -A && git commit -q -m "$1"; }
 @test "R328 safe: build output a unit writes inside an ignored folder is gone before the next unit" {
   jq -e '.runs["check:C8"].status == "pass"' "$STORE" > /dev/null || { jq -c '.runs["check:C8"] | {status, tail}' "$STORE"; false; }
 }
+
+@test "R328 safe: the kept copy's refresh removes what a unit wrote in an ignored folder before the next proof's first unit" {
+  # The fixture holds no kept copy, so two proofs in a row: the first leaves its copy with what C5
+  # wrote, the second claims it and C1, its first unit, fails while node_modules/.cache/made.txt is there.
+  printf 'paid again\n' > src/pay.txt
+  commit "feat(shop): pay again"
+  vbw_run prove
+  jq -e '.runs["check:C5"].status == "pass"' "$STORE" > /dev/null || { echo "$output"; false; }
+  printf 'paid once more\n' > src/pay.txt
+  commit "feat(shop): pay once more"
+  vbw_run prove
+  jq -e '.evidence.own.copy_slots | .claimed == 1 and .made == 0' .vbw/record.json > /dev/null || { jq -c .evidence.own .vbw/record.json; echo "the second proof did not claim the kept copy"; false; }
+  jq -e '.runs["check:C1"].status == "pass"' "$STORE" > /dev/null || { echo "the refresh left what C5 wrote in node_modules"; jq -c '.runs["check:C1"] | {status, tail}' "$STORE"; false; }
+}
