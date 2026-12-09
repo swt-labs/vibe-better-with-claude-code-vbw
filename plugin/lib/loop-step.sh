@@ -18,14 +18,41 @@ loop_matches() {
 
 # loop_delegate RECORD NEXT_JSON: when the loop is on, not stopping and not ended, vbw next asks for the
 # contract's approval (not the test files' one), the contract is ready and its requirements are the
-# loop's items, the kernel approves it on the user's behalf. Otherwise nothing changes.
+# loop's items, the kernel approves it on the user's behalf (status 0). Otherwise nothing changes (status 1).
 loop_delegate() {
-  local record=$1 hash text
-  printf '%s' "$record" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null' > /dev/null || return 0
-  printf '%s' "$2" | jq -e '.action == "approve" and .gate == true and (.detail.files == null)' > /dev/null || return 0
-  [ -z "$(approve_problems "$record")" ] || return 0
-  loop_matches "$record" || return 0
+  printf '%s' "$1" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null' > /dev/null || return 1
+  printf '%s' "$2" | jq -e '.action == "approve" and .gate == true and (.detail.files == null)' > /dev/null || return 1
+  loop_approve_contract "$1"
+}
+
+# loop_delegate_ahead RECORD: the same approval before the step is worked out (R327), so one answer of
+# vbw next names the step after it, not one to see the approval was due and one after it. It acts only
+# when a fresh vbw next would answer the contract's approval: the loop is on, no run is open, the
+# milestone is open and has phases, every requirement of it that must be proved has a plan (the rows of
+# lib/next.jq above the approval), and the contract is not approved, ready and the loop's. Status 0 when
+# it approved, 1 when not (the step is then worked out as ever).
+loop_delegate_ahead() {
+  local record=$1 hash
+  printf '%s' "$record" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null
+    and .lease == null and (.milestone.status | IN("parked", "shipped") | not)
+    and all(.requirements[]; .milestone != null)
+    and (.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur | . as $r
+      | ($cur | length) > 0 and any($r.phases[]; .milestone == $m)
+        and all($cur[]; .proof != "auto" or (.id as $i | any($r.plans[]; any(.reqs[]; . == $i)))))' > /dev/null || return 1
+  commit_failure_standing && return 1
   hash=$(contract_hash "$record")
+  ! { contract_waiting_with "$record" "$hash" > /dev/null && commands_approved "$record"; } || return 1
+  loop_approve_contract "$record" "$hash"
+}
+
+# loop_approve_contract RECORD [HASH]: the kernel approves the contract on the user's behalf when it is
+# ready (nothing approve_problems names) and its requirements are the loop's items; status 0 when it
+# did, 1 when not (nothing changes). HASH is the contract's hash when the caller has it.
+loop_approve_contract() {
+  local record=$1 hash=${2:-} text
+  [ -z "$(approve_problems "$record")" ] || return 1
+  loop_matches "$record" || return 1
+  [ -n "$hash" ] || hash=$(contract_hash "$record")
   text=$(printf '%s' "$record" | jq -r --arg h "${hash:0:12}" '
     "Contract approved by the loop on the user'"'"'s behalf (loop started \(.loop.started_at), items \([.loop.items[].id] | join(", ")): \(.requirements | length) requirements, \(.checks | length) checks, \(.plans | length) plans (\($h)))"')
   approve_record "$record" "$hash" "$text" "$(printf '%s' "$record" | jq -r '"by the loop on the user'"'"'s behalf (loop started \(.loop.started_at), items \([.loop.items[].id] | join(", ")))"')" > /dev/null
@@ -53,13 +80,13 @@ loop_strengthened_files() {
 # break ran it), the kernel approves them on the user's behalf and records a decision naming them.
 loop_delegate_files() {
   local record=$1 files=() f text who
-  printf '%s' "$record" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null' > /dev/null || return 0
-  printf '%s' "$2" | jq -e '.action == "approve" and .gate == true and (.detail.files != null)' > /dev/null || return 0
+  printf '%s' "$record" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null' > /dev/null || return 1
+  printf '%s' "$2" | jq -e '.action == "approve" and .gate == true and (.detail.files != null)' > /dev/null || return 1
   while IFS= read -r f; do files+=("$f"); done < <(printf '%s' "$2" | jq -r '.detail.files[]')
-  loop_strengthened_files "$record" "${files[@]}" || return 0
+  loop_strengthened_files "$record" "${files[@]}" || return 1
   who=$(printf '%s' "$record" | jq -r '"loop started \(.loop.started_at), items \([.loop.items[].id] | join(", "))"')
   text="Strengthened check files approved by the loop on the user's behalf ($who): ${files[*]}"
-  [ -z "$(approve_problems "$record")" ] || return 0
+  [ -z "$(approve_problems "$record")" ] || return 1
   approve_record "$record" "$(contract_hash "$record")" "$text" "by the loop on the user's behalf ($who)" > /dev/null
 }
 
@@ -325,6 +352,9 @@ loop_step() {
       fi
       continue
     fi
+    # The approval the loop gives on the user's behalf comes first when a fresh vbw next would ask for it,
+    # so the step is worked out once, after it (R327).
+    if loop_delegate_ahead "$rec"; then rec=$(record_read); fi
     next=$(cmd_next --json) || exit $?
     action=$(printf '%s' "$next" | jq -r .action)
     # A step other than the contract one answers what the loop asked of the session (D334).
@@ -332,9 +362,7 @@ loop_step() {
       record_update 'del(.loop.asked)'
       rec=$(record_read)
     fi
-    if [ "$action" = approve ]; then
-      loop_delegate "$rec" "$next"
-      loop_delegate_files "$rec" "$next"
+    if [ "$action" = approve ] && { loop_delegate "$rec" "$next" || loop_delegate_files "$rec" "$next"; }; then
       next=$(cmd_next --json) || exit $?
       action=$(printf '%s' "$next" | jq -r .action)
     fi
