@@ -104530,6 +104530,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T333",
+      "text": "The contract hash changed between vbw show contract and the Approve answer with no file change in between (9e703acd to 4208aa8d, after vbw run end and vbw next), so the user approved identical content twice (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)). Find what entered the hash besides the checks' content (run state, a lease, ordering) and keep it out",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
