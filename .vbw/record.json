@@ -1,5 +1,5 @@
 {
-  "schema": 18,
+  "schema": 21,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -38988,7 +38988,21 @@
         "guarded: R10 (C9), R13 (C12), R14 (C13), R22 (C19), R24 (C23), R25 (C24), R26 (C22), R31 (C27), R32 (C28), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R47 (C47), R49 (C48), R61 (C73, C74, C75, C76, C77), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R71 (C115, C121), R79 (C107), R81 (C109, C111, C112, C113), R93 (C140, C141, C142, C143, C144), R98 (C154), R103 (C160), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R132 (C199), R144 (C208, C209), R149 (C217, C218, C219, C220, C221, C222), R153 (C235, C236, C239), R160 (C247, C263, C264), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R171 (C270), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R208 (C464, C465, C466, C468), R210 (C474, C475, C476), R218 (C496), R221 (C504), R229 (C526, C527, C528, C529), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R256 (C586, C587), R257 (C588, C589), R260 (C596, C597), R261 (C598, C599, C600), R264 (C613, C614, C615, C616), R269 (C626, C627, C628, C629, C630), R270 (C631, C632, C633), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R287 (C655, C656, C657), R291 (C675, C676, C677), R292 (C670, C671, C672), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R309 (C706), R310 (C707), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-09T23:39:32Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P259.1: R327.3 cannot be met within this plan's files. Done: the loop now approves before the step is worked out (lib/next.jq runs once per call; C781 green; 65 loop tests green under /bin/bash 3.2), and tests/timed-loop-next.bats pins 2.1.37 at 2853 ms (item already open, median of 5, installed 2.1.37 kernel). Measured now: 1814 ms = 64% of it, budget 55% = 1569 ms. The rest is outside plan files: one vbw next is about 0.6 s (vbw_code_tree 0.14, qa_digests 0.09, the pass jq 0.4), vbw approve's own record write, commit, consent and snapshot work about 0.9 s (lib/cmd-approve.sh, record.sh), the stepped_at record write 0.15 s. Skipping one next saves about 1.0 s of 2.85 s; 55% needs about 0.25 s more. Needs a decision: widen the plan to lib/cmd-approve.sh/record.sh, or relax R327.3 to about 65%. Mutation step not run."
+        },
+        {
+          "at": "2026-12-09T23:40:00Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P259.1: The loop's answer equals a fresh vbw next (R327.2 passes) and the loop tests pass under /bin/bash 3.2. I did not run bash 5, and R327.3's timed budget is not met, so the plan is blocked."
+        }
+      ]
     },
     {
       "id": "P260",
@@ -99768,13 +99782,25 @@
       "after": [
         "P259.2"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "Test first: measure a vbw loop next approve step with the installed 2.1.37 kernel on the nominal Mac and pin it in tests/timed-loop-next.bats (55% of it is the budget, bench reference ratio applied)",
         "Make vbw loop next decide the step once: the loop's delegated approval happens before the one next-step answer, which then names the step after the approval",
         "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats and the loop tests under /bin/bash 3.2 and bash 5"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-09T23:28:12Z",
+          "head": "47c1197f5c988e116a5728e7e509fe1a0a8e03a6",
+          "first": true,
+          "checks": {
+            "C781": "red"
+          }
+        }
+      ],
+      "note": "The loop's answer equals a fresh vbw next (R327.2 passes) and the loop tests pass under /bin/bash 3.2. I did not run bash 5, and R327.3's timed budget is not met, so the plan is blocked.",
+      "blocked_task": 3
     },
     {
       "id": "P260.1",
@@ -100139,11 +100165,94 @@
         "P261.2",
         "P257.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "Rewrite docs/proof.md's paragraph on scripts run by their path: the own listing now stays a read, what the measurement found for a start from inside a test, and the limit left, if any",
         "Remove the old limit sentence that names the hole as open"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R330",
+            "k": 1
+          },
+          "what": "docs say the script's own folder listing is dropped",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C784": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T23:25:40Z",
+          "head": "67b0abf6bfd06730e54c90e3ece10a52cffb46d3",
+          "tree": "3c8ffe3312c0615637f258537f0200c5fe78bb8e",
+          "contract": "957b8f8750f6b63081117439d72d6229c908d0fb53a5d531d9b572a214ff22a7",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "a6b4926e1d06440e7edefe9b41292ae2f211fdb89c099024d3978cb122106cc9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R330",
+            "k": 1
+          },
+          "what": "docs say the script's own folder listing is dropped",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C784": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T23:26:47Z",
+          "head": "47c1197f5c988e116a5728e7e509fe1a0a8e03a6",
+          "tree": "1d5ce949713ab08fccef3389dfa4c843f6680457",
+          "contract": "aeef244d2d049ec5ef938dce85de96836041a3602d0c9d1f784451c18853fea4",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "a6b4926e1d06440e7edefe9b41292ae2f211fdb89c099024d3978cb122106cc9"
+            }
+          ],
+          "strengthened": [
+            "tests/reads-listing-own.bats"
+          ],
+          "pending": [
+            "tests/reads-listing-own.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R330",
+            "k": 2
+          },
+          "what": "docs say an added file changes nothing",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C784": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T23:27:23Z",
+          "head": "47c1197f5c988e116a5728e7e509fe1a0a8e03a6",
+          "tree": "1d5ce949713ab08fccef3389dfa4c843f6680457",
+          "contract": "aeef244d2d049ec5ef938dce85de96836041a3602d0c9d1f784451c18853fea4",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "a88abbcaf1e4cf0fb77f910d7ae24e96c3b88c1e07a0c6ac1ded3e1a58122f6f"
+            }
+          ],
+          "pending": [
+            "tests/reads-listing-own.bats"
+          ]
+        }
       ]
     }
   ],
@@ -125527,6 +125636,17 @@
         "ended": "2026-12-09T23:23:55Z",
         "cost": {
           "usd": 4.326007
+        }
+      },
+      {
+        "id": "build-20261209T232411Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-09T23:24:11Z",
+        "ended": "2026-12-09T23:40:17Z",
+        "cost": {
+          "usd": 1.56916
         }
       }
     ],
