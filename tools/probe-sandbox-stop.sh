@@ -25,11 +25,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 model="${1:-haiku}"
 VBW="$ROOT/plugin/bin/vbw"
 base="$PWD/.vbw/runtime/scratch/probe-sandbox-stop"
-rm -rf "$base"
-mkdir -p "$base"
+rm -rf .vbw/runtime/scratch/probe-sandbox-stop
+mkdir -p .vbw/runtime/scratch/probe-sandbox-stop/proj
 p="$base/proj"
-mkdir -p "$p"
-cd "$p"
+cd .vbw/runtime/scratch/probe-sandbox-stop/proj
 
 git init -q
 git config user.email probe@vbw.local
@@ -38,15 +37,17 @@ printf 'probe\n' > README.md
 "$VBW" init > /dev/null
 mkdir -p src tests
 printf 'paid\n' > src/pay.txt
-cat > tests/hold.sh << 'SH'
-# Holds while tests/on exists: a child sleeps; the pids go to the result folder.
+# The check may run in a copy of the project, so it names the state folder (inside the
+# project the session starts in, the only place the sandbox lets it write) by its full path.
+cat > tests/hold.sh << SH
+# Holds while the flag exists: a child sleeps; the pids go to the state folder.
 grep -q . src/pay.txt
-[ -e tests/on ] || exit 0
+[ -e "$p/state/on" ] || exit 0
 sleep 1000 &
-echo "$$ $!" > ../result/pids
-: > ../result/started
+echo "\$\$ \$!" > "$p/state/pids"
+: > "$p/state/started"
 n=0
-while [ -e tests/on ] && [ "$n" -lt 600 ]; do sleep 0.1; n=$((n + 1)); done
+while [ -e "$p/state/on" ] && [ "\$n" -lt 600 ]; do sleep 0.1; n=\$((n + 1)); done
 SH
 printf '# Shop\n\n## Requirements\n\n- R1 [auto] A customer can pay\n' > .vbw/spec.md
 "$VBW" spec sync > /dev/null
@@ -59,14 +60,14 @@ jq '.checks = [{id:"C1", req:"R1", run:["sh","tests/hold.sh"], files:["tests/hol
   .vbw/record.json > ../record.new && cp ../record.new .vbw/record.json
 git add -A && git commit -q -m "chore(vbw): plan"
 "$VBW" approve > /dev/null
-mkdir -p ../result
-: > tests/on
+mkdir -p state
+: > state/on
 
 cat > ../driver.sh << DRV
 #!/usr/bin/env bash
 # Runs inside the sandboxed session: start the proof, wait for the held check, send TERM, measure.
 cd "$p"
-r="$base/result"
+r="$p/state"
 "$VBW" prove > "\$r/proof.out" 2>&1 < /dev/null &
 proof=\$!
 n=0
@@ -84,7 +85,7 @@ echo \$((end - start)) > "\$r/seconds"
 echo "\$code" > "\$r/exit"
 if kill -0 "\${chk:-0}" 2> /dev/null; then echo no > "\$r/check_gone"; else echo yes > "\$r/check_gone"; fi
 if kill -0 "\${child:-0}" 2> /dev/null; then echo no > "\$r/child_gone"; else echo yes > "\$r/child_gone"; fi
-rm -f tests/on
+rm -f "\$r/on"
 for x in "\$chk" "\$child"; do kill -KILL "\$x" 2> /dev/null || true; done
 echo done > "\$r/done"
 DRV
@@ -93,9 +94,9 @@ settings='{"enabledPlugins":{"vbw@vbw-marketplace":false},"sandbox":{"enabled":t
 claude -p --model "$model" --permission-mode auto --max-turns 6 --plugin-dir "$ROOT/plugin" \
   --settings "$settings" --allowedTools "Bash(bash $base/driver.sh)" --output-format json \
   "Run exactly this one shell command and nothing else, then reply with its exit status: bash $base/driver.sh" \
-  < /dev/null > "$base/session.json" 2> "$base/session.err" || true
+  < /dev/null > ../session.json 2> ../session.err || true
 
-r="$base/result"
+r="$p/state"
 get() { if [ -f "$r/$1" ]; then cat "$r/$1"; else echo "$2"; fi; }
 echo "claude_version $(claude --version | head -1)"
 echo "platform $(uname -s) $(uname -r)"
