@@ -80,3 +80,13 @@ commit() { git add -A && git commit -q -m "$1"; }
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   grep -qx C2 "$RANLOG" || { echo "C2 lists the folder a file was added to and was reused: $(ran)"; echo "$output"; false; }
 }
+
+@test "R330 docs: proof.md says a script run by its path keeps the folder listing it also lists itself" {
+  run grep -c 'executes by its path (`./greet.sh`) keeps the listing of its' "$BATS_TEST_DIRNAME/../docs/proof.md"
+  [ "$output" = "1" ]
+}
+
+@test "R330 docs: proof.md says a test starting a script by its path keeps the listing and a file added there runs it again" {
+  run grep -c 'file added there runs the unit again' "$BATS_TEST_DIRNAME/../docs/proof.md"
+  [ "$output" = "1" ]
+}
