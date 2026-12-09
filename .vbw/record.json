@@ -104579,6 +104579,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T340",
+      "text": "The contract hash changed between vbw show contract and the Approve answer with no file change in between (9e703acd to 4208aa8d, after vbw run end and vbw next), so the user approved identical content twice (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)). Find what entered the hash besides the checks' content (run state, a lease, ordering) and keep it out Repro: vbw apply --patch, vbw run end, vbw next --json (approve, gate), vbw show contract gave 9e703acd5cb0 with 235 changes; the user answered Approve and the hook said the contract changed (now 4208aa8d51a2), same 235 changes; no file newer than 15 min outside target/ and .git; git status the same both times (record.json, two untracked deploy test scripts, uncommitted test files from the planning run). Suspects: the hook computing the hash in another context (cwd, env, untracked files) than vbw show contract.",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
