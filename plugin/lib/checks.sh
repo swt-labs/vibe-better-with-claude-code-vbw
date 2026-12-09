@@ -643,6 +643,8 @@ checks_unit_run() {
   if [ -n "$st" ]; then
     t0=
     [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
+    # Only the unit's own first word can leave its folder off (reads_program_dir, and only
+    # for a script that lists nothing); a script started from inside a test never does (D810).
     if [ "$reads" = true ] && reads_collect "$copy" "$st" "${CU_ARGV[a]:-}" > "$list"; then collected=true; fi
     [ -z "$t0" ] || prooftime_span tracking "$t0"
     [ -z "${CU_JUDGED[i]:-}" ] || proofcopy_unjudge "$copy" "${CU_JUDGED[i]}"
