@@ -10522,7 +10522,7 @@
   "milestone": {
     "id": "M64",
     "title": "Rust project leftovers: nested paths, shared ledgers, main-session checks (T238, T237, T227)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -10834,6 +10834,11 @@
       "id": "M63",
       "title": "Skills reach the agents that need them (#756, T286)",
       "at": "2026-12-07T17:38:31Z"
+    },
+    {
+      "id": "M64",
+      "title": "Rust project leftovers: nested paths, shared ledgers, main-session checks (T238, T237, T227)",
+      "at": "2026-12-09T09:57:23Z"
     }
   ],
   "requirements": [
@@ -109149,6 +109154,11 @@
       "at": "2026-12-09T09:21:35Z",
       "text": "Contract approved: 309 requirements, 770 checks, 752 plans (178ad2e64973)",
       "plans": []
+    },
+    {
+      "id": "D799",
+      "at": "2026-12-09T09:57:23Z",
+      "text": "Shipped M64 Rust project leftovers: nested paths, shared ledgers, main-session checks (T238, T237, T227): 3 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -129365,6 +129375,10 @@
             "usd": 1.2,
             "at": "2026-12-08T01:12:57Z"
           }
+        },
+        "total": {
+          "usd": 73.743284,
+          "sessions": 49
         }
       }
     }
