@@ -104565,6 +104565,13 @@
       "sort": "later",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T338",
+      "text": "A session still running an older VBW than the one installed (field report from a user project on 2.1.37, 2026-12-09: resuming a Claude Code background session re-attaches to its old process, so a plugin update never loads until that process ends). vbw doctor compares only the vbw on PATH with the loaded copy (cmd-doctor.sh doctor_path); have the session start and vbw doctor compare the loaded copy's version with the newest installed one and say to end and restart that session",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -109333,6 +109340,12 @@
       "text": "R330 narrowed to the two open cases: a script started from inside a test (measure first on the Mac), and a check that runs ./script and also lists that folder itself (docs/proof.md's known hole); without a signal to tell the listings apart VBW keeps the listing",
       "why": "chosen by me: the ./script-as-the-check case is built since 2.1.20 (R226, C510, C511 passing); the hole is a correctness gap in reuse, more reruns are acceptable, a wrongly reused result is not",
       "at": "2026-12-09T18:23:31Z"
+    },
+    {
+      "id": "D806",
+      "text": "Field report from a user project on 2.1.37 (2026-12-09), judged point by point: adopted 1 one-transaction apply, 2 read-only apply --check, 3 plan done says why and reuses fresh results, 4 contract hash stable, 7 --none needs verified evidence, 8 wave width hint (later); adapted 5 guard false positives (a fixed as a bug, b and c keep the rule and name the way in the refusal), 6 docs tier floor checked; declined 9 (Claude Code re-attaching a resumed background session to its old process is Claude Code's behaviour; vbw doctor already names a loaded version older than the installed one)",
+      "why": "VBW serves every user: each point was judged as an idea against the design; the rules a point bumped into (refuse an unplaceable write, nothing outside the project) stay and their refusals get clearer",
+      "at": "2026-12-09T18:29:30Z"
     }
   ],
   "commands": {
