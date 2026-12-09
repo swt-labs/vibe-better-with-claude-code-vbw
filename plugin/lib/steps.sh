@@ -343,7 +343,9 @@ step_start() {
 # R229): the size and the words come from the same code as step.say for a plan step.
 step_replan_say() {
   local size est
-  size=$(step_size "$1" plan '[]' | jq -c '.reqs += 1' 2> /dev/null) || size=
+  # NP_STEP_SIZE: the plan size vbw next worked out beside its approve answer (lib/cmd-next.sh), when it has it.
+  if [ -n "${NP_STEP_SIZE:-}" ]; then size=$(printf '%s' "$NP_STEP_SIZE" | jq -c '.reqs += 1' 2> /dev/null) || size=
+  else size=$(step_size "$1" plan '[]' | jq -c '.reqs += 1' 2> /dev/null) || size=; fi
   est=$(step_estimate plan "$size")
   [ -n "$est" ] || est=null
   jq -nr --argjson e "$est" "$VBW_STEP_DEFS"'(vbw_now | floor) as $t

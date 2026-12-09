@@ -127,29 +127,54 @@ approve_decide() {
   fi
 }
 
-# One line per reason the contract cannot be approved yet (empty = ready).
-approve_problems() {
-  local parsed f
-  if ! parsed=$(spec_parse 2> /dev/null); then
-    printf 'spec.md is invalid (vbw spec check)\n'
-  elif ! printf '%s' "$1" | jq -e --slurpfile f_p <(printf '%s' "$parsed") \
-      '$f_p[0] as $p | [.requirements[] | {id, text, proof}] == [$p.requirements[] | {id, text, proof}]
-        and ($p.commands == null or .commands == $p.commands)
-        and ((.test_files // null) == $p.test_files)
-        and ((.project.results // null) == ($p.results // null))
-        and ((.project.leave_out // null) == (($p.leave_out // null) | if . == null then null else map(.path) end))
-        and ((.project.workspace_files // null) == (($p.workspace_files // null) | if . == null then null else map(.path) end))' > /dev/null; then
-    printf 'spec.md and the record differ (vbw spec sync)\n'
-  fi
-  printf '%s' "$1" | jq -r "$VBW_JQ_DEFS"'
+# The jq side of approve_problems (R329): approve_lines($spec; $has) on the record is one line per
+# reason the contract cannot be approved yet that the record and spec.md decide: $spec is the text of
+# .vbw/spec.md ($has false when there is none), parsed by spec.jq itself. A defined function, so vbw
+# next's one pass over the record (cmd-next.sh) judges it beside its other answers and the command
+# approve runs it alone: one text, one judgment. The caller adds the VBW_JQ_DEFS.
+# shellcheck disable=SC2016
+APPROVE_DEFS='def approve_lines($spec; $has):
+  (if $has then (try ($spec | '"$(cat "$VBW_LIB/spec.jq")"'
+  ) catch null) else null end) as $p
+  | . as $r
+  | (if $p == null or $p.errors != [] then "spec.md is invalid (vbw spec check)"
+     elif ([$r.requirements[] | {id, text, proof}] == [$p.requirements[] | {id, text, proof}]
+        and ($p.commands == null or $r.commands == $p.commands)
+        and (($r.test_files // null) == $p.test_files)
+        and (($r.project.results // null) == ($p.results // null))
+        and (($r.project.leave_out // null) == (($p.leave_out // null) | if . == null then null else map(.path) end))
+        and (($r.project.workspace_files // null) == (($p.workspace_files // null) | if . == null then null else map(.path) end))) then empty
+     else "spec.md and the record differ (vbw spec sync)" end),
     (select((.requirements | length) == 0) | "no requirements"),
-    (. as $r | .requirements[] | select(.proof == "auto")
+    (.requirements[] | select(.proof == "auto")
       | select(.id as $id | any($r.checks[]; .req == $id) | not) | select(doc_only($r) | not) | "\(.id) has no check"),
-    (. as $r | .requirements[] | select(.proof == "auto" and (.rules | type) == "array" and all(.rules[]; type == "object" and has("retired")) and (doc_only($r) | not))
-      | "\(.id) has no rules listed (vbw apply with rules)")'
+    (.requirements[] | select(.proof == "auto" and (.rules | type) == "array" and all(.rules[]; type == "object" and has("retired")) and (doc_only($r) | not))
+      | "\(.id) has no rules listed (vbw apply with rules)");
+'
+
+# approve_spec_file: where spec.md is read from and whether there is one, for the --rawfile and
+# --argjson has of approve_lines: sets AP_SPEC and AP_HAS.
+approve_spec_file() {
+  AP_SPEC=/dev/null AP_HAS=false
+  if [ -f "$VBW_DIR/spec.md" ]; then AP_SPEC="$VBW_DIR/spec.md" AP_HAS=true; fi
+}
+
+# One line per reason the contract cannot be approved yet (empty = ready). approve_problems RECORD
+# [LINES FILES]: vbw next's pass has already judged the record's and the spec's part (LINES: approve_lines'
+# lines, newline-joined) and listed the check files (FILES, a JSON array); without them they are worked out here.
+approve_problems() {
+  local f lines files
+  if [ "$#" -ge 3 ]; then
+    lines=$2 files=$3
+  else
+    approve_spec_file
+    lines=$(printf '%s' "$1" | jq -r --rawfile spec "$AP_SPEC" --argjson has "$AP_HAS" "$VBW_JQ_DEFS$APPROVE_DEFS"'approve_lines($spec; $has)') || return $?
+    files=$(printf '%s' "$1" | jq -c '[.checks[].files // [] | .[]] | unique') || return $?
+  fi
+  [ -z "$lines" ] || printf '%s\n' "$lines"
   while IFS= read -r -d '' f; do
     [ -f "$VBW_ROOT/$f" ] || vbw_out 'check file missing: %s\n' "$f"
-  done < <(printf '%s' "$1" | jq -j '[.checks[].files // [] | .[]] | unique[] | . + "\u0000"')
+  done < <(printf '%s' "$files" | jq -j '.[] | . + "\u0000"')
   # An own file a project rule hides that VBW's .gitignore lines cannot un-hide (R208).
   (cd "$VBW_ROOT" && record_hidden) || true
 }

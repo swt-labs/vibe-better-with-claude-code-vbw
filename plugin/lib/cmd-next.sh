@@ -76,6 +76,9 @@ qa_combined() {
 #      (lib/qa-inputs.sh qa_listing), without and, when the project has results folders, with them;
 #   8. QA's closure of the phases (lib/qa.jq without digests);
 #   9. the passed phases qa_settle reads (qa_settle_in);
+#  10. the plans' skills and the fixes' files (skills_delivery_json);
+#  11. the reasons the contract cannot be approved yet that the record and spec.md decide
+#      (cmd-approve.sh approve_lines, the spec parsed in the same run), newline-joined (R329);
 #   4. the working record: the record without the bodies of its finished history, a
 #      record of a size that does not grow with the project's past. What is left out
 #      is what no part of vbw next or vbw status reads: the goal and criteria of the
@@ -120,7 +123,8 @@ def record_work:
   (if ($r.project.results // []) != [] then [$r | qa_listing($r.project.results)] | tojson else "" end),
   ($r | qa_prog(null; null) | .closure | tojson),
   ($r | qa_settle_in | tojson),
-  ({plans: [$r.plans[] | select((.skills // []) | length > 0) | {id, skills, reqs, files}], fixes: [$r.fixes[] | {id, status, req, files}]} | tojson)'
+  ({plans: [$r.plans[] | select((.skills // []) | length > 0) | {id, skills, reqs, files}], fixes: [$r.fixes[] | {id, status, req, files}]} | tojson),
+  ([$r | approve_lines($spec; $has_spec)] | join("\n") | tojson)'
 
 # next_prepare: read the record and make everything vbw next and vbw status judge
 # from, in one pass (VBW_NEXT_PASS). Sets, in the caller's shell: NP_RECORD (the
@@ -136,7 +140,8 @@ next_prepare() {
   mkdir -p "$VBW_RUNTIME"
   NP_PASS=$(mktemp "$VBW_RUNTIME/pass.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"
   vbw_guard_add file "$NP_PASS"
-  printf '%s' "$NP_RECORD" | jq -r --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS$VBW_CONTRACT_DEFS$VBW_NEXT_PASS" > "$NP_PASS" || vbw_die "record is corrupt: the contract cannot be read ($VBW_RECORD)" 3
+  approve_spec_file
+  printf '%s' "$NP_RECORD" | jq -r --argjson fpv "$QA_FP_VERSION" --rawfile spec "$AP_SPEC" --argjson has_spec "$AP_HAS" "$VBW_JQ_DEFS$VBW_QA_DEFS$VBW_CONTRACT_DEFS$APPROVE_DEFS$VBW_NEXT_PASS" > "$NP_PASS" || vbw_die "record is corrupt: the contract cannot be read ($VBW_RECORD)" 3
   facts=$(sed -n 3p "$NP_PASS")
   NP_NEXT_PHASE=$(printf '%s' "$facts" | jq -r '.next_phase')
   NP_FILES=$(printf '%s' "$facts" | jq -c '.files')
@@ -147,6 +152,7 @@ next_prepare() {
   NP_CLOSURE=$(sed -n 8p "$NP_PASS")
   NP_SETTLE=$(sed -n 9p "$NP_PASS")
   NP_SKILLED=$(sed -n 10p "$NP_PASS")
+  NP_PROBLEMS=$(sed -n 11p "$NP_PASS" | jq -r '.')
 }
 
 # next_answer: vbw next's answer without the step and the road (lib/next.jq), on
@@ -209,7 +215,7 @@ next_decide() {
     commands_approved "$slim" && approved=true
   fi
   # An unapproved contract that approval would refuse is not offered for approval (R171).
-  [ "$approved" = true ] || problems=$(approve_problems "$record") || return $?
+  [ "$approved" = true ] || problems=$(approve_problems "$record" "$NP_PROBLEMS" "$NP_FILES") || return $?
   next_code_changed "$slim" && changed=true
   # A VBW 1 plan not yet converted (docs/convert.md).
   [ -d "$VBW_ROOT/.vbw-planning" ] && ! printf '%s' "$slim" | jq -e 'has("converted") or .project.legacy.choice == "fresh"' > /dev/null && legacy=true
@@ -267,7 +273,7 @@ next_decide() {
        size: (if $want_step == 1 and $ok then
                 (($n.action) as $a
                  | (if $a == "build" then ["build", $n.detail.plans] elif $a == "fix" then ["fix", $n.detail.fixes]
-                    elif $a == "qa" then ["qa", $n.detail.phases] elif $a == "plan" then ["plan", []] else null end) as $ks
+                    elif $a == "qa" then ["qa", $n.detail.phases] elif $a == "plan" or $a == "approve" then ["plan", []] else null end) as $ks
                  | if $ks == null then null else ($work | try step_size_prog($ks[0]; $ks[1]) catch null) end)
               else null end),
        road: (if $want_road == 1 and $ok then (try (null | road_prog) catch null) else null end)}') || return $?
