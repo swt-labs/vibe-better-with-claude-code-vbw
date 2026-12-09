@@ -1,5 +1,5 @@
 {
-  "schema": 18,
+  "schema": 21,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -39051,7 +39051,15 @@
         "tests: project test command",
         "raised by the Architect"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-09T22:25:44Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P261.2: The three test files pass on macOS /bin/bash 3.2. The Linux bash 5 run was not possible: in a Debian container read tracking records nothing, so unrelated tests fail too. CI Linux shard must cover it."
+        }
+      ]
     }
   ],
   "plans": [
@@ -99137,12 +99145,38 @@
       "after": [
         "P257.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md: what Ctrl+C, TERM or a closed terminal does to a proof (ends within seconds, finished results kept and reused next time, only VBW's own checks signalled, KILL after a short grace)",
         "CLAUDE.md and AGENTS.md: the no-process-killing rule narrowed to D804's wording (VBW signals only the process groups of the checks it started, through checks_signal_group)",
         "Check every other doc that says VBW never stops a process and bring it in line"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R325",
+            "k": 13
+          },
+          "what": "AGENTS.md names kill_all instead of checks_signal_group",
+          "files": [
+            "AGENTS.md"
+          ],
+          "checks": {
+            "C779": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T21:08:00Z",
+          "head": "ea12d8d7224cddc69bc3af4115210f04db37db07",
+          "tree": "9ad7749d54426003bfc6763a0ad39944c5955ead",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "AGENTS.md",
+              "sha256": "ab5fe9dcfa59b48b86308244ac39722786cecffae5aeb7c61f821f135b23fadc"
+            }
+          ]
+        }
       ]
     },
     {
@@ -99158,12 +99192,29 @@
       "after": [
         "P257.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Write tools/probe-sandbox-stop.sh: a throwaway project under .vbw/runtime/scratch with sandbox on, where a headless claude -p session starts vbw prove on a held check and stops it",
         "Run it (L2) and read whether the held check and its child are gone and the proof ended within 5 seconds",
         "Report the result with its evidence level and Claude Code version in the plan's done note, for the main session to record as a decision"
+      ],
+      "mutations": [
+        {
+          "task": 1,
+          "none": "a probe script with no check of this plan; its rules R325.1-13 are P257.1's, and the probe's own run is the evidence",
+          "at": "2026-12-09T21:09:20Z"
+        },
+        {
+          "task": 2,
+          "none": "a run of the probe, no code",
+          "at": "2026-12-09T21:09:27Z"
+        },
+        {
+          "task": 3,
+          "none": "a report, no code",
+          "at": "2026-12-09T21:09:31Z"
+        }
       ]
     },
     {
@@ -99196,7 +99247,7 @@
       "after": [
         "P257.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Test first: measure a fully reused vbw prove on a one-check project with the installed 2.1.37 kernel on the nominal Mac, pin that figure in tests/timed-kernel-git.bats (half of it is the budget, bench reference ratio applied)",
@@ -99204,6 +99255,256 @@
         "Move every caller (core.sh, consent.sh, qa-inputs.sh, steps.sh, proofreuse.sh, unittime.sh, interview.sh and the others the counting git names) to the shared answers, and remove the other repeated questions of vbw prove, next and status (parents of a commit, ls-files, diff, log, git-path)",
         "Keep vbw prove's road note on the one next-step answer it already works out, and keep answers right from a subfolder, a worktree and with a submodule",
         "Run tests/kernel-git-once.bats and the kernel, proof and consent tests under /bin/bash 3.2 and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-09T21:07:24Z",
+          "head": "ea12d8d7224cddc69bc3af4115210f04db37db07",
+          "first": true,
+          "checks": {
+            "C780": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 1,
+          "none": "the task adds a timed test file and pins a measured figure: no kernel behaviour for a test to notice; the timed test is judged in the release run",
+          "at": "2026-12-09T22:17:28Z"
+        },
+        {
+          "task": 5,
+          "none": "the task runs existing tests and changes no code",
+          "at": "2026-12-09T22:17:31Z"
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 1
+          },
+          "what": "the git common folder is asked every time",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C780": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T22:20:51Z",
+          "head": "748f4b113913746031fa83bd8ede40e472d6f368",
+          "tree": "982824695221af461c4ed4b578e67c98e6a3a0e5",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "342b393b02bfd9cf7e07d512d6cbe2ff2efd6bacf3ca4e8ba0573336850570fe"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 2
+          },
+          "what": "HEAD's tree is never kept: each ask works it out again",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C780": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T22:20:55Z",
+          "head": "748f4b113913746031fa83bd8ede40e472d6f368",
+          "tree": "982824695221af461c4ed4b578e67c98e6a3a0e5",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "5b0b4cedc81ede26f8b468cf564128e566ce5a672bad6c89b1d736f5f3db14b4"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 3
+          },
+          "what": "a commit inside the command no longer starts the kept answers over",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C780": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T22:20:58Z",
+          "head": "748f4b113913746031fa83bd8ede40e472d6f368",
+          "tree": "982824695221af461c4ed4b578e67c98e6a3a0e5",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "7afe8626e8c62b60756d1ab1437e8dffb62e48bb905b6013e022b5fc28ef30ff"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 4
+          },
+          "what": "the common folder is taken to be the top folder's .git, wrong in a worktree",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C780": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T22:21:02Z",
+          "head": "748f4b113913746031fa83bd8ede40e472d6f368",
+          "tree": "982824695221af461c4ed4b578e67c98e6a3a0e5",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "ee83756685ac5c3d0d436da861f633ad0b63ce279a01bc2fbc80f8632cb5868f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 5
+          },
+          "what": "HEAD's tree is kept in a file between commands",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C780": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T22:21:05Z",
+          "head": "748f4b113913746031fa83bd8ede40e472d6f368",
+          "tree": "982824695221af461c4ed4b578e67c98e6a3a0e5",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "b3357f3e0720df2405bc947111bedae932d3ee0f1648b1f2974a7e484df48fe2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 6
+          },
+          "what": "vbw prove works out the next step a second time",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C780": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T22:21:08Z",
+          "head": "748f4b113913746031fa83bd8ede40e472d6f368",
+          "tree": "982824695221af461c4ed4b578e67c98e6a3a0e5",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "190dbd3e9fb57ba591f0a7e7f70c6cba4f556594f463dd6b444622439be62e24"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 7
+          },
+          "what": "the record's history base is asked again at each use, the repeated questions that made the proof slow",
+          "files": [
+            "plugin/lib/history.sh"
+          ],
+          "checks": {
+            "C780": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T22:21:11Z",
+          "head": "748f4b113913746031fa83bd8ede40e472d6f368",
+          "tree": "982824695221af461c4ed4b578e67c98e6a3a0e5",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/history.sh",
+              "sha256": "723f6324431a11e1156dfa26d33319a75bebe819ff7509123b81d6cb12f0b618"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 3
+          },
+          "what": "a commit inside the command no longer starts the kept answers over",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C780": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T22:24:12Z",
+          "head": "6fa2e617c5285ae91cfecf20a0f015ac191af1c5",
+          "tree": "f970ce20d897a3bac502c65df768e6f06b7c879a",
+          "contract": "fbcfba4c6153b80e05b115aab760e505520282badca04d4b17262f4d0e34e616",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "7afe8626e8c62b60756d1ab1437e8dffb62e48bb905b6013e022b5fc28ef30ff"
+            }
+          ],
+          "strengthened": [
+            "tests/kernel-git-once.bats"
+          ],
+          "pending": [
+            "tests/kernel-git-once.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R326",
+            "k": 7
+          },
+          "what": "QA's listing of the commit is read again for every digest, a repeated git question the proof pays for",
+          "files": [
+            "plugin/lib/qa-inputs.sh"
+          ],
+          "checks": {
+            "C780": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T22:24:15Z",
+          "head": "6fa2e617c5285ae91cfecf20a0f015ac191af1c5",
+          "tree": "f970ce20d897a3bac502c65df768e6f06b7c879a",
+          "contract": "fbcfba4c6153b80e05b115aab760e505520282badca04d4b17262f4d0e34e616",
+          "digests": [
+            {
+              "file": "plugin/lib/qa-inputs.sh",
+              "sha256": "4ad23471d77e772065c9fa331478b7b32911feb1306aeb1e9f61166e77b902e4"
+            }
+          ],
+          "strengthened": [
+            "tests/kernel-git-once.bats"
+          ],
+          "pending": [
+            "tests/kernel-git-once.bats"
+          ]
+        }
       ]
     },
     {
@@ -99571,13 +99872,80 @@
         "P261.1",
         "P257.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "Tell the start-up listing of a check's ./script apart from the script's own listing of its folder, and keep the script's own listing on the read list; where the two cannot be told apart, keep the listing",
         "Follow the recorded measurement for a script started from inside a test: leave its folder off only where the measurement proves the listing comes from the start alone, else keep it",
         "Run tests/reads-listing-own.bats, tests/reads-listing.bats (C510) and tests/reads-docs.bats (C511) on macOS /bin/bash 3.2 and on Linux bash 5"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-09T21:06:49Z",
+          "head": "033130b81a83fb0d7a5dd56d8969dcc66caa432f",
+          "first": true,
+          "checks": {
+            "C784": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 2,
+          "none": "task 2 adds only a comment; the behaviour it records (no exemption inside a test) is broken and checked by R330.2",
+          "at": "2026-12-09T21:16:19Z"
+        },
+        {
+          "rule": {
+            "req": "R330",
+            "k": 1
+          },
+          "what": "reads_program_dir no longer asks reads_start_only",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C784": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T21:17:28Z",
+          "head": "eee9922edda5290fe4d84728918915cd6e23b9c5",
+          "tree": "8beffcb5ff22792e98e4924c5d32cc073a15488a",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "5f9c593cf0d01b712711582092d42e8b84bcb6be50ee11b8823020cc2708bd1e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R330",
+            "k": 2
+          },
+          "what": "a unit whose first word is outside the copy still leaves tests/ off",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C784": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T21:17:32Z",
+          "head": "eee9922edda5290fe4d84728918915cd6e23b9c5",
+          "tree": "8beffcb5ff22792e98e4924c5d32cc073a15488a",
+          "contract": "42d7031494cea6073cf549badfac023ad9bd8a9adaba2bf4fa1a7049d04f6107",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "53a3bd0448d037875e249cca426644bd9c9ad2804c2bc6a4161376c0e665b01c"
+            }
+          ]
+        }
+      ],
+      "note": "The three test files pass on macOS /bin/bash 3.2. The Linux bash 5 run was not possible: in a Debian container read tracking records nothing, so unrelated tests fail too. CI Linux shard must cover it.",
+      "blocked_task": 3
     },
     {
       "id": "P261.3",
@@ -110758,6 +111126,12 @@
         "P261.2",
         "P261.3"
       ]
+    },
+    {
+      "id": "D810",
+      "text": "R330/P261.2: on macOS a script started by path, directly or from inside a test, marks its folder as listed on its first start, and a read list cannot tell that mark from the test's own ls, glob or find; so VBW keeps the folder on the read list (no exemption beyond R226's direct ./script command). Linux does not mark the folder on a start.",
+      "why": "Measured by tools/probe-exec-listing.sh (P261.1) on macOS Darwin 25.5.0 /bin/bash 3.2 and a Debian container: macOS start_alone_lists=yes, marks_differ=no; Linux start_alone_lists=no. R330 says when the two cannot be told apart VBW keeps the listing; reuse safety outranks the wider reuse a Mac-only exemption would give. L2: a script of ours, scratch copy, no Claude Code session.",
+      "at": "2026-12-09T21:05:53Z"
     }
   ],
   "commands": {
@@ -124935,6 +125309,17 @@
         "ended": "2026-12-09T21:05:04Z",
         "cost": {
           "usd": 9.175546
+        }
+      },
+      {
+        "id": "build-20261209T210602Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-09T21:06:02Z",
+        "ended": "2026-12-09T22:25:57Z",
+        "cost": {
+          "usd": 6.280154
         }
       }
     ],
