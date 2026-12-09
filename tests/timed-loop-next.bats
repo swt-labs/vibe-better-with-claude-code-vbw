@@ -5,10 +5,10 @@
 # to see the approval was due, once after it), and R327 says the step costs at most
 # 55% of that. The 2.1.37 figure is pinned here, measured with the installed 2.1.37
 # kernel on the nominal Mac: vbw loop next --json on the planned loop of
-# tests/loop-next-once.bats (a loop over two items, the first item's requirement
+# tests/loop-next-once.bats, the item already opened by an earlier call (a loop over two items, the first item's requirement
 # planned and committed, the contract not approved), the median of five runs from
-# a fresh copy of the fixture, 3377 ms by the wall clock. The budget is 55% of it,
-# 1857 ms, scaled as tools/bench-hooks.sh scales its own: the bench's reference
+# a fresh copy of the fixture, 2853 ms by the wall clock. The budget is 55% of it,
+# 1569 ms, scaled as tools/bench-hooks.sh scales its own: the bench's reference
 # workload is measured here first (VBW_BENCH_REFERENCE_FILES, NOMINAL_MS read from
 # the bench, VBW_BENCH_REFERENCE_MS standing in for the measure), a run over its
 # budget but within budget x ratio passes marked slow, and a machine whose jq
@@ -22,14 +22,14 @@ load loop-helper
 load fixture-helper
 
 # The 2.1.37 time of the step, and R327's share of it.
-BASELINE_MS=3377
-BUDGET_MS=1857
+BASELINE_MS=2853
+BUDGET_MS=1569
 
 # planned_loop: a loop over T1 and T2 whose milestone holds T1's requirement, planned with a check and committed.
 planned_loop() {
   loop_project
   VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --no-ceiling > /dev/null
-  "$VBW" spec add auto "Visitors can read a greeting" > /dev/null
+  VBW_SESSION_ID=s1 "$VBW" loop next --json > /dev/null < /dev/null
   loop_plan "$(item_req "Visitors can read a greeting")" P2
   git add -A && git commit -q -m "chore(test): planned"
 }
@@ -110,7 +110,7 @@ judge() {
   return 1
 }
 
-@test "R327: vbw loop next on an approve step costs at most 55% of its 2.1.37 time of 3377 ms" {
+@test "R327: vbw loop next on an approve step costs at most 55% of its 2.1.37 time of 2853 ms" {
   local t=() k
   [ "$(next_action)" = approve ]
   for k in 1 2 3; do
