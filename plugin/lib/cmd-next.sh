@@ -393,10 +393,10 @@ next_code_changed() {
   local proved head now
   proved=$(printf '%s' "$1" | jq -r '.evidence.tree // empty')
   [ -n "$proved" ] || return 1
-  now=$(vbw_code_tree) || return 0
+  vbw_code_tree_into now || return 0
   [ "$now" = "$proved" ] || return 0
   head=$(printf '%s' "$1" | jq -r '.evidence.head // empty')
   [ -n "$head" ] || return 1
-  now=$(vbw_head_tree) || return 0
+  vbw_head_tree_into now || return 0
   [ "$now" != "$head" ]
 }

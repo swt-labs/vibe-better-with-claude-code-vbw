@@ -262,6 +262,12 @@ vbw_git_forget() {
   VBW_GC_HEAD_SET=
   VBW_GC_CODE_SET=
   VBW_GC_BASE_SET=
+  VBW_GC_HARGS_SET=
+  QA_MEMO_KEY=
+  VBW_CHM_KEYS=()
+  VBW_CHM_START=()
+  VBW_CHM_COUNT=()
+  VBW_CHM_ITEMS=()
 }
 
 # vbw_gc_here: VBW_ROOT is the project's folder this process kept answers for.
@@ -454,7 +460,51 @@ vbw_in_repo() {
 # to REPO. A repository's folder inside REPO (a moved submodule pointer, or a
 # nested clone that is no submodule, which git lists as "DIR/") is never listed:
 # VBW commits inside a repository, never a pointer to it in the one above.
+# What vbw_changed_prime asked in this process (or in the shell this one was
+# started from) is answered from it, until a commit or the index changes it (R326).
 vbw_changed() {
+  local i
+  if vbw_gc_here; then
+    vbw_changed_find "$@"
+    if [ "$VBW_CHM_AT" -ge 0 ]; then
+      for ((i = VBW_CHM_START[VBW_CHM_AT]; i < VBW_CHM_START[VBW_CHM_AT] + VBW_CHM_COUNT[VBW_CHM_AT]; i += 2)); do
+        vbw_out '%s\0%s\0' "${VBW_CHM_ITEMS[i]}" "${VBW_CHM_ITEMS[i + 1]}"
+      done
+      return 0
+    fi
+  fi
+  vbw_changed_ask "$@"
+}
+
+# vbw_changed_find REPO PATH...: VBW_CHM_AT, the place of this question in the answers kept.
+vbw_changed_find() {
+  local k=$1 p i
+  shift
+  for p in "$@"; do k="$k"$'\x01'"$p"; done
+  VBW_CHM_AT=-1
+  for i in ${VBW_CHM_KEYS[@]+"${!VBW_CHM_KEYS[@]}"}; do
+    if [ "${VBW_CHM_KEYS[i]}" = "$k" ]; then VBW_CHM_AT=$i; return 0; fi
+  done
+  VBW_CHM_KEY=$k
+}
+
+# vbw_changed_prime REPO PATH...: ask git once, in the caller's shell, and keep the
+# answer for vbw_changed (a command substitution asks from what this shell kept).
+vbw_changed_prime() {
+  local t f
+  vbw_gc_here || return 0
+  vbw_changed_find "$@"
+  [ "$VBW_CHM_AT" -lt 0 ] || return 0
+  local key=$VBW_CHM_KEY items=() n
+  while IFS= read -r -d '' t && IFS= read -r -d '' f; do items+=("$t" "$f"); done < <(vbw_changed_ask "$@")
+  n=${#VBW_CHM_ITEMS[@]}
+  VBW_CHM_KEYS+=("$key")
+  VBW_CHM_START+=("$n")
+  VBW_CHM_COUNT+=("${#items[@]}")
+  VBW_CHM_ITEMS+=(${items[@]+"${items[@]}"})
+}
+
+vbw_changed_ask() {
   local d="$VBW_ROOT${1:+/$1}" f
   shift
   git -C "$d" diff --name-only -z HEAD -- "$@" | while IFS= read -r -d '' f; do
@@ -491,6 +541,7 @@ vbw_commit_paths() {
   for r in ${VBW_REPOS[@]+"${VBW_REPOS[@]}"}; do
     rels=()
     while IFS= read -r -d '' f; do rels+=("$f"); done < <(vbw_in_repo "$r")
+    vbw_changed_prime "$r" "${rels[@]}"
     [ -n "$(vbw_changed "$r" "${rels[@]}" | tr -d '\0')" ] || continue
     [ -z "$r" ] || git -C "$VBW_ROOT/$r" symbolic-ref -q HEAD > /dev/null \
       || vbw_die "$r is on no branch: a commit there would be lost at the next submodule update
@@ -501,6 +552,7 @@ Next: put it on a branch (git -C $r switch BRANCH), then commit again"
   for r in "${todo[@]}"; do
     rels=() changed=() untracked=()
     while IFS= read -r -d '' f; do rels+=("$f"); done < <(vbw_in_repo "$r")
+    vbw_changed_prime "$r" "${rels[@]}"
     while IFS= read -r -d '' t && IFS= read -r -d '' f; do
       changed+=("$f")
       [ "$t" = c ] || untracked+=("$f")
@@ -753,16 +805,32 @@ vbw_stamp_newer() {
 # HEAD or are new, comma-separated, each read in the repository that tracks it
 # (vbw_plan_paths: a folder entry covers the submodules inside it; vbw_changed).
 vbw_dirty_files() {
+  vbw_dirty_compute "$@"
+  printf '%s' "$VBW_DIRTY"
+}
+
+# vbw_dirty_files_into VAR FILE...: vbw_dirty_files in VAR, asked in the caller's shell so
+# the answer is kept for the commit that follows (vbw_changed_prime).
+vbw_dirty_files_into() {
+  local v=$1
+  shift
+  vbw_dirty_compute "$@"
+  printf -v "$v" '%s' "$VBW_DIRTY"
+}
+
+vbw_dirty_compute() {
+  VBW_DIRTY=
   [ $# -gt 0 ] || return 0
   local f r t rels out=""
   vbw_plan_paths "$@"
   for r in ${VBW_REPOS[@]+"${VBW_REPOS[@]}"}; do
     rels=()
     while IFS= read -r -d '' f; do rels+=("$f"); done < <(vbw_in_repo "$r")
+    vbw_changed_prime "$r" "${rels[@]}"
     while IFS= read -r -d '' t && IFS= read -r -d '' f; do out="$out${out:+, }${r:+$r/}$f"; done \
       < <(vbw_changed "$r" "${rels[@]}")
   done
-  printf '%s' "$out"
+  VBW_DIRTY=$out
 }
 
 VBW_MIN_JQ=1.7

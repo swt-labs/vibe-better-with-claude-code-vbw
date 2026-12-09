@@ -498,7 +498,7 @@ record_commit() {
     # shellcheck source=commit-failure.sh
     . "$VBW_LIB/commit-failure.sh"
   }
-  local msg="$1" own=() f why hidden
+  local msg="$1" own=() f why hidden dirty rc=0
   shift
   local only=("$@")
   (
@@ -528,13 +528,14 @@ record_commit() {
     fi
     # Each file in the repository that tracks it: a check file in a submodule is
     # committed in the submodule (vbw_commit_paths).
-    [ -n "$(vbw_dirty_files "${own[@]}" 2> /dev/null)" ] || exit 0
+    vbw_dirty_files_into dirty "${own[@]}" 2> /dev/null || dirty=
+    [ -n "$dirty" ] || exit 0
     record_lock
     if why=$(vbw_commit_paths "$msg" "" "${own[@]}" 2>&1 || { printf '%s' "${VBW_COMMIT_ERR:-}"; exit 1; }); then
       record_unlock
       # A commit that works ends a kept failure (R298).
       commit_failure_clear
-      exit 0
+      exit 10
     fi
     record_unlock
     # Every failure is kept as a step of its own (R287): the hook's reason, never a skipped hook.
@@ -545,7 +546,11 @@ record_commit() {
       printf 'vbw: warning: could not commit VBW files (%s): %s; commit them yourself\n' "$msg" "$why" >&2
     fi
     exit 1
-  ) || [ "$strict" = 0 ]
+  ) || rc=$?
+  # Status 10: committed. The commit ran in the subshell, so what this process kept of git is no longer true.
+  [ "$rc" = 0 ] || vbw_git_forget
+  [ "$rc" != 10 ] || rc=0
+  [ "$rc" = 0 ] || [ "$strict" = 0 ]
 }
 
 # jq helper, prepended to update filters: the next free id with prefix P;

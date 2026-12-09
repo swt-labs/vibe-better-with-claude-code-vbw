@@ -58,9 +58,16 @@ cmd_prove() {
   prooftime_step planning
   slots_hold vbw:plan || true
   prooftime_mark
+  # The committed code, the project's files and QA's listing of the commit and the record's own history are read once, here in this shell:
+  # every step below that asks again (each in a command substitution) answers from them (R326).
+  vbw_head_tree_into head 2> /dev/null || head=
+  vbw_code_tree_into tree 2> /dev/null || tree=
+  qa_tree_prime_record "$record"
+  history_args
   proofreuse_plan "$record" "$full"
   # Any cause (R168) runs every check, test file and command, and the summary names it.
-  causes=$(proofcauses_find "$record" "$full" "$(vbw_head_tree 2> /dev/null)")
+  vbw_head_tree_into head 2> /dev/null || head=
+  causes=$(proofcauses_find "$record" "$full" "$head")
   if [ -n "$causes" ]; then alln=1; fi
   # With an approved single-file form the test files run in place of the test command.
   testfiles_plan "$record" "$alln"
@@ -74,7 +81,7 @@ cmd_prove() {
   [ -z "$left" ] || CHECK_HELD="${CHECK_HELD:+$CHECK_HELD$'\n'}$left"
   slots_release vbw:plan
   at=$(vbw_now)
-  head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
+  vbw_head_tree_into head || vbw_die "cannot fingerprint the committed code"
   prooftime_step planning
   # What is about to run and why, before the first unit starts (R202).
   prove_plan_line "$record" "$causes"
@@ -155,7 +162,7 @@ cmd_prove() {
   scope=$(printf '%s' "$scope" | jq -c '.scope')
   # The files the plans delivered that HEAD no longer holds as VBW left them: QA's to judge.
   deviations=$(delivered_deviations "$record")
-  tree=$(vbw_code_tree) || vbw_die "cannot fingerprint the project files"
+  vbw_code_tree_into tree || vbw_die "cannot fingerprint the project files"
   # The scope check, the delivered files and the working folder's tree are planning, as the committed code's is.
   prooftime_step planning
   # tree: the working folder (QA freshness, R12); head: the committed code the

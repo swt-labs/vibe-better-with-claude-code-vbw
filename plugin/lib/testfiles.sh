@@ -171,7 +171,7 @@ testfiles_plan() {
   fi
   off=$(proofreuse_allowed "$record" "${3:-prove}") || true
   if [ -z "$off" ]; then
-    head=$(vbw_head_tree) || head=
+    vbw_head_tree_into head || head=
     [ -n "$head" ] || off='no committed code'
   fi
   verdicts=$(proofreuse_judge "$keys" "$head" "$off")

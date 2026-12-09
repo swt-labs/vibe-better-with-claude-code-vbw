@@ -6,7 +6,7 @@
 
 consent_file() {
   local common
-  common=$(git -C "$VBW_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) \
+  common=$(vbw_git_common) \
     || vbw_die "not a git repository"
   vbw_out '%s/vbw/consent.json\n' "$common"
 }

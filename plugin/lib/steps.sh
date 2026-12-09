@@ -91,7 +91,7 @@ def step_sentence($s; $t):
 step_history_file() {
   local common
   # Asked of the project, not of the current folder (inside a clean copy that is a repository of its own).
-  common=$(git -C "${VBW_ROOT:-.}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || return 0
+  common=$(vbw_git_common) || return 0
   vbw_out '%s/vbw/steps.json\n' "$common"
 }
 
@@ -411,7 +411,7 @@ step_proof_plan() {
   local head idx rec store cache tmp plan storef
   # shellcheck source=proofreuse.sh
   . "$VBW_LIB/proofreuse.sh"
-  head=$(vbw_head_tree 2> /dev/null) || head=
+  vbw_head_tree_into head 2> /dev/null || head=
   idx=$(git -C "$VBW_ROOT" ls-files -s -z 2> /dev/null | vbw_sha256) || idx=
   rec=$(vbw_sha256 < "$VBW_RECORD" 2> /dev/null) || rec=
   storef=$(proofreuse_store_file 2> /dev/null) || storef=

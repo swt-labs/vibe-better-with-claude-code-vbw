@@ -218,7 +218,7 @@ proofreuse_allowed() {
 # means nothing is reused.
 proofreuse_store_file() {
   local common
-  common=$(git -C "$VBW_ROOT" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || vbw_die "not a git repository"
+  common=$(vbw_git_common) || vbw_die "not a git repository"
   vbw_out '%s/vbw/runs.json\n' "$common"
 }
 
@@ -632,7 +632,7 @@ proofreuse_plan() {
   PROOFREUSE_STORE=$(proofreuse_store_read)
   off=$(proofreuse_allowed "$record") || true
   if [ -z "$off" ]; then
-    head=$(vbw_head_tree) || head=
+    vbw_head_tree_into head || head=
     [ -n "$head" ] || off='no committed code'
   fi
   keys=$(printf '%s' "$record" | jq -c --argjson names "$PROVE_NAMES" '[(.checks // [])[] | "check:" + .id] + ($names | map("command:" + .))')
