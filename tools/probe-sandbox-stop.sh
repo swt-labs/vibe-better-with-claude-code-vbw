@@ -57,7 +57,6 @@ jq '.checks = [{id:"C1", req:"R1", run:["sh","tests/hold.sh"], files:["tests/hol
     | del(.requirements[]?.rules)
     | if has("protected") then .protected = ([.checks[]?.files // [] | .[]] | unique) | .schema = ([.schema, 4] | max) else . end' \
   .vbw/record.json > ../record.new && cp ../record.new .vbw/record.json
-printf 'ignore\n' > .gitignore
 git add -A && git commit -q -m "chore(vbw): plan"
 "$VBW" approve > /dev/null
 mkdir -p ../result
