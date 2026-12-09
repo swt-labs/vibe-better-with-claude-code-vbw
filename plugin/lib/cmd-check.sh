@@ -231,6 +231,35 @@ check_main_red_first() {
   checks_end
 }
 
+# check_main_requeue PLAN: a queued break of a main-session check's rule stays valid when other
+# plans of the wave committed code after it was queued: the build runs plans in parallel in one
+# tree, and the builder has finished by the time the main session runs the break. The break
+# replaces only the files it names, so while those files are the same committed bytes at HEAD as
+# at the commit it was queued at, its entry is moved to the current commit and tree, and the
+# break runs on the current code with those files broken. A break whose files changed stays as
+# it was, and the queue run drops it as stale.
+check_main_requeue() {
+  local plan="$1" e head tree rec f same tmp
+  head=$(git -C "$VBW_ROOT" rev-parse HEAD 2> /dev/null) || return 0
+  tree=$(vbw_head_tree) || return 0
+  rec=$(record_read)
+  while IFS= read -r e; do
+    [ -n "$e" ] || continue
+    mutate_main_check "$rec" "$(jq -r .check "$e/meta.json")" || continue
+    jq -e --arg t "$tree" --arg h "$head" 'has("head") and (if has("tree") then .tree != $t else .head != $h end)' "$e/meta.json" > /dev/null || continue
+    same=1
+    local old files=()
+    old=$(jq -r .head "$e/meta.json")
+    git -C "$VBW_ROOT" cat-file -e "$old^{commit}" 2> /dev/null || continue
+    while IFS= read -r -d '' f; do files+=("$f"); done < <(jq -j '.broke[] + "\u0000"' "$e/meta.json")
+    [ ${#files[@]} -gt 0 ] || continue
+    git -C "$VBW_ROOT" diff --quiet "$old" "$head" -- "${files[@]}" 2> /dev/null || same=0
+    [ "$same" = 1 ] || continue
+    tmp="$e/meta.json.new"
+    jq -c --arg t "$tree" --arg h "$head" '.head = $h | .tree = $t' "$e/meta.json" > "$tmp" && mv "$tmp" "$e/meta.json"
+  done < <(mutate_queue_entries "$plan")
+}
+
 # check_main_trials PLAN: the trials of the rules only a main-session check tests, for a waiting plan
 # whose main-session checks passed: the red-first run (check_main_red_first), then every queued break
 # of the plan, run and recorded as vbw mutate PLAN --run records a builder's. Returns 1 naming each
@@ -239,6 +268,7 @@ check_main_trials() {
   local plan="$1" unc
   check_main_red_first "$plan"
   if [ -n "$(mutate_queue_entries "$plan")" ]; then
+    check_main_requeue "$plan"
     mutate_queue_run "$plan" || true
   fi
   unc=$(record_read | jq -r --arg p "$plan" "$VBW_JQ_DEFS"'. as $r | [owed_rules($p)[] | . as $o
