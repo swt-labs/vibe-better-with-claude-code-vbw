@@ -109185,6 +109185,12 @@
       "text": "The bench pin returns to 28.9 ms, the nominal Mac's figure; a figure from another machine is recorded, never pinned",
       "why": "PR #765 failed GitHub's macOS runner on 26 guard cases with the pin at 33.7 (a Linux container figure): a pin above the nominal Mac's own measure judges slower machines more strictly than the nominal one. Each guard case kept its 2.1.36 proportion to the reference (git 0.78). 28.9 is the low end of the M1 Max range today (28.9 to 30.6 over ten runs) and what 2.1.36 shipped with. Trade-off accepted: the Mac sits at ratio about 1.02, so a case up to 2% over its budget there reads slow.",
       "at": "2026-12-09T13:01:28Z"
+    },
+    {
+      "id": "D802",
+      "at": "2026-12-09T13:02:02Z",
+      "text": "Contract approved: 309 requirements, 770 checks, 752 plans (284b03b4f8f5)",
+      "plans": []
     }
   ],
   "commands": {
