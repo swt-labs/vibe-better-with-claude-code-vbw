@@ -156,7 +156,9 @@ not rerun for every break.
 - **Red first and breaks run between the waves.** `vbw next` asks for the
   trials, and `vbw check --main` runs the red-first run on the code before the
   plan and the queued breaks. They are recorded as a builder's. The plan counts
-  as done only after they pass.
+  as done only after they pass. Other plans of the wave commit code in the same
+  tree meanwhile: a queued break of such a rule stays valid while the files it
+  breaks are unchanged since it was queued, and runs on the current code.
 
 ### Checks run in parallel
 
