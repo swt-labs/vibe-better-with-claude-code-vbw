@@ -104551,6 +104551,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T336",
+      "text": "vbw mutate PLAN Rn.k --none is taken on trust (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)): ten --none records claimed breaks recorded at other plans that never happened, and nothing caught it. A --none must cite evidence VBW verifies: the mutation id of the plan that broke the rule, checked to exist, or the rule's checks shown unreachable from the plan's files (fits the docs-plans release with T231, T240, T300, T318, T324)",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
