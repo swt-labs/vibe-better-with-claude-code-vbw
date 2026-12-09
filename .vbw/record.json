@@ -104544,6 +104544,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T335",
+      "text": "Docs-only phase forced to the deep tier by file sizes (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)): the tier floor counts the size of the files a phase touches; a phase whose plans are all role docs should not be floored by documentation file sizes. Check the floor rule and decide",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
