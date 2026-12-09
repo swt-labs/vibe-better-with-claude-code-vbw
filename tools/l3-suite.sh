@@ -3101,20 +3101,30 @@ scenario_addonly() {
     local passed=true r="$dir/.vbw/record.json" plans=0 one_wave=false own_lines=false proof=false ids commits c
     ids=$(jq -r '.plans[] | select((.adds // []) | index("docs/register.md")) | .id' "$r" 2> /dev/null || true)
     plans=$(printf '%s\n' "$ids" | grep -c . || true)
-    # The VBW-Plan commits of those plans, oldest first, with an 'R' line for each build run's record commit.
+    # The VBW-Plan commits of those plans, oldest first ('HASH PLAN'), with an 'R' line for each build
+    # run's record commit. The ids reach awk space-separated: macOS awk refuses a newline in a -v value.
     commits=$(git -C "$dir" log --reverse --format='%H%x09%s%x09%(trailers:key=VBW-Plan,valueonly,separator=%x2C)' \
-      | awk -F'\t' -v ids="$ids" 'BEGIN { n = split(ids, a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") want[a[i]] = 1 }
+      | awk -F'\t' -v ids="$(printf '%s ' $ids)" 'BEGIN { n = split(ids, a, " "); for (i = 1; i <= n; i++) want[a[i]] = 1 }
           $2 ~ /^chore\(vbw\): record after build-/ { print "R"; next }
-          ($3 in want) { print $1 }')
+          ($3 in want) { print $1, $3 }')
     # One wave: no build run's record commit lies between the first and the last of those commits.
     printf '%s\n' "$commits" | awk '$0 == "R" { if (seen) gap = 1; next } NF { if (gap) bad = 1; seen = 1 } END { exit !(seen && !bad) }' && one_wave=true
-    # Each such commit's register diff (git show) holds only added lines (and at least one).
+    # Own lines: every commit of those plans that touches the register (git show) holds only added
+    # lines, and each of the plans has such a commit. A commit that only writes its script has no
+    # register diff and is not judged.
     own_lines=true
-    for c in $(printf '%s\n' "$commits" | grep -v '^R$' || true); do
-      git -C "$dir" show --format= -U0 "$c" -- docs/register.md \
-        | awk '/^(---|\+\+\+)/ { next } /^-/ { bad = 1 } /^\+/ { added = 1 } END { exit (bad || !added) }' || own_lines=false
+    local with_lines="" plan diff
+    while read -r c plan; do
+      [ "$c" = R ] && continue
+      diff=$(git -C "$dir" show --format= -U0 "$c" -- docs/register.md)
+      [ -n "$diff" ] || continue
+      printf '%s\n' "$diff" | awk '/^(---|\+\+\+)/ { next } /^-/ { bad = 1 } /^\+/ { added = 1 } END { exit (bad || !added) }' || own_lines=false
+      with_lines="$with_lines $plan"
+    done <<< "$commits"
+    for plan in $ids; do
+      case " $with_lines " in *" $plan "*) ;; *) own_lines=false ;; esac
     done
-    [ -n "$commits" ] || own_lines=false
+    [ "$plans" -gt 0 ] || own_lines=false
     jq -e '.evidence.passed == true' "$r" > /dev/null 2>&1 && proof=true
     say "plans adding to the register: $plans; one wave: $one_wave; own lines only: $own_lines; proof passed: $proof"
     common_checks
