@@ -1,5 +1,5 @@
 {
-  "schema": 21,
+  "schema": 18,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -99564,13 +99564,193 @@
       "after": [
         "P258.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Give the replan note (step_replan_say) and the approval problems (approve_problems) the pass vbw next already made, instead of reading the record again",
         "Give the proof plan (step_proof_plan and the unit plan behind it) the same pass, so the prove step reads the record once",
         "Keep every answer the same as 2.1.37 for the same record (the R149 twin comparisons) and run tests/big-record-fast.bats, tests/big-record*.bats and the next and proof tests under /bin/bash 3.2 and bash 5",
         "Run tests/timed-big-record.bats on the plans-heavy twin and report the figures in the done note"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-09T22:28:44Z",
+          "head": "fbf73eb262a5a03978f80b65618e805f6f21ca12",
+          "first": true,
+          "checks": {
+            "C782": "red"
+          }
+        },
+        {
+          "at": "2026-12-09T22:30:13Z",
+          "head": "fbf73eb262a5a03978f80b65618e805f6f21ca12",
+          "first": true,
+          "checks": {
+            "C782": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 3,
+          "none": "a run of the existing twin and next tests under both shells: nothing of its own to break",
+          "at": "2026-12-09T23:16:19Z"
+        },
+        {
+          "task": 4,
+          "none": "a timed run of the plans-heavy twin: nothing of its own to break",
+          "at": "2026-12-09T23:16:22Z"
+        },
+        {
+          "rule": {
+            "req": "R329",
+            "k": 1
+          },
+          "what": "the contract step asks approve_problems for the record again instead of the pass's lines",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C782": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T23:18:50Z",
+          "head": "368d327179f7faa710fbde4c6e85f207ec471277",
+          "tree": "ed434ef5b4a8432cec069ca324bf88c7cfc81f96",
+          "contract": "fbcfba4c6153b80e05b115aab760e505520282badca04d4b17262f4d0e34e616",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "abbbd08070dd9ea13211cc32e8e90cf0f80d908c72930ddba92aee2136adc528"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R329",
+            "k": 2
+          },
+          "what": "the approve answer no longer works out the plan size in the pass, so the replan note reads the record again",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C782": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T23:18:53Z",
+          "head": "368d327179f7faa710fbde4c6e85f207ec471277",
+          "tree": "ed434ef5b4a8432cec069ca324bf88c7cfc81f96",
+          "contract": "fbcfba4c6153b80e05b115aab760e505520282badca04d4b17262f4d0e34e616",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "6be21f37d9e203fcacf4b183eb4559cfe662ca4ca6d1173beff7009be7cca245"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R329",
+            "k": 3
+          },
+          "what": "the replan note ignores the plan size the answer already holds and reads the record for it",
+          "files": [
+            "plugin/lib/steps.sh"
+          ],
+          "checks": {
+            "C782": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T23:18:56Z",
+          "head": "368d327179f7faa710fbde4c6e85f207ec471277",
+          "tree": "ed434ef5b4a8432cec069ca324bf88c7cfc81f96",
+          "contract": "fbcfba4c6153b80e05b115aab760e505520282badca04d4b17262f4d0e34e616",
+          "digests": [
+            {
+              "file": "plugin/lib/steps.sh",
+              "sha256": "d2fb79f51bf667b1cd1e89a8922f25172d64d18915d5d219589ce701f21610a9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R329",
+            "k": 4
+          },
+          "what": "the proof plan is handed the whole record, not the slim one",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C782": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T23:18:59Z",
+          "head": "368d327179f7faa710fbde4c6e85f207ec471277",
+          "tree": "ed434ef5b4a8432cec069ca324bf88c7cfc81f96",
+          "contract": "fbcfba4c6153b80e05b115aab760e505520282badca04d4b17262f4d0e34e616",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "f158fa16fd8def771b92aa7a063ddb6dc05c82d8737e9fe49f0fa6df568a4ad2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R329",
+            "k": 5
+          },
+          "what": "the packs of each plan rebuild the pack expressions per plan again (the slow shape the timed twin caught)",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C782": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-09T23:19:02Z",
+          "head": "368d327179f7faa710fbde4c6e85f207ec471277",
+          "tree": "ed434ef5b4a8432cec069ca324bf88c7cfc81f96",
+          "contract": "fbcfba4c6153b80e05b115aab760e505520282badca04d4b17262f4d0e34e616",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "be6abbf7a0ed603bde695404cf2e6aa4f15121a7ed35b54ad9877d1c443e75ee"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R329",
+            "k": 5
+          },
+          "what": "the packs of each plan rebuild the pack expressions per plan again (the slow shape the timed twin caught)",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C782": "red"
+          },
+          "result": "red",
+          "at": "2026-12-09T23:22:20Z",
+          "head": "bfed4d5354b329c267d1c156fb6f44fc2d2a059f",
+          "tree": "587a4736ce0d6fdc007a7c97717dd35769be3f57",
+          "contract": "957b8f8750f6b63081117439d72d6229c908d0fb53a5d531d9b572a214ff22a7",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "be6abbf7a0ed603bde695404cf2e6aa4f15121a7ed35b54ad9877d1c443e75ee"
+            }
+          ],
+          "strengthened": [
+            "tests/big-record-fast.bats"
+          ],
+          "pending": [
+            "tests/big-record-fast.bats"
+          ]
+        }
       ]
     },
     {
@@ -99872,7 +100052,7 @@
         "P261.1",
         "P257.1"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Tell the start-up listing of a check's ./script apart from the script's own listing of its folder, and keep the script's own listing on the read list; where the two cannot be told apart, keep the listing",
@@ -99943,9 +100123,7 @@
             }
           ]
         }
-      ],
-      "note": "The three test files pass on macOS /bin/bash 3.2. The Linux bash 5 run was not possible: in a Debian container read tracking records nothing, so unrelated tests fail too. CI Linux shard must cover it.",
-      "blocked_task": 3
+      ]
     },
     {
       "id": "P261.3",
@@ -111132,6 +111310,24 @@
       "text": "R330/P261.2: on macOS a script started by path, directly or from inside a test, marks its folder as listed on its first start, and a read list cannot tell that mark from the test's own ls, glob or find; so VBW keeps the folder on the read list (no exemption beyond R226's direct ./script command). Linux does not mark the folder on a start.",
       "why": "Measured by tools/probe-exec-listing.sh (P261.1) on macOS Darwin 25.5.0 /bin/bash 3.2 and a Debian container: macOS start_alone_lists=yes, marks_differ=no; Linux start_alone_lists=no. R330 says when the two cannot be told apart VBW keeps the listing; reuse safety outranks the wider reuse a Mac-only exemption would give. L2: a script of ours, scratch copy, no Claude Code session.",
       "at": "2026-12-09T21:05:53Z"
+    },
+    {
+      "id": "D811",
+      "text": "R325/P257.3: a proof stopped inside Claude Code's sandbox stops: group creation and group signalling work there (TERM: exit 143 in 0 s, held check and its child gone).",
+      "why": "Measured by tools/probe-sandbox-stop.sh: one headless claude -p session (Claude Code 2.1.341, macOS Darwin 25.5.0, sandbox on). L2, TERM only, one run; INT, HUP, a TERM-ignoring check and L3 are not covered by this probe (the bats cases cover INT and the second signal outside the sandbox).",
+      "at": "2026-12-09T22:26:40Z"
+    },
+    {
+      "id": "D812",
+      "text": "R330/P261.2: on macOS a check that is ./script keeps its folder on the read list unless the script is a short text file of comments and plain echo, printf, true, false, exit, set or colon (no glob, pipe, substitution, redirect or semicolon); this narrows R226's exemption for real scripts. Supersedes D810's 'no exemption beyond R226'.",
+      "why": "D810 measured that a start by path and the script's own ls leave the same mark on macOS, so the only safe test is reading the script; R330 says keep the listing when the two cannot be told apart. Cost accepted: a real ./script check on macOS reruns when a file is added beside the script (VBW's own checks are bats files, not ./script). Reuse safety outranks width.",
+      "at": "2026-12-09T22:26:42Z"
+    },
+    {
+      "id": "D813",
+      "text": "P261.2 task 3: the Linux bash 5 half of the reads-listing runs is CI's Linux shard's to show, at the pull request; P261.2 is closed on the macOS /bin/bash 3.2 run.",
+      "why": "A local Linux container cannot show it: Docker Desktop's overlay file system records no reads (tools/test-linux.sh at fbf73eb2: 13 of 22 cases fail, every one with 'this file system does not record a copied file as read', the long-standing R166/R168/R226 cases included), so the block is the environment, not the plan. CI is the gate (owner decision 2026-10-24); CI's ubuntu runners passed these files for 2.1.37.",
+      "at": "2026-12-09T22:28:45Z"
     }
   ],
   "commands": {
@@ -125320,6 +125516,17 @@
         "ended": "2026-12-09T22:25:57Z",
         "cost": {
           "usd": 6.280154
+        }
+      },
+      {
+        "id": "build-20261209T222648Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-09T22:26:48Z",
+        "ended": "2026-12-09T23:23:55Z",
+        "cost": {
+          "usd": 4.326007
         }
       }
     ],
