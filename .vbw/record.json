@@ -38523,12 +38523,11 @@
         }
       ],
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
-        "tree": "b54d18db277e0d740572f43e83323773a53b4ff4bf41e19bfe91be59f095c61e",
-        "at": "2026-12-09T02:24:54Z",
-        "note": "31/32 checks",
-        "rounds": 1
+        "tree": "c4475149af3c99c46588ca8f9ae420a10cc1a71321dfb867a39f876f70781c8b",
+        "at": "2026-12-09T09:53:24Z",
+        "note": "9/9 checks"
       },
       "outcome": {
         "tier": "deep",
@@ -102323,7 +102322,7 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "A break a builder queued for a rule only a main-session check tests is thrown away as stale as soon as ANY other code commit lands before vbw check --main runs, so the main session's trials fail for every plan of a multi-plan wave but the last to commit. Evidence: check_main_trials (plugin/lib/cmd-check.sh) calls mutate_queue_run (plugin/lib/mutate-queue.sh), which keeps an entry only if its meta tree equals vbw_head_tree now (the whole committed tree except .vbw, plugin/lib/core.sh:530). Otherwise it prints 'was queued at another commit... break it again', deletes the entry (rm -rf) and returns 1, and check_main_trials then reports the rule uncaught: 'vbw plan reset P, then build it again'. A builder cannot re-queue after the wave (it has finished), and a rebuilt plan is stale again whenever another plan of the wave commits later. The criterion 'its breaks are run by the main session through vbw before the plan counts as done' therefore holds only when no other plan commits code between the queueing and vbw check --main; waves build plans in parallel in one tree (plugin/workflows/building.js, 'build one wave of ready plans in parallel'). No test covers it: tests/main-trials.bats builds one plan and nothing commits between its queue and vbw check --main. Regression test: queue the break of the main-only rule R1.2 in P1.1, then commit an unrelated file (another plan's code), then run vbw check --main; the queued break must still run and be recorded red and P1.1 must turn done. Suggested fix: for a break of a main-only rule, judge staleness by the digests of the files the break replaced (meta digests) instead of the whole tree, and run it on the current code with those files broken. Add the same case to the docs line in docs/proof.md if the rule changes.",
       "phase": "P256",
       "files": [
