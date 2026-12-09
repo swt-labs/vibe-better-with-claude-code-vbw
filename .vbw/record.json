@@ -109191,6 +109191,12 @@
       "at": "2026-12-09T13:02:02Z",
       "text": "Contract approved: 309 requirements, 770 checks, 752 plans (284b03b4f8f5)",
       "plans": []
+    },
+    {
+      "id": "D803",
+      "text": "Release order changed: 2.1.38 faster proofs (T305, T242, T219, T194), 2.1.39 docs plans finish on their own (T231, T240, T300, T318, T319, T323, T324, T326, T327, T328), 2.1.40 no silent stops (T297, T299, T304, T311, T312, T316); Bash guard headroom (T292 with T329) after",
+      "why": "owner 2026-12-09: prioritize bottlenecks. Proofs are the largest wall-time cost of a milestone: full proofs ran 66 to 88 min each (M64 proof 2 88 min, M63 75 min, 2.1.30 66 min), several per milestone; the docs-plan stall costs minutes of hand work. No dependency between the three releases. Supersedes D782's order.",
+      "at": "2026-12-09T14:41:51Z"
     }
   ],
   "commands": {
