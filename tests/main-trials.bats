@@ -151,6 +151,17 @@ builder_wave() {
   [ "$(runs_of gate)" -ge 3 ] || { echo "the gate ran $(runs_of gate) times: red first, the break and the current code need three"; false; }
 }
 
+@test "R324 trials main: a queued break of the main-only rule still runs and is recorded when another plan of the wave committed code after it was queued" {
+  builder_wave
+  printf 'other\n' > src/other.txt
+  git add src/other.txt && git commit -q -m "feat(P1.2): another plan's code"
+  run "$VBW" check --main < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [[ "$output" != *"queued at another commit"* ]] || { echo "the break was dropped as stale: $output"; false; }
+  [ "$(r12_breaks | jq -c 'map(.result)')" != '[]' ] && r12_breaks | jq -e 'all(.[]; .result == "red")' > /dev/null || { echo "R1.2's queued break was not recorded caught: $(r12_breaks)"; false; }
+  [ "$(status_of P1.1)" = done ] || { echo "P1.1 is $(status_of P1.1)"; false; }
+}
+
 @test "R324 trials prove: a proof inside an agent leaves the main-session check to the main session and never counts it as passing; the main session's proof runs it with the others and reuses it like any other check" {
   builder_wave
   "$VBW" check --main > /dev/null
