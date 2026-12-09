@@ -38378,9 +38378,9 @@
       "qa": {
         "result": "pass",
         "tier": "deep",
-        "tree": "f894ed7ed9d7a78cd96725fb26c71fdb6608f9a28cf6ed2719bc9402fcd3d473",
-        "at": "2026-12-08T21:00:30Z",
-        "note": "7/7 checks"
+        "tree": "cfeb36568ba96ac8e9c50f92d45cba9d692504ff73de51c7e8aab88a4d3c3d62",
+        "at": "2026-12-09T09:54:18Z",
+        "note": "22/22 checks"
       },
       "outcome": {
         "tier": "deep",
