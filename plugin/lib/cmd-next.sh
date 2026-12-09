@@ -289,8 +289,11 @@ next_decide() {
 # the manifests. Defined here because next_decide's one pass over the record computes the plans'
 # packs (R249): next_with_root adds only what the plan action's tracked files select.
 NEXT_PACKS_DEFS='def pack_rx: split("*") | map(gsub("(?<c>[^A-Za-z0-9_])"; "\\\(.c)")) | join("[^/]*") | "^" + . + "$";
-  def packs_of($files): [$mf[] | select(.patterns as $ps | any($files[]; . as $f | ($f | split("/") | last) as $b | any($ps[]; . as $p | (if contains("/") then $f else $b end) | test($p | pack_rx)))) | .name];
-  def plan_packs: [.plans[]? | {id, phase, p: packs_of(.files // [])} | select(.p | length > 0)];
+  # The patterns of each pack as two expressions, built once: the basename ones and the whole-path ones (a pattern with a slash).
+  def pack_sets: [$mf[] | {name, base: ([.patterns[] | select(contains("/") | not) | pack_rx] | join("|")), path: ([.patterns[] | select(contains("/")) | pack_rx] | join("|"))}];
+  def packs_with($sets; $files): [$sets[] | . as $k | select(($k.base != "" and any($files[]; split("/") | last | test($k.base))) or ($k.path != "" and any($files[]; test($k.path)))) | .name];
+  def packs_of($files): packs_with(pack_sets; $files);
+  def plan_packs: pack_sets as $sets | [.plans[]? | {id, phase, p: packs_with($sets; .files // [])} | select(.p | length > 0)];
 '
 
 # next_tracked NEXT: the project's tracked files (git ls-files -z) at the plan action, where no
