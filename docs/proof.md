@@ -1189,6 +1189,32 @@ A failed bench never stops the test files: the release run (and CI's first shard
 runs the lint and every test file anyway, then fails, its last lines naming each
 failed bench (`failed: hook bench`, `failed: panel bench`).
 
+### Stopping a proof
+
+Press Ctrl+C, send `TERM`, or close the terminal (`HUP`), and `vbw prove`
+stops within a few seconds. It does not wait for the running check to end or
+time out (300 s by default).
+
+- **What it ends.** Every check the proof started, side by side or one at a
+  time, with the check's own child processes. VBW signals the process group of
+  each check it started and nothing else: a program the proof did not start is
+  left alone, even in the proof's own process group.
+- **Grace, then KILL.** A check gets `TERM` first. One that ignores it is ended
+  with `KILL` after a short grace, and the stop still finishes in time.
+- **No check running.** If the next check only waits its turn, the proof ends
+  at once and starts nothing new.
+- **Results kept.** Checks that finished keep their results in `runs.json` (in
+  the git directory's `vbw` folder). The next `vbw prove` reuses them and runs
+  only the stopped check and the ones that never started. A second signal during
+  the stop never leaves a half-written file.
+- **Never a pass.** A stopped check is not recorded as passed, the record gets
+  no proof result, and the proof exits non-zero with a message that it was
+  stopped.
+- **Cleaned up.** The proof gives back its proof copy, gate places,
+  machine-wide slots and the record lock.
+
+Evidence: L1, `tests/proof-stop.bats` (R325).
+
 ### Full and partial proofs: `vbw prove --full`
 
 ```text
