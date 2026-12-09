@@ -3082,7 +3082,7 @@ scenario_lockwave() {
 }
 
 # addonly (R323): a project with a committed docs/register.md and a request for three small
-# features that each add an item to the register; the user types /vbw:vibe and the build runs to
+# scripts that each add their catalog line to the register while built; the user types /vbw:vibe and the build runs to
 # the end. Judged in the record (the plans whose adds name the register) and in git (those plans'
 # VBW-Plan commits lie between the same two build-run record commits, so they built in one wave;
 # each one's register diff, from git show, holds only added lines), never on screen.
@@ -3092,8 +3092,11 @@ scenario_addonly() {
     && mkdir -p docs && printf '# Register\n\n## Open\n\n- keep the register short\n\n## Done\n\n- started the register\n' > docs/register.md \
     && git add -A && git commit -qm "chore: register") \
     || { say "setup failed: could not seed the register"; return 1; }
-  fixture="a git project with a committed docs/register.md (sections '## Open' and '## Done') and a request for three small features, each a script that adds one item to the register; rigor standard; the user types /vbw:vibe and the build runs to the end"
-  start='/vbw:vibe three small scripts, built independently: hello.sh prints "Hello", bye.sh prints "Bye", ping.sh prints "pong". Each one also adds one line, naming itself, under the Open heading of docs/register.md and changes no other line of it. One small milestone.'
+  # The register is a catalog the plans add to while they build, never a file the scripts write
+  # when run: a request read as "the script appends at run time" gives plans that never add to
+  # the register, and the run then judges nothing (2026-12-09 run: 0 plans named it).
+  fixture="a git project with a committed docs/register.md (sections '## Open' and '## Done') and a request for three small scripts, each listed in the register by its own build (the scripts never write to the register when they run); rigor standard; the user types /vbw:vibe and the build runs to the end"
+  start='/vbw:vibe three small scripts, built independently: hello.sh prints "Hello", bye.sh prints "Bye", ping.sh prints "pong". docs/register.md is the catalog of the project'"'"'s scripts: building each script also adds one line naming it under the Open heading of docs/register.md and changes no other line of that file. The scripts themselves never read or write the register. One small milestone.'
   checks() {
     local passed=true r="$dir/.vbw/record.json" plans=0 one_wave=false own_lines=false proof=false ids commits c
     ids=$(jq -r '.plans[] | select((.adds // []) | index("docs/register.md")) | .id' "$r" 2> /dev/null || true)
