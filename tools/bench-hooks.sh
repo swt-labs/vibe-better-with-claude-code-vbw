@@ -95,21 +95,20 @@ SIZES="51 500 2000"
 # The reference workload's nominal cost (R222): CPU ms per call of the workload in the
 # reference block below, on the two nominal machines, measured NOMINAL_WHEN. This is a
 # debt: measure it again whenever the workload or the nominal machines change.
-# November 2026. The workload is one jq call of the guard's shape (--rawfile glance, --arg root,
-# --arg dir, --arg open, -f PROGRAM - DOCUMENT END) over a program of 50771 bytes and a
-# document of 86107 bytes, both written by this script; its cost is the call's CPU minus the
-# sh -c jq startup beside it, as a guard case's own cost is (R233). The program calls four of
-# every five of its definitions, as the guard calls all of its own (R243: jq drops an uncalled
-# definition before code generation). M1 Max Mac: 25.4 to 25.6 ms over
-# five runs of this script on 2026-11-13. GitHub's macOS runner: not yet measured in this form;
-# the latest known is the earlier figure of 16.7 ms with the startup counted, in the bench
-# shard 1 log of pull request #740 (2026-10-31), to be replaced from the shard 1 log of the next pull request.
-# ubuntu-latest 27.9 ms (jq 1.7.1, ubuntu:24.04 in the container of tools/test-linux.sh on the Mac, 2026-11-13).
-# Ubuntu 26.04 28.6 ms (jq 1.8.1, the same container with ubuntu:26.04, 2026-11-13). The pin stays at the
-# largest measure of this form, 28.9 ms (ubuntu-latest on 2026-11-04, with 150 definitions): every
-# machine measured the 165-definition program at or under it. The reference now has 185 definitions (the Bash guard grew, P251.1); the pin is not measured again on it: measure it on the nominal machines (debt above).
-NOMINAL_MS=28.9
-NOMINAL_WHEN="November 2026"
+# December 2026. The workload is one jq call of the guard's shape (--rawfile glance, --arg root,
+# --arg dir, --arg open, -f PROGRAM - DOCUMENT END) over a program of 50771 bytes (185
+# definitions) and a document of 86107 bytes, both written by this script; its cost is the
+# call's CPU minus the sh -c jq startup beside it, as a guard case's own cost is (R233). The
+# program calls four of every five of its definitions, as the guard calls all of its own (R243:
+# jq drops an uncalled definition before code generation). M1 Max Mac: 28.9 to 29.9 ms over
+# five runs of this script on 2026-12-09, at a load of 6 to 8. ubuntu-latest 33.7 ms, the largest
+# of three runs (jq 1.7.1, ubuntu:24.04 in the container of tools/test-linux.sh on the Mac,
+# 2026-12-09). Ubuntu 26.04 33.1 ms, the largest of three runs (jq 1.8.1, the same container with
+# ubuntu:26.04, 2026-12-09). GitHub's macOS runner: not yet measured on this program; read its
+# reference line in the bench shard 1 log of the next pull request. The pin is the largest
+# measure of this form, 33.7 ms.
+NOMINAL_MS=33.7
+NOMINAL_WHEN="December 2026"
 
 # case_labels: the label of every case, in the order the bench runs them.
 case_labels() {
