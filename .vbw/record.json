@@ -102266,7 +102266,7 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "A plan blocked on a named task cannot be completed with vbw plan done, though docs/workflows.md (Blocking a plan on a task, 'What you do') offers 'let the main session do the task itself, then reset or complete the plan'. plugin/lib/cmd-plan.sh 'done' (lines 129 and 131) clears only the note ('del(.note)'), not blocked_task, and the validator (plugin/lib/record.jq) allows blocked_task only on a blocked plan. Evidence (read-only run of the validator on the real record with P254.1 set to status done and blocked_task 2): [\"P254.1 blocked_task must be a task number of the plan's own list, on a blocked plan only\"]. So the done update is refused with that validator message AFTER all checks ran, and the plan stays blocked; before P254 vbw plan done on a blocked plan worked. The same stale field makes vbw apply (full or --patch) refuse when a re-plan of a blocked plan gives fewer tasks than blocked_task (cmd-apply.sh keeps blocked_task since F520). Fix: vbw plan done (done and waiting branches) clears blocked_task with the note, and vbw apply keeps blocked_task only while it is still a task number of the new plan's list (drop it otherwise). Regression test: in tests/plan-block-task.bats, block a plan with --task 2, commit its work, run vbw plan done on it and expect success, status done, no blocked_task and no note; and apply --patch of the same plan with one task leaves it valid.",
       "phase": "P254",
       "files": [
@@ -123185,6 +123185,17 @@
         "ended": "2026-12-09T01:00:00Z",
         "cost": {
           "usd": 1.292792
+        }
+      },
+      {
+        "id": "fix-20261209T010017Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M64",
+        "started": "2026-12-09T01:00:17Z",
+        "ended": "2026-12-09T01:52:46Z",
+        "cost": {
+          "usd": 0.689386
         }
       }
     ],
