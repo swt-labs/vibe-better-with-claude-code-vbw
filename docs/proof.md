@@ -1784,19 +1784,23 @@ They read `checks: N ran, M reused` and `test files: N ran, M reused`. After
   opening it or listing its folder, does not put that file on its read list: a
   change to that file does not run the check again, and neither does its
   addition or deletion unless a plan of the check's requirement lists it.
-- A script a unit executes by its path (`./greet.sh`) does not put its folder
-  on the read list. The cause is a start-up listing: the first time the system
-  executes a new file by its path (macOS does; Linux was measured and does not),
-  it notes the folder holding that file as listed, though no test asked for it,
-  and an unrelated file added to that folder would then re-run the unit. VBW
-  cannot prevent that read, so it leaves out of a unit's own read list the
-  folder of its program, whenever the program (the first word of the command,
-  given by its path or found on `PATH`) is a file inside the project. Running
-  the script through `sh greet.sh` never had the listing. The limit: a test that
-  both executes a script of a folder by its path and lists that same folder
-  itself loses that listing. A listing the test itself asks for (`ls`, a glob,
-  `find`) in any other folder stays a read, and a file added there re-runs the
-  unit.
+- A script a unit executes by its path (`./greet.sh`) keeps the listing of its
+  own folder on the read list when the unit also lists that folder itself, so a
+  file added there runs the unit again. The cause is a start-up listing: the
+  first time macOS executes a new file by its path, it notes the folder holding
+  that file as listed, though no test asked for it (Linux was measured and does
+  not). A read list cannot tell that mark from a test's own `ls`, a glob or
+  `find` (measured on macOS with `tools/probe-exec-listing.sh`), so VBW keeps
+  the listing rather than risk reusing a stale result. This holds for a script
+  started from inside a test (a test runner running `./greet.sh`) and for a
+  check that is `./script` itself.
+- The one exemption is a check that is `./script` on macOS, where the script is
+  a short text file of comments and plain `echo`, `printf`, `true`, `false`,
+  `exit`, `set` or `:` lines (no glob, pipe, substitution, redirect or
+  semicolon). Its folder stays off the read list, because such a script cannot
+  list anything. A real script keeps its folder on the list, so a file added
+  beside it runs the check again. Running the script through `sh greet.sh`
+  never had the start-up listing.
 - Reads through git always run again. Any git command whose working directory
   is inside the project counts, even one that reads nothing of the project
   (`git config --global` run from the project folder): git opens the
