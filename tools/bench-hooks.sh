@@ -58,8 +58,8 @@
 # VBW_BENCH_TIMES=FILE (tests) injects measures: lines 'LABEL<TAB>BASELINE_MS<TAB>TOTAL_MS'
 # consumed in order for each label (startup, reference, a case's label, 'reference beside
 # LABEL'), the last one repeating.
-# NOMINAL_MS is the workload's cost on the two nominal machines (an M1 Max Mac and
-# GitHub's macOS runner), the larger of the two so both sit at a ratio of 1 or less. It is
+# NOMINAL_MS is the workload's cost on the nominal Mac (an M1 Max), so it sits at a ratio of
+# about 1; GitHub's macOS runner is read from the shard 1 log and recorded beside it. It is
 # a debt: measure it again whenever the workload or the nominal machines change.
 # At a ratio of 1 or less every case is judged against its absolute budget, as above (the
 # budgets are the documented meaning on a nominal machine). Above 1, a case over its
@@ -101,13 +101,18 @@ SIZES="51 500 2000"
 # call's CPU minus the sh -c jq startup beside it, as a guard case's own cost is (R233). The
 # program calls four of every five of its definitions, as the guard calls all of its own (R243:
 # jq drops an uncalled definition before code generation). M1 Max Mac: 28.9 to 29.9 ms over
-# five runs of this script on 2026-12-09, at a load of 6 to 8. ubuntu-latest 33.7 ms, the largest
-# of three runs (jq 1.7.1, ubuntu:24.04 in the container of tools/test-linux.sh on the Mac,
-# 2026-12-09). Ubuntu 26.04 33.1 ms, the largest of three runs (jq 1.8.1, the same container with
-# ubuntu:26.04, 2026-12-09). GitHub's macOS runner: not yet measured on this program; read its
-# reference line in the bench shard 1 log of the next pull request. The pin is the largest
-# measure of this form, 33.7 ms.
-NOMINAL_MS=33.7
+# five runs of this script on 2026-12-09 at a load of 6 to 8, and 29.3 to 30.6 ms over five more
+# that day. GitHub's macOS runner: 61.6 ms at the start of the bench shard 1 log of pull request
+# #765 (2026-12-09), a busy start, and 38.1 to 60.6 ms beside the cases, too noisy to pin; each
+# guard case there kept the proportion to the reference it had in 2.1.36 (git 0.78). ubuntu-latest
+# 33.7 ms, the largest of three runs (jq 1.7.1, ubuntu:24.04 in the container of tools/test-linux.sh
+# on the Mac, 2026-12-09). Ubuntu 26.04 33.1 ms, the largest of three runs (jq 1.8.1, the same
+# container with ubuntu:26.04, 2026-12-09). The pin is the nominal Mac's figure, 28.9 ms, the low end of
+# its range and the figure 2.1.36 shipped with: a pin
+# above the nominal Mac's own measure judges every slower machine more strictly than the nominal
+# one (pinned at the Linux 33.7 ms, pull request #765 failed GitHub's macOS runner on 26 guard
+# cases), so a figure from another machine is recorded here and never pinned.
+NOMINAL_MS=28.9
 NOMINAL_WHEN="December 2026"
 
 # case_labels: the label of every case, in the order the bench runs them.
