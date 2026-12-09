@@ -354,3 +354,27 @@ one_read() {
   ) || { echo "the large twin's plans could not be built"; false; }
   one_read prove
 }
+
+# R329 (the plans-heavy twin's budget, tests/timed-big-record.bats): the stack packs of the plans
+# (next_decide's plan_packs) are matched with expressions built once per answer, never once per plan:
+# the time on 750 plans of 40 files is the release run's, the shape that keeps it is pinned here by
+# how many times the pattern expressions are built (counted through jq's debug).
+@test "R329 packs: the pack expressions are built once per answer: as many times for 300 plans as for 3, and each plan gets the packs its files match" {
+  local defs mf n3 n300 rep
+  defs=$(sed -n "/^NEXT_PACKS_DEFS='/,/^'\$/p" "$PLUGIN_ROOT/lib/cmd-next.sh" | sed "1s/^NEXT_PACKS_DEFS='//" | sed '$d')
+  [ -n "$defs" ] || { echo "no NEXT_PACKS_DEFS in lib/cmd-next.sh"; false; }
+  rep='def pack_rx: debug("rx") | '
+  defs=${defs/def pack_rx: /"$rep"}
+  mf='[{"name": "a", "patterns": ["*.sh", "tests/*.bats"]}, {"name": "b", "patterns": ["Cargo.toml"]}]'
+  built() {
+    jq -nc --argjson mf "$mf" --argjson n "$1" "$defs"'{plans: ([range(0; $n) | {id: "P\(.)", phase: "P", files: ["x/\(.).sh", "tests/\(.).bats"]}] + [{id: "PB", phase: "P", files: ["crates/Cargo.toml"]}, {id: "PN", phase: "P", files: ["README.md"]}])} | plan_packs' 2> "$TEST_ROOT/rx.log" > "$TEST_ROOT/packs.out"
+    grep -c rx "$TEST_ROOT/rx.log"
+  }
+  n3=$(built 3)
+  cp "$TEST_ROOT/packs.out" "$TEST_ROOT/packs3.out"
+  n300=$(built 300)
+  [ "$n3" -gt 0 ] || { echo "no pattern expression was built"; false; }
+  [ "$n300" -eq "$n3" ] || { echo "the pattern expressions were built $n300 times for 300 plans and $n3 times for 3"; false; }
+  jq -e '(.[0].p == ["a"]) and (map(select(.id == "PB")) | .[0].p == ["b"]) and (map(.id) | index("PN") | not) and length == 4' "$TEST_ROOT/packs3.out" > /dev/null \
+    || { echo "the plans' packs are not the ones their files match:"; cat "$TEST_ROOT/packs3.out"; false; }
+}
