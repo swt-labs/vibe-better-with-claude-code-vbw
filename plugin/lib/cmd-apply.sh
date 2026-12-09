@@ -686,7 +686,7 @@ cmd_apply() {
     | ([($pd.plans // $d.plans)[] | {id, phase, title, reqs, files, after: (.after // []), status: ($status[.id] // "planned")}
           + (if $mut[.id] then {mutations: $mut[.id]} else {} end)
           + (if $note[.id] then {note: $note[.id]} else {} end)
-          + (if $btask[.id] then {blocked_task: $btask[.id]} else {} end)
+          + (if $btask[.id] and ((.tasks == null) or ((.tasks | length) >= $btask[.id])) then {blocked_task: $btask[.id]} else {} end)
           + ($kept[.id] // {})
           + (with_entries(select((.key | IN("tasks", "role", "awaits", "skills", "adds")) and .value != null and ((.key == "skills" and .value == []) | not))))]) as $np
     | .plans = (if $patch or $add then [.plans[] | . as $o | ([$np[] | select(.id == $o.id)][0]) // $o] + [$np[] | select($status[.id] == null)]
