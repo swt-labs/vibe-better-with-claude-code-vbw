@@ -14,6 +14,18 @@
 # writes remembers that run's read list; a later run in the same copy that
 # reads it adds that list to its own.
 #
+# Git-ignored paths (node_modules, caches, build trees) are never walked by the tracking
+# around a unit, so its cost does not grow with the entries a project ignores (R328). A
+# folder of them is no read of the unit's and has no read list of its own; only what a
+# unit writes there matters, and that is found without a walk: the state keeps every folder
+# under the ignored paths (istat, one walk of them when the copy's tracking starts, which is
+# once per proof), a unit's collection asks of each (a stat, never a listing) whether
+# its change time moved since the run's mark, lists just the folders that did, and walks
+# in full only a folder it did not know (new, and added to istat). Limit: a file a unit
+# changes in place inside an ignored folder, with no entry made or removed beside it, leaves
+# no sign short of a walk and is not seen as written; the kept copy's refresh (proofcopy.sh)
+# still finds it and brings the copy back before the next proof.
+#
 # Per slot a state folder (outside the copy) holds: tracked (the tracked paths,
 # a submodule's under its folder, reads_tracked), files and dirs (the
 # tracked paths, "./"-prefixed, NUL-separated), kids.json ({kids: folder -> names
@@ -24,6 +36,9 @@
 # yardstick "read since" compares with), mark (just before the run started:
 # "written since"), moved (every path whose access time moved in the last
 # collected run, NUL-separated), wlist (written files, for a full set-back),
+# iroots (the ignored paths of the copy and of each submodule's copy, "./"-prefixed,
+# NUL-separated), istat (the folders under them and the ignored files at their top, NUL-
+# separated), iwritten (the files units wrote under them, NUL-separated),
 # written.json ({lists: run id -> read list, files: path -> [run id]}) and
 # runid (the last run id given).
 
@@ -191,6 +206,9 @@ reads_reset() {
       | ("." , $d[]) + "\u0000"' "$st/tracked" > "$st/dirs" || return 1
     reads_kids "$st/files" > "$st/kids.json" || return 1
     reads_built "$copy" > "$st/built" || return 1
+    reads_ignored "$copy" > "$st/iroots" || return 1
+    reads_istat "$copy" "$st/iroots" > "$st/istat" || return 1
+    : > "$st/iwritten" || return 1
     : > "$st/ready" || return 1
   fi
   [ -f "$st/written.json" ] || printf '{"lists":{},"files":{}}\n' > "$st/written.json"
@@ -216,6 +234,75 @@ reads_reset() {
   reads_touch "$st/dirs" "$copy"
   touch -a -t "$READS_OLD" "$copy/.git" 2> /dev/null || return 1
   reads_subgits "$copy" | xargs -0 -r touch -a -t "$READS_OLD" 2> /dev/null || return 1
+}
+
+# reads_ignored COPY: the git-ignored paths of the copy, each "./"-prefixed and NUL-
+# terminated, less .git and .vbw: git lists a wholly ignored folder as one path without
+# going into it. A checked-out submodule's (vbw_subs) are listed by its own repository.
+reads_ignored() {
+  local p
+  git -C "$1" ls-files -z --others --ignored --exclude-standard --directory | jq -Rj '
+    split("\u0000")[] | select(length > 0) | rtrimstr("/")
+    | select(. != ".git" and . != ".vbw" and (startswith(".git/") or startswith(".vbw/") | not))
+    | "./" + . + "\u0000"' || return 1
+  while IFS= read -r -d '' p; do
+    [ -e "$1/$p/.git" ] || continue
+    git -C "$1/$p" ls-files -z --others --ignored --exclude-standard --directory | jq -Rj --arg p "$p" '
+      split("\u0000")[] | select(length > 0) | rtrimstr("/") | select(. != ".git" and (startswith(".git/") | not))
+      | "./" + $p + "/" + . + "\u0000"' || return 1
+  done < <(vbw_subs)
+}
+
+# reads_istat COPY IROOTS: what the collection asks the change time of, NUL-separated:
+# every folder under the ignored paths in IROOTS (one walk of them), and each ignored
+# path that is not a folder.
+reads_istat() {
+  (cd "$1" && xargs -0 -r sh -c 'find "$@" -type d -print0' sh < "$2" && xargs -0 -r sh -c 'find "$@" -maxdepth 0 ! -type d -print0' sh < "$2") 2> /dev/null || true
+}
+
+# reads_prune: sets READS_PRUNE, the find test that stops at .git and at every ignored
+# path of the state READS_ST (glob characters of a name escaped).
+reads_prune() {
+  local r
+  READS_PRUNE=(-path ./.git)
+  while IFS= read -r -d '' r; do
+    r=${r//\\/\\\\}
+    r=${r//\*/\\*}
+    r=${r//\?/\\?}
+    r=${r//\[/\\[}
+    READS_PRUNE+=(-o -path "$r")
+  done < "$READS_ST/iroots" 2> /dev/null || true
+}
+
+# reads_ignored_new COPY STATE: after a run, the files it wrote inside the ignored paths,
+# "./"-prefixed and NUL-separated, into STATE/inew, found by the change time of the folders
+# of STATE/istat (see the header); added to STATE/iwritten, and the folders the run made
+# to STATE/istat.
+reads_ignored_new() {
+  local copy=$1 st=$2 m=$2/mark
+  : > "$st/inew"
+  [ -s "$st/istat" ] || return 0
+  (cd "$copy" && xargs -0 -r sh -c 'm=$1; shift; find "$@" -maxdepth 0 -newer "$m" -print0' sh "$m" < "$st/istat") > "$st/ichanged" 2> /dev/null || true
+  [ -s "$st/ichanged" ] || return 0
+  # A changed ignored file (a path that is no folder), and the files made in a changed folder.
+  (cd "$copy" && xargs -0 -r sh -c 'm=$1; shift; find "$@" -maxdepth 0 -type f -newer "$m" -print0' sh "$m" < "$st/ichanged") >> "$st/inew" 2> /dev/null || true
+  (cd "$copy" && xargs -0 -r sh -c 'find "$@" -maxdepth 0 -type d -print0' sh < "$st/ichanged") > "$st/ichd" 2> /dev/null || true
+  if [ -s "$st/ichd" ]; then
+    (cd "$copy" && xargs -0 -r sh -c 'm=$1; shift; find "$@" -mindepth 1 -maxdepth 1 -type f -newer "$m" -print0' sh "$m" < "$st/ichd") >> "$st/inew" 2> /dev/null || true
+    (cd "$copy" && xargs -0 -r sh -c 'm=$1; shift; find "$@" -mindepth 1 -maxdepth 1 -type d -newer "$m" -print0' sh "$m" < "$st/ichd") > "$st/icand" 2> /dev/null || true
+    # A folder it did not know is walked in full, and known from then on.
+    jq -Rj --rawfile k "$st/istat" '
+      ($k | split("\u0000") | map({key: ., value: true}) | from_entries) as $known
+      | split("\u0000")[] | select(length > 0 and ($known[.] | not)) | . + "\u0000"' "$st/icand" > "$st/ifresh" || return 1
+    if [ -s "$st/ifresh" ]; then
+      (cd "$copy" && xargs -0 -r sh -c 'm=$1; shift; find "$@" -type f -newer "$m" -print0' sh "$m" < "$st/ifresh") >> "$st/inew" 2> /dev/null || true
+      (cd "$copy" && xargs -0 -r sh -c 'find "$@" -type d -print0' sh < "$st/ifresh") >> "$st/istat" 2> /dev/null || true
+      LC_ALL=C sort -zu "$st/istat" > "$st/istat.tmp" && mv "$st/istat.tmp" "$st/istat" || return 1
+    fi
+  fi
+  if [ -s "$st/inew" ]; then
+    cat "$st/inew" >> "$st/iwritten" && LC_ALL=C sort -zu "$st/iwritten" > "$st/iwritten.tmp" && mv "$st/iwritten.tmp" "$st/iwritten" || return 1
+  fi
 }
 
 # reads_tracked COPY: the copy's tracked paths, NUL-separated, each checked-out
@@ -298,7 +385,14 @@ reads_collect() {
   skip=$(reads_program_dir "$copy" "${3:-}") || skip=
   [ -z "$(find "$copy/.git" -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null)" ] || git=true
   [ "$git" = true ] || [ -z "$(reads_subgits "$copy" | xargs -0 -r -I{} find {} -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null)" ] || git=true
-  (cd "$copy" && find . -path ./.git -prune -o -anewer "$st/ref" -print0) > "$st/moved" 2> /dev/null || true
+  READS_ST=$st
+  reads_prune
+  (cd "$copy" && find . \( ${READS_PRUNE[@]+"${READS_PRUNE[@]}"} \) -prune -o -anewer "$st/ref" -print0) > "$st/moved" 2> /dev/null || true
+  # The files written inside ignored paths, found by their folders' change time: those opened by the run moved too.
+  reads_ignored_new "$copy" "$st" || return 1
+  if [ -s "$st/iwritten" ]; then
+    (cd "$copy" && xargs -0 -r sh -c 'r=$1; shift; find "$@" -maxdepth 0 -anewer "$r" -print0' sh "$st/ref" < "$st/iwritten") >> "$st/moved" 2> /dev/null || true
+  fi
   # The tracked paths never change (the copy is a detached checkout): sorted out once at the
   # first reset, here only when a state lacks it.
   [ -s "$st/kids.json" ] || reads_kids "$st/files" > "$st/kids.json" || return 1
@@ -332,7 +426,8 @@ reads_collect() {
         | {files: (.files + $l.files), dirs: (.dirs + $l.dirs), git: (.git or $l.git)})
     | {files: (.files | unique), dirs: (.dirs | unique_by(.path)), git}' > "$st/last.json" || return 1
   # What the run wrote (not in .git) now carries its read list, stored once.
-  (cd "$copy" && find . -path ./.git -prune -o -type f -newer "$st/mark" -print0) > "$st/new" 2> /dev/null || true
+  (cd "$copy" && find . \( ${READS_PRUNE[@]+"${READS_PRUNE[@]}"} \) -prune -o -type f -newer "$st/mark" -print0) > "$st/new" 2> /dev/null || true
+  cat "$st/inew" >> "$st/new" 2> /dev/null || true
   if [ -s "$st/new" ]; then
     id=$(( $(cat "$st/runid" 2> /dev/null || echo 0) + 1 ))
     printf '%s\n' "$id" > "$st/runid"
