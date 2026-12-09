@@ -49,6 +49,10 @@ PROOFREUSE_FPS_RECORD=
 # the check's requirement (each entry a path, a folder ending in "/", or "*"),
 # from the same pass over the record as the fingerprints (empty until one ran).
 PROOFREUSE_TIES='{}'
+# Set when the record handed to the planning is vbw next's slim form (lib/cmd-next.sh record_slim: no plans' files,
+# no whole record): the ties are then left unread (PROOFREUSE_TIES null) until a unit's verdict needs them, and the
+# record's fingerprint is worked out from the record itself, only when the rule reaches it (R329).
+PROOFREUSE_SLIM=
 # The reuse planning's per-process caches: the diffs between every recorded tree and the
 # committed code (valid for one store and one head), and the store itself.
 PROOFREUSE_DIFFS=
@@ -110,8 +114,9 @@ proofreuse_scratch() {
 # the plans list them: a path, a folder ending in "/", or "*"). A check judges
 # what its requirement's plans deliver, so one of those files added or deleted
 # runs it again whether or not its run read the file (the rule's tie clause).
-proofreuse_ties() {
-  printf '%s' "$1" | jq -c '. as $r | [(.checks // [])[] | {key: ("check:" + .id),
+proofreuse_ties() { printf '%s' "$1" | proofreuse_ties_stdin; }
+proofreuse_ties_stdin() {
+  jq -c '. as $r | [(.checks // [])[] | {key: ("check:" + .id),
     value: (.req as $q | [$r.plans[]? | select(any(.reqs[]?; . == $q)) | .files[]? | strings] | unique)}] | from_entries'
 }
 
@@ -126,7 +131,7 @@ proofreuse_fps_need() {
   if [ "$PROOFREUSE_FPS_RECORD" != "$1" ]; then
     PROOFREUSE_FPS='{}'
     PROOFREUSE_FPS_RECORD=$1
-    PROOFREUSE_TIES=$(proofreuse_ties "$1")
+    if [ -n "$PROOFREUSE_SLIM" ]; then PROOFREUSE_TIES=null; else PROOFREUSE_TIES=$(proofreuse_ties "$1"); fi
   fi
   dir=$(proofreuse_scratch)
   vbw_guard_add dir "$dir"
@@ -182,14 +187,16 @@ proofreuse_record_fp() { jq -c 'del(.evidence, .schema)' | vbw_sha256; }
 # lists allow (R103). It reads trees and fingerprints only, never a commit
 # subject, so a record commit landing after other commits changes nothing (R175).
 proofreuse_proved() {
-  local tree ev_head ev_rec
-  printf '%s' "$1" | jq -e '.evidence.passed == true' > /dev/null 2>&1 || return 1
-  ev_rec=$(printf '%s' "$1" | jq -r '.evidence.record // empty')
-  [ -n "$ev_rec" ] && [ "$ev_rec" = "$(printf '%s' "$1" | proofreuse_record_fp)" ] || return 1
-  tree=$(printf '%s' "$1" | jq -r '.evidence.tree // empty')
+  local tree ev_head ev_rec facts
+  # One read of the small facts; the record's own fingerprint, the one costly part, is judged last (R329).
+  facts=$(printf '%s' "$1" | jq -r 'select(.evidence.passed == true) | (.evidence.record // ""), (.evidence.tree // ""), (.evidence.head // "")' 2> /dev/null) || return 1
+  [ -n "$facts" ] || return 1
+  { IFS= read -r ev_rec; IFS= read -r tree; IFS= read -r ev_head; } <<< "$facts"
+  [ -n "$ev_rec" ] || return 1
   [ -n "$tree" ] && [ "$(vbw_code_tree 2> /dev/null)" = "$tree" ] || return 1
-  ev_head=$(printf '%s' "$1" | jq -r '.evidence.head // empty')
-  [ -z "$ev_head" ] || [ "$ev_head" = "$2" ]
+  [ -z "$ev_head" ] || [ "$ev_head" = "$2" ] || return 1
+  if [ -n "$PROOFREUSE_SLIM" ]; then [ "$ev_rec" = "$(record_read | proofreuse_record_fp)" ]
+  else [ "$ev_rec" = "$(printf '%s' "$1" | proofreuse_record_fp)" ]; fi
 }
 
 # proofreuse_allowed RECORD [KIND]: succeed when this proof may reuse anything;
@@ -446,7 +453,7 @@ PROOFREUSE_RULE_JQ='def parent: if test("/") then sub("/[^/]*$"; "") else "." en
                 else
                   ($e.reads | map({key: ., value: true}) | from_entries) as $reads
                   | [($e.dirs // [])[] | strings] as $plain
-                  | ($tied[0][$k] // []) as $tie
+                  | ($tied[0] | if . == null then [] else .[$k] // [] end) as $tie
                   | ($e.kernel_reads // [] | map({key: ., value: true}) | from_entries) as $kern
                   | (([$ch[] | select($reads[.p] or $kern[.p])
                         | if .s == "D" then "\(.p) deleted"
@@ -464,7 +471,11 @@ PROOFREUSE_RULE_JQ='def parent: if test("/") then sub("/[^/]*$"; "") else "." en
             end
         end;
     [$keys[0][] | verdict(.)] as $units
-    | {units: $units, need: ([$units[] | .pending[]? | .path] | unique)}'
+    # The checks whose tie clause could decide (an added or deleted file since their run): with the ties unread
+    # ($tied null) the caller reads them for these and asks again.
+    | ([$keys[0][] | select(startswith("check:")) | . as $k | ($runs[$k] | if type == "object" then . else null end) as $e
+        | select($e != null and any(($df[($e.tree | tostring)] // [])[]; .s == "A" or .s == "D"))]) as $tk
+    | {units: $units, need: ([$units[] | .pending[]? | .path] | unique), tie_keys: (if $tied[0] == null then $tk else [] end)}'
 
 # Input: the committed code's file list ($ls, NUL separated) and the folders to
 # fingerprint ($need). Output, per folder: its path and the bytes whose SHA-256
@@ -483,6 +494,14 @@ PROOFREUSE_DIRS_JQ='($need[0] | map({key: ., value: true}) | from_entries) as $w
 PROOFREUSE_SETTLE_JQ='$s[0].units | map(. as $u
     | (first($u.pending[]? | select($h[0][.path] != .fp) | "\(.path) listing changed") // null) as $w
     | if $w != null then {key: $u.key, why: $w} else del(.pending) end)'
+
+# proofreuse_rule DIR KEYS DIFFS OFF ANY: the rule's jq over the units KEYS, its answer written to DIR/stage1.
+proofreuse_rule() {
+  jq -nc --slurpfile keys <(printf '%s' "$2") --slurpfile st <(printf '%s' "${PROOFREUSE_STORE-}") --slurpfile fps <(printf '%s' "$PROOFREUSE_FPS") \
+    --slurpfile df <(printf '%s' "$3") --slurpfile tied <(printf '%s' "$PROOFREUSE_TIES") --arg off "$4" --argjson any "$5" \
+    --rawfile vo "$1/vo" \
+    "$VBW_JQ_DEFS$PROOFREUSE_RULE_JQ" > "$1/stage1" || { vbw_guard_drop "$1"; vbw_die "internal error: the reuse rule failed"; }
+}
 
 # proofreuse_judge KEYS HEAD OFF [ANY]: the one reuse rule applied to the units KEYS
 # (a JSON array of unit keys) against PROOFREUSE_STORE, PROOFREUSE_FPS and
@@ -514,10 +533,12 @@ proofreuse_judge() {
       [ -z "$va" ] || [ "$va" != "$vb" ] || printf "%s|%s\0" "$vt" "$vp" >> "$dir/vo"
     done
   fi
-  jq -nc --slurpfile keys <(printf '%s' "$1") --slurpfile st <(printf '%s' "${PROOFREUSE_STORE-}") --slurpfile fps <(printf '%s' "$PROOFREUSE_FPS") \
-    --slurpfile df <(printf '%s' "$diffs") --slurpfile tied <(printf '%s' "$PROOFREUSE_TIES") --arg off "$3" --argjson any "${4:-0}" \
-    --rawfile vo "$dir/vo" \
-    "$VBW_JQ_DEFS$PROOFREUSE_RULE_JQ" > "$dir/stage1" || { vbw_guard_drop "$dir"; vbw_die "internal error: the reuse rule failed"; }
+  proofreuse_rule "$dir" "$1" "$diffs" "$3" "${4:-0}"
+  # The ties left unread (a slim record): read now, from the record itself, only when a check's verdict can turn on them.
+  if [ "$PROOFREUSE_TIES" = null ] && jq -e '(.tie_keys | length) > 0' "$dir/stage1" > /dev/null; then
+    PROOFREUSE_TIES=$(record_read | proofreuse_ties_stdin)
+    proofreuse_rule "$dir" "$1" "$diffs" "$3" "${4:-0}"
+  fi
   printf '{}' > "$dir/folders"
   need=$(jq -c '.need' "$dir/stage1")
   if [ "$need" != '[]' ]; then

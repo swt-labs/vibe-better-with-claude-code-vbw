@@ -95,7 +95,7 @@ def record_slim:
   | {checks, commands, settings, milestone,
      project: {name: .project.name, interview: .project.interview, legacy: .project.legacy, results: .project.results},
      lease: (if .lease == null then null else {run: .lease.run, session: .lease.session} end),
-     evidence: {tree: .evidence.tree, head: .evidence.head,
+     evidence: {tree: .evidence.tree, head: .evidence.head, passed: .evidence.passed, record: .evidence.record,
                 checks: ([$awaiting[].awaits[]] | unique | map({key: ., value: {status: ($ec[.].status // null)}}) | from_entries)},
      shipped: [(.shipped // [])[] | {id, title}], parked: [(.parked // [])[] | {id, reason}],
      requirements: [.requirements[] | {id, milestone, status} + (if .queued then {queued: true} else {} end)],
@@ -281,7 +281,7 @@ next_decide() {
   # A plan that names a plan or phase that is not there cannot be judged.
   printf '%s' "$qa" | jq -e '.problems | any(.[]; contains("does not exist")) | not' > /dev/null || vbw_die "$(printf '%s' "$qa" | jq -r '.problems | join("; ")')"
   printf '%s' "$out" | jq -e '.next | has("error") | not' > /dev/null || vbw_die "$(printf '%s' "$out" | jq -r '.next.error')"
-  printf '%s' "$out" | jq -c '{next, size, road, packs}'
+  printf '%s' "$out" | jq -c --arg contract "$hash" '{next, size, road, packs, hash: $contract}'
 }
 
 # The jq definitions of the stack packs (docs/packs.md): a pattern without a slash matches a
@@ -351,11 +351,15 @@ cmd_next() {
   # the proof's reuse plan and keeps the road of the previous answer, so the
   # status line and Mission Control keep the last vbw next's road.
   if [ "$main" = 1 ]; then
-    # The working record stands for the record in all of it; a proof's reuse plan reads the record itself.
+    # The working record stands for the record in all of it; a proof's reuse plan reads the slim record.
     record=$NP_WORK
     # shellcheck disable=SC2034  # read by step_next
     NP_STEP_SIZE=$(printf '%s' "$out" | jq -c '.size | select(. != null)')
-    step=$(step_next "$record" "$next" "$NP_RECORD")
+    # The proof's reuse plan works from the slim record and the contract's hash the answer already has (R329);
+    # it reads the record itself only for what the slim form cannot give (steps.sh step_proof_units_plan).
+    STEP_PLAN_HASH=
+    case $next in *'"action":"prove"'*) STEP_PLAN_HASH=$(printf '%s' "$out" | jq -r '.hash') ;; esac
+    step=$(step_next "$record" "$next" "$NP_SLIM")
     road=$(printf '%s' "$out" | jq -c '.road')
     next=$(printf '%s' "$next" | jq -c --argjson step "$step" --argjson road "${road:-null}" '. + {step: $step, road: $road}')
     # What a yes to a suggestion that adds a requirement costs at the approval (R229).
