@@ -104427,6 +104427,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T328",
+      "text": "Claude Code 2.1.339 warns that what hooks may do when they edit tool input after auto mode's safety check will change; plugin/hooks/approve-ask.sh sets updatedInput on the approval question. Read the warning and the change it announces, and confirm the approval menu still records the answer (worked on 2.1.340, 2026-12-09)",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
