@@ -104415,6 +104415,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T327",
+      "text": "vbw add with an empty heading (--under \"\") puts the lines at the end of the file instead of refusing; a Dev passing an unset variable gets no error (QA note, M64 P252, 2026-12-09). Refuse with \"the heading is empty\"",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
