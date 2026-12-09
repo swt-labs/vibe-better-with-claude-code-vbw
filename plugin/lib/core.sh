@@ -45,13 +45,18 @@ vbw_guard_add() {
     dir) VBW_GUARD_DIRS+=("$path") ;;
     *) VBW_GUARD_FILES+=("$path") ;;
   esac
-  trap 'vbw_guard_run; exit 130' INT
-  trap 'vbw_guard_run; exit 143' TERM
-  trap 'vbw_guard_run; exit 129' HUP
+  vbw_guard_traps
   if [ "$VBW_GUARD_EXIT" -eq 0 ] && [ -z "$(trap -p EXIT)" ]; then
     trap vbw_guard_run EXIT
     VBW_GUARD_EXIT=1
   fi
+}
+
+# vbw_guard_traps: INT, TERM and HUP remove what is registered and exit (130, 143, 129).
+vbw_guard_traps() {
+  trap 'vbw_guard_run; exit 130' INT
+  trap 'vbw_guard_run; exit 143' TERM
+  trap 'vbw_guard_run; exit 129' HUP
 }
 
 # Forget everything registered (a subshell calls this: it owns none of it).

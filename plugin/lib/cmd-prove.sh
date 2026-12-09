@@ -93,9 +93,17 @@ cmd_prove() {
     prooftime_step copies
     # Checks and commands run in clean copies; evidence and the record stay here.
     # Each unit counts its own read tracking; the units' commands are no step.
-    [ ${#TODO_CHECKS[@]} -eq 0 ] || checks=$(checks_run_all "$record" "${TODO_CHECKS[@]}")
-    commands=$(prove_commands "$record" "$TODO_COMMANDS")
-    [ ${#TF_TODO[@]} -eq 0 ] || files=$(testfiles_run "$record")
+    # A proof told to stop (R325) saves what finished: the runs go on in the background
+    # (checks_capture), so this shell can answer TERM, INT and HUP while it waits.
+    # shellcheck disable=SC2034 # read by checks_stop_run
+    CHECKS_STOP_HOOK=prove_stopped CHECKS_STOP_WHAT="the proof"
+    PROVE_PHASE=checks
+    [ ${#TODO_CHECKS[@]} -eq 0 ] || checks_capture checks checks_run_all "$record" "${TODO_CHECKS[@]}"
+    PROVE_PHASE=commands
+    checks_capture commands prove_commands "$record" "$TODO_COMMANDS"
+    PROVE_PHASE=files
+    [ ${#TF_TODO[@]} -eq 0 ] || checks_capture files testfiles_run "$record"
+    PROVE_PHASE=
     prooftime_mark
     proofsteps_units "$checks" "$commands" "$files"
     checks_keep "$checks" "$commands" "$files"
@@ -189,6 +197,35 @@ cmd_prove() {
   slots_say
   [ -n "$CHECKS_NICE" ] || printf 'nice was not found: units ran at normal priority\n' >&2
   return "$rc"
+}
+
+# prove_stopped SIGNAL: the proof was told to stop (checks_stop_run) while its units ran.
+# The results of the units that finished (CHECKS_PARTIAL, those of the phase PROVE_PHASE,
+# after the earlier phases' own) are saved to the store of runs in one atomic write, so
+# the next proof reuses them and runs the stopped check and those never started. Nothing
+# is recorded as a proof result, and a unit that was stopped has no result here at all.
+# It runs inside cmd_prove, so its variables are cmd_prove's own.
+prove_stopped() {
+  local part off
+  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'if type == "object" then . else {} end' 2> /dev/null) || part='{}'
+  case "${PROVE_PHASE:-}" in
+    checks) checks=$part ;;
+    commands) commands=$part ;;
+    files) files=$part ;;
+  esac
+  off=false
+  [ -z "${noreads:-}" ] || off=true
+  checks_keep "$checks" "$commands" "$files"
+  proofcopy_release
+  checks_end
+  checks=$(printf '%s' "$checks" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  commands=$(printf '%s' "$commands" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  files=$(printf '%s' "$files" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  if [ "$checks$commands$files" != '{}{}{}' ]; then
+    proofreuse_save "$record" "$checks" "$commands" "$head" "$at"
+    [ "$files" = '{}' ] || testfiles_save "$record" "$files" "$head" "$at"
+  fi
+  proofsteps_end 2> /dev/null || true
 }
 
 # Project commands: run only those whose exact argv the user approved, each as

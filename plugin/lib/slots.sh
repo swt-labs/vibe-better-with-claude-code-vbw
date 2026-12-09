@@ -340,6 +340,8 @@ slots_hold() {
     # Every waiter looks at the same pace, however long it has waited: the store gives a
     # freed slot to the waiter whose turn it is, and a newer waiter looking more often
     # would start first (no backoff here; slots_nap is for lock retries).
+    # A run told to stop (R325) ends a unit that waits here; its place in the store is given back.
+    if [ -n "${CHECK_OUT:-}" ] && [ -e "$CHECK_OUT/stop" ]; then checks_stop_point; fi
     sleep 0.1
     slots_look "$1" || slots_apply "$SLOTS_TAKE" "$1" || rc=$?
   done
