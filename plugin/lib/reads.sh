@@ -360,15 +360,43 @@ reads_program_dir() {
     "$root"/*) rel=${d#"$root"/} ;;
     *) return 1 ;;
   esac
+  reads_start_only "$f" || return 1
   printf '%s\n' "$rel"
+}
+
+# reads_start_only FILE: success when FILE is a short text script that provably lists
+# nothing: every line is blank, a comment, or a plain echo, printf, true, false, exit,
+# set or : with no expansion, glob, pipe, list or substitution. On macOS the start of
+# a script marks its folder as listed, and that mark cannot be told from a listing
+# the script asks for itself (R330, D810), so the folder is left off the read list
+# only for a script that cannot list; any other script keeps its folder.
+reads_start_only() {
+  local f=$1 line first n=0
+  [ -f "$f" ] && [ -r "$f" ] || return 1
+  [ "$(wc -c < "$f" 2> /dev/null | tr -d ' ')" -le 4096 ] 2> /dev/null || return 1
+  [ -z "$(tr -d '\n\t -~' < "$f" 2> /dev/null | head -c 1)" ] || return 1
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line#"${line%%[![:space:]]*}"}
+    case "$line" in "" | "#"*) continue ;; esac
+    n=$((n + 1))
+    case "$line" in
+      *'`'* | *'$('* | *'${'* | *'*'* | *'?'* | *'['* | *'|'* | *';'* | *'&'* | *'<'* | *'>'* | *'~'* | *'{'* | *'\'*) return 1 ;;
+    esac
+    first=${line%%[[:space:]]*}
+    case "$first" in
+      echo | printf | true | false | exit | set | :) ;;
+      *) return 1 ;;
+    esac
+  done < "$f"
+  [ "$n" -gt 0 ]
 }
 
 # reads_collect COPY STATE [PROGRAM]: after a run; prints its read list as one JSON
 # object {files, dirs: [{path, fp}], git}. The folder holding PROGRAM (the unit's
-# first word, when it is a file inside COPY) is left out of the run's own listings:
-# the system lists it on the first exec of that file, never the test. Limit: a test
-# that both executes a script of the folder by its path and lists that folder itself
-# loses that listing. fp fingerprints the names of the
+# first word, when it is a file inside COPY) is left out of the run's own listings
+# when that script provably lists nothing itself (reads_start_only): the system lists
+# the folder on the first exec of that file, never the test. Any other script keeps
+# its folder, so a listing the script asks for stays a read (R330). fp fingerprints the names of the
 # tracked files and folders directly in the listed folder: the SHA-256 of the
 # compact JSON text [path, names]. A fixed number of processes whatever the
 # number of tracked or listed paths: one find walks the copy once for every path
