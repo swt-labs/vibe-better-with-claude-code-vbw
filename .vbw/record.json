@@ -1,6 +1,15 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261209T021627Z",
+    "kind": "qa",
+    "started_at": "2026-12-09T02:16:27Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 247.714233
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -38412,10 +38421,10 @@
       "qa": {
         "result": "fail",
         "tier": "deep",
-        "tree": "8351dfe4ca66fc4079019655a93533d0cc506d6a7c66096c699b5abef48aa4a3",
-        "at": "2026-12-09T00:59:20Z",
-        "note": "29/30 checks",
-        "rounds": 1
+        "tree": "5140ab26c0646063728c3343637df2681b11131f25a290e66e8cd3a6f4d6a33b",
+        "at": "2026-12-09T02:22:10Z",
+        "note": "6/7 checks",
+        "rounds": 2
       },
       "outcome": {
         "tier": "deep",
@@ -38424,7 +38433,15 @@
         "fix_rounds": 1,
         "qa_findings": 1,
         "escalations": 0
-      }
+      },
+      "escalations": [
+        {
+          "at": "2026-12-09T02:22:10Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "QA needs a second round"
+        }
+      ]
     },
     {
       "id": "P255",
@@ -102266,11 +102283,24 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "A plan blocked on a named task cannot be completed with vbw plan done, though docs/workflows.md (Blocking a plan on a task, 'What you do') offers 'let the main session do the task itself, then reset or complete the plan'. plugin/lib/cmd-plan.sh 'done' (lines 129 and 131) clears only the note ('del(.note)'), not blocked_task, and the validator (plugin/lib/record.jq) allows blocked_task only on a blocked plan. Evidence (read-only run of the validator on the real record with P254.1 set to status done and blocked_task 2): [\"P254.1 blocked_task must be a task number of the plan's own list, on a blocked plan only\"]. So the done update is refused with that validator message AFTER all checks ran, and the plan stays blocked; before P254 vbw plan done on a blocked plan worked. The same stale field makes vbw apply (full or --patch) refuse when a re-plan of a blocked plan gives fewer tasks than blocked_task (cmd-apply.sh keeps blocked_task since F520). Fix: vbw plan done (done and waiting branches) clears blocked_task with the note, and vbw apply keeps blocked_task only while it is still a task number of the new plan's list (drop it otherwise). Regression test: in tests/plan-block-task.bats, block a plan with --task 2, commit its work, run vbw plan done on it and expect success, status done, no blocked_task and no note; and apply --patch of the same plan with one task leaves it valid.",
       "phase": "P254",
       "files": [
         "plugin/lib/cmd-plan.sh",
+        "plugin/lib/cmd-apply.sh",
+        "tests/plan-block-task.bats"
+      ]
+    },
+    {
+      "id": "F526",
+      "req": "R324",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "vbw apply still keeps a stale blocked_task when the re-planned plan has no task list. plugin/lib/cmd-apply.sh:689 keeps blocked_task when '.tasks == null'. But plugin/lib/record.jq:322 allows blocked_task only when it is <= length of (.tasks // []), so a plan with no tasks has length 0 and the record is refused with 'P1.1 blocked_task must be a task number of the plan's own list, on a blocked plan only'. Reachable: block a plan with --task 2, then vbw apply (full) a re-plan of it without a tasks key, or apply --patch with tasks null (mergef at cmd-apply.sh:487 drops null values). F525 asked to drop blocked_task unless it is still a task number of the new list; no list means no task number, so it must be dropped. The new regression test only covers a one-task list, so this case is untested. Regression test: in tests/plan-block-task.bats block a plan with --task 2, vbw apply it again with no tasks key and expect success with no blocked_task; also cover plan done on a plan with a main-session check (waiting branch, cmd-plan.sh:129) clearing blocked_task, which no test pins.",
+      "phase": "P254",
+      "files": [
         "plugin/lib/cmd-apply.sh",
         "tests/plan-block-task.bats"
       ]
