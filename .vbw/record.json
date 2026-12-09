@@ -1,6 +1,17 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "plan-20261209T182407Z",
+    "kind": "plan",
+    "started_at": "2026-12-09T18:24:07Z",
+    "files": [
+      ".vbw/"
+    ],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 276.701975
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -25443,11 +25454,12 @@
     },
     {
       "id": "R330",
-      "text": "Reuse survives a root commit when a check runs ./script: running a script by path does not put the project root's listing on the check's read list unless the check itself lists the folder, so adding a file at the root reruns only the checks that depend on it (T194)",
+      "text": "Reuse stays safe and wide around scripts run by path: a check that runs ./script and also lists that same folder itself keeps that listing on its read list, so a file added there reruns it (the hole docs/proof.md names), and a script started by path from inside a test (a test runner running ./greet.sh) leaves the folder off the read list only when the Mac measure shows the listing comes from the exec alone; when the two cannot be told apart VBW keeps the listing (T194; the case where the check itself is ./script is R226, built since 2.1.20)",
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
-      "rules": []
+      "rules": [],
+      "reworded": true
     },
     {
       "id": "R331",
@@ -104497,6 +104509,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T330",
+      "text": "One apply document for a planning round (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)): --add and --patch cannot reference what the other creates (a patch refuses a plan only the add makes, and the reverse) and --patch refuses phases, so a round with new and changed plans took 3 applies with after-edges stripped and re-added by hand. Validate and apply phases, plans, checks and rules of one document as one transaction",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -109253,6 +109272,18 @@
       "text": "Release order changed: 2.1.38 faster proofs (T305, T242, T219, T194), 2.1.39 docs plans finish on their own (T231, T240, T300, T318, T319, T323, T324, T326, T327, T328), 2.1.40 no silent stops (T297, T299, T304, T311, T312, T316); Bash guard headroom (T292 with T329) after",
       "why": "owner 2026-12-09: prioritize bottlenecks. Proofs are the largest wall-time cost of a milestone: full proofs ran 66 to 88 min each (M64 proof 2 88 min, M63 75 min, 2.1.30 66 min), several per milestone; the docs-plan stall costs minutes of hand work. No dependency between the three releases. Supersedes D782's order.",
       "at": "2026-12-09T14:41:51Z"
+    },
+    {
+      "id": "D804",
+      "text": "VBW may stop the checks it started itself, never any other program: the no-process-killing rule (CLAUDE.md, D145, tests/standards.bats) is narrowed to that, and a test proves VBW only signals its own checks, inside Claude Code's sandbox too",
+      "why": "owner 2026-12-09: every kind of stop must work within seconds; on macOS /bin/bash 3.2 a parallel unit's background job ignores INT, so a stopped proof kept checks running up to their 300 s timeout. Test runners and CI tools stop their own children the same way.",
+      "at": "2026-12-09T18:23:29Z"
+    },
+    {
+      "id": "D805",
+      "text": "R330 narrowed to the two open cases: a script started from inside a test (measure first on the Mac), and a check that runs ./script and also lists that folder itself (docs/proof.md's known hole); without a signal to tell the listings apart VBW keeps the listing",
+      "why": "chosen by me: the ./script-as-the-check case is built since 2.1.20 (R226, C510, C511 passing); the hole is a correctness gap in reuse, more reruns are acceptable, a wrongly reused result is not",
+      "at": "2026-12-09T18:23:31Z"
     }
   ],
   "commands": {
