@@ -1,6 +1,15 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261209T005317Z",
+    "kind": "qa",
+    "started_at": "2026-12-09T00:53:17Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 245.149638
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -38454,12 +38463,11 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
-        "tree": "dba5368110bab9299d4f1c0aa1347bb94eafc91d6720b8c96ff5299523a8af9a",
-        "at": "2026-12-08T21:02:23Z",
-        "note": "30/31 checks",
-        "rounds": 1
+        "tree": "f309193b8b55dd7618af616ca7d0450a19f6dc568a38b28fd587d4136b3b0726",
+        "at": "2026-12-09T00:57:22Z",
+        "note": "9/9 checks (re-check round 2)"
       },
       "outcome": {
         "tier": "deep",
@@ -102254,7 +102262,7 @@
       "req": "R324",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "docs/next.md (the Decision order table of every vbw next action) and docs/loop.md (line 242, the actions the loop hands back to the session: plan, build, fix, qa, prove) do not name the new main action that plugin/lib/next.jq now answers (77d781cc) and loop-step.sh now hands to the session (af6fee93); the next.md row 5 still says a plan is ready when it is 'not done, not blocked, every after plan done', but a waiting plan is now neither ready nor done, and no row says a waiting plan holds every later wave until vbw check --main passes (a fix of its failed check comes first). A user reading the decision table would find an action it does not list. grep 'main' docs/next.md finds nothing. A regression test should fail when docs/next.md has no row naming the main action and the waiting plan, or docs/loop.md does not list main among the actions handed back.",
       "phase": "P255",
       "files": [
