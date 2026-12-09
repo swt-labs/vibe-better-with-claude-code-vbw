@@ -38524,11 +38524,12 @@
         }
       ],
       "qa": {
-        "result": "pass",
+        "result": "fail",
         "tier": "deep",
-        "tree": "b9b82f13790a8feec49710ee17b2662f9347b5586e5e0b0faf21b1582aaabc31",
-        "at": "2026-12-09T00:57:40Z",
-        "note": "8/8 checks (re-check round 2)"
+        "tree": "b54d18db277e0d740572f43e83323773a53b4ff4bf41e19bfe91be59f095c61e",
+        "at": "2026-12-09T02:24:54Z",
+        "note": "31/32 checks",
+        "rounds": 1
       },
       "outcome": {
         "tier": "deep",
