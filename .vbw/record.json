@@ -104516,6 +104516,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T331",
+      "text": "A read-only vbw apply --check FILE any session may run (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)): Lead teammates cannot run vbw apply in any mode, --help included, so every patch reached the main session unvalidated (id collisions between Leads, a phases entry in a --patch, tier floors). The check changes nothing and prints every refusal apply would give",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
