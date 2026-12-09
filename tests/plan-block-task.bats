@@ -107,3 +107,17 @@ teardown_file() { fixture_teardown; }
   run "$VBW" show plan P1.1 < /dev/null
   [[ "$output" == *"run the merge gates"* ]] || { echo "$output"; false; }
 }
+
+@test "R324 block: vbw plan done on a plan blocked on a task completes it and clears the note and the task; vbw apply --patch with a shorter task list drops the task" {
+  "$VBW" plan block P1.1 --task 2 "the merge gates need the main session's lane" > /dev/null
+  local doc
+  doc=$(jq -nc '{plans: [{id: "P1.1", phase: "P1", title: "Payments", reqs: ["R1"], files: ["src/a.js"], after: [], tasks: ["pay"]}]}')
+  printf '%s' "$doc" | "$VBW" apply --patch > /dev/null
+  jq -e '.plans[] | select(.id == "P1.1") | .status == "blocked" and (has("blocked_task") | not)' .vbw/record.json || { jq -c '.plans[0]' .vbw/record.json; false; }
+  "$VBW" plan block P1.1 --task 1 "again" > /dev/null
+  mkdir -p src; echo x > src/a.js
+  "$VBW" commit P1.1 "feat(P1.1): pay" src/a.js > /dev/null
+  run "$VBW" plan done P1.1 < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  jq -e '.plans[] | select(.id == "P1.1") | .status == "done" and (has("blocked_task") | not) and (has("note") | not)' .vbw/record.json || { jq -c '.plans[0]' .vbw/record.json; false; }
+}
