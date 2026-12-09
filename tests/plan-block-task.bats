@@ -121,3 +121,34 @@ teardown_file() { fixture_teardown; }
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   jq -e '.plans[] | select(.id == "P1.1") | .status == "done" and (has("blocked_task") | not) and (has("note") | not)' .vbw/record.json || { jq -c '.plans[0]' .vbw/record.json; false; }
 }
+
+@test "R324 block: vbw apply of a plan with no task list drops the task a plan is blocked on and is accepted" {
+  "$VBW" plan block P1.1 --task 2 "the merge gates need the main session's lane" > /dev/null
+  local doc
+  doc=$(jq -nc '{phases: [{id: "P1", title: "Pay", reqs: ["R1"], goal: "Pay", criteria: ["pay"], tier: "standard"}],
+    plans: [{id: "P1.1", phase: "P1", title: "Payments", reqs: ["R1"], files: ["src/a.js"], after: []},
+            {id: "P1.2", phase: "P1", title: "Receipt", reqs: ["R1"], files: ["src/b.js"], after: ["P1.1"], tasks: ["receipt"]},
+            {id: "P1.3", phase: "P1", title: "Refund", reqs: ["R1"], files: ["src/c.js"], after: [], tasks: ["refund"]}],
+    checks: [{id: "C1", req: "R1", run: ["true"], files: []}],
+    rules: [{req: "R1", text: "pays", check: "C1"}]}')
+  run "$VBW" apply <<< "$doc"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  jq -e '.plans[] | select(.id == "P1.1") | .status == "blocked" and (has("blocked_task") | not)' .vbw/record.json || { jq -c '.plans[0]' .vbw/record.json; false; }
+}
+
+@test "R324 block: vbw plan done on a plan that waits for a main-session check clears the note and the task it was blocked on" {
+  local doc
+  doc=$(jq -nc '{phases: [{id: "P1", title: "Pay", reqs: ["R1"], goal: "Pay", criteria: ["pay"], tier: "standard"}],
+    plans: [{id: "P1.1", phase: "P1", title: "Payments", reqs: ["R1"], files: ["src/a.js"], after: [], tasks: ["write the payment form", "run the merge gates"]}],
+    checks: [{id: "C1", req: "R1", run: ["true"], files: []}, {id: "C2", req: "R1", run: ["true"], files: [], main: true}],
+    rules: [{req: "R1", text: "pays", check: "C1"}, {req: "R1", text: "the gates pass", check: "C2", main: true}]}')
+  run "$VBW" apply <<< "$doc"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  "$VBW" plan block P1.1 --task 2 "the merge gates need the main session's lane" > /dev/null
+  jq -e '.plans[] | select(.id == "P1.1") | .blocked_task == 2' .vbw/record.json > /dev/null
+  git add -A && git commit -q -m "chore(vbw): plan" && "$VBW" approve > /dev/null
+  mkdir -p src; echo x > src/a.js
+  "$VBW" commit P1.1 "feat(P1.1): pay" src/a.js > /dev/null
+  run "$VBW" plan done P1.1 < /dev/null
+  jq -e '.plans[] | select(.id == "P1.1") | .status == "waiting" and (has("blocked_task") | not) and (has("note") | not)' .vbw/record.json || { echo "$output"; jq -c '.plans[0]' .vbw/record.json; false; }
+}
