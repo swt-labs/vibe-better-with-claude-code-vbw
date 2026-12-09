@@ -289,7 +289,8 @@ merely contains `--help` (for example a todo) is still text. The test is
 | `vbw mutate P1.2 R3.1 "what you broke" FILE...` | Dev, Docs | break one rule (or `taskK`) of the plan on purpose and record whether a check noticed; the kernel leaves each named file as given (the break stays in the working copy) and the Dev edits it out. `--queue` sets a rule break aside to run later; `vbw mutate P1.2 --run` runs the queued breaks side by side. A check that reads the project through git takes `--none REASON` on its reason alone (git case, below). Standard and deep only (below) |
 | `vbw commit P1.2 "feat(x): ..." [FILE...]` | Dev | commit the plan's changed files with provenance trailers. After a mutation survivor it also commits a check file that a check of the plan's own rules names, shared with other requirements or not; a check file no check of the plan's own rules names, or any before a survivor, is refused by name |
 | `vbw commit --fix F1 "fix(x): ..." FILE...` | Dev | commit the named changed files of an open fix. For a requirement fix of any source (QA finding or failing test), the files are check files of its own requirement; the commit carries `VBW-Fix: F1` and `VBW-Req` trailers, and the files wait for one approval before the proof. Code goes through its plan with `vbw commit PLAN`. A check file of another requirement, a code file and `.vbw/` files are refused. For a failing project command, the named changed files commit even when no plan lists them, with the `VBW-Fix` trailer |
-| `vbw plan done P1.2` / `vbw plan block P1.2 "reason"` | Dev | the plan's outcome. `done` is verified: none of the plan's files has uncommitted changes, and the checks of the requirements it completes pass. It also prints one line, `Red first: ...`, naming the plan's own checks that never ran red (`vbw check --expect-red`, kept in the plan's evidence) before the plan's first code commit, or saying every one did; a check another plan owns counts that plan's red run, and a plan with no own checks prints none. Red first never refuses `done`: a check of behaviour that already exists is green from its first run. `vbw next` hands QA each such check, and QA judges it as a deviation from test first in its notes, not as a failure. The plan also needs a commit with its `VBW-Plan` trailer (`vbw commit`); without one, every file must be committed in `HEAD` (for example by the approval commit) and a check of its requirements must pass, or `done` is refused and names the failing check. A blocked plan stops only the plans that depend on it (docs/next.md). `block` refuses a plan that is already done, says so, and changes nothing; reset the plan first if it must be built again |
+| `vbw add P1.2 FILE [--under HEADING]` | Dev | add the lines on standard input to an add-only file of the plan (see Add-only files). Without `--under` they go at the end of the file; with it, at the end of the section under that heading. No line already there changes. Refused: a plan that is not building, a file not in the plan's `adds`, a heading that is missing or appears more than once (the refusal says which), empty input, input holding a NUL byte; a refused add leaves the file unchanged. Each add takes a lock and writes to a kept list, so adds from several processes at once keep every line exactly once. Lines added to the same spot sit side by side in the order the adds finished. A last line without a line ending never gets an added line glued to it |
+| `vbw plan done P1.2` / `vbw plan block P1.2 [--task N] "reason"` | Dev | the plan's outcome. `done` is verified: none of the plan's files has uncommitted changes, and the checks of the requirements it completes pass. It also prints one line, `Red first: ...`, naming the plan's own checks that never ran red (`vbw check --expect-red`, kept in the plan's evidence) before the plan's first code commit, or saying every one did; a check another plan owns counts that plan's red run, and a plan with no own checks prints none. Red first never refuses `done`: a check of behaviour that already exists is green from its first run. `vbw next` hands QA each such check, and QA judges it as a deviation from test first in its notes, not as a failure. The plan also needs a commit with its `VBW-Plan` trailer (`vbw commit`); without one, every file must be committed in `HEAD` (for example by the approval commit) and a check of its requirements must pass, or `done` is refused and names the failing check. A blocked plan stops only the plans that depend on it (docs/next.md). `block` refuses a plan that is already done, says so, and changes nothing; reset the plan first if it must be built again. `--task N` names the task the Dev could not do (see Blocking a plan on a task) |
 | `vbw commit --fix F1 "fix(x): ..." FILE...` for a recorded file | Dev | a file recorded on the fix (`vbw show fix` lists it as `opened for this fix`) commits the same way, even when another plan delivered it. A recorded protected check file is editable in the fix run and waits for your approval afterwards; `vbw fix done` stops while a recorded file has an uncommitted change |
 | `vbw fix done F1` or `vbw fix done F8 F9` | the workflow (the fix round's re-check, started as a kernel job by `vbw fix done --start`) | verified (several fixes in one command run the checks they serve once; one that cannot close is named, the others still close, and the exit code is non-zero): no uncommitted changes in the files it may touch, and the checks of every finished requirement those files serve pass; then awaiting proof. While check files wait for the user's approval it runs no check: it names them, and the fixes await the proof after the approval |
 | `vbw run state ID...` | Lead (the closing step, after `vbw run end`) | the kernel's answer a workflow takes the run's end and each result's record from: `{"open": ..., "recorded": {ID: ...}}`; writes nothing, refuses an unknown ID |
@@ -298,6 +299,114 @@ merely contains `--help` (for example a todo) is still text. The test is
 | `vbw apply --patch < patch.json` | Lead | change only the plans, checks and rules in the document; a plan or check row with an existing id is merged field by field (fields it leaves out keep their values, an explicit `null` removes an optional field, a missing required field is refused naming it; a plan row may carry `awaits`); everything else stays byte for byte as it was. A patch judges the rigor floor and the one-plan-per-express rule only for the phases that have not started whose plans it changes or adds, so a phase it does not touch never blocks it; a touched phase whose floor rose above its tier is raised to that floor (an express phase given a second plan to standard), never lowered, and said in one line. A check change on a started plan keeps the plan's status, tasks and commits and an open build run stays open (no `vbw plan reset`); the contract then reads NOT APPROVED until the user approves what the check now asserts. A change to plans or rules while a run is open is still refused |
 | `vbw apply --amend < amend.json` | main session | a correction that changes what no check asserts, on an approved contract only, with or without an open run: `{"plans": [{"id", "files"?, "awaits"?}], "checks": [{"id", "files"?}]}` adds files to a plan (never a protected check file), files to a check, and records that a plan awaits checks of its own requirements. Anything else (a title, a command, an expected result, a rule, a phase, a removal) is refused in one line that names the field, `vbw apply --patch` and the approval, and the record stays as it was. Each addition is recorded on the plan or check as an amendment (what, when, the session's 8-character short id, never a name); the contract stays approved (the approval is re-pinned), an open run stays open (a plan's added file joins the lease, a check's joins the protected files at once), and the next approval, `vbw show contract --changes` and `vbw ship` list the amendments made since approval. The router says one chat line for it; a run agent is refused by the guard |
 | `vbw apply --add < phase.json` | router | add one new phase with its plans (each may carry `awaits`), checks and rules to the milestone; every other phase, plan, check and rule stays as it was |
+
+## Blocking a plan on a task
+
+```
+vbw plan block P1.2 --task 3 "needs the merge-gate lane; only the main session holds it"
+```
+
+A Dev never finishes a task it cannot carry out. It may lack a lane, a lock, a
+resource, access or the main session, or the task may be a check that cannot
+run in an agent. Each Dev's answer lists every task of its plan as done or not
+done, with a reason for each one not done. When any task is not done, the build
+workflow blocks the plan through `vbw plan block P1.2 --task N "reason"`,
+naming that task, and never records the plan done. A plan whose tasks were all
+done is left alone. `N` is the task's number in the plan's own list; a number
+the plan does not have is refused, naming the plan, and the record stays as it
+was. A block with a reason and no `--task` still works.
+
+What you see: `vbw next` (its unblock action), `vbw show plan P1.2` and
+`vbw status` print the task's text beside the reason. The plan stops only the
+plans that depend on it, and the build step names the task.
+
+What you do, either one:
+
+- Give what is missing (the access, the resource, the decision), then run
+  `vbw plan reset P1.2` and build the plan again.
+- Let the main session do the task itself, then reset or complete the plan.
+
+`vbw plan reset` clears the block, the reason and the named task together.
+
+## Main-session checks and the step between waves
+
+```json
+{"id": "C7", "req": "R3", "run": ["make", "merge-gates"], "main": true}
+```
+
+Some work needs a lane, a lock or a resource that only the main session holds,
+such as a project's merge gates. The Lead marks the check that does it with
+`"main": true` in `vbw apply`. It marks a check only for that reason, never to
+skip a slow one. The mark is part of the contract: `vbw spec sync` keeps it,
+and changing it needs the approval again. The approval and `vbw show plan` show
+it on each such check.
+
+What happens, in order:
+
+1. A Dev builds the plan. `vbw plan done` runs the plan's other checks, skips
+   the main-session ones and records the plan as `waiting`, never `done`.
+2. While a plan waits, its dependents and the next wave do not start. `vbw run
+   end` keeps it waiting, and `vbw run start build` refuses it.
+3. After each build wave, between waves, `vbw next` answers `main`, naming the
+   main-session checks and the waiting plans, before any next build.
+4. The router runs `vbw check --main` in the main session (the loop hands the
+   action to its session). It runs each main-session check once for the whole
+   wave. When they pass, each waiting plan is recorded `done`.
+5. When one fails, its output is kept, the plans stay waiting, and the kernel
+   creates a fix naming the check and the plans. `vbw next` does not move to the
+   next wave until a rerun of `vbw check --main` after the fix passes.
+
+The build workflow never runs a main-session check. The guard refuses an
+agent's `vbw check --main`, and its `vbw check` of a main-session check, saying
+the main session runs it; the agent's other checks and the main session's own
+call pass.
+
+## Add-only files
+
+```
+printf '%s\n' '| T240 | open | the new case |' | vbw add P1.2 docs/open-items.md --under "## Open"
+```
+
+An add-only file is a tracked text file that a plan only adds lines to, such as
+a test catalog or an open-items register. The Lead declares it in the plan's
+`adds` list, apart from `files` (the files the plan changes). A plan never
+lists one file in both. `vbw apply` refuses an add-only entry that is also a
+changed file, is new or binary, is a check file or other protected file, is
+under `.vbw/`, or is a workspace-wide file such as `Cargo.lock`. The refusal
+names the plan, the file and why, and the record stays as it was.
+
+- **Waves:** plans that only add lines to the same add-only file build in the
+  same wave and never wait for each other. Every added line is kept, and each
+  plan's commit carries only its own lines. A plan that changes the file (it
+  lists it in `files`) still clashes with every plan adding to it and builds
+  alone, as before. `vbw next`, the approval's waves line and
+  `vbw run start build` agree; the run start refuses the clashing plans
+  together, naming the file. The approval and `vbw show plan` show an add-only
+  file as added to, apart from the files the plan changes.
+- **Writing:** the Dev adds lines only through `vbw add`. The guard refuses a
+  direct write (Write, Edit, any Bash writer, a `>>` append) and names
+  `vbw add`. The run's lease carries the plans' add-only files in `lease.adds`.
+- **Committing:** `vbw commit P1.2` commits HEAD's content plus only that
+  plan's own lines in their places. Other plans' lines stay in the working
+  tree, uncommitted and unchanged. Once every plan has committed, HEAD holds
+  the file as the working tree does, in the order the adds finished, whatever
+  order the plans committed in. Files the user staged are never touched; a
+  staged change of the user to the same file refuses the commit, naming it.
+- **Acceptance:** `vbw plan done` accepts an add-only file when the plan's
+  lines are in HEAD and every other difference is lines recorded for other
+  building plans. It refuses an existing line that changed or was removed, or
+  a line no plan recorded, naming the file and the line.
+- **Reset:** `vbw plan reset` takes the plan's uncommitted added lines out of
+  the file and out of the kept list, and leaves other plans' lines in place.
+  The kept list (which plan added which lines) survives an interrupted session
+  until the plan is done or reset.
+- **Scope check:** the proof's scope check counts a plan's own added lines in
+  an add-only file as inside the plan; any other change of that file is
+  outside.
+- **Fix rounds:** a fix treats the file as an ordinary file: its lease lists it
+  among the files and `vbw commit PLAN` (the plan whose file it is) commits it
+  whole; `vbw commit --fix` refuses it, as it does any code file of a requirement
+  fix. Fixes whose requirements' plans share only an add-only file form one group.
 
 ## The mutation check
 

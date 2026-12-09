@@ -34,7 +34,7 @@ usage: vbw <command> [args]
   apply --patch < P change only the plans, checks and rules given, the rest untouched
   apply --add < P   add new phases with their plans, checks and rules, the rest untouched
   run start KIND [IDS] | run confirm ID... | run state ID... | run end [--owner-closed | --map < MAP]   open the run lease, check what its agents recorded, close it (a map run with its map)
-  plan done|block|reset ID   a plan's outcome (done is verified)
+  plan done|reset ID | plan block ID [--task N] REASON   a plan's outcome (done is verified; block names the task it could not do)
   fix done ID [ID...] | done --start ID... | done --wait [JOB] | retry ID | restore FILE...   fixes committed (checks they serve run once; --start runs them as a job the kernel owns and --wait waits for it, 300 seconds at most each); retry an escalated fix; restore a delivered file changed outside any plan
   req accept ID | req reject ID NOTE | req skip ID   the user's verdict on a [human] requirement, or Skip for now
   qa finding [PHASE] REQ TEXT [--file PATH]... | qa record PHASE pass|fail TIER [NOTE]   the QA agent's findings and verdict on a built phase
@@ -59,6 +59,7 @@ usage: vbw <command> [args]
   rtk [status]      the state of RTK (command-output compression)
   report            diagnostic facts for a bug report about VBW (no spec text or code)
   commit PLAN MSG [FILE...]  commit a plan's declared files (or only FILEs) with trailers
+  add PLAN FILE [--under HEADING] < LINES   add lines to an add-only file of a building plan
   mutate PLAN Rn.k [--queue] WHAT FILE... | PLAN --run | PLAN taskK [--check ID]... WHAT FILE... | PLAN taskK --none REASON | PLAN Rn.k --none REASON   break the plan's code on purpose and record whether its tests noticed
   version | --version   print the plugin version
   help              this list
@@ -79,6 +80,7 @@ vbw_cmd_usage() {
       echo "       vbw todo sort ID next|later small|medium|large"
       echo "       vbw todo done ID | vbw todo drop ID   the backlog" ;;
     commit) echo "usage: vbw commit PLAN MSG [FILE...]   commit a plan's declared files (or only FILEs) with trailers" ;;
+    add) echo "usage: vbw add PLAN FILE [--under HEADING] < LINES   add the lines on standard input to an add-only file of a building plan: at the end of the file, or at the end of the section under HEADING" ;;
     mutate)
       echo "usage: vbw mutate PLAN Rn.k WHAT FILE...   break rule k of requirement Rn (as vbw show plan numbers them) in FILE...; its check must notice"
       echo "       vbw mutate PLAN Rn.k --queue WHAT FILE...   set the break aside to run later; the files go back at once"
@@ -92,14 +94,14 @@ vbw_cmd_usage() {
       echo "usage: vbw spec check|sync   validate .vbw/spec.md; sync its requirements into the record"
       echo "       vbw spec add auto|human TEXT   append a requirement to the spec and sync" ;;
     approve) echo "usage: vbw approve [--hash FINGERPRINT]   approve the contract and project commands (the user, via /vbw:approve)" ;;
-    check) echo "usage: vbw check [--expect-red] [CHECK...]   run approved checks and report (--expect-red keeps the run in the plan's evidence)" ;;
+    check) echo "usage: vbw check [--expect-red | --main] [CHECK...]   run approved checks and report (--expect-red keeps the run in the plan's evidence; --main, the main session's, runs the checks the waiting plans wait for)" ;;
     prove) echo "usage: vbw prove [--full]   run the approved checks and commands, record the evidence" ;;
     apply)
       echo "usage: vbw apply < PLAN   the planner's write: phases, plans and checks in one update"
       echo "       vbw apply --patch < P   change only the plans, checks and rules given"
       echo "       vbw apply --add < P   add new phases with their plans, checks and rules" ;;
     run) echo "usage: vbw run start KIND [IDS] | run confirm ID... | run state ID... | run end [--owner-closed | --map < MAP]   open the run lease, check what its agents recorded, close it (a map run with its map)" ;;
-    plan) echo "usage: vbw plan done|block|reset ID   a plan's outcome (done is verified; block takes a reason)" ;;
+    plan) echo "usage: vbw plan done|reset ID | vbw plan block ID [--task N] REASON   a plan's outcome (done is verified; block takes a reason and the number of the task it could not do)" ;;
     fix)
       echo "usage: vbw fix done ID [ID...]   fixes committed; the checks they serve run once"
       echo "       vbw fix done --start ID...   run that re-check as a job the kernel owns; answers its state as one JSON line after a wait of 300 seconds at most"
@@ -158,7 +160,7 @@ if [ "$cmd" != doctor ]; then vbw_require_jq || exit 1; fi
 case "$cmd" in
   version|--version) jq -r .version "$VBW_PLUGIN/.claude-plugin/plugin.json" ;;
   help|-h|--help) vbw_help ;;
-  init|status|triage|todo|commit|mutate|next|show|spec|approve|check|prove|apply|run|plan|fix|req|qa|ship|config|auto|statusline|workflows|doctor|rtk|report|milestone|loop|decide|legacy|tier|interview|suggest|recommend|tools|root)
+  init|status|triage|todo|commit|add|mutate|next|show|spec|approve|check|prove|apply|run|plan|fix|req|qa|ship|config|auto|statusline|workflows|doctor|rtk|report|milestone|loop|decide|legacy|tier|interview|suggest|recommend|tools|root)
     # shellcheck source=/dev/null
     . "$VBW_LIB/cmd-$cmd.sh"
     "cmd_$cmd" "$@"

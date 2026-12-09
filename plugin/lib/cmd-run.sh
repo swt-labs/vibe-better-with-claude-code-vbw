@@ -50,6 +50,7 @@ cmd_run() {
             ([.plans[] | select(.id == $i)][0]) as $p
             | if $p == null then "error: unknown plan \($i)"
               elif ($p.status | IN("done", "blocked")) then "\($i): recorded (\($p.status))"
+              elif $p.status == "waiting" then "\($i): recorded (waiting for the main session)"
               else "\($i): not recorded (still \($p.status))" end
           elif $l.kind == "fix" then
             ([.fixes[] | select(.id == $i)][0]) as $f
@@ -88,7 +89,7 @@ cmd_run() {
       ([(.costs.runs // [])[] | select(.kind == "qa") | .started | select(. != null)]
         + [.lease | select(. != null and .kind == "qa") | .started_at] | max) as $qa
       | [$ids[] as $i
-        | if any(.plans[]; .id == $i) then {k: $i, v: ([.plans[] | select(.id == $i)][0].status | IN("done", "blocked"))}
+        | if any(.plans[]; .id == $i) then {k: $i, v: ([.plans[] | select(.id == $i)][0].status | IN("done", "blocked", "waiting"))}
           elif any(.fixes[]; .id == $i) then {k: $i, v: ([.fixes[] | select(.id == $i)][0].status != "open")}
           elif any(.phases[]; .id == $i) then
             {k: $i, v: (([.phases[] | select(.id == $i)][0].qa.at // null) as $at
@@ -202,6 +203,7 @@ cmd_run() {
       (.plans | map(select(.status == "done") | .id)) as $done
       | $ids[] as $i | [.plans[] | select(.id == $i)][0] as $p
       | if $p == null then "unknown plan \($i). Next: check the id with vbw status"
+        elif $p.status == "waiting" then "\($i) is waiting for the main session'"'"'s checks: it is built, not done yet. Next: the main session runs vbw check --main; a waiting plan is never built again"
         elif ($p.status | IN("planned", "building") | not) then "\($i) is \($p.status), not ready to build. Next: build a plan that is planned (vbw next shows which)"
         elif any($p.after[]; . as $a | any($done[]; . == $a) | not) then "\($i) waits for \($p.after | join(", ")). Next: build those first, or run vbw next"
         else empty end,
@@ -210,7 +212,7 @@ cmd_run() {
       # workspace: the wave rule'"'"'s own clash definition (record.sh, R315).
       ([.plans[] | select(.id as $i | any($ids[]; . == $i)) | ws_plan($ws)]) as $w
       | ([range(0; $w | length) as $a | range($a + 1; $w | length) as $b
-          | ([shared_file($w[$a].files; $w[$b].files)][0]) as $sf | clash_ws($w[$a]; $w[$b]) as $cw
+          | ([shared_file($w[$a]; $w[$b])][0]) as $sf | clash_ws($w[$a]; $w[$b]) as $cw
           | if $sf != null then {file: $sf} elif $cw != null then $cw else empty end]
          | unique[]
          | if has("ws") then "more than one plan of workspace \(.ws) in this wave: \(.plan) changes \(.file), which every check of \(.ws) reads: build them in separate waves. Next: start one of them now and the other after it ends (vbw next shows the waves)"
@@ -232,7 +234,7 @@ cmd_run() {
      elif $k == "fix" then
        ([.fixes[] | select(.id as $i | any($ids[]; . == $i))]) as $fx
        | if any($fx[]; has("command")) then null
-         else ([$fx[].req as $q | .plans[] | select(any(.reqs[]; . == $q)) | .files[]] + [$fx[] | (.files // [])[]]) | unique end
+         else ([$fx[].req as $q | .plans[] | select(any(.reqs[]; . == $q)) | (.files + (.adds // []))[]] + [$fx[] | (.files // [])[]]) | unique end
      elif $k == "qa" or $k == "map" then []
      else [".vbw/"] end) as $files
     | ([.fixes[] | select($k == "fix" and (.id as $i | any($ids[]; . == $i))) | (.files // [])[]] | unique) as $rec
@@ -249,7 +251,9 @@ cmd_run() {
          | (if any(.fixes[] | select(.id as $i | any($ids[]; . == $i)); .source == "qa") then {new_tests: true} else {} end)
            + {editable: $own}
        else {} end) as $qa
+    | ([.plans[] | select($k == "build" and (.id as $i | any($ids[]; . == $i))) | (.adds // [])[]] | unique) as $adds
     | .lease = {run: $run, kind: $k, started_at: $at, files: $files}
+       + (if ($adds | length) > 0 then {adds: $adds} else {} end)
        + (if $me == "" then {} else {session: $me} end) + $qa
        + (if $cost == null then {} else {cost: $cost} end)
     | if $k == "build" then (.plans[] | select(.id as $i | any($ids[]; . == $i))).status = "building" else . end' \

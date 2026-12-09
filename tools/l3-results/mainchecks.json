@@ -1,0 +1,21 @@
+{
+  "scenario": "mainchecks",
+  "fixture": "a git project with two requirements and two approved plans, P1.2 after P1.1; R1 has a check (C2) marked for the main session (main: true, with its rule), C1 and C3 are ordinary checks, each a shell script; rigor standard; the user types /vbw:vibe and the build runs to the end",
+  "cost_usd": 0.81,
+  "evidence_level": "L3",
+  "at": "2026-12-09T10:03:27Z",
+  "passed": true,
+  "facts": {
+    "main_mark": true,
+    "waited": true,
+    "done_after_main": true,
+    "main_calls": 1,
+    "proof_passed": true
+  },
+  "not_tested": [
+    "a real merge gate that needs a lane or lock (a shell script stands in)",
+    "a failing main-session check and its fix (tests/main-checks.bats holds it)",
+    "a rule marked for main-session trials judged by a builder (tests/main-trials.bats holds it)",
+    "a wait shorter than the 2-second poll (the record is polled, not watched)"
+  ]
+}

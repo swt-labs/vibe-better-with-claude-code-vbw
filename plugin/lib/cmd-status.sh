@@ -45,6 +45,7 @@ cmd_status() {
     }'
     return 0
   fi
+  # A blocked plan: its named task (when there is one) and the reason, kept by the slim record.
   printf '%s\n' "$slim" | jq -r --argjson iv "$interview" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
     "\(.project.name) · \(.milestone.id) \(.milestone.title) (\(.milestone.status))",
     "requirements: \([$cur[] | select(.status == "proven" or .status == "accepted")] | length)/\($cur | length) proven",
@@ -54,6 +55,7 @@ cmd_status() {
     (. as $r | .plans[] | select(.status == "done") | . as $p
       | [(.awaits // [])[] | select(($r.evidence.checks[.].status // "") != "pass")] | select(length > 0)
       | "\($p.id) built, awaiting \(join(", "))"),
+    (.blocked // [])[],
     (if $step != null then "now: \(step_sentence($step; vbw_now | floor))" else empty end),
     (if $road != null then $road.say else empty end),
     (if (.shipped | length) > 0 then "shipped: \([.shipped[] | "\(.id) \(.title)"] | join(", "))" else empty end),

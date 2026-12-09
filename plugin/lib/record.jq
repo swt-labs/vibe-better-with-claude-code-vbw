@@ -13,6 +13,7 @@ def nonempty: type == "string" and length > 0;
 def iso: type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$");
 def safe_path: type == "string" and length > 0 and (startswith("/") | not)
   and (split("/") | any(. == "..") | not);
+def path_list: type == "array" and length > 0 and length == (unique | length) and all(.[]; safe_path);
 def one_of($vals): . as $v | any($vals[]; . == $v);
 def argv: type == "array" and length > 0 and all(.[]; nonempty and (contains("\u0000") | not));
 def int_in($lo; $hi): type == "number" and . == floor and . >= $lo and . <= $hi;
@@ -257,7 +258,8 @@ if type != "object" then ["record must be a JSON object"] else
         ( . as $q | select(.rules | type == "array") | .rules[]
           | select(type != "object" or ((.text | nonempty) | not)) | "\($q.id) has a rule without text" ),
         ( . as $q | select(.rules | type == "array") | .rules[] | select(type == "object")
-          | ( keys[] | select(one_of(["text","check","plan","retired"]) | not) | "\($q.id) has a rule with an unknown field: \(.)" ),
+          | ( keys[] | select(one_of(["text","check","plan","retired","main"]) | not) | "\($q.id) has a rule with an unknown field: \(.)" ),
+            ( . as $x | select(has("main") and .main != true) | "\($q.id) rule \"\($x.text)\" main can only be true" ),
             # A retired rule (T168) keeps its place, words and reason; the check and plan it named may be gone.
             ( . as $x | select(has("retired") and ((.retired | nonempty) | not))
               | "\($q.id) rule \"\($x.text)\" is retired without a reason" ),
@@ -274,7 +276,7 @@ if type != "object" then ["record must be a JSON object"] else
         ( select(.proof == "auto" and (.status | one_of(["accepted","rejected"]))) | "\(.id) is auto-proved and cannot be \(.status)" ) ),
 
     ( $checks[]
-      | field_rule(["id","req","run","files","exit","output","timeout","alone","fix","amendments"]),
+      | field_rule(["id","req","run","files","exit","output","timeout","alone","main","fix","amendments"]),
         ( select(has("amendments") and ((.amendments | amendments_ok) | not)) | "\(.id) amendments must be [{what, at, session}]" ),
         ( . as $c | select(has("fix") and ((.fix | type) != "string" or (arr("fixes") | has_id($c.fix) | not))) | "\(.id) fix must be the id of an existing fix" ),
         ( . as $o | select(($reqs | has_id($o.req)) | not) | "\(.id) references unknown requirement \(.req)" ),
@@ -285,6 +287,7 @@ if type != "object" then ["record must be a JSON object"] else
         ( select(has("exit") and ((.exit | int_in(0; 255)) | not)) | "\(.id) exit must be an integer 0-255" ),
         ( select(has("output") and ((.output | nonempty and (try (test(.) | true) catch false)) | not)) | "\(.id) output must be a valid regular expression" ),
         ( select(has("alone") and (.alone | type) != "boolean") | "\(.id) alone must be a boolean" ),
+        ( select(has("main") and .main != true) | "\(.id) main can only be true" ),
         ( select(has("timeout") and ((.timeout | int_in(1; 3600)) | not)) | "\(.id) timeout must be 1-3600 seconds" ) ),
 
     ( $phases[]
@@ -315,7 +318,10 @@ if type != "object" then ["record must be a JSON object"] else
         ( . as $p | (.reqs // [])[] | . as $x | select(($reqs | has_id($x)) | not) | "\($p.id) references unknown requirement \(.)" ) ),
 
     ( $plans[]
-      | field_rule(["id","phase","title","reqs","files","after","status","note","tasks","role","mutations","amendments","awaits","red_runs","skills"]),
+      | field_rule(["id","phase","title","reqs","files","after","status","note","tasks","role","mutations","amendments","awaits","red_runs","skills","adds","blocked_task"]),
+        ( select(has("blocked_task") and ((.status == "blocked" and (.blocked_task | type) == "number" and .blocked_task == (.blocked_task | floor) and .blocked_task >= 1 and .blocked_task <= ((.tasks // []) | length)) | not))
+          | "\(.id) blocked_task must be a task number of the plan's own list, on a blocked plan only" ),
+        ( select(has("adds") and ((.adds | path_list) | not)) | "\(.id) adds must be a non-empty list of distinct relative project paths" ),
         ( select(has("skills") and ((.skills | skill_names_ok) | not)) | "\(.id) skills must be a non-empty array of distinct skill names (lowercase letters, digits and hyphens, 1 to 64 characters)" ),
         ( select(has("red_runs") and ((.red_runs | type == "array" and all(.[]; red_run_ok)) | not)) | "\(.id) red_runs must be [{at, head, checks, first}] (vbw check --expect-red)" ),
         ( select(has("amendments") and ((.amendments | amendments_ok) | not)) | "\(.id) amendments must be [{what, at, session}]" ),
@@ -336,7 +342,7 @@ if type != "object" then ["record must be a JSON object"] else
         ( . as $p | (.files // [])[] | select(safe_path | not) | "\($p.id) has an unsafe path: \(.)" ),
         ( select(((.files // []) | length) != ((.files // []) | unique | length)) | "\(.id) lists a file twice" ),
         ( . as $p | (.after // [])[] | . as $x | select(($plans | has_id($x)) | not) | "\($p.id) references unknown plan \(.)" ),
-        status_rule(["planned","building","done","blocked"]),
+        status_rule(["planned","building","done","blocked","waiting"]),
         ( select(.id as $id | reachable($graph; $id) | any(.[]; . == $id)) | "plan dependency cycle through \(.id)" ) ),
 
     ( arr("fixes")[]
@@ -525,11 +531,12 @@ if type != "object" then ["record must be a JSON object"] else
                     and ((has("session") | not) or (.session | type == "string" and length > 0))
                     and ((has("editable") | not) or (.editable | type == "array" and all(.[]; safe_path)))
                     and ((has("new_tests") | not) or (.new_tests | type == "boolean"))
+                    and ((has("adds") | not) or (.adds | path_list))
                     and ((has("cost") | not) or .cost == null or (.cost | figures))) | not)
-            | "lease needs run, kind (plan, build, fix, qa or map), started_at (ISO-8601 UTC) and files (null or relative paths) and optionally a session (string), cost (null or the costs figures {usd}), editable (relative paths) and new_tests (true or false)" ),
+            | "lease needs run, kind (plan, build, fix, qa or map), started_at (ISO-8601 UTC) and files (null or relative paths) and optionally a session (string), cost (null or the costs figures {usd}), editable (relative paths), adds (a non-empty list of distinct relative paths) and new_tests (true or false)" ),
           ( select(has("new_tests") and .kind != "fix") | "only a fix run carries new_tests" ),
           ( select(has("editable") and (.kind | one_of(["fix","build"]) | not)) | "only a fix or build run carries editable" ),
-          ( . as $l | keys[] | select(one_of(["run","kind","started_at","files","session","editable","new_tests","cost"]) | not) | "lease has an unknown field: \(.)" )
+          ( . as $l | keys[] | select(one_of(["run","kind","started_at","files","session","editable","new_tests","cost","adds"]) | not) | "lease has an unknown field: \(.)" )
         end )
   ]
 end

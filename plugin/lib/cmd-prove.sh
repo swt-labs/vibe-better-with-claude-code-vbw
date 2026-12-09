@@ -35,7 +35,7 @@ cmd_prove() {
   esac
   vbw_require_project
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
-  local causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited
+  local causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited left
   # This session's Stop hook waits while the mark names a live process (R98).
   if [ -n "$(vbw_session)" ]; then
     mark="$VBW_RUNTIME/proving.$(vbw_session)"
@@ -67,6 +67,11 @@ cmd_prove() {
   if [ -n "$causes" ]; then prove_plan_all "$record"; fi
   # A clone with no recorded run has nothing to compare with: no line gives a reason of its own.
   if printf '%s' "$PROOFREUSE_STORE" | jq -e '(.runs | length) == 0' > /dev/null; then WHY_CHECKS='{}' WHY_COMMANDS='{}'; fi
+  # Inside an agent's run (a run lease) a main-session check never runs (R324): it is held,
+  # reported as left to the main session and recorded not run. An earlier result on the
+  # current code that the reuse vouches for still stands.
+  left=$(prove_left "$record")
+  [ -z "$left" ] || CHECK_HELD="${CHECK_HELD:+$CHECK_HELD$'\n'}$left"
   slots_release vbw:plan
   at=$(vbw_now)
   head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
@@ -117,6 +122,8 @@ cmd_prove() {
   checks=$(prove_stamp "$record" check "$checks" "$at" "$WHY_CHECKS")
   checks=$(printf '%s' "$checks" | jq -c --rawfile a <(printf '%s\n' "$awaited") '($a | split("\n")) as $ids
     | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
+  checks=$(printf '%s' "$checks" | jq -c --rawfile l <(printf '%s\n' "$left") '($l | split("\n")) as $ids
+    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)')
   commands=$(prove_stamp "$record" command "$commands" "$at" "$WHY_COMMANDS")
   # A reused pass ended as the check expects: its exit status is the expected one.
   checks=$(proofreuse_join "$(printf '%s' "$record" | jq -c '[.checks[].id]')" "$REUSE_CHECKS" "$checks" \
@@ -226,6 +233,14 @@ prove_awaited() {
     | select(any($r.checks[]; .id == $c and (.req as $q | any($r.plans[]; .id != $p.id and ((.reqs // []) | index($q) != null) and .status != "done")))) | $c] | unique | .[]'
 }
 
+# prove_left RECORD: the main-session checks (R324) this proof must leave to the main session,
+# one per line: only under a run lease, and only those the proof would run (a reused one is not run).
+prove_left() {
+  printf '%s' "$1" | jq -e '.lease != null' > /dev/null || return 0
+  printf '%s' "$1" | jq -r --rawfile t <(printf '%s\n' ${TODO_CHECKS[@]+"${TODO_CHECKS[@]}"}) \
+    '($t | split("\n")) as $todo | .checks[] | select(.main == true and (.id | IN($todo[]))) | .id'
+}
+
 # prove_units RECORD: how many units this proof runs: the checks that are not held,
 # the approved project commands and the test files.
 prove_units() {
@@ -317,10 +332,11 @@ PROVE_SCOPE_JQ='$c[0] as $c | $no[0] as $no | $park[0] as $park | $rec[0] as $r
   | ([$r.phases[] | select(.milestone == $r.milestone.id) | .id]) as $now
   | ($r.plans | map(select(.phase as $p | $now | index($p) != null)) | map({key: .id, value: .files}) | from_entries) as $files
   | ($r.plans | map(.id as $i | {key: $i, value: ($r | strengthen_files($i))}) | from_entries) as $own
+  | ($r.plans | map({key: .id, value: (.adds // [])}) | from_entries) as $adds
   | {pairs,
      cand: [$judge[] | select($park[.h] == null and $files[.p] != null) | .h as $h | .t as $t | .p as $p | .f[]
        | select(. as $f | (any($files[$p][]; covers($f)) or ($own[$p] | index($f) != null)) | not)
-       | {h: $h, t: $t, p: $p, f: .}],
+       | {h: $h, t: $t, p: $p, f: ., a: (. as $f | ($adds[$p] | index($f)) != null)}],
      undone: ([.cleared[], ($judge[] | select($park[.h] != null) | {commit: .h, plan: .p, by: $park[.h]})] | map(select($files[.plan] != null)))}'
 
 # prove_scope RECORD: {scope: the violations, undone: the cleared commits [{commit, plan, by}]}.
@@ -404,6 +420,24 @@ PROVE_SCOPE_THEN_JQ='$o[0] as $o | $t[0] as $t | $b[0] as $b | $v[0] as $v | $re
       | "\($c.h[0:12]) (\($c.p)) changed \($c.f), which is not in the plan"],
      undone: $o.undone}'
 
+# prove_scope_adds DIR: a candidate whose file is in its own plan's adds (add-only) and whose
+# commit only added lines to it (git's numstat, -z: no line removed, not binary) is inside the
+# plan: it leaves DIR/out. Any other change of the file stays a candidate, as does a commit
+# git cannot read.
+prove_scope_adds() {
+  local dir="$1" h f ns ok
+  jq -e '[.cand[] | select(.a)] | length > 0' "$dir/out" > /dev/null || return 0
+  : > "$dir/keep"
+  while IFS= read -r -d '' h && IFS= read -r -d '' f; do
+    ns=$(git -C "$VBW_ROOT" diff-tree --root --no-commit-id --no-renames --numstat -z -r "$h" -- "$f" 2> /dev/null | tr '\0' '\n') || ns=""
+    ok=$(printf '%s\n' "$ns" | awk -F'\t' 'NF >= 3 { if ($1 ~ /^[0-9]+$/ && $2 == "0") g = 1; else b = 1 } END { print (g && !b) ? "ok" : "no" }')
+    [ "$ok" = ok ] && printf '%s %s\n' "$h" "$f" >> "$dir/keep"
+  done < <(jq -j '.cand[] | select(.a) | .h, "\u0000", .f, "\u0000"' "$dir/out")
+  jq -R -s -c 'split("\n") | map(select(length > 0)) | map({key: ., value: true}) | from_entries' "$dir/keep" > "$dir/keep.json"
+  jq -c --slurpfile k "$dir/keep.json" '.cand |= map(select(($k[0]["\(.h) \(.f)"] // false) | not))' "$dir/out" > "$dir/out2" \
+    && mv "$dir/out2" "$dir/out" || vbw_die "internal error: the scope check failed"
+}
+
 # prove_scope_then RECORD DIR: the scope answer ({scope, undone}) from DIR/out. With no
 # candidate it is the check's own; else each candidate is judged again by the record
 # version it descends from (git ancestry, not clock time) and the user's decisions. A
@@ -414,6 +448,7 @@ PROVE_SCOPE_THEN_JQ='$o[0] as $o | $t[0] as $t | $b[0] as $b | $v[0] as $v | $re
 # the first record commit it meets.
 prove_scope_then() {
   local dir="$2" hs=() h base
+  prove_scope_adds "$dir"
   if ! jq -e '.cand | length > 0' "$dir/out" > /dev/null; then
     jq -c '{scope: [], undone}' "$dir/out"
     return 0

@@ -393,7 +393,7 @@ bench_split() {
 # stated in the provenance comment. VBW_BENCH_REFERENCE_FILES=DIR (tests) writes the two
 # files into DIR and exits without measuring. The nominal figure is remeasured for the
 # shape: the comment names the M1 Max figures (five runs, dated) and GitHub's figure from
-# the pull request's shard-1 log; the larger is pinned before merge.
+# the pull request's shard-1 log; the M1 Max figure is pinned (a figure from another machine never is).
 
 # reference_block: the bench's reference measure, from its comment to the RATIO line.
 reference_block() { sed -n '/^# The reference (R222/,/^RATIO=/p' "$BENCH"; }

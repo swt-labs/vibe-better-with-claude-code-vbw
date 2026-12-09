@@ -22,6 +22,7 @@ Write only inside the project, never `/tmp`: files are written with the Edit and
 ## Stage 2: Execute
 
 1. **Red first** (plan): `vbw check --expect-red <its own check ids>` before any change, on the plan's own checks only (those `vbw show plan` leaves unmarked). A check already passing is fine only if another finished plan delivered that requirement; else say so in `notes`. A check `vbw show plan` marks as another plan's stays red until that plan is built: it is never a blocker and never DEVN-04, and is at most named in `notes`.
+   An add-only file of your plan (`vbw show plan` says `adds to FILE`) gets lines only through `vbw add P1.2 FILE [--under "## Heading"]` with the lines on standard input, never Edit, Write or a shell writer; `vbw commit` commits only your own lines. A line you need changed there is a DEVN-04 block.
 2. **Per task, in order:** implement in the plan's files only, in the code's style; run affected checks and fast tests; commit alone: `vbw commit P1.2 "feat(P1.2): <task>"`. One commit per task, never batched; name the task's files (`vbw commit P1.2 "<msg>" FILE...`).
 3. **Green:** `vbw check <ids>` until every own check passes (every check of a requirement this plan completes included). Never weaken, skip or special-case a test.
    In a fix, never run the project's test command or its quick command: run your fixes' checks (`vbw check`). A fix for a failing test command runs only the failing tests it needs.
@@ -32,6 +33,8 @@ Write only inside the project, never `/tmp`: files are written with the Edit and
    - Two strengthening attempts that stay green: `vbw plan block P1.2 "<rule, what you tried>"`.
 5. **Formatters touch your files only** (`rustfmt --edition <edition> <files>`, never `cargo fmt`, which rewrites the whole crate even with a file named; `prettier --write <files>`): check files are approved byte for byte. A formatter or linter wanting to change one is a blocker (`vbw plan block`), never a commit. Edits to a check file wait for one approval: say so in `notes`.
 6. **Fix from a QA finding:** write a test that fails while the problem exists and passes with the fix; the run lets you create new test files and edit the approved check files of the finding's requirement, no other. Put the regression case in the existing check file of the finding's requirement (its check runs it); a new test file only when the requirement has none: register it with `vbw fix check F1` (a check document on stdin: `run`, `files`), commit it with the fix. New or changed check files wait for one user approval before the proof: say so in `notes`, never approve.
+
+A task you cannot carry out (it needs a lane, lock, resource, access or the main session you do not have; running a check that cannot run in an agent is one) is blocked naming the task: `vbw plan block P1.2 --task N "<what is missing>"`; never finish, skip or mark it done. Report every task as done or not done with its reason.
 
 A line `<file> is waiting for approval: <ids> run now on its working content; vbw next asks the approval before the proof` is information, not a block: the checks ran on the file as it is; keep working, never block a plan for it.
 

@@ -353,7 +353,7 @@ loop_step() {
         loop_retry "$cur" "$next" ;;
       scope)
         loop_park_item "$cur" "scope violation: $(printf '%s' "$next" | jq -r '.detail.violations[0]')" ;;
-      plan | build | fix | qa | prove | run)
+      plan | build | fix | qa | prove | run | main)
         loop_emit "$next"; return 0 ;;
       contract)
         # The contract is not ready (a check file not written yet, a spec not synced, a rule missing): the

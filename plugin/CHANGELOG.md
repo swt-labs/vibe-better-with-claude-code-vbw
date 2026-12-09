@@ -1,5 +1,49 @@
 # Changelog
 
+## [2.1.37] - 2026-12-09
+
+Plans that only add lines to one shared file now build side by side, work a
+helper cannot do never counts as done, and the write guard follows `pushd`,
+`popd` and `git -C`. Thanks to the lead of a large Rust project, whose field
+reports found all three.
+
+### Added
+
+- **Plans that add to a shared file build together.** A test catalog or an
+  open-items register that many plans add to used to make those plans wait for
+  each other, one wave each (one milestone stretched to 11 waves). Now a plan
+  can declare such a file as add-only:
+  - Its helper adds lines with `vbw add PLAN FILE`, at the end of the file or
+    under a heading (`--under`). Every line is kept, even when several plans
+    add at the same moment. Writing to the file any other way is refused.
+  - Each plan's commit carries only its own lines.
+  - A plan that changes the file in any other way still builds alone, as
+    before.
+- **Checks only your own session can run.** Some checks need something only
+  your main Claude Code session holds, such as a project's merge gates. The
+  Lead can now mark such a check. A plan that needs it is recorded as built and
+  waiting, never done. Right after the build wave, VBW runs those checks once in
+  your session (`vbw check --main`), and the plans count as done only when they
+  pass. When one fails, a fix is opened and the next wave waits for it.
+- **A helper that cannot do a task says so.** A helper that cannot carry out
+  one of its plan's tasks blocks the plan and names the task
+  (`vbw plan block PLAN --task N`), instead of finishing without it.
+
+### Fixed
+
+- **The write guard follows every change of folder.** It already followed
+  `cd`; it now follows `pushd`, `popd` and `git -C` too, so a write after one
+  of them lands in the folder the guard checks. A file of the plan named from
+  inside a nested folder (a crate in a workspace) stays allowed. A change of
+  folder the guard cannot work out (to a variable, `~` or `-`) followed by a
+  write is refused, asking for the plain path.
+
+### For you to do
+
+- Update, then restart Claude Code.
+
+Sizes, for information (file bytes): kernel 1090 KB (`plugin/bin/vbw` and `plugin/lib`), mods 373 KB (hooks, panel and status line), workflows 87 KB, prompts 124 KB (agents and skills), packs 5 KB.
+
 ## [2.1.36] - 2026-12-07
 
 The skills you install now reach VBW's own helpers: grant a skill once, and the

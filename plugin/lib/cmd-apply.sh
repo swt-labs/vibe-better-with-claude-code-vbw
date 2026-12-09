@@ -3,8 +3,8 @@
 # the current milestone's phases, plans and checks in a single validated update:
 #   {"phases": [{id, title, reqs, goal?, criteria?, tier?}],   (the Architect's)
 #    "plans":  [{id, phase, title, reqs, files, after, tasks?, role?, skills?}],   (the Lead's)
-#    "checks": [{id, req, run, files?, exit?, output?, timeout?, alone?}],
-#    "rules":  [{req, text, check, plan?}]}   (optional, the Lead's: R31)
+#    "checks": [{id, req, run, files?, exit?, output?, timeout?, alone?, main?}],
+#    "rules":  [{req, text, check, plan?, main?}]}   (optional, the Lead's: R31)
 # A check may carry "alone": true (a boolean): it never runs beside another VBW check (R45).
 # "rules" are the conditions, edges and error cases an [auto] requirement
 # states, each with the check that tests it. When present, apply refuses a rule
@@ -88,7 +88,7 @@ FOREIGN_REQS_JQ='def foreign_reqs($r; $m; $p; $scope; $mode):
 # each retired rule of $old in its place and $live, the live rules, in the other
 # places in order, then the rest of $live after them.
 RULES_JQ='def rule_edit($ops; $a): ([$ops[] | select(.rule == $a)][0]) as $o
-    | if $o == null then . elif $o | has("retire") then . + {retired: $o.retire} else . + ($o | del(.rule)) end;
+    | if $o == null then . elif $o | has("retire") then . + {retired: $o.retire} else (. + ($o | del(.rule)) | with_entries(select(.value != null))) end;
   def place($old; $live): reduce $old[] as $x ({out: [], live: $live};
       if $x | has("retired") then .out += [$x] elif (.live | length) > 0 then .out += [.live[0]] | .live |= .[1:] else . end)
     | .out + .live;
@@ -123,6 +123,7 @@ apply_next() {
   case "$1" in
     *"is not an amendment"* | *"must be an array of objects"* | *"would lose "*) echo "send that change with vbw apply --patch, then the user approves it; --amend takes only files added to a plan or a check and the checks a plan awaits" ;;
     *" is a protected check file: "*) apply_protected_way "$1" ;;
+    *" adds "*": it is "*) echo "take that file out of the plan's adds (a file a plan changes goes in files; a check file, a workspace-wide file, a new or binary file and anything under .vbw/ is never add-only), then send the plan again" ;;
     "the contract is not approved"*) echo "send the change with vbw apply --patch, then the user approves it (vbw show contract)" ;;
     "a patch carries plans"*) echo "remove \"phases\" from the document, or send it to a full apply (vbw apply) to change phases" ;;
     "--add needs"*) echo "send --add a JSON object whose \"phases\" array holds the new phases, with their plans, checks and rules" ;;
@@ -130,7 +131,7 @@ apply_next() {
     "test_files: "*) echo "change test_files as the message says (docs/proof.md, Test files), or leave it out" ;;
     "no .vbw/spec.md"*) echo "restore .vbw/spec.md (git checkout -- .vbw/spec.md), then send the document again" ;;
     "apply needs a JSON object"*) echo "pipe one JSON object into vbw apply: {\"phases\": [], \"plans\": [], \"checks\": []}" ;;
-    "apply needs phases"*) echo "give phases, plans and checks as arrays, and rules as [{req, text, check, plan?}] if present" ;;
+    "apply needs phases"*) echo "give phases, plans and checks as arrays, and rules as [{req, text, check, plan?}] if present (main is true or absent)" ;;
     "a rule address ("*) echo "send the reword or retire as a patch of its own: vbw apply --patch with {\"rules\": [{\"rule\": \"Rn.k\", ...}]}" ;;
     "a rule address takes"*) echo "give {\"rule\": \"Rn.k\", \"text\": \"the new words\"} (check and plan may change too) to reword a rule, or {\"rule\": \"Rn.k\", \"retire\": \"why\"} to retire it" ;;
     *" has no rule "*) echo "name a rule by its place among its requirement's rules: vbw show req Rn lists them as Rn.k" ;;
@@ -155,12 +156,47 @@ apply_next() {
     *"its goal and criteria stay"*) echo "keep the phase's goal and criteria as they are, and add a new phase for the further work (vbw apply --add)" ;;
     *"has work started: its title"* | *"has work started: its requirements"*) echo "keep the phase as it is; add a new phase for the further work (vbw apply --add)" ;;
     *"a [human] requirement"*) echo "remove that rule: only [auto] requirements list rules" ;;
+    *"a main-session check, and the rule is not marked main"*) echo "give the rule a check a builder can run, or mark it \"main\": true for main-session trials" ;;
     *"which is not a check of"*) echo "name a check of that requirement in the rule, or add the check to the plan's checks" ;;
     *"lists no rules"*) echo "add one rule per condition, edge and error case to \"rules\", each with the check that tests it" ;;
     *"the Architect may only raise a tier"*) echo "raise the phase's tier to its floor or higher, or leave the tier out" ;;
     *"is express: one plan"*) echo "merge the phase's plans into one, or raise the phase's tier to standard" ;;
     *) echo "fix what the message names in the document, then run vbw apply again (vbw doctor checks the record)" ;;
   esac
+}
+
+# apply_adds_problem MERGED WS: the first add-only entry (plans[].adds, R323) of the milestone's plans in
+# the merged record MERGED that a plan may not add lines to, in words naming the plan, the file and why;
+# nothing when every entry is fine. Judged per entry in this order: also among the files the plan changes,
+# under .vbw/, a check file (the merged record's protected files), a workspace-wide file (WS, the R315
+# input), then not a tracked text file in HEAD (new, untracked or binary: its bytes hold a NUL).
+apply_adds_problem() {
+  local rows plan file why size text
+  rows=$(jq -r --argjson ws "$2" "$VBW_JQ_DEFS"'.milestone.id as $m | ([.phases[] | select(.milestone == $m) | .id]) as $mine
+    | (.protected // []) as $prot
+    | .plans[] | select(.phase as $p | any($mine[]; . == $p)) | select((.adds | type) == "array") | . as $p
+    | .adds[] | select(type == "string") | . as $f
+    | [$p.id, $f,
+       (if ($p.files | index($f)) != null then "it is also among the files it changes"
+        elif ($f | startswith(".vbw/")) then "it is under .vbw/, the record'"'"'s own folder"
+        elif ($prot | index($f)) != null then "it is a check file, which a build never edits"
+        elif ws_name($f; $ws) then "it is a workspace-wide file, read by every check of its workspace"
+        else "" end)] | @tsv' "$1") || apply_internal "cannot read the plans' add-only files"
+  while IFS=$'\t' read -r plan file why; do
+    [ -n "$plan" ] || continue
+    if [ -z "$why" ]; then
+      size=$(git -C "$VBW_ROOT" cat-file -s "HEAD:$file" 2> /dev/null) || size=''
+      text=$(git -C "$VBW_ROOT" cat-file -p "HEAD:$file" 2> /dev/null | LC_ALL=C tr -d '\000' | wc -c | tr -d ' ') || text=''
+      if [ -z "$size" ] || [ "$size" != "$text" ]; then
+        why="it is not a tracked text file in HEAD (a new or binary file)"
+      fi
+    fi
+    if [ -n "$why" ]; then
+      printf '%s adds %s: %s' "$plan" "$file" "$why"
+      return 0
+    fi
+  done <<< "$rows"
+  return 0
 }
 
 # apply_empty_filter DOCFILE: for each check of the document that runs bats with a case filter
@@ -401,9 +437,9 @@ cmd_apply() {
       | ([.requirements[] | select(.milestone == $m)]) as $rq
       | {phases: [($ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
             + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)), $p.phases[]],
-         plans: ([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills")))] + $p.plans),
+         plans: ([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills", "adds")))] + $p.plans),
          checks: ([.checks[] | select(.req as $x | any($rq[]; .id == $x))] + $p.checks),
-         rules: ([$rq[] | .id as $q | (.rules // [])[] | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end)] + $p.rules)}') \
+         rules: ([$rq[] | .id as $q | (.rules // [])[] | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end) + (if has("main") then {main} else {} end)] + $p.rules)}') \
       || apply_internal "cannot merge the added phases"
   elif [ "$patch" = true ]; then
     # --patch: plans, checks and rules to change, merged by id (rules by requirement and text)
@@ -414,7 +450,7 @@ cmd_apply() {
     ops=$(printf '%s' "$doc" | jq -c '[(.rules // [])[]? | objects | select(has("rule"))]' 2> /dev/null) || ops='[]'
     problem=$(printf '%s' "$ops" | jq -r '[.[] | select(((.rule | type == "string" and test("^R[0-9]+\\.[1-9][0-9]*$")) | not)
         or (if has("retire") then (keys | sort) != ["retire", "rule"] or ((.retire | type == "string" and length > 0) | not)
-            else (keys - ["rule", "text", "check", "plan"]) != [] or (keys | length) < 2 or any(del(.rule)[]; (type == "string" and length > 0) | not) end))]
+            else (keys - ["rule", "text", "check", "plan", "main"]) != [] or (keys | length) < 2 or any(del(.rule) | to_entries[]; (if .key == "main" then (.value == true or .value == null) else (.value | type == "string" and length > 0) end) | not) end))]
       | if length > 0 then "a rule address takes {rule: \"Rn.k\", text?, check?, plan?} to reword a rule, or {rule: \"Rn.k\", retire: REASON} to retire it; \(.[0] | tojson) is neither" else empty end')
     [ -z "$problem" ] || apply_refuse "$problem"
     problem=$(record_read | jq -r --slurpfile f_o <(printf '%s' "$ops") '. as $r | $f_o[0] as $ops
@@ -452,10 +488,10 @@ cmd_apply() {
           + [$new[] | . as $n | select(any($old[]; .id == $n.id) | not) | with_entries(select(.value != null))];
       {phases: [$ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
           + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)],
-       plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills")))]; $p.plans),
+       plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills", "adds")))]; $p.plans),
        checks: mergef([.checks[] | select(.req as $x | any($rq[]; .id == $x))]; $p.checks),
        rules: merge([$rq[] | .id as $q | (.rules // []) | to_entries[] | .key as $k | .value | rule_edit($ops; "\($q).\($k + 1)")
-           | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end)]; $p.rules; ["req", "text"])}') \
+           | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end) + (if has("main") then {main} else {} end)]; $p.rules; ["req", "text"])}') \
       || apply_internal "cannot merge the patch"
     # The patch's plan and check rows become the merged rows, so the write below lays whole rows.
     pdoc=$(printf '%s' "$doc" | jq -c --slurpfile f_p <(printf '%s' "$pdoc") '. as $d | $f_p[0]
@@ -465,7 +501,7 @@ cmd_apply() {
   fi
   printf '%s' "$doc" | jq -e 'type == "object"' > /dev/null 2>&1 || apply_refuse "apply needs a JSON object on stdin"
   printf '%s' "$doc" | jq -e '(keys - ["phases", "plans", "checks", "rules"]) == [] and all(.phases, .plans, .checks; type == "array")
-      and ((has("rules") | not) or (.rules | type == "array" and all(.[]; type == "object" and (keys - ["req", "text", "check", "plan"]) == [] and (.text | type == "string" and length > 0))))' \
+      and ((has("rules") | not) or (.rules | type == "array" and all(.[]; type == "object" and (keys - ["req", "text", "check", "plan", "main"]) == [] and (.text | type == "string" and length > 0) and ((has("main") | not) or .main == true or .main == null))))' \
     > /dev/null || apply_refuse "apply needs phases, plans and checks, each an array, and optionally rules: [{req, text, check, plan?}]"
   # A plan never lists a protected check file: the merged record's (a check of this document
   # included) is the main session's to change with --patch, never a build's (R296).
@@ -480,7 +516,7 @@ cmd_apply() {
   fi
   problem=$(printf '%s' "$doc" | jq -r '[
       (.phases[] | . as $o | keys[] | select(IN("id", "title", "reqs", "goal", "criteria", "tier") | not) | "\($o.id // "a phase") has an unknown field: \(.)"),
-      (.plans[] | . as $o | keys[] | select(IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "awaits", "skills") | not) | "\($o.id // "a plan") has an unknown field: \(.)")
+      (.plans[] | . as $o | keys[] | select(IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "awaits", "skills", "adds") | not) | "\($o.id // "a plan") has an unknown field: \(.)")
     ] | .[0] // empty')
   [ -z "$problem" ] || apply_refuse "$problem"
   # A plan's skills (R320): granted ones (settings.skills), each once. A wrong name form is the record's to judge.
@@ -543,6 +579,8 @@ cmd_apply() {
         | "the rule \"\($x.text)\" is for \($x.req), a [human] requirement: only [auto] requirements list rules"),
        ($rules[] | . as $x | select(any($d.checks[]; .id == $x.check and .req == $x.req) | not)
         | "the rule \"\($x.text)\" names \($x.check), which is not a check of \($x.req) in this plan"),
+       ($rules[] | . as $x | select(.main != true and any($d.checks[]; .id == $x.check and .req == $x.req and .main == true))
+        | "\($x.req).\([$rules[] | select(.req == $x.req)] | index($x) + 1) \"\($x.text)\" names \($x.check), a main-session check, and the rule is not marked main"),
        ($r.requirements[] | . as $q | select(.proof == "auto" and .status != "proven" and ($q | doc_only($d.plans; $d.checks) | not)
           and any($d.phases[].reqs[]; . == $q.id) and (($add | not) or ($newreqs | index($q.id) != null))
           and ($r.phases | any(.milestone == $r.milestone.id and any(.reqs[]; . == $q.id)
@@ -640,14 +678,17 @@ cmd_apply() {
     | ([.plans[] | select(has("mutations")) | {key: .id, value: .mutations}] | from_entries) as $mut
     # and its note, the blocked reason, the same way (R213).
     | ([.plans[] | select(has("note")) | {key: .id, value: .note}] | from_entries) as $note
+    # and the task it is blocked on (R324), which the Lead never re-sends.
+    | ([.plans[] | select(has("blocked_task")) | {key: .id, value: .blocked_task}] | from_entries) as $btask
     # and its amendments and awaited checks, and the amendments of a check (R250): history the Lead never re-sends.
     | ([.plans[] | select(has("amendments") or has("awaits") or has("red_runs")) | {key: .id, value: with_entries(select(.key | IN("amendments", "awaits", "red_runs")))}] | from_entries) as $kept
     | ([.checks[] | select(has("amendments")) | {key: .id, value: .amendments}] | from_entries) as $camd
     | ([($pd.plans // $d.plans)[] | {id, phase, title, reqs, files, after: (.after // []), status: ($status[.id] // "planned")}
           + (if $mut[.id] then {mutations: $mut[.id]} else {} end)
           + (if $note[.id] then {note: $note[.id]} else {} end)
+          + (if $btask[.id] and (.tasks != null and (.tasks | length) >= $btask[.id]) then {blocked_task: $btask[.id]} else {} end)
           + ($kept[.id] // {})
-          + (with_entries(select((.key | IN("tasks", "role", "awaits", "skills")) and .value != null and ((.key == "skills" and .value == []) | not))))]) as $np
+          + (with_entries(select((.key | IN("tasks", "role", "awaits", "skills", "adds")) and .value != null and ((.key == "skills" and .value == []) | not))))]) as $np
     | .plans = (if $patch or $add then [.plans[] | . as $o | ([$np[] | select(.id == $o.id)][0]) // $o] + [$np[] | select($status[.id] == null)]
         else [(.plans[] | select(.phase as $p | any($mine[]; . == $p) | not)), $np[]] end)
     | .checks = (if $patch or $add then [$c0[] | . as $o | ([$pd.checks[] | select(.id == $o.id)][0]) // $o] + [$pd.checks[] | select(.id as $i | $c0 | any(.id == $i) | not)]
@@ -657,7 +698,7 @@ cmd_apply() {
     | .requirements |= map(.id as $q | if (.rules | type) == "array"
         then .rules = [.rules | to_entries[] | .key as $k | .value | rule_edit($ops; "\($q).\($k + 1)")] else . end)
     | if $d | has("rules") then .requirements |= map(. as $q
-        | if any($d.rules[]; .req == $q.id) then .rules = place($q.rules // []; [$d.rules[] | select(.req == $q.id) | {text, check} + (if has("plan") then {plan} else {} end)]) else . end)
+        | if any($d.rules[]; .req == $q.id) then .rules = place($q.rules // []; [$d.rules[] | select(.req == $q.id) | {text, check} + (if has("plan") then {plan} else {} end) + (if .main == true then {main} else {} end)]) else . end)
       else . end
     # A full apply is the Lead review of the reworded requirements the phases cover: the mark goes, the rules stay.
     | if $patch or $add then . else .requirements |= map(. as $q | if any($d.phases[]; (.reqs // []) | index($q.id) != null) then del(.reworded) else . end) end'
@@ -698,6 +739,7 @@ cmd_apply() {
     | $mixed // $order // empty' "$merged" 2> /dev/null | head -n 1) || true
   [ -n "$problem" ] || problem=$(apply_empty_filter "$df" | head -n 1) || true
   [ -n "$problem" ] || problem=$(record_violation "$merged") || true
+  [ -n "$problem" ] || problem=$(apply_adds_problem "$merged" "$ws") || true
   rm -f "$merged"
   vbw_guard_drop "$merged"
   [ -z "$problem" ] || apply_refuse "$problem"

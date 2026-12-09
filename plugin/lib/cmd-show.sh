@@ -100,7 +100,8 @@ cmd_show() {
             | if ($tp | length) > 0 then "phases:", ($tp[] | "  \(.id) \(.tier): \(.reasons | join("; "))") else empty end),
           (express_line($r) | "  " + .),
           "plans:",
-          (.plans[] | "  \(.id) \(.title): \(.files | join(", "))\(if (.after | length) > 0 then " (after \(.after | join(", ")))" else "" end)"),
+          (.plans[] | "  \(.id) \(.title): \(.files | join(", "))\(if (.after | length) > 0 then " (after \(.after | join(", ")))" else "" end)",
+            (if (.adds // []) | length > 0 then "    adds to \(.adds | join(", "))" else empty end)),
           (waves($r.milestone.id; $ws) as $w
             | ($w | map(length) | select(length > 0)
                 | "build waves: \(length) (the widest runs \(max) plan\(if max == 1 then "" else "s" end) at once)"),
@@ -449,11 +450,14 @@ def plan_state($r): . as $p | if .status == "done"
 def wait_line($r; $w; $ws; $k; $id; $only_ws): ([$r.plans[] | select(.id == $id)][0]) as $p
   | ($p | ws_plan($ws)) as $pw
   | [$w[$k - 1][] as $q | ([$r.plans[] | select(.id == $q)][0]) as $o
-      | ([shared_file($p.files; $o.files)][0]) as $sf
+      | ([shared_file($p; $o)][0]) as $sf
       | (clash_ws($pw; $o | ws_plan($ws))) as $cw
       | ($cw != null and $cw.file != $sf) as $by_ws
       | [if any(($p.after // [])[]; . == $q) then "planned after it" else empty end,
-         (if $sf == null then empty elif $sf == "*" then "either may change any file" else "both change \($sf)" end),
+         (if $sf == null then empty elif $sf == "*" then "either may change any file"
+           elif overlaps($p.files; [$sf]) and overlaps($o.files; [$sf]) then "both change \($sf)"
+           elif overlaps($p.files; [$sf]) then "\($id) changes \($sf), which \($q) adds to"
+           else "\($q) changes \($sf), which \($id) adds to" end),
          (if $by_ws then "\($cw.plan) changes \($cw.file), which every check of \($cw.ws) reads" else empty end)]
       | select(length > 0 and (($only_ws | not) or $by_ws)) | "\($q) (\(join(", ")))"]
   | select(length > 0) | "\($id) waits for \(join(", "))";
@@ -473,7 +477,8 @@ def check_line: (.run | argv_line)
   + (if (.exit // 0) != 0 then " (exit \(.exit))" else "" end)
   + (if .output then " (output ~ /\(.output)/)" else "" end)
   + (if .files then " [protects \(.files | join(", "))]" else "" end)
-  + (if .alone then " [alone]" else "" end);
+  + (if .alone then " [alone]" else "" end)
+  + (if .main then " [main session]" else "" end);
 '
 
 # Commits of the record's own history (lib/history.sh) whose VBW-Req trailer
@@ -608,8 +613,9 @@ show_work() {
       else "    full output not kept: run vbw prove again" end;
     if .plan then
       .rules as $rules |
-      "\(.plan.id) \(.plan.title) [\(.plan.status)]\(if .plan.note then ": " + .plan.note else "" end)",
+      "\(.plan.id) \(.plan.title) [\(.plan.status)]\(if .plan.blocked_task then " on task \(.plan.blocked_task)\(if ((.plan.tasks // [])[.plan.blocked_task - 1] // "") != "" then " (" + .plan.tasks[.plan.blocked_task - 1] + ")" else "" end)" else "" end)\(if .plan.note then ": " + .plan.note else "" end)",
       "files: \(.plan.files | join(", "))",
+      (if (.plan.adds // []) | length > 0 then "adds to \(.plan.adds | join(", "))" else empty end),
       (if (.plan.skills // []) | length > 0 then "skills: \(.plan.skills | join(", "))" else empty end),
       (if .plan.tasks then "tasks:", (.plan.tasks | to_entries[] | "  \(.key + 1). \(.value)") else empty end),
       (if (.plan.after | length) > 0 then "after: \(.plan.after | join(", "))" else empty end),

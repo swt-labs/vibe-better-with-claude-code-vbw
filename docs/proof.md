@@ -96,6 +96,7 @@ A check proves one `auto` requirement. It lives in the record:
 | `output` | optional extended regular expression that stdout+stderr must match |
 | `timeout` | optional seconds, 1 to 3600, default 300 |
 | `alone` | optional boolean, default `false`. `true` marks a check that must not run beside any other VBW check (for example one that starts containers or binds a fixed port) |
+| `main` | optional boolean, default `false`. `true` marks a main-session check (below) |
 
 `vbw prove` runs checks from the root of a clean copy of the committed code,
 `vbw check` from the project root; both close stdin. A run that reaches its
@@ -109,6 +110,55 @@ A case filter (`bats --filter`) must match a case in the file when `vbw apply`
 runs, so the Lead writes the failing cases at planning; otherwise `vbw apply`
 refuses, because a new check is red because its cases fail, never because none
 exist.
+
+### Main-session checks
+
+A main-session check needs something only the main session holds (a lane, a
+lock or a resource, such as a project's merge gates), so an agent cannot run it.
+The Lead marks it `"main": true` in `vbw apply`.
+
+```
+vbw check --main
+```
+
+- `vbw plan done` runs a plan's other checks, skips its main-session checks and
+  records the plan `waiting`, never `done`.
+- After the build wave, `vbw next` answers `main`. The main session runs
+  `vbw check --main`, which runs each main-session check once for the whole wave.
+  When they pass, each waiting plan is recorded `done`.
+- When one fails, its output is kept, the plans stay waiting and a fix is
+  created. The next wave waits for a passing rerun after the fix.
+- An agent's `vbw check --main` is refused, saying the main session runs it
+  (docs/workflows.md, Main-session checks).
+
+#### How main-session checks are proved
+
+A main-session check is an extra gate on top of quick checks. The Lead gives
+every rule a quick check the builder can run in its own session, so the
+builder's red-first run and its breaks work as for any rule. The main-session
+check then runs once per wave on top and skips those trials, so a slow gate is
+not rerun for every break.
+
+- **A proof inside an agent** (`vbw prove`, QA's `--full` included) does not run
+  main-session checks. It reports them as left to the main session and never
+  counts them as passing.
+- **A requirement with a main-session check** is proven only when a
+  main-session run has passed it on the current code. The main session's
+  `vbw prove` runs these checks with the others, and its reuse treats them like
+  any other check.
+- **A rule only the main session can test** has no quick check. The Lead marks
+  it for main-session trials in `vbw apply`, which refuses a rule whose only
+  check is a main-session check unless it is marked. A builder's
+  `vbw check --expect-red` skips its check, says it is left to the main session
+  and never records it red. A builder's `vbw mutate` (immediate, `--queue` and
+  `--run`) never runs it and never records a break of that rule as caught or
+  survived. `vbw plan done` records the plan `waiting`.
+- **Red first and breaks run between the waves.** `vbw next` asks for the
+  trials, and `vbw check --main` runs the red-first run on the code before the
+  plan and the queued breaks. They are recorded as a builder's. The plan counts
+  as done only after they pass. Other plans of the wave commit code in the same
+  tree meanwhile: a queued break of such a rule stays valid while the files it
+  breaks are unchanged since it was queued, and runs on the current code.
 
 ### Checks run in parallel
 

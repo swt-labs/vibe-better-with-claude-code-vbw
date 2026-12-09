@@ -588,6 +588,12 @@ vbw_mtime() {
   vbw_out '%s\n' "$t"
 }
 
+# vbw_mode FILE: the permission bits of FILE in octal (GNU stat first, as vbw_mtime does);
+# nothing and a failure when they cannot be read.
+vbw_mode() {
+  stat -c %a "$1" 2> /dev/null || stat -f %Lp "$1" 2> /dev/null
+}
+
 # vbw_hhmm EPOCH: the local HH:MM of a moment (the current time when it cannot be read), the
 # one way every wait and refusal of the kernel says a time (the date -r and date -d forms).
 vbw_hhmm() {

@@ -15,13 +15,19 @@
 . "$VBW_LIB/cmd-check.sh"
 # shellcheck source=history.sh
 . "$VBW_LIB/history.sh"
+# shellcheck source=adds.sh
+. "$VBW_LIB/adds.sh"
 
 cmd_plan() {
-  local sub="${1:-}" id="${2:-}"
+  local sub="${1:-}" id="${2:-}" task="" why=""
   case "$sub" in
     done|reset) [ $# -eq 2 ] || vbw_usage_error "usage: vbw plan $sub ID" ;;
-    block) [ $# -eq 3 ] && [ -n "$3" ] || vbw_usage_error "usage: vbw plan block ID REASON" ;;
-    *) vbw_usage_error "usage: vbw plan done ID | block ID REASON | reset ID" ;;
+    block)
+      if [ $# -eq 5 ] && [ "$3" = "--task" ]; then task="$4"; why="$5"
+      elif [ $# -eq 3 ] && [ "$3" != "--task" ]; then why="$3"
+      else vbw_usage_error "usage: vbw plan block ID [--task N] REASON"; fi
+      [ -n "$why" ] || vbw_usage_error "usage: vbw plan block ID [--task N] REASON" ;;
+    *) vbw_usage_error "usage: vbw plan done ID | block ID [--task N] REASON | reset ID" ;;
   esac
   vbw_require_project
   local record
@@ -37,6 +43,25 @@ cmd_plan() {
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | .files[] | . + "\u0000"')
       dirty=$(vbw_dirty_files "${files[@]}")
       [ -z "$dirty" ] || vbw_die "$id has uncommitted changes in: $dirty"
+      # An add-only file (R323): every line the plan added is in HEAD, and what else differs from HEAD
+      # is lines recorded for other building plans (anything else is named, file and line).
+      local addfiles=() af
+      while IFS= read -r -d '' af; do addfiles+=("$af"); done \
+        < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
+      if [ ${#addfiles[@]} -gt 0 ]; then
+        cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        adds_lock
+        for af in "${addfiles[@]}"; do
+          adds_inspect "$af"
+          adds_judge "$af"
+          local mine
+          mine=$(awk -F '\t' -v p="$id" '$2 == p { print $1; exit }' "$ADDS_DIR/own")
+          [ -z "$mine" ] || vbw_die "$af: the line $(adds_line "$mine") of $id is not in HEAD yet
+Next: commit it with vbw commit $id \"type(scope): ...\""
+          adds_release
+        done
+        adds_unlock
+      fi
       if plan_has_commit "$id" ${files[@]+"${files[@]}"}; then trailer=1; else
         # Work committed some other way (the approval commit, a plain commit):
         # every file must be tracked in HEAD of the repository that tracks it,
@@ -57,15 +82,15 @@ cmd_plan() {
       while IFS= read -r f; do [ -n "$f" ] && completes+=("$f"); done < <(printf '%s' "$record" | jq -r --arg p "$id" '
         . as $r | (.plans[] | select(.id == $p)) as $pl
         | $pl.reqs[] as $q
-        | select(all($r.plans[]; .id == $p or .status == "done" or (any(.reqs[]; . == $q) | not)))
-        | $r.checks[] | select(.req == $q) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
+        | select(all($r.plans[]; .id == $p or .status == "done" or .status == "waiting" or (any(.reqs[]; . == $q) | not)))
+        | $r.checks[] | select(.req == $q and .main != true) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
       # shellcheck source=checks.sh
       . "$VBW_LIB/checks.sh"
       if [ "$trailer" -eq 0 ]; then
         # Without a trailer, the plan's own requirements need a passing check.
         local own=()
         while IFS= read -r f; do [ -n "$f" ] && own+=("$f"); done < <(printf '%s' "$record" | jq -r --arg p "$id" '
-          . as $r | (.plans[] | select(.id == $p)) as $pl | $r.checks[] | select(.req as $q | $pl.reqs | any(. == $q)) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
+          . as $r | (.plans[] | select(.id == $p)) as $pl | $r.checks[] | select(.main != true and (.req as $q | $pl.reqs | any(. == $q))) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
         [ ${#own[@]} -gt 0 ] || vbw_die "$id has no commit with its trailer and no check of its requirements to prove its committed files"
         checks_must_pass "$record" "$id is committed but its checks do not pass" "${own[@]}"
       fi
@@ -73,14 +98,19 @@ cmd_plan() {
       # A plan built in an open build run, at standard or deep, also waits for the
       # mutation check (R188): every rule it completes shown to be caught.
       local missing queued e
-      missing=$(printf '%s' "$record" | plan_missing_breaks "$id")
       queued=$(mutate_queue_entries "$id" | while IFS= read -r e; do jq -r .target "$e/meta.json"; done | paste -sd ' ' -)
+      missing=$(printf '%s' "$record" | plan_missing_breaks "$id" "$queued")
       [ -z "$missing" ] || [ -z "$queued" ] || missing="$missing
 Queued, not run yet: $queued: run them with vbw mutate $id --run"
       [ -z "$missing" ] || vbw_die "$id has behaviour no recorded break has shown to be caught:
 $missing"
-      # Breaks still queued are not needed any more.
-      rm -rf "$(mutate_queue_dir "$id")"
+      # Breaks still queued are not needed any more, except those of a rule only a main-session check
+      # tests: they wait for the main session's vbw check --main (R324).
+      while IFS= read -r e; do
+        [ -n "$e" ] || continue
+        mutate_main_check "$record" "$(jq -r .check "$e/meta.json")" || rm -rf "$e"
+      done < <(mutate_queue_entries "$id")
+      rmdir "$(mutate_queue_dir "$id")" 2> /dev/null || true
       # Red first (R292): said, never refused; QA judges a check that never ran red first.
       local red_line
       red_line=$(printf '%s' "$record" | jq -r "$RED_FIRST_DEFS"'def names: if length < 2 then join("") else (.[:-1] | join(", ")) + " and " + .[-1] end;
@@ -90,25 +120,63 @@ $missing"
             | if ($never | length) > 0 then "Red first: \($never | names) never ran red before this plan'"'"'s first code commit; QA judges this"
               else "Red first: every check of this plan ran red before its first code commit (\($own | join(", ")))" end
           end' --arg p "$id")
-      record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note))' --arg p "$id"
-      step_plan_done
+      # A requirement with a check only the main session runs (R324): the plan is built, not done. It
+      # waits, recorded "waiting", until the main session's vbw check --main passes those checks.
+      local mainchecks
+      mainchecks=$(printf '%s' "$record" | jq -r --arg p "$id" '. as $r | (.plans[] | select(.id == $p)) as $pl
+        | [$r.checks[] | select(.main == true and (.req as $q | $pl.reqs | any(. == $q))) | .id] | join(", ")')
+      if [ -n "$mainchecks" ]; then
+        record_update '(.plans[] | select(.id == $p)) |= (.status = "waiting" | del(.note, .blocked_task))' --arg p "$id"
+      else
+        record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note, .blocked_task))' --arg p "$id"
+        step_plan_done
+      fi
+      # The plan's kept list of added lines goes (R323).
+      if [ ${#addfiles[@]} -gt 0 ]; then adds_lock; adds_forget "$id"; adds_unlock; fi
       [ -z "$red_line" ] || printf '%s\n' "$red_line"
       vbw_guard_drop "$VBW_RUNTIME/plan-done.$id.pid"
-      printf '%s done\n' "$id"
+      if [ -n "$mainchecks" ]; then
+        printf '%s built, waiting for the main-session checks %s (not done until they pass)\nNext: the main session runs vbw check --main\n' "$id" "$mainchecks"
+      else
+        printf '%s done\n' "$id"
+      fi
       slots_say
       ;;
     block)
       printf '%s' "$record" | jq -e --arg p "$id" 'any(.plans[]; .id == $p and .status == "done") | not' > /dev/null \
         || vbw_die "$id is already done: a finished plan cannot be blocked (vbw plan reset $id first if it must be built again)"
+      # --task N names a task of the plan's own list (1-based); no task records none.
+      if [ -n "$task" ]; then
+        local count
+        count=$(printf '%s' "$record" | jq -r --arg p "$id" '.plans[] | select(.id == $p) | (.tasks // []) | length')
+        case "$task" in
+          ""|*[!0-9]*|0|0[0-9]*) vbw_die "$id has no task $task (it has $count tasks)" ;;
+        esac
+        [ "$task" -le "$count" ] || vbw_die "$id has no task $task (it has $count tasks)"
+      else
+        task=0
+      fi
       # A blocked Dev raises the plan's phase one step, in the same update.
       record_update "$VBW_JQ_DEFS"'(.plans[] | select(.id == $p)) as $pl
-        | (.plans[] | select(.id == $p)) |= (.status = "blocked" | .note = $why)
+        | (.plans[] | select(.id == $p)) |= (.status = "blocked" | .note = $why | del(.blocked_task) | if $task > 0 then .blocked_task = $task else . end)
         | escalate_phases([$pl.phase]; null; "Dev blocked \($p): \($why)"; $at)' \
-        --arg p "$id" --arg why "$3" --arg at "$(vbw_now)"
-      printf '%s blocked: %s\n' "$id" "$3"
+        --arg p "$id" --arg why "$why" --argjson task "$task" --arg at "$(vbw_now)"
+      printf '%s blocked: %s\n' "$id" "$why"
       ;;
     reset)
-      record_update '(.plans[] | select(.id == $p)) |= (.status = "planned" | del(.note))' --arg p "$id"
+      # The plan's uncommitted added lines come out of its add-only files, other plans' stay, and its
+      # kept list goes (R323).
+      local rfiles=() rf
+      while IFS= read -r -d '' rf; do rfiles+=("$rf"); done \
+        < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
+      if [ ${#rfiles[@]} -gt 0 ]; then
+        cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        adds_lock
+        for rf in "${rfiles[@]}"; do adds_reset "$id" "$rf"; done
+        adds_forget "$id"
+        adds_unlock
+      fi
+      record_update '(.plans[] | select(.id == $p)) |= (.status = "planned" | del(.note, .blocked_task))' --arg p "$id"
       printf '%s planned\n' "$id"
       ;;
   esac
@@ -120,14 +188,19 @@ $missing"
 # one red break per rule the plan owes (owed_rules, VBW_JQ_DEFS), at standard and
 # deep alike (T174): a rule counts once any plan of its requirement has a red break
 # of it or a --none entry for it. A task break is the Dev's own call, for a task
-# whose behaviour no rule's check covers; plan done asks none.
+# whose behaviour no rule's check covers; plan done asks none. A rule only a main-session check
+# tests (R324) is owed no builder's break: it is asked one queued break (ARG 2: the targets
+# queued, space-separated) or a --none entry, which the main session's vbw check --main runs.
 plan_missing_breaks() {
-  jq -r --arg p "$1" "$VBW_JQ_DEFS"'
+  jq -r --arg p "$1" --arg queued "${2:-}" "$VBW_JQ_DEFS"'
     . as $r | (.plans[] | select(.id == $p)) as $pl
+    | ($queued | split(" ")) as $q
     | if ($r.lease.kind // "") != "build" or $pl.status != "building" then empty else
         [owed_rules($p)[] | . as $o
+          | any($r.checks[]; .id == $o.check and .main == true) as $main
           | select([$r.plans[].mutations[]? | select((.result == "red" or has("none")) and .rule.req == $o.req and .rule.k == $o.n)] | length == 0)
-          | "  \(.req).\(.n) \(.text)"] as $rules
+          | select(($main | not) or (($q | index("\($o.req).\($o.n)")) == null))
+          | "  \(.req).\(.n) \(.text)" + (if $main then " (only a main-session check tests it: queue one break of it with vbw mutate \($p) \(.req).\(.n) --queue WHAT FILE...; the main session runs it)" else "" end)] as $rules
         | if ($rules | length) == 0 then empty else
             (["Rules no recorded break has made a check fail:"] + $rules
               + ["Next: break what each rule promises in this plan'"'"'s code and run vbw mutate \($p) Rn.k \"what you broke\" FILE..., or vbw mutate \($p) Rn.k --none REASON when its check reads nothing the plans build"])

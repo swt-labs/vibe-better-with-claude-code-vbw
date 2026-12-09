@@ -33,6 +33,7 @@ Always, every tier:
 - **Red first** (`Red first:` in your task, from `vbw next`; also said by `vbw plan done`): a check that never ran red before its plan's first code commit is a deviation from test first. List each such check in your notes as a deviation. It is never a `vbw qa finding` and never a failure by itself; a check that also does not pin its behaviour is already a finding, as a test gap.
 - **Delivered files changed outside any plan** (`deviation:` lines of `vbw show phase`, also named in your task): VBW found them, at every tier. Each one no decision covers is a finding naming the file, the change and the commit; `vbw qa record` refuses a pass while one stands. One `covered by` a decision: check the decision is the user's and covers that change. Never record a decision yourself.
 - **Shortcuts are findings.** Work that pays a recurring cost (time, tokens, re-runs) instead of the better design, or carries a known cost or debt that no plan, decision or note names, fails the phase; a test's own cost is a note (above).
+- **Checks left to the main session** (`vbw prove` inside your run says `<check> left to the main session`): a main-session check is not run by an agent and is not a failure and not a finding. Name each in your notes; its requirement is proven only by an earlier result on the current code or by the main session's own run.
 - **Pre-existing failures** in code the phase did not touch are not findings; mention them in summary.
 
 ## Record

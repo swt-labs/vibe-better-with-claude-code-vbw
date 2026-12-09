@@ -35,7 +35,7 @@ def qa_rank: {quick: 0, standard: 1, deep: 2}[.];
 # The files a fix may touch (as in vbw run start fix): the files of the plans
 # serving its requirement; any file for a project command.
 def fix_files($r): if .command then ["*"]
-  else ((.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | .files[]]) + (.files // []) | unique)
+  else ((.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | (.files + (.adds // []))[]]) + (.files // []) | unique)
        | if length == 0 then ["*"] else . end end;
 
 # Red first (R292, D690), per plan of the phases to verify: the plan's own checks that never ran red
@@ -53,10 +53,36 @@ def red_first_round($ids): . as $r
 | [.requirements[] | select(.milestone == $m)] as $current
 | (.plans | map(select(.status == "done") | .id)) as $done
 | . as $r
-| ([.plans[] | select(.status != "done" and .status != "blocked")] | wave($done; $ws)) as $ready
+# A plan waiting for the main session's checks (R324) is neither done nor ready: its dependents wait.
+| ([.plans[] | select(.status != "done" and .status != "blocked" and .status != "waiting")] | wave($done; $ws)) as $ready
 | ([.plans[] | select(.status == "blocked") | .id]) as $blocked
-| ([.plans[] | select(.status == "blocked") | {id, note: (.note // "")}]) as $blocked_why
-| ($blocked_why | map(if .note == "" then .id else "\(.id) (\(.note))" end) | join(", ")) as $blocked_text
+| ([.plans[] | select(.status == "blocked") | {id, note: (.note // "")}
+    + (if .blocked_task then {task: .blocked_task, task_text: ((.tasks // [])[.blocked_task - 1] // "")} else {} end)]) as $blocked_why
+| ($blocked_why | map(
+    (if .task then "task \(.task)\(if .task_text != "" then ", " + .task_text else "" end)" else "" end) as $t
+    | if .note == "" and $t == "" then .id
+      elif $t == "" then "\(.id) (\(.note))"
+      elif .note == "" then "\(.id) (\($t))"
+      else "\(.id) (\($t): \(.note))" end) | join(", ")) as $blocked_text
+# Plans built and waiting for the checks only the main session runs (R324), and those checks
+# (the main checks of the waiting plans' requirements): while any plan waits, no build starts.
+| ([.plans[] | select(.status == "waiting") | .id]) as $wplans
+| ([.plans[] | select(.status == "waiting") | .reqs[]] as $wq
+    | [.checks[] | select(.main == true and (.req as $q | $wq | index($q) != null)) | .id]) as $mchecks
+| ("\($mchecks | join(", ")) for \($wplans | join(", ")) (built, waiting for \(if ($mchecks | length) == 1 then "it" else "them" end))") as $mtext
+# The trials of the rules only a main-session check tests (R324): per waiting plan, each such rule
+# the plan owns with its check, whether the check already ran red before the plan, and whether a
+# break of the rule is recorded caught (the builders' queued breaks wait in the runtime folder,
+# which vbw check --main reads).
+| ([$wplans[] as $wp | ([$r.plans[] | select(.id == $wp)][0]) as $pl
+    | [($r | own_rules($wp))[] | . as $o | select(any($r.checks[]; .id == $o.check and .main == true))
+       | {rule: "\($o.req).\($o.n)", check: $o.check,
+          red_first: any(($pl.red_runs // [])[]; .first == true and .checks[$o.check] == "red"),
+          caught: any($r.plans[].mutations[]?; (.result == "red" or has("none")) and .rule.req == $o.req and .rule.k == $o.n)}]
+    | select(length > 0) | {plan: $wp, rules: .}]) as $trials
+| (if ($trials | length) == 0 then ""
+   else ". It also runs the trials of the rules only these checks test: " + ([$trials[] | "\(.plan) " + ([.rules[] | .rule] | join(", "))] | join("; "))
+        + " (the check red first on the code before the plan, then the builders' queued breaks)" end) as $trials_say
 | ([.fixes[] | select(.status == "escalated") | .id]) as $escalated
 | ([.fixes[] | select(.status == "open") | .id]) as $open_fixes
 # R316: the round's re-check job: running, or gone with a fix of it still open (a gone job
@@ -154,6 +180,15 @@ def red_first_round($ids): . as $r
     # A re-approval (R61): the last approved contract already held this milestone's requirements.
     ((($approved_doc[0] // {}).requirements // {}) as $old | any(.requirements[]; .milestone == $m and $old[.id] != null)) as $changed
     | result("approve"; true; "Review and approve the contract (requirements, plans and checks)"; (if $changed then {changed: true} else {} end))
+  # R324: a failed main-session check's fix comes first (even before a re-proof), then the main
+  # session's own run of the checks; the next wave starts only once they pass.
+  elif ($wplans | length) > 0 and ($open_fixes | length) > 0 then
+    result("fix"; false; "Run the fix workflow for \($open_fixes | join(", ")): the main-session check failed for the plans waiting for it (\($mtext)); the main session runs vbw check --main again once the fix is closed" + $fixdone_say;
+      {fixes: $open_fixes, groups: $fix_groups, main: {checks: $mchecks, plans: $wplans}} + $fixdone_detail)
+  elif ($wplans | length) > 0 and ($escalated | length) > 0 then
+    result("escalate"; true; "The fix cap was reached for \($escalated | join(", ")): decide how to proceed"; {fixes: $escalated})
+  elif ($wplans | length) > 0 then
+    result("main"; false; "Run the main-session checks \($mtext): vbw check --main\($trials_say)"; {checks: $mchecks, plans: $wplans} + (if ($trials | length) > 0 then {trials: $trials} else {} end))
   elif ($ready | length) > 0 then
     result("build"; false; "Run the build workflow for \($ready | join(", "))\(if ($blocked | length) > 0 then ". Blocked meanwhile, with their dependents waiting: \($blocked_text)" else "" end)"; {plans: $ready,
       docs: [.plans[] | select(.role == "docs" and (.id as $i | any($ready[]; . == $i))) | .id]}

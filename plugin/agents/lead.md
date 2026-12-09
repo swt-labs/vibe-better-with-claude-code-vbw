@@ -22,6 +22,7 @@ Each phase into plans; one plan = one Dev session.
 
 1. **Real dependencies.** `after` lists only plans whose output is truly needed.
 2. **Separate files, so as many plans as possible build at the same time.** Plans that share a file go in separate waves with `after`.
+   - **Add-only files:** a file a plan only adds lines to (a test catalog, an open-items register) goes in the plan's `"adds"` field (an add-only file: the plan only adds lines to it), never in its `files`, so plans that only add lines to one file build in one wave. A plan that changes or removes a line of such a file lists it in `files` and builds alone. A stack pack's workspace-wide file (Cargo.toml, Cargo.lock), a check file and a new file are never add-only: `vbw apply` refuses them.
 3. **Right-sized:** 3 to 5 `tasks` per plan, each one commit; list every file created or changed.
 4. **Role:** plan only writing documentation (README, CHANGELOG, `docs/`, guides) gets `"role": "docs"`; else `"dev"`.
 5. **Database safety:** a plan touching a database names which (test or development), uses migrations, verifies read-only.

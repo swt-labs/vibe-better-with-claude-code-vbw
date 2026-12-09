@@ -60,13 +60,20 @@ def written(rule):
 
 # The command writes the record (R276): a redirect to it, or a writer below naming it (a copier
 # as its destination). A command that only reads it (find -path, ls, grep, cat, jq, git log)
-# passes: naming it is not writing it. Judged from .cwd and .alt (F434).
+# passes: naming it is not writing it. Judged from .cwd and .alt (F434); a git -C DIR reads its arguments
+# from DIR (R322). A relative path ending in record.json written from a folder the guard could not place
+# counts as the record, for every caller (R322): the folder may be the one that holds it.
 def record_written:
-  . as $c | any(.cwd // $ARGS.named.dir, .alt // empty; . as $w | $c | (.out | any(.[]; record_at($w)))
-  or (.cmd == "dd" and any(.args[]; startswith("of=") and (.[3:] | record_at($w))))
-  or (any(.args[]; record_at($w)) and
+  . as $c | any(.cwd // $ARGS.named.dir, .alt // empty;
+    . as $w
+    | ($w | reduce (if $c.cmd == "git" then $c | git_c_dirs[] else empty end) as $x (.;
+         if $x | unplaceable then . else . as $cur | $x | abs_path($cur) end)) as $wa
+    | def rec($w; $un): record_at($w) or ($un != null and test("record\\.json$") and (startswith("/") | not));
+    $c | (.out | any(.[]; rec($w; $c.unplaced)))
+  or (.cmd == "dd" and any(.args[]; startswith("of=") and (.[3:] | rec($w; $c.unplaced))))
+  or (any(.args[]; rec($wa; $c | git_unplaced)) and
       (if .cmd | test("^(cp|install|rsync|ln)$") then
-         ([.args[] | select(startswith("-") | not)] | (last // "") | record_at($w))
+         ([.args[] | select(startswith("-") | not)] | (last // "") | rec($wa; $c | git_unplaced))
          or any(.args[]; test("^(-t|--target-directory.*|--remove-source-files)$"))
        elif .cmd | test("^(mv|tee|rm|unlink|truncate|shred|ed|ex|sponge)$") then true
        elif .cmd == "sed" then any(.args[]; test("^-[A-Za-z]*i|^--in-place"))
@@ -91,6 +98,13 @@ def approve_call:
 def apply_call:
   (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
   | select(.cmd == "vbw" and (.args[0] // "") == "apply");
+
+def check_call:
+  (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
+  | select(.cmd == "vbw" and (.args[0] // "") == "check");
+
+# The ids of the main-session checks (R324): the glance carries them; a record read directly has the checks.
+def main_check_ids($g): $g.record.main_checks // [$g.record.checks[]? | select(.main == true) | .id];
 
 def loop_call:
   (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
@@ -148,7 +162,8 @@ def in_project($g):
 # The absolute path of {path, cwd}, for with_cwd (programs.jq cannot call abs_path).
 def resolve: . as $o | $o.path | abs_path($o.cwd);
 
-def here($g): . as $k | $g | .hook.cwd = $k.cwd;
+# $g as a command sees it: its working folder, and the change of folder the guard could not place (R322).
+def here($g): . as $k | $g | .hook.cwd = $k.cwd | .unplaced = ($k.unplaced // null);
 
 
 # VBW's own chat (no agent_type) while its autonomous run is armed or a loop runs
@@ -165,6 +180,12 @@ def chat_drives($g):
 # changes; files are restored and written by the shell (shell_writes) only
 # within the run's files.
 def in_run($g):
+  # R324: the main-session checks run only in the main session, after the build wave.
+  ( check_call | .args[1:] as $a
+    | ( select($a | any(.[]; . == "--main"))
+        | "vbw check --main is the main session's: it runs the main-session checks after the build wave\nNext: leave it to the main session; run your plan's other checks" ),
+      ( main_check_ids($g) as $m | [$a[] | select(. as $x | $m | index($x) != null)][0] // empty
+        | "\(.) is a main-session check: only the main session runs it, after the build wave (vbw check --main)\nNext: leave it to the main session; run your plan's other checks, and say in your notes that \(.) waits for the main session" ) ),
   # The Lead's job under a plan run is vbw apply (plain, --patch, --add); --amend stays the main session's (R250).
   ( apply_call
     | select((($g.hook.agent_type // "") == "vbw:lead" and ($g.lease.kind // "") == "plan" and (.args | any(.[]; . == "--amend") | not)) | not)
@@ -176,7 +197,7 @@ def in_run($g):
       ( select(($s == "stash" and (($a[0] // "") | test("^(list|show)$") | not)) or ($s | test("^(switch|reset)$"))
                or ($s == "checkout" and (any($a[]; . == "--") | not)))
         | "git \($s) by a builder changes the working tree other builders share: undo your own change by editing your files" ) ),
-  ( git_paths | shell_write_denial($g) ),
+  ( . as $c | git_paths | shell_write_denial($g | .unplaced = ($c | git_unplaced)) ),
   ( shell_writes | shell_write_denial($g) ),
   ( select(.cmd | interpreter) | [((.args | join("\n")) | program_writes | map(.target)), inplace_files] | add | program_denial(shell_write_denial($g)) ),
   ( select(.cmd | interpreter) | (.args | join("\n")) | unreadable_calls | unreadable_denial );
@@ -193,7 +214,7 @@ def may_matter: test("rm|git|vbw|gh|npm|cargo|twine|gem|docker|vercel|netlify|fl
 
 # A write can land in another project (R254): an agent's call, and a command that names an
 # absolute path, a .. segment or cd, are read whatever the words.
-def reaches: test("(^|[^\\w.])/\\w|(^|[\\s/\"'=])\\.\\.($|[\\s/\"';&|)])|(^|[^\\w.-])cd($|[^\\w.-])");
+def reaches: test("(^|[^\\w.])/\\w|(^|[\\s/\"'=])\\.\\.($|[\\s/\"';&|)])|(^|[^\\w.-])(cd|pushd|popd)($|[^\\w.-])");
 
 # --- script files run by name (R255) ----------------------------------------
 #
@@ -211,6 +232,8 @@ def reaches: test("(^|[^\\w.])/\\w|(^|[\\s/\"'=])\\.\\.($|[\\s/\"';&|)])|(^|[^\\
 def script_requests($g; $cmds; $raw):
   $cmds[] | . as $k | script_call | . + {cwd: $k.cwd} | . as $s
   | if ($s.file | unresolved_path or test("[\t\n]")) then {deny: script_unreadable($s.file; $s.interp)}
+    # A relative script path after a change of folder the guard cannot place is not a file it can find (R322).
+    elif $k.unplaced != null and ($s.file | startswith("/") | not) then {deny: ($s.file | unplaced_denial($k | {unplaced}))}
     else {request: [($g.holder.head // "-"), $s.interp, $s.file, ($s.file | abs_path($s.cwd)), $s.cwd,
                     (if ($raw | split($s.file) | length) > 2 then "text" else "file" end)]} end;
 
@@ -230,7 +253,7 @@ def run:
   | session_dir($g) as $start
   | ([$c | commands(3)] | with_cwd($start; resolve)) as $cmds
   # F434: the start folder counts too unless a plain && chain of cds all followed.
-  | (if any($cmds[]; .cwd != $start) and (any($cmds[]; .cmd == "cd" and [cd_to] == [])
+  | (if any($cmds[]; .cwd != $start) and (any($cmds[]; (.cmd | test("^(cd|pushd|popd)$")) and [cd_to] == [])
       or ($c | strip_heredocs | mask | .text | gsub("&&|[<>]&|&>"; " ") | test("[;|&(){}`\\n]"))) then [$cmds[] | .alt = $start] else $cmds end) as $cmds
   | [$c | select(test("<<") and runs_interpreter) | heredoc_programs($start; resolve)] as $hds
   | (if $g.lease != null then [script_requests($g; $cmds; $c)] else [] end) as $sr
@@ -241,7 +264,7 @@ def run:
             // [$cmds[] | chat_drives($g)][0]
             // (select($g.lease != null)
                 | [$cmds[] | here($g) as $k | in_run($k)][0]
-                  // ([$hds[] | . as $h | ($g | .hook.cwd = $h.cwd) as $k | $h.text | program_writes | map(.target) | program_denial(shell_write_denial($k))][0])
+                  // ([$hds[] | . as $h | ($g | .hook.cwd = $h.cwd | .unplaced = $h.unplaced) as $k | $h.text | program_writes | map(.target) | program_denial(shell_write_denial($k))][0])
                   // ([$hds[] | .text | unreadable_calls | unreadable_denial][0])
                   // ([$sr[] | .deny | select(. != null)][0]))) // null) as $deny
   | if $deny != null then $deny | deny

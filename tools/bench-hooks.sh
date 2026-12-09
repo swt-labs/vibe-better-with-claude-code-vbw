@@ -58,8 +58,8 @@
 # VBW_BENCH_TIMES=FILE (tests) injects measures: lines 'LABEL<TAB>BASELINE_MS<TAB>TOTAL_MS'
 # consumed in order for each label (startup, reference, a case's label, 'reference beside
 # LABEL'), the last one repeating.
-# NOMINAL_MS is the workload's cost on the two nominal machines (an M1 Max Mac and
-# GitHub's macOS runner), the larger of the two so both sit at a ratio of 1 or less. It is
+# NOMINAL_MS is the workload's cost on the nominal Mac (an M1 Max), so it sits at a ratio of
+# about 1; GitHub's macOS runner is read from the shard 1 log and recorded beside it. It is
 # a debt: measure it again whenever the workload or the nominal machines change.
 # At a ratio of 1 or less every case is judged against its absolute budget, as above (the
 # budgets are the documented meaning on a nominal machine). Above 1, a case over its
@@ -90,26 +90,30 @@ STATUS_MS="${VBW_STATUSLINE_BUDGET_MS:-60}"
 HANDBACK_MS="${VBW_HANDBACK_BUDGET_MS:-10}"
 RUNS="${VBW_BENCH_RUNS:-100}"
 PLUGIN="${VBW_BENCH_PLUGIN_ROOT:-$ROOT/plugin}"
-GUARD_INPUTS="git npm big interp script read answer tools"
+GUARD_INPUTS="git npm big interp script folders read answer tools"
 SIZES="51 500 2000"
 # The reference workload's nominal cost (R222): CPU ms per call of the workload in the
 # reference block below, on the two nominal machines, measured NOMINAL_WHEN. This is a
 # debt: measure it again whenever the workload or the nominal machines change.
-# November 2026. The workload is one jq call of the guard's shape (--rawfile glance, --arg root,
-# --arg dir, --arg open, -f PROGRAM - DOCUMENT END) over a program of 45295 bytes and a
-# document of 86107 bytes, both written by this script; its cost is the call's CPU minus the
-# sh -c jq startup beside it, as a guard case's own cost is (R233). The program calls four of
-# every five of its definitions, as the guard calls all of its own (R243: jq drops an uncalled
-# definition before code generation). M1 Max Mac: 25.4 to 25.6 ms over
-# five runs of this script on 2026-11-13. GitHub's macOS runner: not yet measured in this form;
-# the latest known is the earlier figure of 16.7 ms with the startup counted, in the bench
-# shard 1 log of pull request #740 (2026-10-31), to be replaced from the shard 1 log of the next pull request.
-# ubuntu-latest 27.9 ms (jq 1.7.1, ubuntu:24.04 in the container of tools/test-linux.sh on the Mac, 2026-11-13).
-# Ubuntu 26.04 28.6 ms (jq 1.8.1, the same container with ubuntu:26.04, 2026-11-13). The pin stays at the
-# largest measure of this form, 28.9 ms (ubuntu-latest on 2026-11-04, with 150 definitions): every
-# machine measures the 165-definition program at or under it, so the machines sit at a ratio of 1 or less.
+# December 2026. The workload is one jq call of the guard's shape (--rawfile glance, --arg root,
+# --arg dir, --arg open, -f PROGRAM - DOCUMENT END) over a program of 50771 bytes (185
+# definitions) and a document of 86107 bytes, both written by this script; its cost is the
+# call's CPU minus the sh -c jq startup beside it, as a guard case's own cost is (R233). The
+# program calls four of every five of its definitions, as the guard calls all of its own (R243:
+# jq drops an uncalled definition before code generation). M1 Max Mac: 28.9 to 29.9 ms over
+# five runs of this script on 2026-12-09 at a load of 6 to 8, and 29.3 to 30.6 ms over five more
+# that day. GitHub's macOS runner: 61.6 ms at the start of the bench shard 1 log of pull request
+# #765 (2026-12-09), a busy start, and 38.1 to 60.6 ms beside the cases, too noisy to pin; each
+# guard case there kept the proportion to the reference it had in 2.1.36 (git 0.78). ubuntu-latest
+# 33.7 ms, the largest of three runs (jq 1.7.1, ubuntu:24.04 in the container of tools/test-linux.sh
+# on the Mac, 2026-12-09). Ubuntu 26.04 33.1 ms, the largest of three runs (jq 1.8.1, the same
+# container with ubuntu:26.04, 2026-12-09). The pin is the nominal Mac's figure, 28.9 ms, the low end of
+# its range and the figure 2.1.36 shipped with: a pin
+# above the nominal Mac's own measure judges every slower machine more strictly than the nominal
+# one (pinned at the Linux 33.7 ms, pull request #765 failed GitHub's macOS runner on 26 guard
+# cases), so a figure from another machine is recorded here and never pinned.
 NOMINAL_MS=28.9
-NOMINAL_WHEN="November 2026"
+NOMINAL_WHEN="December 2026"
 
 # case_labels: the label of every case, in the order the bench runs them.
 case_labels() {
@@ -183,7 +187,7 @@ hooks_json="$PLUGIN/hooks/hooks.json"
 export CLAUDE_PLUGIN_ROOT="$PLUGIN" CLAUDE_PROJECT_DIR="$work"
 
 # reference_files DIR (R231): the reference program and document, written from the bench's
-# own text into DIR: reference.jq (about 45 KB, the size of the shipped Bash guard and the programs.jq it includes, built
+# own text into DIR: reference.jq (about 51 KB, the size of the shipped Bash guard and the programs.jq it includes, built
 # of fixed helper definitions and a body that reads $glance, $root, $dir, $open and its
 # inputs the way a guard does) and reference.json (a fixed object of about 60 KB). The
 # content is deterministic and read from no shipped file and no project file. Four of every
@@ -196,7 +200,7 @@ export CLAUDE_PLUGIN_ROOT="$PLUGIN" CLAUDE_PROJECT_DIR="$work"
 reference_files() {
   mkdir -p "$1"
   awk 'BEGIN {
-    for (i = 1; i <= 165; i++)
+    for (i = 1; i <= 185; i++)
       printf "def h%d($v; $w): if ($v | type) == \"object\" then ($v | keys | map(select(startswith(\"k%d\") or test(\"^c[0-9]+$\"))) | length) + $w elif ($v | type) == \"array\" then ($v | map(tostring | length) | add // 0) + %d else ($v | tostring | ascii_downcase | length) end;\n", i, i % 7, i
     print "($glance | fromjson) as $g"
     print "| ([inputs] | .[-2:]) as $in"
@@ -206,7 +210,7 @@ reference_files() {
     print "| [$checks[] | select((.run | join(\" \") | test(\"^sh \")) and (.files | length) > 0)] as $kept"
     print "| (($root | length) + ($dir | length) + ($open | tonumber)) as $n"
     printf "| [$doc"
-    for (i = 1; i <= 165; i++) if (i % 5 != 0) printf ", h%d($doc; $n)", i
+    for (i = 1; i <= 185; i++) if (i % 5 != 0) printf ", h%d($doc; $n)", i
     print "] as $parts"
     print "| {schema: ($g.schema // 0), kept: ($kept | length), end: ($end | length), parts: ($parts | map(numbers) | add)}"
   }' > "$1/reference.jq"
@@ -374,6 +378,9 @@ jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_
 # read.sh's git lookup, and the second pass reading the file.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
   "python3 .vbw/runtime/scratch/x.py"}}' > "$work/script.json"
+# A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
+# the folder as a stack and reads the git command's paths from its -C folder.
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > "$work/folders.json"
 jq -nc --arg d "$work" '{tool_name: "Read", cwd: $d, tool_input: {file_path: ($d + "/src/app.js")}}' > "$work/read.json"
 # A VBW QA agent calling an MCP tool the project's setting does not name: the tools guard's refusal path (R242).
 jq -nc --arg d "$work" '{hook_event_name: "PreToolUse", session_id: "bench", tool_name: "mcp__github__get_issue", cwd: $d, tool_input: {}, agent_id: "x2", agent_type: "vbw:qa"}' > "$work/tools.json"

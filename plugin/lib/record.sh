@@ -34,7 +34,7 @@ record_violation() {
 # the one definition (R247), so an older VBW says the project needs a newer VBW instead
 # of calling the record corrupt. Records of schemas 1 to 3 written by an older VBW
 # are read and become format 4 on their next write.
-VBW_SCHEMA_MAX=19
+VBW_SCHEMA_MAX=22
 
 # The schema of the record at FILE when it is a number above the highest this
 # VBW reads (written by a newer VBW); empty and status 1 otherwise. A
@@ -117,7 +117,7 @@ record_glance_write() {
   if jq -c --rawfile h <(cat "$VBW_RUNTIME/holder.json" 2> /dev/null || true) '.milestone.id as $m | {schema, lease}
       + (if has("protected") then {protected} else {} end)
       + {loop: (.loop | if type == "object" then {session, started_at, ended} else null end),
-      project, milestone, settings, shipped: [(.shipped // [])[] | select(.id == $m)],
+      project, milestone, settings, main_checks: [.checks[]? | select(.main == true) | .id], shipped: [(.shipped // [])[] | select(.id == $m)],
       requirements: [.requirements[]? | select(.milestone == $m)],
       plans: [.plans[]? | select(.status == "building")],
       holder: (($h | try fromjson catch null) as $f
@@ -603,12 +603,16 @@ def ws_entries($files; $ws):
 # file two plans would both change, the more specific entry where a directory covers a file, "*"
 # when either may change any file. vbw next, the approval'"'"'s waves line, vbw show plan, the road,
 # vbw apply and vbw run start build all use these (D166, R315).
-def ws_plan($ws): {id, files, wsf: ws_entries(.files; $ws)};
+# A plan'"'"'s adds (the files it only adds lines to, R323) count beside its files: two plans clash on
+# a file when either changes it; a file in the adds of both is no clash. shared_file takes two
+# plans as {files, adds}.
+def ws_plan($ws): {id, files, adds: (.adds // []), wsf: ws_entries(.files; $ws)};
 def ws_hit($qf; $e): any($qf[]; . as $f | $f == "*" or $e.ws == "./" or ($f | startswith($e.ws)) or (($f | endswith("/")) and ($e.ws | startswith($f))));
-def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b.files; .)) | . + {plan: $a.id}), ($b.wsf[] | select(ws_hit($a.files; .)) | . + {plan: $b.id}), null);
-def clash($a; $b): overlaps($a.files; $b.files) or clash_ws($a; $b) != null;
-def shared_file($a; $b): first(($a[], $b[] | select(. == "*")),
-  ($a[] as $x | $b[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
+def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b.files + $b.adds; .)) | . + {plan: $a.id}), ($b.wsf[] | select(ws_hit($a.files + $a.adds; .)) | . + {plan: $b.id}), null);
+def shared_file($a; $b): first((($a.files // [])[], ($b.files // [])[] | select(. == "*")),
+  (($a.files // [])[] as $x | (($b.files // []) + ($b.adds // []))[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end),
+  (($a.adds // [])[] as $x | ($b.files // [])[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
+def clash($a; $b): ([shared_file($a; $b)][0]) != null or clash_ws($a; $b) != null;
 def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[]; . == $a)))]
   | map(ws_plan($ws))
   | reduce .[] as $p ({ids: [], acc: []}; if any(.acc[]; clash(.; $p)) then . else .ids += [$p.id] | .acc += [$p] end) | .ids;
@@ -616,8 +620,8 @@ def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[];
 # (blocked plans are skipped): the ids of the plans each wave runs, in wave order.
 # The approval'"'"'s waves line (vbw show contract) and the road (lib/road.jq) both use it.
 def waves($m; $ws): . as $r
-  | {done: [.plans[] | select(.status == "done") | .id],
-     left: [.plans[] | select(.status != "done" and .status != "blocked" and (.phase as $p | any($r.phases[]; .id == $p and .milestone == $m)))], w: []}
+  | {done: [.plans[] | select(.status == "done" or .status == "waiting") | .id],
+     left: [.plans[] | select(.status != "done" and .status != "blocked" and .status != "waiting" and (.phase as $p | any($r.phases[]; .id == $p and .milestone == $m)))], w: []}
   | until(.left | length == 0; .done as $d
       | (.left | wave($d; $ws)) as $ids
       | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)

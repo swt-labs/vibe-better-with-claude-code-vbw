@@ -7,6 +7,10 @@
 
 # shellcheck source=checks.sh
 . "$VBW_LIB/checks.sh"
+# shellcheck source=proofcopy.sh
+. "$VBW_LIB/proofcopy.sh"
+# shellcheck source=proofreuse.sh
+. "$VBW_LIB/proofreuse.sh"
 # shellcheck source=unittime.sh
 . "$VBW_LIB/unittime.sh"
 # shellcheck source=history.sh
@@ -54,28 +58,13 @@ red_keep() {
     --argjson firsts "$rows" --argjson res "$(printf '%s' "$results" | jq -c 'map_values({status})')" --arg at "$(vbw_now)" --arg head "$head"
 }
 
-cmd_check() {
-  local red=0
-  if [ "${1:-}" = "--expect-red" ]; then
-    red=1
-    shift
-  fi
-  vbw_require_project
-  cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
-  local record results
-  record=$(record_read)
-  checks_begin "$record"
-  results=$(checks_run_all "$record" "$@")
-  # A failure's complete output is kept (a pass removes nothing); --expect-red keeps no output.
-  [ $red -eq 1 ] || checks_keep "$results" '{}' '{}' pass-leaves
-  checks_end
-  # --expect-red keeps the run in the evidence of the plans it concerns (R292).
-  [ $red -eq 0 ] || [ "$results" = "{}" ] || red_keep "$record" "$results"
-  [ "$results" != "{}" ] || vbw_die "no checks to run"
-  local key line status
+# check_report RESULTS RED: one line per result, as vbw check says them, and for a failure the
+# place its full output was kept (a red-first run keeps none).
+check_report() {
+  local results="$1" red="$2" key line status
   while IFS=$'\x1f' read -r key status line; do
     vbw_out '%s\n' "$line"
-    if [ $red -eq 0 ] && { [ "$status" = fail ] || [ "$status" = timeout ]; } && [ -f "$VBW_ROOT/$(checks_kept check "$key")" ]; then
+    if [ "$red" -eq 0 ] && { [ "$status" = fail ] || [ "$status" = timeout ]; } && [ -f "$VBW_ROOT/$(checks_kept check "$key")" ]; then
       vbw_out '  full output: %s\n' "$(checks_kept check "$key")"
     fi
   done < <(printf '%s' "$results" | jq -r --argjson red "$red" "$UNITTIME_DEFS"'to_entries[]
@@ -86,6 +75,254 @@ cmd_check() {
         "\(.key) \(.value.status) \(.value.seconds | sec)s" + (if .value.status == "pass" then ""
           else ": " + (.value.tail | split("\n") | last // "") end)
       end)')
+}
+
+# cmd_check_main: vbw check --main (R324), the main session's own step between two build waves.
+# It runs every main-session check of the waiting plans' requirements once, on the committed code,
+# for the whole wave. All pass: each waiting plan is recorded done. One fails: its full output is
+# kept, the plans stay waiting, and a fix of its requirement is opened (as a failing proof opens
+# one) whose note names the check, the waiting plans and the kept output; exit 1.
+cmd_check_main() {
+  vbw_require_project
+  cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+  local record held plan_ids ids results
+  record=$(record_read)
+  held=$(printf '%s' "$record" | jq -r '.lease | select(. != null) | .run')
+  [ -z "$held" ] || vbw_die "the run $held is open: the main session runs vbw check --main between the waves, with no run open
+Next: let the run finish, or end it with vbw run end, then run vbw check --main"
+  plan_ids=$(printf '%s' "$record" | jq -r '[.plans[] | select(.status == "waiting") | .id] | join(" ")')
+  [ -n "$plan_ids" ] || vbw_die "no plan is waiting for main-session checks
+Next: vbw next says what comes now"
+  ids=$(printf '%s' "$record" | jq -r '[.plans[] | select(.status == "waiting") | .reqs[]] as $q
+    | [.checks[] | select(.main == true and (.req as $r | $q | index($r) != null)) | .id] | join(" ")')
+  [ -n "$ids" ] || vbw_die "the waiting plans ($plan_ids) have no main-session check left: the record is out of step
+Next: vbw plan reset each of them, then build them again"
+  checks_begin "$record"
+  # The run records which files each check reads, so the proof's reuse can vouch for a pass
+  # on the same code (R324): a passing result is kept where vbw prove reads it.
+  local noreads head
+  noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
+  proofcopy_create_slots 1
+  # shellcheck disable=SC2086 # one word per check id
+  results=$(checks_run_all "$record" $ids)
+  proofcopy_release
+  checks_keep "$results" '{}' '{}'
+  checks_end
+  head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
+  proofreuse_save "$record" "$(printf '%s' "$results" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" \
+    "$PROVE_FLAT"' | with_entries(select(.value.status == "pass"))')" '{}' "$head" "$(vbw_now)"
+  # A failure that printed nothing still keeps a line saying so: the fix's note points at the file.
+  local failed_id kept
+  while IFS= read -r failed_id; do
+    kept="$VBW_ROOT/$(checks_kept check "$failed_id")"
+    [ -f "$kept" ] && [ ! -s "$kept" ] || continue
+    printf '%s %s and printed nothing (exit %s)\n' "$failed_id" "$(printf '%s' "$results" | jq -r --arg c "$failed_id" '.[$c].status')" \
+      "$(printf '%s' "$results" | jq -r --arg c "$failed_id" '.[$c].exit // "?"')" > "$kept"
+  done < <(printf '%s' "$results" | jq -r 'to_entries[] | select(.value.status == "fail" or .value.status == "timeout") | .key')
+  check_report "$results" 0
+  if printf '%s' "$results" | jq -e 'all(.[]; .status == "pass")' > /dev/null; then
+    # The checks pass: the trials of the rules only they test come next (R324), a plan at a time. A plan
+    # with an uncaught rule stays waiting and is named; the others are done.
+    # shellcheck source=cmd-mutate.sh
+    . "$VBW_LIB/cmd-mutate.sh"
+    local pl bad='' good=''
+    for pl in $plan_ids; do
+      if check_main_trials "$pl"; then good="$good $pl"; else bad="$bad $pl"; fi
+    done
+    if [ -n "$good" ]; then
+      record_update '(.plans[] | select(.status == "waiting" and (.id as $i | $ok | index($i) != null))) |= (.status = "done" | del(.note))' \
+        --argjson ok "$(printf '%s\n' $good | jq -R . | jq -sc .)"
+      good=${good# }
+      printf '%s done\n' "${good// /, }"
+    fi
+    slots_say
+    if [ -n "$bad" ]; then
+      bad=${bad# }
+      vbw_out 'the plans stay waiting: %s\n' "${bad// /, }"
+      return 1
+    fi
+    return 0
+  fi
+  # A failing check opens a fix of its requirement, or counts a failed attempt of the fix a round
+  # worked for it, exactly as a failing proof does.
+  # shellcheck source=cmd-prove.sh
+  . "$VBW_LIB/cmd-prove.sh"
+  local at
+  at=$(vbw_now)
+  record_update "$VBW_JQ_DEFS"'. as $r
+    | [$res | to_entries[] | select(.value.status != "pass") | .key] as $failed
+    | ([$failed[] as $c | ($r.checks[] | select(.id == $c) | .req)] | unique) as $reqs
+    | [$r.plans[] | select(.status == "waiting") | .id] as $plans
+    | reduce $reqs[] as $q (.;
+        ([$failed[] | select(. as $c | any($r.checks[]; .id == $c and .req == $q))]) as $cs
+        | ("main-session check \($cs | join(", ")) failed for \($plans | join(", ")) (built, waiting for it); full output kept in \($cs | map(".vbw/runtime/output/\(.).log") | join(", ")). After the fix the main session reruns vbw check --main") as $note
+        | ([.fixes | to_entries[] | select(.value.req == $q and (.value.source // "") != "qa" and (.value | has("restore") | not)
+            and (.value.status | IN("open","fixed","escalated"))) | .key][0]) as $i
+        | if $i == null then
+            .fixes += [{id: next_fix_id, req: $q, attempts: 0, status: "open", note: $note}]
+          elif .fixes[$i].status == "fixed" then
+            .fixes[$i].attempts += 1 | .fixes[$i].note = $note
+            | .fixes[$i].status = (if .fixes[$i].attempts >= $cap then "escalated" else "open" end)
+            | .fixes[$i] as $fx
+            | escalate_phases([.phases[] | select($fx.req != null and (.reqs | index($fx.req))) | .id]; null; "fix \($fx.id) needs a second round"; $at)
+          else .fixes[$i].note = $note end)' \
+    --argjson res "$(printf '%s' "$results" | jq -c 'map_values({status})')" --argjson cap "$VBW_FIX_CAP" --arg at "$at"
+  vbw_out 'the plans stay waiting: %s\n' "${plan_ids// /, }"
+  slots_say
+  return 1
+}
+
+# check_main_red_first PLAN: the red-first run of each main-session check of a rule PLAN owns, run by
+# the main session because no agent may (R324): the check on the code before the plan (the plan's own
+# files as the parent of its first commit had them, in a clean copy of HEAD), recorded in the plan's
+# red_runs with first true, as vbw check --expect-red records a builder's. A check with such a row
+# already, a plan without a commit of its own and a plan that changed none of its files are left as
+# they are, and said.
+check_main_red_first() {
+  local plan="$1" record checks c first parent f paths=() changed=() copy res mark head HISTORY_ARGS=()
+  record=$(record_read)
+  checks=$(printf '%s' "$record" | jq -r --arg p "$plan" "$VBW_JQ_DEFS"'. as $r | [own_rules($p)[] | .check as $c
+    | select(any($r.checks[]; .id == $c and .main == true) and (any(([$r.plans[] | select(.id == $p)][0].red_runs // [])[]; .first == true and .checks[$c] != null) | not)) | .check] | unique[]')
+  [ -n "$checks" ] || return 0
+  history_args
+  first=$(git -C "$VBW_ROOT" log --reverse --format=%H --grep="^VBW-Plan: ${plan//./[.]}\$" "${HISTORY_ARGS[@]}" 2> /dev/null | head -n 1)
+  parent=''
+  [ -z "$first" ] || parent=$(git -C "$VBW_ROOT" rev-parse -q --verify "$first^" 2> /dev/null) || parent=''
+  if [ -z "$parent" ]; then
+    vbw_out '%s has no commit of its own with code before it: no red-first run of %s\n' "$plan" "$(printf '%s' "$checks" | paste -sd ' ' - | sed 's/ /, /g')"
+    return 0
+  fi
+  while IFS= read -r -d '' f; do
+    case "$f" in "*") f=. ;; esac
+    paths+=("$f")
+  done < <(printf '%s' "$record" | jq -j --arg p "$plan" '.plans[] | select(.id == $p) | .files[] | . + "\u0000"')
+  while IFS= read -r -d '' f; do changed+=("$f"); done < <(git -C "$VBW_ROOT" diff -z --name-only "$parent" HEAD -- "${paths[@]}")
+  if [ ${#changed[@]} -eq 0 ]; then
+    vbw_out '%s changed none of its files since %s: no red-first run\n' "$plan" "${parent:0:8}"
+    return 0
+  fi
+  head=$parent
+  checks_begin "$record"
+  proofcopy_create_slots 1
+  copy=${PROOF_COPIES[0]}
+  for f in "${changed[@]}"; do
+    # shellcheck disable=SC2115 # $copy is a made proof copy
+    rm -rf "$copy/$f"
+    if git -C "$VBW_ROOT" cat-file -e "$parent:$f" 2> /dev/null; then
+      mkdir -p "$copy/$(dirname "$f")"
+      git -C "$VBW_ROOT" archive "$parent" -- "$f" | tar -x -C "$copy" || vbw_die "cannot put $f as it was before $plan in the proof copy"
+    fi
+  done
+  vbw_stamp_newer "$copy" "${changed[@]}"
+  for c in $checks; do
+    res=$(checks_run_all "$record" "$c")
+    mark=red
+    printf '%s' "$res" | jq -e --arg c "$c" '.[$c].status == "pass"' > /dev/null && mark=green
+    record_update '(.plans[] | select(.id == $p)).red_runs = (((.plans[] | select(.id == $p)).red_runs // []) + [{at: $at, head: $h, first: true, checks: {($c): $m}}])' \
+      --arg p "$plan" --arg at "$(vbw_now)" --arg h "$head" --arg c "$c" --arg m "$mark"
+    if [ "$mark" = red ]; then
+      vbw_out '%s red before %s'"'"'s code (%s), as expected\n' "$c" "$plan" "${parent:0:8}"
+    else
+      vbw_out '%s passed before %s'"'"'s code (%s): it proves nothing\n' "$c" "$plan" "${parent:0:8}"
+    fi
+  done
+  mutate_clean "$copy" "${changed[@]}"
+  proofcopy_release
+  checks_end
+}
+
+# check_main_requeue PLAN: a queued break of a main-session check's rule stays valid when other
+# plans of the wave committed code after it was queued: the build runs plans in parallel in one
+# tree, and the builder has finished by the time the main session runs the break. The break
+# replaces only the files it names, so while those files are the same committed bytes at HEAD as
+# at the commit it was queued at, its entry is moved to the current commit and tree, and the
+# break runs on the current code with those files broken. A break whose files changed stays as
+# it was, and the queue run drops it as stale.
+check_main_requeue() {
+  local plan="$1" e head tree rec f same tmp
+  head=$(git -C "$VBW_ROOT" rev-parse HEAD 2> /dev/null) || return 0
+  tree=$(vbw_head_tree) || return 0
+  rec=$(record_read)
+  while IFS= read -r e; do
+    [ -n "$e" ] || continue
+    mutate_main_check "$rec" "$(jq -r .check "$e/meta.json")" || continue
+    jq -e --arg t "$tree" --arg h "$head" 'has("head") and (if has("tree") then .tree != $t else .head != $h end)' "$e/meta.json" > /dev/null || continue
+    same=1
+    local old files=()
+    old=$(jq -r .head "$e/meta.json")
+    git -C "$VBW_ROOT" cat-file -e "$old^{commit}" 2> /dev/null || continue
+    while IFS= read -r -d '' f; do files+=("$f"); done < <(jq -j '.broke[] + "\u0000"' "$e/meta.json")
+    [ ${#files[@]} -gt 0 ] || continue
+    git -C "$VBW_ROOT" diff --quiet "$old" "$head" -- "${files[@]}" 2> /dev/null || same=0
+    [ "$same" = 1 ] || continue
+    tmp="$e/meta.json.new"
+    jq -c --arg t "$tree" --arg h "$head" '.head = $h | .tree = $t' "$e/meta.json" > "$tmp" && mv "$tmp" "$e/meta.json"
+  done < <(mutate_queue_entries "$plan")
+}
+
+# check_main_trials PLAN: the trials of the rules only a main-session check tests, for a waiting plan
+# whose main-session checks passed: the red-first run (check_main_red_first), then every queued break
+# of the plan, run and recorded as vbw mutate PLAN --run records a builder's. Returns 1 naming each
+# rule no recorded break has made a check fail, as plan done names one.
+check_main_trials() {
+  local plan="$1" unc
+  check_main_red_first "$plan"
+  if [ -n "$(mutate_queue_entries "$plan")" ]; then
+    check_main_requeue "$plan"
+    mutate_queue_run "$plan" || true
+  fi
+  unc=$(record_read | jq -r --arg p "$plan" "$VBW_JQ_DEFS"'. as $r | [owed_rules($p)[] | . as $o
+    | select(any($r.checks[]; .id == $o.check and .main == true))
+    | select([$r.plans[].mutations[]? | select((.result == "red" or has("none")) and .rule.req == $o.req and .rule.k == $o.n)] | length == 0)
+    | "  \(.req).\(.n) \(.text)"][]')
+  [ -z "$unc" ] && return 0
+  vbw_out '%s has rules no recorded break has made a check fail:\n%s\nNext: vbw plan reset %s, then build it again with a break of each rule queued (vbw mutate %s Rn.k --queue WHAT FILE...) that its check catches\n' "$plan" "$unc" "$plan" "$plan"
+  return 1
+}
+
+cmd_check() {
+  local red=0
+  if [ "${1:-}" = "--main" ]; then
+    [ $# -eq 1 ] || vbw_usage_error "usage: vbw check [--expect-red | --main] [CHECK...]"
+    cmd_check_main
+    return $?
+  fi
+  if [ "${1:-}" = "--expect-red" ]; then
+    red=1
+    shift
+  fi
+  vbw_require_project
+  cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+  local record results skipped='' sk ids=()
+  record=$(record_read)
+  # Under a run lease (a builder's) a main-session check never runs: it is left to the main
+  # session, and an --expect-red run never records it red (R324).
+  if printf '%s' "$record" | jq -e '.lease != null' > /dev/null; then
+    skipped=$(printf '%s' "$record" | jq -r --argjson n "$#" --rawfile given <(printf '%s\0' "$@") '(if $n == 0 then [] else $given | split("\u0000")[:-1] end) as $g
+      | .checks[] | select(.main == true and (($g | length) == 0 or (.id as $i | $g | index($i) != null))) | .id')
+    for sk in $skipped; do vbw_out '%s is left to the main session (it runs vbw check --main between the waves)\n' "$sk"; done
+    if [ -n "$skipped" ]; then
+      if [ $# -eq 0 ]; then
+        while IFS= read -r sk; do [ -n "$sk" ] && ids+=("$sk"); done < <(printf '%s' "$record" | jq -r '.checks[] | select(.main != true) | .id')
+      else
+        # Given ids the record does not know still reach checks_run_all, which names them.
+        for sk in "$@"; do
+          case " $(printf '%s' "$skipped" | tr '\n' ' ') " in *" $sk "*) ;; *) ids+=("$sk") ;; esac
+        done
+      fi
+      [ ${#ids[@]} -gt 0 ] || { slots_say; return 0; }
+      set -- "${ids[@]}"
+    fi
+  fi
+  checks_begin "$record"
+  results=$(checks_run_all "$record" "$@")
+  # A failure's complete output is kept (a pass removes nothing); --expect-red keeps no output.
+  [ $red -eq 1 ] || checks_keep "$results" '{}' '{}' pass-leaves
+  checks_end
+  # --expect-red keeps the run in the evidence of the plans it concerns (R292).
+  [ $red -eq 0 ] || [ "$results" = "{}" ] || red_keep "$record" "$results"
+  [ "$results" != "{}" ] || vbw_die "no checks to run"
+  check_report "$results" "$red"
   slots_say
   if [ $red -eq 1 ]; then
     printf '%s' "$results" | jq -e 'all(.[]; .status != "pass")' > /dev/null

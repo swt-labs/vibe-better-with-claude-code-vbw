@@ -41,6 +41,18 @@ edit() { jq "$1" .vbw/record.json > "$TEST_ROOT/e.json" && cp "$TEST_ROOT/e.json
   [ "$status" -eq 0 ] || { echo "$output"; false; }
 }
 
+@test "R324: a plan recorded waiting for the main session is confirmed and counted recorded; a plan still building is not" {
+  "$VBW" run start build P1.1 P1.2 > /dev/null
+  edit '(.plans[] | select(.id == "P1.1")).status = "waiting"'
+  vbw_run run confirm P1.1
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  said P1.1 "recorded.*waiting"
+  [ "$("$VBW" run state P1.1 P1.2 < /dev/null | jq -c .recorded)" = '{"P1.1":true,"P1.2":false}' ]
+  vbw_run run confirm P1.1 P1.2
+  [ "$status" -eq 1 ]
+  said P1.2 "not recorded"
+}
+
 @test "R78: after a fix run, a fix still open is named" {
   "$VBW" run start fix F1 F2 > /dev/null
   edit '(.fixes[] | select(.id == "F1")).status = "fixed"'
