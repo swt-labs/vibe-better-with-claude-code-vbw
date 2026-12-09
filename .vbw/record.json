@@ -104523,6 +104523,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T332",
+      "text": "vbw plan done once exited 0, printed nothing and left the plan planned (field report from a user project on 2.1.37, 2026-12-09 (108 phases, 373 plans, 477 checks)); a refusal must always say why (fits no silent stops, T297 family). Ask for the repro; also: plan done re-runs every check of every requirement the plan touches (17 min there), so it should reuse fresh unchanged results as a proof does (fits faster proofs)",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
