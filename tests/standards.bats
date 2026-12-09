@@ -47,7 +47,7 @@ signal_lines() {
 # D804 (R325): VBW signals only the checks it started itself. The one signal sender is
 # checks_signal_group in lib/checks.sh, and it signals a process group (a negative pid:
 # kill -SIGNAL -- "-$group"), never a single process. Any other signal anywhere fails.
-@test "never terminates processes but its own checks' process groups, through checks_signal_group (ledger D54, D285–D288, D804)" {
+@test "R325: never terminates processes but its own checks' process groups, through checks_signal_group (ledger D54, D285–D288, D804)" {
   local line bad=""
   while IFS= read -r line; do
     [ -n "$line" ] || continue

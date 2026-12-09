@@ -268,10 +268,15 @@ next_proof_runs() {
 
 @test "R325 stop: a second signal during the stop leaves runs.json whole and the stop complete" {
   bump twice
+  # The check ignores TERM, so the stop lasts through the grace and the second signal
+  # (INT) lands in the middle of it: it changes nothing, the stop ends as TERM's (143).
+  export IGNORE=1
   start_proof 1
   wait_for present "$MARK/start.C2"
   local pid=$PROOF
   kill -TERM "$PROOF"
-  stop TERM
+  sleep 0.5
+  stop INT
   stopped_clean "$pid"
+  [ "$STOPPED" -eq 143 ] || { echo "the second signal changed how the stop ended: exit $STOPPED, not 143"; false; }
 }
