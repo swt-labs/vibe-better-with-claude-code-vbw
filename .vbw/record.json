@@ -1,5 +1,5 @@
 {
-  "schema": 18,
+  "schema": 21,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -38958,7 +38958,21 @@
         "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R32 (C28), R33 (C29), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R44 (C44, C45), R46 (C46), R47 (C47), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R71 (C115, C121), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R98 (C154), R103 (C160), R104 (C161, C162), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R113 (C177), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R123 (C190, C191), R127 (C194), R132 (C199), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R153 (C235, C236, C239), R160 (C247, C263, C264), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R185 (C334, C335, C336, C337, C338, C339, C340, C341, C342, C343), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R221 (C504), R223 (C507, C508, C509), R229 (C526, C527, C528, C529), R236 (C537), R241 (C546, C547, C548, C549, C550, C560), R247 (C568, C569), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R255 (C584), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R260 (C596, C597), R261 (C598, C599, C600), R264 (C613, C614, C615, C616), R265 (C605, C606, C607, C608, C609, C610, C611, C612), R268 (C622, C623, C624, C625), R269 (C626, C627, C628, C629, C630), R270 (C631, C632, C633), R272 (C635, C636, C637, C638), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R285 (C662, C663, C664), R286 (C653, C654), R287 (C655, C656, C657), R291 (C675, C676, C677), R292 (C670, C671, C672), R293 (C682), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R310 (C707), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R319 (C731, C732, C733, C734, C735), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-10T16:29:20Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P258.1: R326.7 not met inside the plan's files. Committed 4b14d435 (one reads probe, validated-record memory, in-shell git trees, no passes over empty results, no store rewrite when nothing ran, one history question, one prove_scope walk when no plan commits). tests/timed-kernel-git.bats under /bin/bash 3.2: 2197 ms before, 1673 ms now, budget 1480 ms (ratio 0.91). The rest of the time sits in files outside the plan: prooftime.sh (11 clock reads at 4-5 processes each; a scratch copy with the cut/subshell removed measured 1627 ms), slots.sh (hold/release, 15 processes), contract.sh/checks.sh (contract hash computed twice, 8 jq), delivered.sh (10 processes). Add prooftime.sh, slots.sh, contract.sh, checks.sh, delivered.sh to the plan's files so task 6 can finish."
+        },
+        {
+          "at": "2026-12-10T16:29:40Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P258.1: The first run was cut short, because my bash 3.2 test run did not finish. Task 5 will be rerun after task 6 is unblocked.; task 6: Blocked: R326.7 is not met. The remaining time is in prooftime.sh, slots.sh, contract.sh, checks.sh and delivered.sh, which are outside the plan."
+        }
+      ]
     },
     {
       "id": "P259",
@@ -99263,7 +99277,7 @@
       "after": [
         "P257.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "mutations": [
         {
           "task": 1,
@@ -99512,6 +99526,14 @@
           "checks": {
             "C780": "red"
           }
+        },
+        {
+          "at": "2026-12-10T14:34:27Z",
+          "head": "7eac332aa9f64f8a676b67fbfe33a0f6328756c7",
+          "first": false,
+          "checks": {
+            "C780": "green"
+          }
         }
       ],
       "role": "dev",
@@ -99522,7 +99544,9 @@
         "Keep vbw prove's road note on the one next-step answer it already works out, and keep answers right from a subfolder, a worktree and with a submodule",
         "Run tests/kernel-git-once.bats and the kernel, proof and consent tests under /bin/bash 3.2 and bash 5",
         "Reopened for R326.7 (D816): tasks 1 to 5 are built (commits ca4e343f, 96d45217, 748f4b11, 6fa2e617) and a reused proof measured 2.12-2.25 s CPU against the 1.48 s budget; share the reads probe between proofcauses.sh and reads.sh, join the jq passes over the record on the reused-proof path, and cut the record commit cost, until tests/timed-kernel-git.bats meets R326.7 under /bin/bash 3.2, then rerun task 5"
-      ]
+      ],
+      "note": "The first run was cut short, because my bash 3.2 test run did not finish. Task 5 will be rerun after task 6 is unblocked.; task 6: Blocked: R326.7 is not met. The remaining time is in prooftime.sh, slots.sh, contract.sh, checks.sh and delivered.sh, which are outside the plan.",
+      "blocked_task": 5
     },
     {
       "id": "P259.3",
@@ -125678,6 +125702,17 @@
         "ended": "2026-12-09T23:40:17Z",
         "cost": {
           "usd": 1.56916
+        }
+      },
+      {
+        "id": "build-20261210T143321Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-10T14:33:21Z",
+        "ended": "2026-12-10T16:30:00Z",
+        "cost": {
+          "usd": 14.671295
         }
       }
     ],
