@@ -111492,6 +111492,12 @@
         "P258.1",
         "P259.1"
       ]
+    },
+    {
+      "id": "D818",
+      "text": "P258.1 (R326.7): stop chasing the last 0.1-0.2 s of a reused proof; propose to the owner, in the next contract approval, a target of at most 60% of the 2.1.37 time instead of half. Supersedes D815/D816 for this target.",
+      "why": "Two builds took it from 2.96 s to 1.59-1.67 s CPU (54-57%); the rest is spread over five more files (prooftime, slots, contract, checks, delivered) with no single cause, and a third build would cost about two hours for 0.2 s at most. It lowers an approved target, so only the owner's approval makes it so. P259.1 is built first as approved: its remaining cost (vbw approve, about 0.9 s) has one named cause.",
+      "at": "2026-12-10T16:33:24Z"
     }
   ],
   "commands": {
@@ -125713,6 +125719,17 @@
         "ended": "2026-12-10T16:30:00Z",
         "cost": {
           "usd": 14.671295
+        }
+      },
+      {
+        "id": "build-20261210T163328Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-10T16:33:28Z",
+        "ended": "2026-12-10T16:34:05Z",
+        "cost": {
+          "usd": 0.300506
         }
       }
     ],
