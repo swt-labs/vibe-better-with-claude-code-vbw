@@ -10,6 +10,8 @@ setup() {
   vbw_setup
   vbw_git_project
   "$VBW" init > /dev/null
+  # Two checks must run at once, also when this test runs inside another proof's unit (one at a time there).
+  "$VBW" config set check_jobs 2 > /dev/null
   mkdir -p src tests
   printf 'paid\n' > src/pay.txt
   MARK="$TEST_ROOT/mark"
