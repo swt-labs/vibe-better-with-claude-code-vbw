@@ -1789,9 +1789,10 @@ They read `checks: N ran, M reused` and `test files: N ran, M reused`. After
   file added there runs the unit again. The cause is a start-up listing: the
   first time macOS executes a new file by its path, it notes the folder holding
   that file as listed, though no test asked for it (Linux was measured and does
-  not). A read list cannot tell that mark from a test's own `ls`, a glob or
-  `find` (measured on macOS with `tools/probe-exec-listing.sh`), so VBW keeps
-  the listing rather than risk reusing a stale result. This holds for a script
+  not). A read list cannot tell that mark from a listing the test itself asks
+  for with `ls`, a glob or `find` (measured on macOS with
+  `tools/probe-exec-listing.sh`), so VBW keeps the listing rather than risk
+  reusing a stale result. This holds for a script
   started from inside a test (a test runner running `./greet.sh`) and for a
   check that is `./script` itself.
 - The one exemption is a check that is `./script` on macOS, where the script is
