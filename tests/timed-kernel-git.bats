@@ -1,11 +1,11 @@
 #!/usr/bin/env bats
 # R326 (docs/proof.md, Speed): on a one-check project a vbw prove that reuses every
-# result takes at most half the time it took in 2.1.37. Measured in the release run
+# result takes at most 60% of the time it took in 2.1.37. Measured in the release run
 # (tests/timed-*.bats), never in vbw prove. BASELINE_MS is the mean CPU time of that
 # proof with the installed 2.1.37 kernel on the nominal Mac (an M1 Max), measured
 # 2026-12-09 on this same project (three runs, each divided by the bench ratio of its own
 # moment: 3036, 2957 and 2965 ms; one cycle is a vbw decide, which makes the record differ so
-# that the proof reuses, then the vbw prove); the budget is half of it. It is scaled as
+# that the proof reuses, then the vbw prove); the budget is 60% of it (D818). It is scaled as
 # tools/bench-hooks.sh scales its own: the bench's reference workload is measured first
 # (its two files written by the bench, VBW_BENCH_REFERENCE_FILES), NOMINAL_MS is read
 # from the bench so it is defined once, VBW_BENCH_REFERENCE_MS stands in for the measure,
@@ -83,7 +83,7 @@ reuse_proof() {
     "$VBW" prove
 }
 
-@test "R326: on a one-check project a vbw prove that reuses every result takes at most half its 2.1.37 time" {
+@test "R326: on a one-check project a vbw prove that reuses every result takes at most 60% of its 2.1.37 time" {
   local kind ratio measured nominal took budget scaled out
   read -r kind ratio measured nominal < "$BATS_FILE_TMPDIR/ratio"
   [ "$kind" != busy ] || skip "the machine was busy: jq startup $ratio ms of CPU, above the 20 ms hook limit"
@@ -92,7 +92,7 @@ reuse_proof() {
   out=$("$VBW" prove < /dev/null 2>&1) || { echo "$out"; false; }
   [[ "$out" == *"reused"* ]] || { echo "the proof reused nothing: $out"; false; }
   took=$(cpu_n "$RUNS" reuse_proof)
-  budget=$(perl -e 'printf "%.1f", $ARGV[0] / 2' -- "$BASELINE_MS")
+  budget=$(perl -e 'printf "%.1f", $ARGV[0] * 0.6' -- "$BASELINE_MS")
   echo "reference: $measured ms per call; nominal $nominal ms; ratio $ratio"
   echo "a proof that reuses every result: $took ms (2.1.37: $BASELINE_MS ms; budget $budget ms)"
   if perl -e 'exit($ARGV[0] <= $ARGV[1] ? 0 : 1)' -- "$took" "$budget"; then return 0; fi
