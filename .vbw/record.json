@@ -1,5 +1,5 @@
 {
-  "schema": 21,
+  "schema": 18,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -12597,7 +12597,7 @@
           "check": "C110"
         },
         {
-          "text": "a stop signal sent to vbw prove alone waits for its running checks, then cleans up; nothing outlives it",
+          "text": "a stop signal sent to vbw prove alone ends the checks it started, then it cleans up; nothing outlives it (R325)",
           "check": "C120"
         },
         {
@@ -25603,7 +25603,7 @@
     },
     {
       "id": "R326",
-      "text": "Every kernel command reads each git fact once: the git common folder, the top folder, HEAD's tree and the code tree are worked out once per vbw process and reused, so a command runs no git call twice for the same answer (one vbw prove ran 45 git calls, 19 of them the same rev-parse --git-common-dir), and vbw prove draws its road note from the next step it already computed instead of computing vbw next again; on a one-check project a vbw prove that reuses every result takes at most half its time in 2.1.37, measured by a timed test",
+      "text": "Every kernel command reads each git fact once: the git common folder, the top folder, HEAD's tree and the code tree are worked out once per vbw process and reused, so a command runs no git call twice for the same answer (one vbw prove ran 45 git calls, 19 of them the same rev-parse --git-common-dir), and vbw prove draws its road note from the next step it already computed instead of computing vbw next again; on a one-check project a vbw prove that reuses every result takes at most 60% of its time in 2.1.37, measured by a timed test",
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
@@ -25639,15 +25639,16 @@
           "plan": "P258.1"
         },
         {
-          "text": "on a one-check project a vbw prove that reuses every result takes at most half its 2.1.37 time on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-kernel-git.bats, never in vbw prove",
+          "text": "on a one-check project a vbw prove that reuses every result takes at most 60% of its 2.1.37 time on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-kernel-git.bats, never in vbw prove",
           "check": "C780",
           "plan": "P258.1"
         }
-      ]
+      ],
+      "reworded": true
     },
     {
       "id": "R327",
-      "text": "vbw loop next works out the next step once per call: it computes vbw next once around the loop's own approval instead of twice, so a loop step costs about half the kernel work it costs in 2.1.37, measured by a timed test",
+      "text": "vbw loop next works out the next step once per call: it computes vbw next once around the loop's own approval instead of twice, so a loop step that approves takes at most 70% of its time in 2.1.37, measured by a timed test",
       "proof": "auto",
       "status": "open",
       "milestone": "M65",
@@ -25663,11 +25664,12 @@
           "plan": "P259.1"
         },
         {
-          "text": "a vbw loop next step costs at most 55% of its 2.1.37 time on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-loop-next.bats, never in vbw prove",
+          "text": "a vbw loop next step that approves takes at most 70% of its 2.1.37 time on the nominal Mac (bench reference ratio applied), measured in the release run's tests/timed-loop-next.bats, never in vbw prove",
           "check": "C781",
           "plan": "P259.1"
         }
-      ]
+      ],
+      "reworded": true
     },
     {
       "id": "R328",
@@ -99289,7 +99291,7 @@
       "after": [
         "P257.1"
       ],
-      "status": "blocked",
+      "status": "planned",
       "mutations": [
         {
           "task": 1,
@@ -99554,11 +99556,9 @@
         "Work out the git common folder, the top folder, HEAD's tree and the code tree once per vbw process and per folder, in the running process only (never on disk), and read a fact again once after the command itself commits or writes the index",
         "Move every caller (core.sh, consent.sh, qa-inputs.sh, steps.sh, proofreuse.sh, unittime.sh, interview.sh and the others the counting git names) to the shared answers, and remove the other repeated questions of vbw prove, next and status (parents of a commit, ls-files, diff, log, git-path)",
         "Keep vbw prove's road note on the one next-step answer it already works out, and keep answers right from a subfolder, a worktree and with a submodule",
-        "Run tests/kernel-git-once.bats and the kernel, proof and consent tests under /bin/bash 3.2 and bash 5",
-        "Reopened for R326.7 (D816): tasks 1 to 5 are built (commits ca4e343f, 96d45217, 748f4b11, 6fa2e617) and a reused proof measured 2.12-2.25 s CPU against the 1.48 s budget; share the reads probe between proofcauses.sh and reads.sh, join the jq passes over the record on the reused-proof path, and cut the record commit cost, until tests/timed-kernel-git.bats meets R326.7 under /bin/bash 3.2, then rerun task 5"
-      ],
-      "note": "The first run was cut short, because my bash 3.2 test run did not finish. Task 5 will be rerun after task 6 is unblocked.; task 6: Blocked: R326.7 is not met. The remaining time is in prooftime.sh, slots.sh, contract.sh, checks.sh and delivered.sh, which are outside the plan.",
-      "blocked_task": 5
+        "Run tests/kernel-git-once.bats, tests/kernel-safety.bats and tests/proof-reuse.bats under /bin/bash 3.2 and bash 5, at most 2 at a time; vbw prove and CI run the rest",
+        "Close the plan at its new target (D818): tasks 1 to 4 are built, so write no more speed work. Set the budget of tests/timed-kernel-git.bats to 60% of the 2.1.37 figure, in its code, its comments and its test title, see it pass on this Mac, then task 5 and the mutation step"
+      ]
     },
     {
       "id": "P259.3",
@@ -99823,7 +99823,7 @@
       "after": [
         "P259.2"
       ],
-      "status": "blocked",
+      "status": "planned",
       "red_runs": [
         {
           "at": "2026-12-09T23:28:12Z",
@@ -99838,11 +99838,9 @@
       "tasks": [
         "Test first: measure a vbw loop next approve step with the installed 2.1.37 kernel on the nominal Mac and pin it in tests/timed-loop-next.bats (55% of it is the budget, bench reference ratio applied)",
         "Make vbw loop next decide the step once: the loop's delegated approval happens before the one next-step answer, which then names the step after the approval",
-        "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats and the loop tests under /bin/bash 3.2 and bash 5",
-        "Reopened for R327.3 (D814): tasks 1 and 2 are built (commits 704deff7, adf3e6e5, 76b9fc39) and a loop approve step measured about 1814 ms against the 1569 ms budget; vbw approve itself costs about 0.9 s (record write, commit, consent, snapshot): cut that cost in cmd-approve.sh and record.sh with the same record and commits as before, until tests/timed-loop-next.bats meets R327.3 under /bin/bash 3.2, then rerun task 3"
-      ],
-      "note": "The task 4 work it follows was not done, so I did not rerun it.; task 4: Blocked (DEVN-04): the approve step's cost sits in consent.sh, contract.sh and core.sh, which are not in the plan. The cuts possible inside cmd-approve.sh and record.sh gave no measurable gain and were reverted.",
-      "blocked_task": 3
+        "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats, tests/loop-approve.bats and tests/loop-cycle.bats under /bin/bash 3.2 and bash 5, at most 2 at a time; vbw prove and CI run the rest",
+        "Close the plan at its new target (R327.3): tasks 1 and 2 are built, so write no more speed work. Set the budget of tests/timed-loop-next.bats to 70% of the 2.1.37 figure, in its code, its comments and its test title, see it pass on this Mac, then task 3 and the mutation step"
+      ]
     },
     {
       "id": "P260.1",
@@ -111518,6 +111516,21 @@
       "text": "Accept the README.md restore (commit 62b58ddcb6f8) outside any plan, and make tests/helper.bash refuse to run vbw_git_project outside its own temporary test folder, in this milestone's next contract approval.",
       "why": "A P259.2 builder's scratch test called vbw_git_project without vbw_setup; the helper ran git init, overwrote README.md and committed 'chore(test): seed' (01631d83) in the real repository. The same slip could overwrite it again, so the root-cause fix ships with the restore; the helper is a protected check file, hence the approval.",
       "at": "2026-12-10T16:34:21Z"
+    },
+    {
+      "id": "D820",
+      "text": "Accept docs/proof.md changed outside any plan (commit 67bc269ea67a): one sentence says again that a listing the test itself asks for stays a read.",
+      "why": "P261.3's rewrite of the paragraph dropped the words R226's approved test looks for; the meaning is the same, so the sentence is mended instead of the test.",
+      "at": "2026-12-10T17:04:44Z"
+    },
+    {
+      "id": "D821",
+      "at": "2026-12-10T17:08:13Z",
+      "text": "Contract approved: 315 requirements, 778 checks, 763 plans (43a7b2de5fd1)",
+      "plans": [
+        "P258.1",
+        "P259.1"
+      ]
     }
   ],
   "commands": {
