@@ -360,6 +360,8 @@ loop_step() {
     # A step other than the contract one answers what the loop asked of the session (D334).
     if [ "$action" != contract ] && printf '%s' "$rec" | jq -e '.loop.asked != null' > /dev/null; then
       record_update 'del(.loop.asked)'
+      # Committed here: the approval above may already have been committed with the mark still in the record (R327).
+      loop_commit "$cur" resumed
       rec=$(record_read)
     fi
     if [ "$action" = approve ] && { loop_delegate "$rec" "$next" || loop_delegate_files "$rec" "$next"; }; then
