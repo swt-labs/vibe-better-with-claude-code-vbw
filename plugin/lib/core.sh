@@ -261,8 +261,11 @@ vbw_check_jobs_set() {
 vbw_git_forget() {
   VBW_GC_HEAD_SET=
   VBW_GC_CODE_SET=
+  # shellcheck disable=SC2034  # read by the git answers' readers, sourced alongside
   VBW_GC_BASE_SET=
+  # shellcheck disable=SC2034
   VBW_GC_HARGS_SET=
+  # shellcheck disable=SC2034  # read by qa-inputs.sh
   QA_MEMO_KEY=
   VBW_CHM_KEYS=()
   VBW_CHM_START=()

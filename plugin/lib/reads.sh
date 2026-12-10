@@ -99,7 +99,9 @@ reads_probe() {
 # the answer stays for the step after it (R326: vbw prove asks once, proofcauses_find reads it).
 reads_probe_once() {
   if [ "${READS_PROBED:-}" != "$1" ]; then
+    # shellcheck disable=SC2034  # read by proofcauses.sh
     READS_PROBE_RC=0
+    # shellcheck disable=SC2034  # read by proofcauses.sh
     READS_PROBE_MSG=$(reads_probe "$1" 2>&1) || READS_PROBE_RC=$?
     READS_PROBED=$1
   fi
