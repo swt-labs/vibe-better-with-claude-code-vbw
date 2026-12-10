@@ -39015,6 +39015,18 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P259.1: The loop's answer equals a fresh vbw next (R327.2 passes) and the loop tests pass under /bin/bash 3.2. I did not run bash 5, and R327.3's timed budget is not met, so the plan is blocked."
+        },
+        {
+          "at": "2026-12-10T16:51:45Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P259.1: R327.3 cannot be met inside this plan's files. Measured (loop next, approve step, tests/timed-loop-next.bats under /bin/bash 3.2): 1795 ms against the 1569 ms budget (ratio 0.94, so no slow allowance), a cut of about 230 ms. The approve part inside the loop costs about 520 ms CPU; xtrace and a jq/command count show it is spread over spawns outside cmd-approve.sh and record.sh: consent.sh (consent_has/consent_file/consent_grant ran about 10 times, each a jq plus a git-dir lookup), contract.sh (contract_doc runs jq and a hash per check file, contract_hash/shape, contract_blobs) and core.sh (vbw_commit_paths, the git commit itself about 140 ms). What I tried in the plan's files and measured by CPU time (10 alternating runs against HEAD): approve_commands in one jq pass, contract_doc computed once for the snapshot, the road and step programs not compiled when vbw next is not asked for them: HEAD 1554 ms vs 1541 ms CPU, no real gain, so I reverted them. Needed: add plugin/lib/consent.sh (one read and one write for the contract, shape and command grants, no repeated consent_has), plugin/lib/contract.sh (contract_doc with one hash process and one jq for all check files) and plugin/lib/core.sh (the approval's commit path) to the plan, or move the target (D818 already proposes 60% for the sibling target; at 60% the budget would be 1712 ms and the current 1660-1795 ms is borderline)."
+        },
+        {
+          "at": "2026-12-10T16:52:05Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P259.1: The task 4 work it follows was not done, so I did not rerun it.; task 4: Blocked (DEVN-04): the approve step's cost sits in consent.sh, contract.sh and core.sh, which are not in the plan. The cuts possible inside cmd-approve.sh and record.sh gave no measurable gain and were reverted."
         }
       ]
     },
@@ -99811,7 +99823,7 @@
       "after": [
         "P259.2"
       ],
-      "status": "planned",
+      "status": "blocked",
       "red_runs": [
         {
           "at": "2026-12-09T23:28:12Z",
@@ -99828,7 +99840,9 @@
         "Make vbw loop next decide the step once: the loop's delegated approval happens before the one next-step answer, which then names the step after the approval",
         "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats and the loop tests under /bin/bash 3.2 and bash 5",
         "Reopened for R327.3 (D814): tasks 1 and 2 are built (commits 704deff7, adf3e6e5, 76b9fc39) and a loop approve step measured about 1814 ms against the 1569 ms budget; vbw approve itself costs about 0.9 s (record write, commit, consent, snapshot): cut that cost in cmd-approve.sh and record.sh with the same record and commits as before, until tests/timed-loop-next.bats meets R327.3 under /bin/bash 3.2, then rerun task 3"
-      ]
+      ],
+      "note": "The task 4 work it follows was not done, so I did not rerun it.; task 4: Blocked (DEVN-04): the approve step's cost sits in consent.sh, contract.sh and core.sh, which are not in the plan. The cuts possible inside cmd-approve.sh and record.sh gave no measurable gain and were reverted.",
+      "blocked_task": 3
     },
     {
       "id": "P260.1",
@@ -111498,6 +111512,12 @@
       "text": "P258.1 (R326.7): stop chasing the last 0.1-0.2 s of a reused proof; propose to the owner, in the next contract approval, a target of at most 60% of the 2.1.37 time instead of half. Supersedes D815/D816 for this target.",
       "why": "Two builds took it from 2.96 s to 1.59-1.67 s CPU (54-57%); the rest is spread over five more files (prooftime, slots, contract, checks, delivered) with no single cause, and a third build would cost about two hours for 0.2 s at most. It lowers an approved target, so only the owner's approval makes it so. P259.1 is built first as approved: its remaining cost (vbw approve, about 0.9 s) has one named cause.",
       "at": "2026-12-10T16:33:24Z"
+    },
+    {
+      "id": "D819",
+      "text": "Accept the README.md restore (commit 62b58ddcb6f8) outside any plan, and make tests/helper.bash refuse to run vbw_git_project outside its own temporary test folder, in this milestone's next contract approval.",
+      "why": "A P259.2 builder's scratch test called vbw_git_project without vbw_setup; the helper ran git init, overwrote README.md and committed 'chore(test): seed' (01631d83) in the real repository. The same slip could overwrite it again, so the root-cause fix ships with the restore; the helper is a protected check file, hence the approval.",
+      "at": "2026-12-10T16:34:21Z"
     }
   ],
   "commands": {
@@ -125730,6 +125750,17 @@
         "ended": "2026-12-10T16:34:05Z",
         "cost": {
           "usd": 0.300506
+        }
+      },
+      {
+        "id": "build-20261210T163450Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-10T16:34:50Z",
+        "ended": "2026-12-10T16:52:19Z",
+        "cost": {
+          "usd": 2.242882
         }
       }
     ],
