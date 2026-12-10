@@ -99831,7 +99831,7 @@
       "after": [
         "P259.2"
       ],
-      "status": "planned",
+      "status": "done",
       "red_runs": [
         {
           "at": "2026-12-09T23:28:12Z",
@@ -99839,6 +99839,14 @@
           "first": true,
           "checks": {
             "C781": "red"
+          }
+        },
+        {
+          "at": "2026-12-10T17:22:34Z",
+          "head": "7f5067f73dfcb83c2156838d5d9b13ea8fcec457",
+          "first": false,
+          "checks": {
+            "C781": "green"
           }
         }
       ],
@@ -99848,6 +99856,85 @@
         "Make vbw loop next decide the step once: the loop's delegated approval happens before the one next-step answer, which then names the step after the approval",
         "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats, tests/loop-approve.bats and tests/loop-cycle.bats under /bin/bash 3.2 and bash 5, at most 2 at a time; vbw prove and CI run the rest",
         "Close the plan at its new target (R327.3): tasks 1 and 2 are built, so write no more speed work. Set the budget of tests/timed-loop-next.bats to 70% of the 2.1.37 figure, in its code, its comments and its test title, see it pass on this Mac, then task 3 and the mutation step"
+      ],
+      "mutations": [
+        {
+          "task": 1,
+          "none": "task 1 is the timed release-run test file; no rule's check (C781) reads it and it never runs in vbw prove",
+          "at": "2026-12-10T17:32:17Z"
+        },
+        {
+          "rule": {
+            "req": "R327",
+            "k": 1
+          },
+          "what": "loop_delegate_ahead disabled: approval after the first next",
+          "files": [
+            "plugin/lib/loop-step.sh"
+          ],
+          "checks": {
+            "C781": "red"
+          },
+          "result": "red",
+          "at": "2026-12-10T17:33:20Z",
+          "head": "227f1beb70f9e14e7aed844fe2fafcd063a7f158",
+          "tree": "c5bbc722fd0525dea30d3915ef2c56b1bfa829e6",
+          "contract": "43a7b2de5fd1415b363c11b7b2609a42f8e296afd594ffebb7f32699bf5dbd8c",
+          "digests": [
+            {
+              "file": "plugin/lib/loop-step.sh",
+              "sha256": "bc7b9526f4436bb506f42f14f54f593d550961d47453c4b53e0b53f574713273"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R327",
+            "k": 2
+          },
+          "what": "next answer instruction replaced by a stale one",
+          "files": [
+            "plugin/lib/loop-step.sh"
+          ],
+          "checks": {
+            "C781": "red"
+          },
+          "result": "red",
+          "at": "2026-12-10T17:33:23Z",
+          "head": "227f1beb70f9e14e7aed844fe2fafcd063a7f158",
+          "tree": "c5bbc722fd0525dea30d3915ef2c56b1bfa829e6",
+          "contract": "43a7b2de5fd1415b363c11b7b2609a42f8e296afd594ffebb7f32699bf5dbd8c",
+          "digests": [
+            {
+              "file": "plugin/lib/loop-step.sh",
+              "sha256": "8bbd9a3be0d0df9137eff03ce4caa8533767639d0766c82165d8268ee43a63c2"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R327",
+            "k": 3
+          },
+          "what": "an extra discarded cmd_next per step",
+          "files": [
+            "plugin/lib/loop-step.sh"
+          ],
+          "checks": {
+            "C781": "red"
+          },
+          "result": "red",
+          "at": "2026-12-10T17:33:27Z",
+          "head": "227f1beb70f9e14e7aed844fe2fafcd063a7f158",
+          "tree": "c5bbc722fd0525dea30d3915ef2c56b1bfa829e6",
+          "contract": "43a7b2de5fd1415b363c11b7b2609a42f8e296afd594ffebb7f32699bf5dbd8c",
+          "digests": [
+            {
+              "file": "plugin/lib/loop-step.sh",
+              "sha256": "063469269981abd7fbb7fc8a6dd3c4ec98b833ed722378cf958d4af2af95fc4a"
+            }
+          ]
+        }
       ]
     },
     {
@@ -125793,6 +125880,17 @@
         "ended": "2026-12-10T17:21:18Z",
         "cost": {
           "usd": 0.343992
+        }
+      },
+      {
+        "id": "build-20261210T172149Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-10T17:21:49Z",
+        "ended": "2026-12-10T17:34:48Z",
+        "cost": {
+          "usd": 0.330314
         }
       }
     ],
