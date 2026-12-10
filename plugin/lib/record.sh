@@ -91,7 +91,9 @@ record_version_read() {
 # beside every record write, atomically; a failed write never fails the record write.
 record_writer_write() {
   local t v
-  v=$(record_version_read)
+  # The loaded VBW's version does not change under a running command: read once per process (R326).
+  [ -n "${RECORD_WRITER_VERSION:-}" ] || RECORD_WRITER_VERSION=$(record_version_read)
+  v=$RECORD_WRITER_VERSION
   t=$(mktemp "$VBW_RUNTIME/writer.XXXXXX" 2> /dev/null) || return 0
   if jq -c --arg v "$v" '{version: $v, schema}' "$VBW_RECORD" > "$t" 2> /dev/null; then
     mv "$t" "$VBW_RUNTIME/writer.json" 2> /dev/null || rm -f "$t" 2> /dev/null || true
@@ -111,10 +113,11 @@ record_writer_write() {
 # otherwise read the record. Call with the record lock held. It is built in a
 # temporary file and renamed into place, so it is never half-written.
 record_glance_write() {
-  local tmp
+  local tmp holder=/dev/null
   tmp=$(mktemp "$VBW_RUNTIME/glance.XXXXXX" 2> /dev/null) || return 0
   vbw_guard_add file "$tmp"
-  if jq -c --rawfile h <(cat "$VBW_RUNTIME/holder.json" 2> /dev/null || true) '.milestone.id as $m | {schema, lease}
+  [ -r "$VBW_RUNTIME/holder.json" ] && [ -f "$VBW_RUNTIME/holder.json" ] && holder=$VBW_RUNTIME/holder.json
+  if jq -c --rawfile h "$holder" '.milestone.id as $m | {schema, lease}
       + (if has("protected") then {protected} else {} end)
       + {loop: (.loop | if type == "object" then {session, started_at, ended} else null end),
       project, milestone, settings, main_checks: [.checks[]? | select(.main == true) | .id], shipped: [(.shipped // [])[] | select(.id == $m)],
@@ -188,26 +191,53 @@ record_validator_digest() {
 record_digest_matches() {
   local want got
   [ -f "$VBW_RUNTIME/validated.json" ] || return 1
-  got=$(vbw_sha256 < "$1" 2> /dev/null) || return 1
+  vbw_sha256_into got < "$1" 2> /dev/null || return 1
+  # Bytes this process found validated, or wrote itself as validated, are known so (RECORD_KNOWN_SHA):
+  # the digest file is not read again for them (R326).
+  if [ -n "$got" ] && [ "$got" = "${RECORD_KNOWN_SHA:-}" ]; then
+    RECORD_TEXT_BREAKS=$RECORD_KNOWN_TB
+    return 0
+  fi
   want=$(jq -r '"\(.record) \(.validator) \(.text_breaks // false)"' "$VBW_RUNTIME/validated.json" 2> /dev/null) || return 1
-  [ "${want% *}" = "$got $(record_validator_digest)" ] || return 1
+  record_validator_digest_set
+  [ "${want% *}" = "$got $RECORD_VALIDATOR" ] || return 1
   RECORD_TEXT_BREAKS=${want##* }
+  RECORD_KNOWN_SHA=$got
+  RECORD_KNOWN_TB=$RECORD_TEXT_BREAKS
+}
+
+# record_validator_digest_set: RECORD_VALIDATOR holds record_validator_digest, worked out once per
+# vbw process (the validator's files do not change under a running command); call it in the
+# current shell, never in $(...), so the answer stays (R326).
+record_validator_digest_set() {
+  [ -n "${RECORD_VALIDATOR:-}" ] || read -r RECORD_VALIDATOR < <(record_validator_digest)
 }
 
 # record_digest_write FILE [true]: keep the digest of FILE's bytes (a temporary name, then a
 # rename); true when they hold a break that names its rule by text.
 record_digest_write() {
-  local rec val t extra=
+  local rec t extra=
   [ "${2:-}" != true ] || extra=',"text_breaks":true'
-  rec=$(vbw_sha256 < "$1" 2> /dev/null) || return 0
-  val=$(record_validator_digest)
+  vbw_sha256_into rec < "$1" 2> /dev/null || return 0
+  [ -n "$rec" ] || return 0
+  record_validator_digest_set
   t=$(mktemp "$VBW_RUNTIME/validated.XXXXXX" 2> /dev/null) || return 0
-  if printf '{"record":"%s","validator":"%s"%s}\n' "$rec" "$val" "$extra" > "$t" 2> /dev/null; then
+  if printf '{"record":"%s","validator":"%s"%s}\n' "$rec" "$RECORD_VALIDATOR" "$extra" > "$t" 2> /dev/null; then
     mv "$t" "$VBW_RUNTIME/validated.json" 2> /dev/null || rm -f "$t" 2> /dev/null || true
+    RECORD_KNOWN_SHA=$rec
+    RECORD_KNOWN_TB=false
+    [ -z "$extra" ] || RECORD_KNOWN_TB=true
   else
     rm -f "$t" 2> /dev/null || true
   fi
   return 0
+}
+
+# record_warm: ask the digest file about the record in this shell, so what it says (the validator's
+# digest, the record's bytes found validated) stays for every record_read after it, each of which
+# runs in a command substitution and keeps nothing of its own (R326). Answers nothing.
+record_warm() {
+  record_digest_matches "$VBW_RECORD" || true
 }
 
 # The validated record on stdout; exit 3 if it is corrupt, 4 if it is newer.
@@ -310,7 +340,7 @@ vbw_is_stale() {
 # abandoned, so two processes can never both break it and one delete the
 # other's fresh lock. No signals: kill -0 only asks whether the holder runs.
 record_lock() {
-  mkdir -p "$VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME"
   vbw_lock_take "$VBW_RUNTIME/lock" "record"
 }
 
@@ -381,8 +411,10 @@ vbw_lock_take() {
   # give up. One holder that keeps the lock twice the stale window (a deadlock,
   # or a write far slower than any seen) makes the waiter stop with an error;
   # it is never broken while it runs (vbw_is_stale), so no write is lost.
-  deadline=$(( $(date +%s) + 2 * VBW_LOCK_STALE_SECONDS ))
+  # Counted from the first wait: a lock taken at once reads no clock (R326).
+  deadline=
   until vbw_lock_create "$lock"; do
+    [ -n "$deadline" ] || deadline=$(( $(date +%s) + 2 * VBW_LOCK_STALE_SECONDS ))
     m=$(vbw_mtime "$lock")
     if [ "$m" != "$seen" ]; then
       seen=$m
@@ -435,9 +467,17 @@ record_update() {
   rm -f "$VBW_RUNTIME/glance.json" 2> /dev/null || true
   mv "$tmp" "$VBW_RECORD"
   vbw_guard_drop "$tmp"
-  record_digest_write "$VBW_RECORD"
-  record_writer_write
-  record_glance_write
+  if [ -n "${RECORD_DEFER:-}" ]; then
+    # The caller's next write rewrites the digest, the writer file and the glance (R326): what
+    # this process validated is known to it, and a reader that finds no glance newer than the
+    # record reads the record, as it does after a checkout.
+    vbw_sha256_into RECORD_KNOWN_SHA < "$VBW_RECORD"
+    RECORD_KNOWN_TB=false
+  else
+    record_digest_write "$VBW_RECORD"
+    record_writer_write
+    record_glance_write
+  fi
   record_unlock
 }
 
@@ -447,13 +487,18 @@ record_update() {
 # match), every existing line kept, a complete file left byte-identical.
 # Returns 0 when it wrote something, 1 when it changed nothing.
 record_gitignore() {
-  local f="${VBW_DIR:-$VBW_ROOT/.vbw}/.gitignore" line wrote=1
-  [ -d "$(dirname "$f")" ] || mkdir -p "$(dirname "$f")"
+  local f="${VBW_DIR:-$VBW_ROOT/.vbw}/.gitignore" line wrote=1 l have=$'\n'
+  [ -d "${f%/*}" ] || mkdir -p "${f%/*}"
+  # The file's lines are read once, in bash: no process per line asked (R326).
+  if [ -f "$f" ]; then
+    while IFS= read -r l || [ -n "$l" ]; do have+=$l$'\n'; done < "$f"
+  fi
   for line in 'runtime/' '!record.json' '!spec.md' '!map.md' '!.gitignore'; do
-    if [ ! -f "$f" ] || ! grep -qxF -- "$line" "$f"; then
+    if [ ! -f "$f" ] || { case "$have" in *$'\n'"$line"$'\n'*) false ;; *) true ;; esac; }; then
       # A last line without its newline gets one before the appended line.
       if [ -s "$f" ] && [ -n "$(tail -c 1 "$f")" ]; then printf '\n' >> "$f"; fi
       printf '%s\n' "$line" >> "$f"
+      have+=$line$'\n'
       wrote=0
     fi
   done
@@ -465,10 +510,15 @@ record_gitignore() {
 # remove that line, or change it to .vbw/runtime/", the source as git check-ignore -v
 # gives it. Prints nothing and returns 1 when no own file is hidden. Run from the root.
 record_hidden() {
-  local f src ln pat _path found=1
+  local f src ln pat _path found=1 tracked=$'\n' own=()
   for f in .vbw/record.json .vbw/spec.md .vbw/map.md .vbw/.gitignore; do
-    [ -f "$f" ] || continue
-    git ls-files -z --error-unmatch -- "$f" > /dev/null 2>&1 && continue
+    [ -f "$f" ] && own+=("$f")
+  done
+  [ ${#own[@]} -gt 0 ] || return 1
+  # One listing says which of them git tracks (R326), not one question each.
+  while IFS= read -r -d '' _path; do tracked+=$_path$'\n'; done < <(git ls-files -z -- "${own[@]}" 2> /dev/null)
+  for f in "${own[@]}"; do
+    case "$tracked" in *$'\n'"$f"$'\n'*) continue ;; esac
     # -z: source, line, pattern, path, each ended by NUL. A negated pattern (!...) is
     # git's report of an un-hide, not of an ignore.
     { IFS= read -r -d '' src && IFS= read -r -d '' ln && IFS= read -r -d '' pat && IFS= read -r -d '' _path; } \

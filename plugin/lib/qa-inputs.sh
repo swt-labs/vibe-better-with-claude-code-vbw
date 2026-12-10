@@ -55,7 +55,7 @@ def qa_prog($inputs; $cache):
 # vbw_guard_drop when done.
 vbw_scratch_json() {
   local _f
-  mkdir -p "$VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME"
   _f=$(mktemp "$VBW_RUNTIME/$1.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"
   vbw_guard_add file "$_f"
   printf '%s' "$2" > "$_f" || vbw_die "cannot write $_f"
@@ -240,6 +240,11 @@ qa_hash_batch() {
 # count only while the contract naming them is approved).
 qa_listing_of() {
   local res=null
+  # The listing qa_tree_prime_record worked out for this very record, in the caller's shell (R326).
+  if [ -n "${QA_LISTING_SET:-}" ] && [ "${QA_LISTING_REC-}" = "$1" ]; then
+    printf '%s\n' "$QA_LISTING_VAL"
+    return 0
+  fi
   if printf '%s' "$1" | jq -e '(.project.results // []) != []' > /dev/null && contract_waiting "$1" > /dev/null; then
     res=$(printf '%s' "$1" | jq -c '.project.results')
   fi
@@ -252,6 +257,9 @@ qa_listing_of() {
 qa_tree_prime_record() {
   local lst
   lst=$(qa_listing_of "$1") || return 0
+  QA_LISTING_REC=$1
+  QA_LISTING_VAL=$lst
+  QA_LISTING_SET=1
   [ -z "$lst" ] || qa_tree_prime HEAD "$lst" || true
 }
 
@@ -280,7 +288,7 @@ qa_digests() {
   qa_tree_load "$rev" "$lst"
   if [ "$pre" = 1 ]; then cl=$QA_PRE_CLOSURE
   else cl=$(printf '%s' "$1" | jq -c --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_prog(null; null) | .closure'); fi
-  mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   dir=$(mktemp -d "$VBW_RUNTIME/qa.XXXXXX") || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
   vbw_guard_add dir "$dir"
   printf '%s\n' "$lst" | jq -Rj 'index(" ") as $i | .[:$i] as $id | (.[$i + 1:] | fromjson) as $p

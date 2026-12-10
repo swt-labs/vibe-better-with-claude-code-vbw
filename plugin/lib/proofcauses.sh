@@ -23,7 +23,7 @@
 # since a passing proof is a deliberate re-run and a cause; vbw fix done after
 # that proof is not, a passing proof of the same code is exactly what it needs.
 proofcauses_find() {
-  local probe sfp
+  local sfp
   [ "$2" != 1 ] || printf 'vbw prove --full\n'
   proofreuse_store_read | jq -e '(.runs | length) > 0' > /dev/null || printf 'this clone has no earlier recorded run\n'
   # Each run keeps the fingerprint of the approved setup words it ran under (R312): a run under other words
@@ -31,8 +31,9 @@ proofcauses_find() {
   sfp=$(proofsetup_fp "$1")
   proofreuse_store_read | jq -e --arg sfp "$sfp" 'any(.runs[]; type == "object" and (.setup // "") != $sfp)' > /dev/null \
     && printf 'the setup line changed\n'
-  mkdir -p "$VBW_RUNTIME" 2> /dev/null || true
-  probe=$(reads_probe "$VBW_RUNTIME" 2>&1) || printf '%s\n' "$probe"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" 2> /dev/null || true
+  reads_probe_once "$VBW_RUNTIME"
+  [ "$READS_PROBE_RC" = 0 ] || printf '%s\n' "$READS_PROBE_MSG"
   if [ "${4:-prove}" != fix ] && proofreuse_proved "$1" "$3"; then
     printf 'nothing was committed since the last passing proof\n'
   fi

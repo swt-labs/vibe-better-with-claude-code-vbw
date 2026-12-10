@@ -94,6 +94,18 @@ reads_probe() {
   return 1
 }
 
+# reads_probe_once DIR: reads_probe's answer for DIR, asked once per vbw process: READS_PROBE_RC is
+# its status and READS_PROBE_MSG what it said. Call it in the current shell, never in $(...), so
+# the answer stays for the step after it (R326: vbw prove asks once, proofcauses_find reads it).
+reads_probe_once() {
+  if [ "${READS_PROBED:-}" != "$1" ]; then
+    READS_PROBE_RC=0
+    READS_PROBE_MSG=$(reads_probe "$1" 2>&1) || READS_PROBE_RC=$?
+    READS_PROBED=$1
+  fi
+  return 0
+}
+
 # reads_mark FILE SECONDS [NOW]: set FILE's modification time to SECONDS before NOW (now
 # by default, in epoch seconds). The stamp is written and read in UTC: a local stamp in the
 # hour a clock change repeats names two moments, and touch may take the wrong one, an hour

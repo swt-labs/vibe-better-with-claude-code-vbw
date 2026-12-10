@@ -105,7 +105,7 @@ proofreuse_hashes() {
 # proofreuse_scratch: makes a scratch folder under the runtime folder and
 # prints its path; the caller registers it with vbw_guard_add and drops it.
 proofreuse_scratch() {
-  mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   mktemp -d "$VBW_RUNTIME/reuse.XXXXXX" || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
 }
 
@@ -118,6 +118,25 @@ proofreuse_ties() { printf '%s' "$1" | proofreuse_ties_stdin; }
 proofreuse_ties_stdin() {
   jq -c '. as $r | [(.checks // [])[] | {key: ("check:" + .id),
     value: (.req as $q | [$r.plans[]? | select(any(.reqs[]?; . == $q)) | .files[]? | strings] | unique)}] | from_entries'
+}
+
+# proofreuse_fps_have KEYS: true when PROOFREUSE_FPS has every key of KEYS (a JSON array in jq's
+# compact form), asked in bash with no process. A key with an escape in it, or an array in any other
+# shape, is not judged here: it answers false and the pass decides.
+proofreuse_fps_have() {
+  local s=$1 k
+  case "$s" in *\\*) return 1 ;; esac
+  case "$s" in '[]') return 0 ;; '["'*'"]') ;; *) return 1 ;; esac
+  s=${s#'["'}
+  s=${s%'"]'}
+  while :; do
+    case "$s" in
+      *'","'*) k=${s%%'","'*}; s=${s#*'","'} ;;
+      *) k=$s; s= ;;
+    esac
+    case "$PROOFREUSE_FPS" in *'"'"$k"'":"'*) ;; *) return 1 ;; esac
+    [ -n "$s" ] || return 0
+  done
 }
 
 # proofreuse_fps_need RECORD KEYS: makes sure PROOFREUSE_FPS has the fingerprint
@@ -133,10 +152,18 @@ proofreuse_fps_need() {
     PROOFREUSE_FPS_RECORD=$1
     if [ -n "$PROOFREUSE_SLIM" ]; then PROOFREUSE_TIES=null; else PROOFREUSE_TIES=$(proofreuse_ties "$1"); fi
   fi
+  # Every key already has its fingerprint: nothing to work out, no pass to start (R326).
+  ! proofreuse_fps_have "$2" || return 0
   dir=$(proofreuse_scratch)
   vbw_guard_add dir "$dir"
   mkdir "$dir/u"
   : > "$dir/keys"
+  printf '%s' "$1" > "$dir/rec"
+  printf '%s' "$PROOFREUSE_FPS" > "$dir/have"
+  printf '%s' "$2" > "$dir/keysin"
+  printf '%s' "$PROOFREUSE_TFMAP" > "$dir/tfm"
+  printf '%s' "$PROOFREUSE_TFREST" > "$dir/tfr"
+  printf '%s' "${CHECK_JUDGED:-}" > "$dir/j"
   while IFS= read -r -d '' key && IFS= read -r -d '' mode && IFS= read -r -d '' cnt; do
     fields=()
     for ((i = 0; i < cnt; i++)); do
@@ -146,11 +173,11 @@ proofreuse_fps_need() {
     if [ "$mode" = l ]; then printf '%s\n' "${fields[0]}" > "$dir/u/$n"; else printf '%s\0' ${fields[@]+"${fields[@]}"} > "$dir/u/$n"; fi
     printf '%s\0' "$key" >> "$dir/keys"
     n=$((n + 1))
-  done < <(jq -n -j --argjson d "$VBW_COMMAND_TIMEOUT" --slurpfile rec <(printf '%s' "$1") --slurpfile have <(printf '%s' "$PROOFREUSE_FPS") --slurpfile keys <(printf '%s' "$2") \
-    --slurpfile tfm <(printf '%s' "$PROOFREUSE_TFMAP") --slurpfile tfr <(printf '%s' "$PROOFREUSE_TFREST") --slurpfile j <(printf '%s' "${CHECK_JUDGED:-}") "$VBW_JQ_DEFS$PROOFREUSE_ARGV_JQ$PROOFREUSE_EMIT_JQ")
+  done < <(jq -n -j --argjson d "$VBW_COMMAND_TIMEOUT" --slurpfile rec "$dir/rec" --slurpfile have "$dir/have" --slurpfile keys "$dir/keysin" \
+    --slurpfile tfm "$dir/tfm" --slurpfile tfr "$dir/tfr" --slurpfile j "$dir/j" "$VBW_JQ_DEFS$PROOFREUSE_ARGV_JQ$PROOFREUSE_EMIT_JQ")
   if [ "$n" -gt 0 ]; then
     proofreuse_hashes "$dir/u" "$n" > "$dir/hashes" || { vbw_guard_drop "$dir"; vbw_die "cannot fingerprint the units"; }
-    PROOFREUSE_FPS=$(jq -nc --slurpfile have <(printf '%s' "$PROOFREUSE_FPS") --rawfile k "$dir/keys" --rawfile h "$dir/hashes" \
+    PROOFREUSE_FPS=$(jq -nc --slurpfile have "$dir/have" --rawfile k "$dir/keys" --rawfile h "$dir/hashes" \
       '$have[0] + ([($k | split("\u0000"))[:-1], ($h | split("\n"))[:-1]] | transpose | map({key: .[0], value: .[1]}) | from_entries)')
   fi
   vbw_guard_drop "$dir"
@@ -278,7 +305,10 @@ proofreuse_merge() {
 # is no other worktree.
 proofreuse_stale() {
   local cand line wt real here others=() recs=() kept=() k have='"none"'
-  cand=$(jq -nc --slurpfile st <(printf '%s' "${PROOFREUSE_STORE-}") --slurpfile r <(printf '%s' "$1") --slurpfile f <(printf '%s' "$2") '
+  vbw_arg stale_store "${PROOFREUSE_STORE-}"
+  vbw_arg stale_record "$1"
+  vbw_arg stale_files "$2"
+  cand=$(jq -nc --slurpfile st "$VBW_ARGDIR/stale_store" --slurpfile r "$VBW_ARGDIR/stale_record" --slurpfile f "$VBW_ARGDIR/stale_files" '
     ([($r[0].checks // [])[] | "check:" + .id] + [($r[0].commands // {}) | keys[] | "command:" + .] + $f[0]
      | map({key: ., value: true}) | from_entries) as $now
     | [($st[0].runs? // {}) | keys[] | select($now[.] | not)]') || { printf '[]\n'; return 0; }
@@ -319,6 +349,9 @@ proofreuse_stale() {
 # from the one pass (proofreuse_fps_need).
 proofreuse_save() {
   local new
+  # A proof that ran nothing and drops nothing has nothing to put in the store: the lock, the
+  # temporary files and the rewrite of both store files are left out (R326).
+  if [ "$2" = '{}' ] && [ "$3" = '{}' ] && [ "${6:-[]}" = '[]' ]; then return 0; fi
   proofreuse_fps_need "$1" "$(jq -nc --slurpfile c <(printf '%s' "$2") --slurpfile m <(printf '%s' "$3") \
     '[($c[0] | keys[] | "check:" + .), ($m[0] | keys[] | "command:" + .)]')"
   new=$(jq -nc --slurpfile c <(printf '%s' "$2") --slurpfile m <(printf '%s' "$3") --slurpfile f <(printf '%s' "$PROOFREUSE_FPS") \
@@ -337,7 +370,9 @@ proofreuse_save() {
 # to run (WHY: JSON object name -> reason). Prints the stamped results.
 proofreuse_annotate() {
   proofreuse_fps_need "$1" "$(printf '%s' "$3" | jq -c --arg kind "$2" '[keys[] | $kind + ":" + .]')"
-  printf '%s' "$3" | jq -c --arg kind "$2" --arg at "$4" --slurpfile f <(printf '%s' "$PROOFREUSE_FPS") --slurpfile w <(printf '%s' "$5") '
+  vbw_arg annotate_fps "$PROOFREUSE_FPS"
+  vbw_arg annotate_why "$5"
+  printf '%s' "$3" | jq -c --arg kind "$2" --arg at "$4" --slurpfile f "$VBW_ARGDIR/annotate_fps" --slurpfile w "$VBW_ARGDIR/annotate_why" '
     with_entries(.key as $n | .value += ({fp: ($f[0][$kind + ":" + $n] // ""), at: $at}
       + (if $w[0][$n] and .value.status != "skipped" then {why: $w[0][$n]} else {} end)))'
 }
@@ -497,8 +532,13 @@ PROOFREUSE_SETTLE_JQ='$s[0].units | map(. as $u
 
 # proofreuse_rule DIR KEYS DIFFS OFF ANY: the rule's jq over the units KEYS, its answer written to DIR/stage1.
 proofreuse_rule() {
-  jq -nc --slurpfile keys <(printf '%s' "$2") --slurpfile st <(printf '%s' "${PROOFREUSE_STORE-}") --slurpfile fps <(printf '%s' "$PROOFREUSE_FPS") \
-    --slurpfile df <(printf '%s' "$3") --slurpfile tied <(printf '%s' "$PROOFREUSE_TIES") --arg off "$4" --argjson any "$5" \
+  printf '%s' "$2" > "$1/rkeys"
+  printf '%s' "${PROOFREUSE_STORE-}" > "$1/rstore"
+  printf '%s' "$PROOFREUSE_FPS" > "$1/rfps"
+  printf '%s' "$3" > "$1/rdiffs"
+  printf '%s' "$PROOFREUSE_TIES" > "$1/rties"
+  jq -nc --slurpfile keys "$1/rkeys" --slurpfile st "$1/rstore" --slurpfile fps "$1/rfps" \
+    --slurpfile df "$1/rdiffs" --slurpfile tied "$1/rties" --arg off "$4" --argjson any "$5" \
     --rawfile vo "$1/vo" \
     "$VBW_JQ_DEFS$PROOFREUSE_RULE_JQ" > "$1/stage1" || { vbw_guard_drop "$1"; vbw_die "internal error: the reuse rule failed"; }
 }
@@ -671,6 +711,9 @@ proofreuse_plan() {
 
 # proofreuse_join ORDER REUSED NEW: one object in ORDER (a JSON array of names).
 proofreuse_join() {
-  jq -nc --slurpfile o <(printf '%s' "$1") --slurpfile a <(printf '%s' "$2") --slurpfile b <(printf '%s' "$3") \
+  vbw_arg join_order "$1"
+  vbw_arg join_reused "$2"
+  vbw_arg join_new "$3"
+  jq -nc --slurpfile o "$VBW_ARGDIR/join_order" --slurpfile a "$VBW_ARGDIR/join_reused" --slurpfile b "$VBW_ARGDIR/join_new" \
     '$a[0] as $a | $b[0] as $b | $o[0] | map({key: ., value: ($b[.] // $a[.])}) | from_entries'
 }

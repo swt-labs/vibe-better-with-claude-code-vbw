@@ -19,13 +19,20 @@ history_base() {
 # history_base_load: sets HISTORY_BASE (history_base), asked of git once per command
 # for the project's own folder (R326; vbw_git_forget starts the question over).
 history_base_load() {
+  local line
   if vbw_gc_here && [ -n "${VBW_GC_BASE_SET:-}" ]; then
     HISTORY_BASE=$VBW_GC_BASE
+    HISTORY_BASE_PARENTS=$VBW_GC_BASE_PARENTS
     return 0
   fi
-  HISTORY_BASE=$(git -C "$VBW_ROOT" log --diff-filter=A --format=%H -1 -- .vbw/record.json 2> /dev/null) || HISTORY_BASE=
+  # The commit and its parents (history_args reads them) in one question.
+  line=$(git -C "$VBW_ROOT" log --diff-filter=A --format='%H %P' -1 -- .vbw/record.json 2> /dev/null) || line=
+  HISTORY_BASE=${line%% *}
+  HISTORY_BASE_PARENTS=
+  [ "$line" = "$HISTORY_BASE" ] || HISTORY_BASE_PARENTS=${line#* }
   if vbw_gc_here; then
     VBW_GC_BASE=$HISTORY_BASE
+    VBW_GC_BASE_PARENTS=$HISTORY_BASE_PARENTS
     VBW_GC_BASE_SET=1
   fi
 }
@@ -35,19 +42,15 @@ history_base_load() {
 # (the birth commit itself adds no plan work, so including it changes nothing).
 # Use: git log [options] "${HISTORY_ARGS[@]}" (before any "--").
 history_args() {
-  local base p
+  local p
   if vbw_gc_here && [ -n "${VBW_GC_HARGS_SET:-}" ]; then
     HISTORY_ARGS=("${VBW_GC_HARGS[@]}")
     return 0
   fi
   HISTORY_ARGS=(HEAD)
   history_base_load
-  base=$HISTORY_BASE
-  if [ -n "$base" ]; then
-    while IFS= read -r p; do
-      [ -z "$p" ] || HISTORY_ARGS+=("^$p")
-    done < <(git -C "$VBW_ROOT" rev-parse "$base^@" 2> /dev/null)
-  fi
+  # The parents of the birth commit, as history_base_load read them with it.
+  for p in $HISTORY_BASE_PARENTS; do HISTORY_ARGS+=("^$p"); done
   if vbw_gc_here; then
     VBW_GC_HARGS=("${HISTORY_ARGS[@]}")
     VBW_GC_HARGS_SET=1

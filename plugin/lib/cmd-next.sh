@@ -136,8 +136,9 @@ def record_work:
 next_prepare() {
   vbw_require_project
   local facts
+  record_warm
   NP_RECORD=$(record_read) || return $?
-  mkdir -p "$VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME"
   NP_PASS=$(mktemp "$VBW_RUNTIME/pass.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"
   vbw_guard_add file "$NP_PASS"
   approve_spec_file

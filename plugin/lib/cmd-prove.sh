@@ -43,6 +43,7 @@ cmd_prove() {
   fi
   VBW_DIE_HOOK=proofcopy_warn_stale
   prooftime_begin
+  record_warm
   record=$(record_read)
   checks_begin "$record" strict
   checks_timer
@@ -50,9 +51,12 @@ cmd_prove() {
   awaited=$(prove_awaited "$record")
   [ -z "$awaited" ] || CHECK_HELD="${CHECK_HELD:+$CHECK_HELD$'\n'}$awaited"
   # The file-system test first: where reads cannot be recorded nothing is reused.
-  mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
+  # The folder the values handed to jq as files go in, made here once for the whole command (vbw_arg).
+  vbw_arg init ''
   proofsteps_clean
-  noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
+  reads_probe_once "$VBW_RUNTIME"
+  noreads=$READS_PROBE_MSG
   # VBW's own steps tile the command up to its record step (R202): the reading,
   # the contract and the probe so far are planning; a wait for a slot is not.
   prooftime_step planning
@@ -121,9 +125,12 @@ cmd_prove() {
   checks_end
   # The store keeps a read list as files, folders and git use; where the file
   # system records no reads no list is saved at all.
-  checks=$(printf '%s' "$checks" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
-  commands=$(printf '%s' "$commands" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
-  files=$(printf '%s' "$files" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
+  # A set of results with no result in it stays as it is: no pass over it (R326).
+  local off=false
+  [ -z "$noreads" ] || off=true
+  [ "$checks" = '{}' ] || checks=$(printf '%s' "$checks" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  [ "$commands" = '{}' ] || commands=$(printf '%s' "$commands" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  [ "$files" = '{}' ] || files=$(printf '%s' "$files" | jq -c --argjson off "$off" "$PROVE_FLAT")
   prooftime_step saving
   slots_hold vbw:save || true
   prooftime_mark
@@ -135,20 +142,31 @@ cmd_prove() {
   prooftime_step saving
   slots_release vbw:save
   checks=$(prove_stamp "$record" check "$checks" "$at" "$WHY_CHECKS")
-  checks=$(printf '%s' "$checks" | jq -c --rawfile a <(printf '%s\n' "$awaited") '($a | split("\n")) as $ids
+  # Nothing awaited and nothing left to the main session: no check to mark, no pass over the results (R326).
+  if [ -n "$awaited" ]; then
+    vbw_arg awaited "$awaited"$'\n'
+    checks=$(printf '%s' "$checks" | jq -c --rawfile a "$VBW_ARGDIR/awaited" '($a | split("\n")) as $ids
     | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
-  checks=$(printf '%s' "$checks" | jq -c --rawfile l <(printf '%s\n' "$left") '($l | split("\n")) as $ids
+  fi
+  if [ -n "$left" ]; then
+    vbw_arg left "$left"$'\n'
+    checks=$(printf '%s' "$checks" | jq -c --rawfile l "$VBW_ARGDIR/left" '($l | split("\n")) as $ids
     | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)')
+  fi
   commands=$(prove_stamp "$record" command "$commands" "$at" "$WHY_COMMANDS")
   # A reused pass ended as the check expects: its exit status is the expected one.
+  vbw_arg record "$record"
   checks=$(proofreuse_join "$(printf '%s' "$record" | jq -c '[.checks[].id]')" "$REUSE_CHECKS" "$checks" \
-    | jq -c --slurpfile r <(printf '%s' "$record") 'to_entries | map(.key as $id | .value |= (del(.reads, .kernel_reads, .dirs, .git)
+    | jq -c --slurpfile r "$VBW_ARGDIR/record" 'to_entries | map(.key as $id | .value |= (del(.reads, .kernel_reads, .dirs, .git)
         | if .reused and .status == "pass" then .exit = ($r[0].checks[] | select(.id == $id) | .exit // 0) else . end)) | from_entries')
   # A check judged with the approved content of an added-to file (R269), run now or reused,
   # says which content it judged and how many added lines wait for approval.
-  checks=$(printf '%s' "$checks" | jq -c --slurpfile j <(printf '%s' "${CHECK_JUDGED:-}") '
+  if [ -n "${CHECK_JUDGED:-}" ]; then
+    vbw_arg judged "$CHECK_JUDGED"
+    checks=$(printf '%s' "$checks" | jq -c --slurpfile j "$VBW_ARGDIR/judged" '
     with_entries(if $j[0][.key] != null and (.value.status | IN("waiting", "skipped") | not)
       then .value += {judged: ($j[0][.key] | map_values(.sha)), added_lines: ([$j[0][.key][].n] | add)} else . end)')
+  fi
   commands=$(proofreuse_join "$PROVE_NAMES" "$REUSE_COMMANDS" "$commands" \
     | jq -c 'map_values(del(.reads, .kernel_reads, .dirs, .git) | if .reused and .status == "pass" then .exit = 0 else . end)')
   if testfiles_on "$record"; then
@@ -158,8 +176,13 @@ cmd_prove() {
   fi
   prooftime_step record
   scope=$(prove_scope "$record")
-  undone=$(printf '%s' "$scope" | jq -c '.undone')
-  scope=$(printf '%s' "$scope" | jq -c '.scope')
+  if [ "$scope" = '{"scope":[],"undone":[]}' ]; then
+    undone='[]'
+    scope='[]'
+  else
+    undone=$(printf '%s' "$scope" | jq -c '.undone')
+    scope=$(printf '%s' "$scope" | jq -c '.scope')
+  fi
   # The files the plans delivered that HEAD no longer holds as VBW left them: QA's to judge.
   deviations=$(delivered_deviations "$record")
   vbw_code_tree_into tree || vbw_die "cannot fingerprint the project files"
@@ -169,9 +192,16 @@ cmd_prove() {
   # checks ran on, so committing unproved edits later makes the proof stale.
   # full: nothing reused, no quick stand-in, every full command ran (R111).
   # The causes grow with a commit (one per unseen file): through a file, never as an argument.
+  vbw_arg ev_checks "$checks"
+  vbw_arg ev_commands "$commands"
+  vbw_arg ev_scope "$scope"
+  vbw_arg ev_undone "$undone"
+  vbw_arg ev_tfs "$tfs"
+  vbw_arg ev_deviations "$deviations"
+  vbw_arg ev_causes "$causes"
   ev=$(jq -n --arg at "$at" --arg h "$CHECK_HASH" --argjson standin "$QUICK_STANDIN" --arg tree "$tree" --arg head "$head" \
-    --slurpfile cf <(printf '%s' "$checks") --slurpfile mf <(printf '%s' "$commands") --slurpfile sf <(printf '%s' "$scope") --slurpfile uf <(printf '%s' "$undone") --slurpfile tf <(printf '%s' "$tfs") \
-    --slurpfile df <(printf '%s' "$deviations") --rawfile causes <(printf '%s' "$causes") \
+    --slurpfile cf "$VBW_ARGDIR/ev_checks" --slurpfile mf "$VBW_ARGDIR/ev_commands" --slurpfile sf "$VBW_ARGDIR/ev_scope" --slurpfile uf "$VBW_ARGDIR/ev_undone" --slurpfile tf "$VBW_ARGDIR/ev_tfs" \
+    --slurpfile df "$VBW_ARGDIR/ev_deviations" --rawfile causes "$VBW_ARGDIR/ev_causes" \
     '$cf[0] as $c | $mf[0] as $m | $sf[0] as $s | $uf[0] as $u | $tf[0] as $t | {at: $at, contract: $h, tree: $tree, head: $head, checks: $c, commands: $m, test_files: $t, scope: $s, undone: $u, deviations: $df[0],
       causes: ($causes | split("\n") | map(select(length > 0))),
       full: (($standin | not) and all($c[]; (.reused // false) | not) and all($m[]; (.reused // false) | not) and all($t[]; (.reused // false) | not)
@@ -179,7 +209,7 @@ cmd_prove() {
       passed: (all($c[]; .status == "pass") and all($m[]; .status == "pass" or .status == "skipped") and all($t[]; .status == "pass") and ($s | length) == 0)}')
   vbw_scratch_json evf "$ev"
   vbw_scratch_json curf "$(qa_combined "$record")"
-  record_update "$VBW_JQ_DEFS$(cat "$VBW_LIB/prove.jq")" --slurpfile ev "$evf" --argjson cap "$VBW_FIX_CAP" --slurpfile cur "$curf" --arg at "$at"
+  RECORD_DEFER=1 record_update "$VBW_JQ_DEFS$(cat "$VBW_LIB/prove.jq")" --slurpfile ev "$evf" --argjson cap "$VBW_FIX_CAP" --slurpfile cur "$curf" --arg at "$at"
   # The record as this proof leaves it, without the evidence or the schema (D296): the
   # next prove's "nothing committed" cause fires only while this fingerprint still holds
   # (R175, R103). The write of own below can raise the schema (copy_slots).
@@ -391,10 +421,26 @@ PROVE_SCOPE_JQ='$c[0] as $c | $no[0] as $no | $park[0] as $park | $rec[0] as $r
 # the oldest commit with a VBW-Plan trailer: nothing older can be judged or clear one that is, so
 # a long history from before VBW costs one plain listing.
 prove_scope() {
-  local dir r sha n hi hj g i=0 more known=' ' HISTORY_ARGS HISTORY_REPOS
+  local dir r sha n hi hj g i=0 more known=' ' any=0 ns=() HISTORY_ARGS HISTORY_REPOS
   # shellcheck source=cmd-commit.sh
   . "$VBW_LIB/cmd-commit.sh"
-  mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
+  # Per repository: how far back the first commit with a trailer lies, in the same order as the walk below.
+  history_repos
+  for r in "${HISTORY_REPOS[@]}"; do
+    g="$VBW_ROOT${r:+/$r}"
+    history_args_in "$r"
+    n=$(git -C "$g" log -z --topo-order --format='%x1f%(trailers:key=VBW-Plan,valueonly)' "${HISTORY_ARGS[@]}" 2> /dev/null \
+      | jq -R -s 'split("\u0000") | map(ltrimstr("\n") | ltrimstr("\u001f") != "") | (rindex(true) // -1) + 1') || n=0
+    [ "${n:-0}" -le 0 ] || any=1
+    ns+=("${n:-0}")
+  done
+  # No commit with a trailer in any repository: nothing to judge and nothing cleared (R326: the
+  # passes over the commits, the park and the record's versions have nothing to read).
+  if [ "$any" = 0 ]; then
+    vbw_out '{"scope":[],"undone":[]}\n'
+    return 0
+  fi
   dir=$(mktemp -d "$VBW_RUNTIME/scope.XXXXXX") || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
   vbw_guard_add dir "$dir"
   # The commits a park undid: their changes are gone and the park recorded why, so a later plan that
@@ -406,15 +452,12 @@ prove_scope() {
     done < <(git log -1 --format=%B "$r" 2> /dev/null | sed -n 's/^This reverts commit \([0-9a-f]\{40\}\)\..*/\1/p')
   done < <(printf '%s' "$1" | jq -r '(.loop.items // [])[].reverts[]?')
   jq -R -s -c 'reduce (split("\n")[] | select(length > 0) | split(" ")) as $p ({}; if has($p[0]) then . else .[$p[0]] = $p[1] end)' "$dir/park" > "$dir/park.json"
-  # Per repository: how far back the first commit with a trailer lies, in the same order as the walk below.
-  history_repos
   for r in "${HISTORY_REPOS[@]}"; do
+    n=${ns[$i]}
     i=$((i + 1))
     g="$VBW_ROOT${r:+/$r}"
     history_args_in "$r"
-    n=$(git -C "$g" log -z --topo-order --format='%x1f%(trailers:key=VBW-Plan,valueonly)' "${HISTORY_ARGS[@]}" 2> /dev/null \
-      | jq -R -s 'split("\u0000") | map(ltrimstr("\n") | ltrimstr("\u001f") != "") | (rindex(true) // -1) + 1') || n=0
-    if [ "${n:-0}" -gt 0 ]; then
+    if [ "$n" -gt 0 ]; then
       git -C "$g" log -z --topo-order --no-renames --raw --no-abbrev --max-count="$n" --format='%H%x1f%ct%x1f%(trailers:key=VBW-Plan,valueonly)' "${HISTORY_ARGS[@]}" > "$dir/log" 2> /dev/null || : > "$dir/log"
     else
       : > "$dir/log"
