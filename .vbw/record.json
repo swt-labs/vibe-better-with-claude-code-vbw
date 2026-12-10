@@ -1,5 +1,5 @@
 {
-  "schema": 21,
+  "schema": 18,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -99256,30 +99256,14 @@
         "plugin/lib/testfiles.sh",
         "plugin/lib/proofsteps.sh",
         "plugin/lib/record.sh",
-        "tests/timed-kernel-git.bats"
+        "tests/timed-kernel-git.bats",
+        "plugin/lib/reads.sh",
+        "plugin/lib/proofcauses.sh"
       ],
       "after": [
         "P257.1"
       ],
-      "status": "done",
-      "role": "dev",
-      "tasks": [
-        "Test first: measure a fully reused vbw prove on a one-check project with the installed 2.1.37 kernel on the nominal Mac, pin that figure in tests/timed-kernel-git.bats (half of it is the budget, bench reference ratio applied)",
-        "Work out the git common folder, the top folder, HEAD's tree and the code tree once per vbw process and per folder, in the running process only (never on disk), and read a fact again once after the command itself commits or writes the index",
-        "Move every caller (core.sh, consent.sh, qa-inputs.sh, steps.sh, proofreuse.sh, unittime.sh, interview.sh and the others the counting git names) to the shared answers, and remove the other repeated questions of vbw prove, next and status (parents of a commit, ls-files, diff, log, git-path)",
-        "Keep vbw prove's road note on the one next-step answer it already works out, and keep answers right from a subfolder, a worktree and with a submodule",
-        "Run tests/kernel-git-once.bats and the kernel, proof and consent tests under /bin/bash 3.2 and bash 5"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-09T21:07:24Z",
-          "head": "ea12d8d7224cddc69bc3af4115210f04db37db07",
-          "first": true,
-          "checks": {
-            "C780": "red"
-          }
-        }
-      ],
+      "status": "planned",
       "mutations": [
         {
           "task": 1,
@@ -99519,6 +99503,25 @@
             "tests/kernel-git-once.bats"
           ]
         }
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-09T21:07:24Z",
+          "head": "ea12d8d7224cddc69bc3af4115210f04db37db07",
+          "first": true,
+          "checks": {
+            "C780": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "Test first: measure a fully reused vbw prove on a one-check project with the installed 2.1.37 kernel on the nominal Mac, pin that figure in tests/timed-kernel-git.bats (half of it is the budget, bench reference ratio applied)",
+        "Work out the git common folder, the top folder, HEAD's tree and the code tree once per vbw process and per folder, in the running process only (never on disk), and read a fact again once after the command itself commits or writes the index",
+        "Move every caller (core.sh, consent.sh, qa-inputs.sh, steps.sh, proofreuse.sh, unittime.sh, interview.sh and the others the counting git names) to the shared answers, and remove the other repeated questions of vbw prove, next and status (parents of a commit, ls-files, diff, log, git-path)",
+        "Keep vbw prove's road note on the one next-step answer it already works out, and keep answers right from a subfolder, a worktree and with a submodule",
+        "Run tests/kernel-git-once.bats and the kernel, proof and consent tests under /bin/bash 3.2 and bash 5",
+        "Reopened for R326.7 (D816): tasks 1 to 5 are built (commits ca4e343f, 96d45217, 748f4b11, 6fa2e617) and a reused proof measured 2.12-2.25 s CPU against the 1.48 s budget; share the reads probe between proofcauses.sh and reads.sh, join the jq passes over the record on the reused-proof path, and cut the record commit cost, until tests/timed-kernel-git.bats meets R326.7 under /bin/bash 3.2, then rerun task 5"
       ]
     },
     {
@@ -99777,18 +99780,14 @@
       "files": [
         "plugin/lib/loop-step.sh",
         "plugin/lib/cmd-next.sh",
-        "tests/timed-loop-next.bats"
+        "tests/timed-loop-next.bats",
+        "plugin/lib/cmd-approve.sh",
+        "plugin/lib/record.sh"
       ],
       "after": [
         "P259.2"
       ],
-      "status": "blocked",
-      "role": "dev",
-      "tasks": [
-        "Test first: measure a vbw loop next approve step with the installed 2.1.37 kernel on the nominal Mac and pin it in tests/timed-loop-next.bats (55% of it is the budget, bench reference ratio applied)",
-        "Make vbw loop next decide the step once: the loop's delegated approval happens before the one next-step answer, which then names the step after the approval",
-        "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats and the loop tests under /bin/bash 3.2 and bash 5"
-      ],
+      "status": "planned",
       "red_runs": [
         {
           "at": "2026-12-09T23:28:12Z",
@@ -99799,8 +99798,13 @@
           }
         }
       ],
-      "note": "The loop's answer equals a fresh vbw next (R327.2 passes) and the loop tests pass under /bin/bash 3.2. I did not run bash 5, and R327.3's timed budget is not met, so the plan is blocked.",
-      "blocked_task": 3
+      "role": "dev",
+      "tasks": [
+        "Test first: measure a vbw loop next approve step with the installed 2.1.37 kernel on the nominal Mac and pin it in tests/timed-loop-next.bats (55% of it is the budget, bench reference ratio applied)",
+        "Make vbw loop next decide the step once: the loop's delegated approval happens before the one next-step answer, which then names the step after the approval",
+        "Check the loop's answer equals a fresh vbw next at that moment, and run tests/loop-next-once.bats and the loop tests under /bin/bash 3.2 and bash 5",
+        "Reopened for R327.3 (D814): tasks 1 and 2 are built (commits 704deff7, adf3e6e5, 76b9fc39) and a loop approve step measured about 1814 ms against the 1569 ms budget; vbw approve itself costs about 0.9 s (record write, commit, consent, snapshot): cut that cost in cmd-approve.sh and record.sh with the same record and commits as before, until tests/timed-loop-next.bats meets R327.3 under /bin/bash 3.2, then rerun task 3"
+      ]
     },
     {
       "id": "P260.1",
@@ -111437,6 +111441,33 @@
       "text": "P261.2 task 3: the Linux bash 5 half of the reads-listing runs is CI's Linux shard's to show, at the pull request; P261.2 is closed on the macOS /bin/bash 3.2 run.",
       "why": "A local Linux container cannot show it: Docker Desktop's overlay file system records no reads (tools/test-linux.sh at fbf73eb2: 13 of 22 cases fail, every one with 'this file system does not record a copied file as read', the long-standing R166/R168/R226 cases included), so the block is the environment, not the plan. CI is the gate (owner decision 2026-10-24); CI's ubuntu runners passed these files for 2.1.37.",
       "at": "2026-12-09T22:28:45Z"
+    },
+    {
+      "id": "D814",
+      "text": "P259.1 (R327.3): widen the plan to plugin/lib/cmd-approve.sh and plugin/lib/record.sh and cut the approval's own cost (fewer separate record and consent writes) so a loop approve step meets 55% of its 2.1.37 time; R327 keeps its wording.",
+      "why": "Dev's bash -x profile: skipping one vbw next saves about 1.0 of 2.85 s; vbw approve itself costs about 0.9 s (record write, commit, consent, snapshot) in files outside the plan. Relaxing the target (option B) would ship a measured bottleneck untouched; the owner orders work by the biggest measured cost (D803). Files added by vbw apply --amend (no assertion changes); R326.7 (P258.1, 28% of 50%) is handled next, after this plan, so two plans never edit record.sh at once.",
+      "at": "2026-12-09T23:41:06Z"
+    },
+    {
+      "id": "D815",
+      "text": "P258.1 (R326.7): reopen the plan after P259.1, widened to plugin/lib/reads.sh and plugin/lib/proofcauses.sh, to cut the rest of a reused proof's cost (the reads probe run twice, the jq passes, the record commit) to half its 2.1.37 time.",
+      "why": "P258.1 met R326.1-.6 but measured 2.12-2.25 s CPU against a 1.48 s budget (28% less, target 50%); its Dev named the reads probe run twice and about 140 jq passes, in files outside the plan. Ordered after P259.1 because both plans list record.sh and cmd-next.sh and must not edit them at once. Done now, before the proof, so one approval covers both widenings and QA does not spend a round finding a known miss.",
+      "at": "2026-12-09T23:41:40Z"
+    },
+    {
+      "id": "D816",
+      "text": "Correction to D815: P258.1 is reopened and widened (reads.sh, proofcauses.sh) and builds BEFORE P259.1, not after: P259.2 already waits on P258.1 and P259.1 on P259.2, so the two never edit record.sh at once. Each reopened plan carries a last task naming what is built and what is left.",
+      "why": "vbw apply --patch refused a new P258.2 (C780 would be owned by two sequential plans) and refused P258.1-after-P259.1 (dependency cycle through P259.2); reopening the existing plan keeps C780 with one plan.",
+      "at": "2026-12-09T23:44:12Z"
+    },
+    {
+      "id": "D817",
+      "at": "2026-12-10T14:32:57Z",
+      "text": "Contract approved: 315 requirements, 778 checks, 763 plans (0f54b4be10ac)",
+      "plans": [
+        "P258.1",
+        "P259.1"
+      ]
     }
   ],
   "commands": {
