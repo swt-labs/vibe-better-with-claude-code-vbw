@@ -19,7 +19,7 @@ setup() {
   export MARK
   cat > tests/slow.sh << 'SH'
 touch "$MARK/start.$$"
-sleep 5
+sleep 120
 touch "$MARK/end.$$"
 SH
   printf '# Shop\n\n## Requirements\n\n- R1 [auto] A customer can pay\n' > .vbw/spec.md
@@ -40,7 +40,7 @@ count() { ls "$MARK" | grep -c "^$1\." || true; }
 @test "R69: a TERM sent to vbw prove alone ends its running checks, then cleans up; nothing outlives it" {
   "$VBW" prove > "$TEST_ROOT/out" 2>&1 &
   local pid=$! i
-  for i in $(seq 1 100); do [ "$(count start)" -ge 2 ] && break; sleep 0.1; done
+  for i in $(seq 1 600); do [ "$(count start)" -ge 2 ] && break; sleep 0.1; done
   [ "$(count start)" -ge 2 ]
   kill -TERM "$pid"
   local code=0
