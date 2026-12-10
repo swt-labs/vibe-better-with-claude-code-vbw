@@ -99291,7 +99291,7 @@
       "after": [
         "P257.1"
       ],
-      "status": "planned",
+      "status": "done",
       "mutations": [
         {
           "task": 1,
@@ -99544,6 +99544,14 @@
         {
           "at": "2026-12-10T14:34:27Z",
           "head": "7eac332aa9f64f8a676b67fbfe33a0f6328756c7",
+          "first": false,
+          "checks": {
+            "C780": "green"
+          }
+        },
+        {
+          "at": "2026-12-10T17:09:36Z",
+          "head": "43f7a5216ca48f6a5799d8189cef15a851bdb4a8",
           "first": false,
           "checks": {
             "C780": "green"
@@ -125774,6 +125782,17 @@
         "ended": "2026-12-10T16:52:19Z",
         "cost": {
           "usd": 2.242882
+        }
+      },
+      {
+        "id": "build-20261210T170843Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-10T17:08:43Z",
+        "ended": "2026-12-10T17:21:18Z",
+        "cost": {
+          "usd": 0.343992
         }
       }
     ],
