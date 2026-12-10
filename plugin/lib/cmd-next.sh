@@ -363,6 +363,7 @@ cmd_next() {
     # it reads the record itself only for what the slim form cannot give (steps.sh step_proof_units_plan).
     # shellcheck disable=SC2034  # read by steps.sh
     STEP_PLAN_HASH=
+    # shellcheck disable=SC2034  # read by steps.sh
     case $next in *'"action":"prove"'*) STEP_PLAN_HASH=$(printf '%s' "$out" | jq -r '.hash') ;; esac
     step=$(step_next "$record" "$next" "$NP_SLIM")
     road=$(printf '%s' "$out" | jq -c '.road')
