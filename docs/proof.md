@@ -1789,13 +1789,14 @@ They read `checks: N ran, M reused` and `test files: N ran, M reused`. After
 - VBW never searches the folders git ignores (`node_modules`, a cache) after
   every unit, so in there it sees what a unit wrote like this: a file added or
   removed, anywhere; a file rewritten in place, in the smaller ignored folders
-  only (up to 2,000 files in all, the smallest folders first). One limit
-  remains: when a unit rewrites a file in place in a larger ignored folder, a
-  later unit that reads that file does not inherit the writer's read list, so it
-  can be reused although what the writer read changed.
+  only (up to 2,000 files in all, the smallest folders first). The larger ones
+  are searched once, when the units are done: a file changed there, by no unit
+  VBW knows of, and read after it changed leaves every unit that ran in that copy
+  without a read list, so they all run again in the next proof.
 - A file written with an older date than the run (`cp -p`, an unpacked archive)
-  is not seen as written, in any folder, with the same effect on a later unit
-  that reads it.
+  is not seen as written outside those larger folders: a later unit that reads
+  it does not inherit the writer's read list, so it can be reused although what
+  the writer read changed.
 - A script a unit executes by its path (`./greet.sh`) keeps the listing of its
   own folder on the read list when the unit also lists that folder itself, so a
   file added there runs the unit again. The cause is a start-up listing: the
