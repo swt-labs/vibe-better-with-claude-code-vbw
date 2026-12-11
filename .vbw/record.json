@@ -106814,6 +106814,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T343",
+      "text": "M66, with T342: the checks marked alone run together at the end of a proof. Today one queued in the middle waits for every running unit and nothing else may start meanwhile; with 16 marked alone a proof can drain up to 16 times (2026-12-11: C219 waited over 20 min for C217 while the other places stood empty)",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
