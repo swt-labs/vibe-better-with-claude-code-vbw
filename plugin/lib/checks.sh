@@ -630,6 +630,8 @@ checks_unit_run() {
   if [ -n "${2:-}" ]; then
     copy=${PROOF_COPIES[$2]}
     st="${copy%/*}/reads"
+    # Which copy it ran in, for checks_doubt.
+    printf '%s\n' "$2" > "$CU_DIR/$i.copy" || return 1
     cd "$copy" || return 1
   fi
   checks_gate_enter "$name" "$alone"
@@ -808,6 +810,38 @@ checks_units_parallel() {
   done
 }
 
+# checks_doubt: once a run's units are done, before their results are merged: each copy they
+# ran in is asked once whether a file there was changed unseen and read (reads_doubt); if so
+# its units' read lists may lack what the writer read, so they have none and run again. The
+# copies are asked side by side: each walks its large ignored folders, and a stop waits for it.
+checks_doubt() {
+  local i k copies=() in=() pids=() doubt=' ' t0=''
+  [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
+  for ((i = 0; i < CU_COUNT; i++)); do
+    in[i]=
+    [ -s "$CU_DIR/$i.copy" ] && [ -s "$CU_DIR/$i.res" ] || continue
+    IFS= read -r k < "$CU_DIR/$i.copy" || vbw_die "cannot read $CU_DIR/$i.copy"
+    in[i]=$k
+    copies[k]=$k
+  done
+  for k in ${copies[@]+"${copies[@]}"}; do
+    (! reads_doubt "${PROOF_COPIES[k]}" "${PROOF_COPIES[k]%/*}/reads") &
+    pids[k]=$!
+  done
+  # An answer that failed is a doubt too.
+  for k in ${copies[@]+"${copies[@]}"}; do
+    wait "${pids[k]}" || doubt="$doubt$k "
+  done
+  for ((i = 0; i < CU_COUNT; i++)); do
+    case "$doubt" in
+      *" ${in[i]:-none} "*)
+        jq -c 'if has("reads") then .reads = null else . end' "$CU_DIR/$i.res" > "$CU_DIR/$i.tmp" && mv -f "$CU_DIR/$i.tmp" "$CU_DIR/$i.res" \
+          || vbw_die "cannot write in $CU_DIR" ;;
+    esac
+  done
+  [ -z "$t0" ] || prooftime_span tracking "$t0"
+}
+
 # checks_run_units UNITS: {name: result} for the units (a JSON array), at most
 # check_jobs at a time and never more than there are slot copies; a unit that
 # is alone still runs by itself (the gate). A unit that names its slot copy
@@ -859,6 +893,7 @@ checks_run_units() {
   else
     checks_units_parallel "$cap" "$slots"
   fi
+  checks_doubt
   # One jq pass over every result, in the units' order. A run told to stop (R325) gives the
   # units that finished, never one it stopped (its group's file has a .stopped beside it)
   # and never one that did not start.
