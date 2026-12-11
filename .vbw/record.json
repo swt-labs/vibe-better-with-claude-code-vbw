@@ -10648,7 +10648,7 @@
   "milestone": {
     "id": "M65",
     "title": "Faster proofs: the slowest units within budget, reuse kept, VBW's own work cut (T305, T242, T219, T194)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -10965,6 +10965,11 @@
       "id": "M64",
       "title": "Rust project leftovers: nested paths, shared ledgers, main-session checks (T238, T237, T227)",
       "at": "2026-12-09T09:57:23Z"
+    },
+    {
+      "id": "M65",
+      "title": "Faster proofs: the slowest units within budget, reuse kept, VBW's own work cut (T305, T242, T219, T194)",
+      "at": "2026-12-11T16:10:35Z"
     }
   ],
   "requirements": [
@@ -111982,6 +111987,11 @@
       "text": "Keep tests/reads-ignored-writes.bats, added outside any plan in commit 5641d841 (F545)",
       "why": "Its 12 cases hold R328 and R330's reuse safety; moving them into tests/reads-ignored.bats would change nothing they check",
       "at": "2026-12-11T16:02:46Z"
+    },
+    {
+      "id": "D832",
+      "at": "2026-12-11T16:10:35Z",
+      "text": "Shipped M65 Faster proofs: the slowest units within budget, reuse kept, VBW's own work cut (T305, T242, T219, T194): 6 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -132745,6 +132755,10 @@
             "usd": 1.2,
             "at": "2026-12-09T16:39:31Z"
           }
+        },
+        "total": {
+          "usd": 116.810105,
+          "sessions": 49
         }
       }
     }
