@@ -39071,7 +39071,22 @@
           "to": "deep",
           "reason": "Dev blocked P259.1: The task 4 work it follows was not done, so I did not rerun it.; task 4: Blocked (DEVN-04): the approve step's cost sits in consent.sh, contract.sh and core.sh, which are not in the plan. The cuts possible inside cmd-approve.sh and record.sh gave no measurable gain and were reverted."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "d7d921681685662a87c565fd30056a78129dbfcd205c1148af42802e1e0b3589",
+        "at": "2026-12-11T15:57:47Z",
+        "note": "26/26 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 4
+      }
     },
     {
       "id": "P260",
@@ -39103,7 +39118,15 @@
         "tests: project test command",
         "raised by the Architect"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "qa": {
+        "result": "fail",
+        "tier": "standard",
+        "tree": "01dbf80647855634abf185671ef820ec80feeb6f654a658478d3b9162f51f985",
+        "at": "2026-12-11T15:57:47Z",
+        "note": "14/16 checks",
+        "rounds": 1
+      }
     },
     {
       "id": "P261",
