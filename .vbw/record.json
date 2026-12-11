@@ -106821,6 +106821,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T344",
+      "text": "M66, with T342 (owner 2026-12-11, ok go): the test audit's cleanup. 370 cases run twice or more (about 5% of unit time; nine check commands exist two or three times: C334/C342/C343, C369/C430/C431, C632/C676, C345/C347, C346/C348, C322/C326, C214/C216, C399/C400, C52/C373), checks C560, C665 and C666 belong to retired rules only, docs tests that pin exact wording fail on harmless rewording, and the 100 slowest units take 56% of the time",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
