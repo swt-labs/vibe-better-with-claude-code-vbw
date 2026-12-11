@@ -1,5 +1,48 @@
 # Changelog
 
+## [2.1.38] - 2026-12-11
+
+Faster proofs. VBW's own work around your checks is cut sharply, most of all in
+projects with big `node_modules`-style folders, and a proof you stop now stops
+within seconds and keeps what it had already finished.
+
+### Added
+
+- **Stop a proof whenever you like.** Press Ctrl+C or close the terminal, and
+  `vbw prove` ends within a few seconds. Before, it waited for the running
+  check, up to five minutes, and lost every result.
+  - Checks that had finished keep their results; the next proof runs only the
+    rest.
+  - A stopped check never counts as passed.
+  - VBW ends only the checks it started, never another program.
+  - This needs `perl`, which macOS and nearly every Linux already have.
+
+### Faster
+
+- **Projects with large ignored folders.** VBW notes which files each check
+  reads, so it can skip checks your change cannot affect. That now hardly slows
+  down with the files git ignores (`node_modules`, caches): on a test project
+  with 50,000 of them, the cost per check fell from 1.7 seconds to almost
+  nothing.
+- **Proofs with little to run again.** When every result can be reused, VBW's
+  own time is cut by at least 40%.
+- **Loop mode.** A step of `/vbw:loop` that approves a plan takes at least 30%
+  less of VBW's own time.
+- **Large projects.** `vbw next` stays under 1.5 seconds, even in a project
+  with a very long history and many plans.
+
+### Fixed
+
+- **A check that lists the folder of a script it runs** (`./script` and `ls`,
+  for example) now runs again when a file is added to that folder. It could be
+  skipped before.
+
+### For you to do
+
+- Update, then restart Claude Code.
+
+Sizes, for information (file bytes): kernel 1142 KB (`plugin/bin/vbw` and `plugin/lib`), mods 373 KB (hooks, panel and status line), workflows 87 KB, prompts 124 KB (agents and skills), packs 5 KB.
+
 ## [2.1.37] - 2026-12-09
 
 Plans that only add lines to one shared file now build side by side, work a
