@@ -49,6 +49,7 @@ for i in $(seq 1 50); do ls "$MARK"/chain.[0-9]* > /dev/null 2>&1 && break; slee
 other=$(ls "$MARK"/chain.[0-9]* | head -n 1)
 p=$$
 while :; do
+  printf '%s\n' "$p" >> "$MARK/orphans"
   pp=$(ps -o ppid= -p "$p" | tr -d ' ')
   [ -n "$pp" ] && [ "$pp" -gt 1 ] || exit 0
   ! grep -qx "$pp" "$other" || break
@@ -60,7 +61,15 @@ SH
 }
 
 teardown() {
+  local p i
   wait 2> /dev/null || true
+  # What killrunner.sh left running (its own shell and those between it and the runner it
+  # killed) still writes in the project: the folder goes once they have ended.
+  if [ -f "$MARK/orphans" ]; then
+    while read -r p; do
+      for i in $(seq 1 200); do kill -0 "$p" 2> /dev/null || break; sleep 0.1; done
+    done < "$MARK/orphans"
+  fi
   vbw_teardown
 }
 
