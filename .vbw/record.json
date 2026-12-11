@@ -1,6 +1,15 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261211T155341Z",
+    "kind": "qa",
+    "started_at": "2026-12-11T15:53:41Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 377.613222
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -38955,7 +38964,15 @@
         "guarded: R1 (C1), R2 (C2), R12 (C11), R13 (C12), R14 (C13), R21 (C16), R25 (C24), R31 (C27), R32 (C28), R33 (C29), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R128 (C200), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R151 (C231, C232), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R164 (C251), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R218 (C496), R220 (C500, C501, C502, C503), R221 (C504), R222 (C505, C506), R223 (C507, C508, C509), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R275 (C646, C647), R279 (C678, C679, C680), R284 (C673, C674), R285 (C662, C663, C664), R287 (C655, C656, C657), R288 (C667, C668, C669), R289 (C658, C659, C665), R290 (C660, C661, C666), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "qa": {
+        "result": "fail",
+        "tier": "deep",
+        "tree": "0671898be9f9d48c11abc895ab51ff349226e864d73abafaaaa9e61f6288b874",
+        "at": "2026-12-11T15:57:41Z",
+        "note": "30/31 checks",
+        "rounds": 1
+      }
     },
     {
       "id": "P258",
@@ -104661,6 +104678,41 @@
       "attempts": 0,
       "status": "closed",
       "note": "C350 timeout, C352 timeout, C355 timeout"
+    },
+    {
+      "id": "F543",
+      "req": "R325",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "P257.1 task 3 says 'vbw check and vbw fix done stop the same way and their tests still pass'. Only vbw prove was changed: checks_capture/CHECKS_STOP_HOOK appear only in plugin/lib/cmd-prove.sh. cmd-fix.sh line 372 (results=$(checks_run_all ...), testfiles_run) and cmd-check.sh lines 107, 218, 318 still run checks inside a plain $(...), with no stop flag, no process group per check (CHECKS_PG stays empty) and no TERM/INT/HUP handling, so a TERM or Ctrl+C to vbw check or vbw fix done still waits for the running check to end or time out (300 s), the behaviour R325 and D804 set out to remove. Neither the plan, a decision nor docs/proof.md (which says only 'vbw prove stops') narrows task 3 to prove alone. Regression test should hold a check, send TERM to vbw check and to vbw fix done, and require each to exit non-zero within 10 s with the check and its child gone and the sibling alive; or the owner records a decision narrowing task 3 to vbw prove and docs/proof.md says vbw check and fix done are not stoppable.",
+      "phase": "P257",
+      "files": [
+        "plugin/lib/cmd-check.sh",
+        "plugin/lib/cmd-fix.sh",
+        "tests/proof-stop.bats"
+      ]
+    },
+    {
+      "id": "F544",
+      "req": "R328",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "Plan task 4 and criterion 7 are not met: the tracking time of a proof of VBW's own 102-check twin, before (2.1.37: 85 s of tracking for 15.7 s of checks) and after, is recorded nowhere. The only P260.1 figures in the progress log (/Users/tiagoserodio/Documents/AI Stuff/vbw-plow/PROGRESS.md, 2026-12-09 21:06 entry) are for a toy stand-in with 50k ignored entries (tracking 59.2 s -> 21.1 s, proof 113.6 s -> 76.7 s) and a CPU-time line (about 15 ms extra vs 1740 on 2.1.37); no entry names the 102-check twin, and the P260.1 record carries no done note. Fix: run a proof of the twin on 2.1.37 and on this branch, and write both tracking-time figures in the progress log. No code regression test applies: it is a measurement the plan promised.",
+      "phase": "P260"
+    },
+    {
+      "id": "F545",
+      "req": "R328",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "Deviation: commit 5641d841 (made under the fix run, titled test(R328)) adds a new file tests/reads-ignored-writes.bats (248 lines, 12 cases, two of them for R330) that no plan of P260 lists. D828 covers only the change to tests/timed-reads-ignored.bats in that commit, not this new file, so no recorded decision covers it. The cases test real reuse-safety behaviour of R328, so the recommended way out is a user decision accepting the file (as D828 does for the timed file); the alternative is to move the cases into tests/reads-ignored.bats or into a plan. No code regression test applies.",
+      "phase": "P260",
+      "files": [
+        "tests/reads-ignored-writes.bats"
+      ]
     }
   ],
   "todos": [
@@ -111843,6 +111895,12 @@
       "at": "2026-12-11T15:38:26Z",
       "text": "Contract approved: 315 requirements, 778 checks, 763 plans (fe77a3c8eee6)",
       "plans": []
+    },
+    {
+      "id": "D828",
+      "text": "Keep the change to tests/timed-reads-ignored.bats (P260.1, commit 5641d841): the timed case measures CPU time instead of the clock",
+      "why": "By the clock the same code read from 3 to 180 ms on a busy Mac, so the case passed or failed by chance; restoring it brings that back",
+      "at": "2026-12-11T15:52:59Z"
     }
   ],
   "commands": {
