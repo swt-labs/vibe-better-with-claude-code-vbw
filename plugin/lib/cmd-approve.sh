@@ -153,10 +153,10 @@ APPROVE_DEFS='def approve_lines($spec; $has):
 '
 
 # approve_spec_file: where spec.md is read from and whether there is one, for the --rawfile and
-# --argjson has of approve_lines: sets AP_SPEC and AP_HAS.
+# --argjson has of approve_lines: sets AP_SPEC and AP_HAS. One that cannot be read counts as none.
 approve_spec_file() {
   AP_SPEC=/dev/null AP_HAS=false
-  if [ -f "$VBW_DIR/spec.md" ]; then AP_SPEC="$VBW_DIR/spec.md" AP_HAS=true; fi
+  if [ -f "$VBW_DIR/spec.md" ] && [ -r "$VBW_DIR/spec.md" ]; then AP_SPEC="$VBW_DIR/spec.md" AP_HAS=true; fi
 }
 
 # One line per reason the contract cannot be approved yet (empty = ready). approve_problems RECORD

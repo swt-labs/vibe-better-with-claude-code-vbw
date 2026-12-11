@@ -49,8 +49,9 @@ loop_delegate_ahead() {
 # ready (nothing approve_problems names) and its requirements are the loop's items; status 0 when it
 # did, 1 when not (nothing changes). HASH is the contract's hash when the caller has it.
 loop_approve_contract() {
-  local record=$1 hash=${2:-} text
-  [ -z "$(approve_problems "$record")" ] || return 1
+  local record=$1 hash=${2:-} text problems
+  # A check that fails names nothing: only one that ran and named nothing approves.
+  problems=$(approve_problems "$record") && [ -z "$problems" ] || return 1
   loop_matches "$record" || return 1
   [ -n "$hash" ] || hash=$(contract_hash "$record")
   text=$(printf '%s' "$record" | jq -r --arg h "${hash:0:12}" '
@@ -79,14 +80,14 @@ loop_strengthened_files() {
 # for the approval of changed check files that a mutation check strengthened (each exactly as its red
 # break ran it), the kernel approves them on the user's behalf and records a decision naming them.
 loop_delegate_files() {
-  local record=$1 files=() f text who
+  local record=$1 files=() f text who problems
   printf '%s' "$record" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null' > /dev/null || return 1
   printf '%s' "$2" | jq -e '.action == "approve" and .gate == true and (.detail.files != null)' > /dev/null || return 1
   while IFS= read -r f; do files+=("$f"); done < <(printf '%s' "$2" | jq -r '.detail.files[]')
   loop_strengthened_files "$record" "${files[@]}" || return 1
   who=$(printf '%s' "$record" | jq -r '"loop started \(.loop.started_at), items \([.loop.items[].id] | join(", "))"')
   text="Strengthened check files approved by the loop on the user's behalf ($who): ${files[*]}"
-  [ -z "$(approve_problems "$record")" ] || return 1
+  problems=$(approve_problems "$record") && [ -z "$problems" ] || return 1
   approve_record "$record" "$(contract_hash "$record")" "$text" "by the loop on the user's behalf ($who)" > /dev/null
 }
 
