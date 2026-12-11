@@ -32,14 +32,14 @@
 # removed, so it alone is listed, and a folder in it that was not known is walked in full and
 # known from then on. When the ignored folders' names take more than READS_PRUNE_BYTES, none is
 # left out: the walks go through them all, which costs more and sees every write.
-# Limits, where a write is not seen and a later unit that reads the file does not inherit its
-# writer's read list:
-# - a file rewritten in place, with no entry made or removed beside it, in an ignored folder
-#   too large for ifiles (node_modules);
-# - a file that keeps a modification time older than the run (cp -p, tar, a file an earlier
-#   unit made and this one moved), in an ignored folder or not.
-# The kept copy's refresh (proofcopy.sh) still finds both, and brings the copy back before the
-# next proof.
+# A file rewritten in place in a larger ignored folder (ibig) is not seen then. Once the units
+# of a run are done, one walk of those folders (reads_doubt) looks for a file changed since the
+# tracking began that no unit is known to have written and that was read after its change: one
+# such file, and no unit that ran in that copy keeps its read list (checks_doubt).
+# Limit, where a write is not seen and a later unit that reads the file does not inherit its
+# writer's read list: a file that keeps a modification time older than the run (cp -p, tar, a
+# file an earlier unit made and this one moved), outside the larger ignored folders. The kept
+# copy's refresh (proofcopy.sh) still finds it, and brings the copy back before the next proof.
 #
 # Per slot a state folder (outside the copy) holds: tracked (the tracked paths,
 # a submodule's under its folder, reads_tracked), files and dirs (the
@@ -53,8 +53,8 @@
 # collected run, NUL-separated), wlist (written files, for a full set-back),
 # iroots (the ignored folders of the copy and of each submodule's copy, "./"-prefixed; empty
 # when their names are too many), iprune (the same as find patterns), istat (every folder in
-# them), ifiles (the files in them watched by name) and iwritten (the files units wrote in
-# them), all NUL-separated, open (a unit began and its collection has not ended well), lost
+# them), ibig (the ones too large for ifiles), ifiles (the files in the others, watched by
+# name) and iwritten (the files units wrote in them), all NUL-separated, open (a unit began and its collection has not ended well), lost
 # (one never did: no read list from then on), written.json ({lists: run id -> read list, files: path -> [run id]}) and
 # runid (the last run id given).
 
@@ -292,15 +292,15 @@ reads_ignored() {
   done < <(vbw_subs)
 }
 
-# reads_watch COPY STATE: once per copy, from STATE/iroots: iprune, istat, ifiles and an empty
-# iwritten (see the header). Fails when a walk does: no unit has run yet, so each must be whole.
+# reads_watch COPY STATE: once per copy, from STATE/iroots: iprune, istat, ifiles, ibig and an
+# empty iwritten (see the header). Fails when a walk does: no unit has run yet, so each must be whole.
 reads_watch() {
   local copy=$1 st=$2 n
   # Each is a pattern of find -path, so the glob characters of a name are escaped.
   jq -Rj --argjson max "$READS_PRUNE_BYTES" '[split("\u0000")[] | select(length > 0) | gsub("(?<c>[\\\\*?\\[])"; "\\\(.c)") + "\u0000"]
     | if (map(utf8bytelength) | add // 0) > $max then empty else .[] end' "$st/iroots" > "$st/iprune" || return 1
   [ -s "$st/iprune" ] || : > "$st/iroots" || return 1
-  : > "$st/iwritten" || return 1
+  : > "$st/iwritten" && : > "$st/ibig" || return 1
   reads_names "$copy" "$st/iroots" 1 "-type d" > "$st/istat" || return 1
   reads_names "$copy" "$st/iroots" 1 "-type f" > "$st/ifiles" || return 1
   n=$(LC_ALL=C tr -dc '\000' < "$st/ifiles" | wc -c) || return 1
@@ -314,7 +314,27 @@ reads_watch() {
         | if .i < $len then .n[.i] += 1 else . end) | .n) as $n
     | foreach ([range($len)] | sort_by($n[.]))[] as $k (0; . + $n[$k]; select(. <= $max) | $roots[$k] + "\u0000")' \
     "$st/ifiles" > "$st/ismall" || return 1
+  jq -Rj --rawfile s "$st/ismall" '($s | split("\u0000") | map({key: ., value: true}) | from_entries) as $small
+    | split("\u0000")[] | select(length > 0 and ($small[.] | not)) | . + "\u0000"' "$st/iroots" > "$st/ibig" || return 1
   reads_names "$copy" "$st/ismall" 1 "-type f" > "$st/ifiles"
+}
+
+# reads_doubt COPY STATE: once the units that ran in COPY are done: success when a file of the
+# larger ignored folders (STATE/ibig) was changed since the tracking began, no unit is known to
+# have written it, and it was read after its change, or when that cannot be told. Changed by its
+# change time, which no tool sets back.
+reads_doubt() {
+  local copy=$1 st=$2
+  [ -s "$st/ibig" ] || return 1
+  reads_names "$copy" "$st/ibig" 1 "-type f" -newercm "$st/mark0" > "$st/ilate" || return 0
+  [ -s "$st/ilate" ] || return 1
+  jq -Rj --rawfile k "$st/iwritten" '($k | split("\u0000") | map({key: ., value: true}) | from_entries) as $known
+    | split("\u0000")[] | select(length > 0 and ($known[.] | not)) | . + "\u0000"' "$st/ilate" > "$st/iunseen" || return 0
+  [ -s "$st/iunseen" ] || return 1
+  # Each file's access and modification times, to the fraction of a second (GNU stat, else BSD's).
+  # shellcheck disable=SC2016 # the inner shell's own words
+  (cd "$copy" && xargs -0 -r sh -c 'stat -c "%.9X %.9Y" "$@" 2> /dev/null || stat -f "%Fa %Fm" "$@"' sh < "$st/iunseen") > "$st/itimes" 2> /dev/null || return 0
+  ! awk '$1 + 0 > $2 + 0 { late = 1 } END { exit late }' "$st/itimes"
 }
 
 # reads_names COPY LIST LIMIT TESTS [TEST FILE]: find on the paths of LIST (NUL-separated,
