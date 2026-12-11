@@ -244,22 +244,31 @@ checks_capture() {
   wait "$cap_pid" || cap_rc=$?
   CHECKS_RUN_PID=
   CHECKS_STOPPABLE=
-  VBW_TRAPS_HELD=
-  if [ "${SLOTS_STATE:-}" = on ]; then slots_traps; else vbw_guard_traps; fi
   printf -v "$cap_var" '%s' "$(cat "$cap_out")"
   rm -f "$cap_out"
   return "$cap_rc"
 }
 
+# checks_capture_end: what the command's runs found is saved: a stop has nothing more to
+# keep, and the three signals are the slots' and the guard's again. Until then, between
+# two runs and after the last one too, a stop saves it (checks_stop_run).
+checks_capture_end() {
+  [ -n "$VBW_TRAPS_HELD" ] || return 0
+  VBW_TRAPS_HELD=
+  if [ "${SLOTS_STATE:-}" = on ]; then slots_traps; else vbw_guard_traps; fi
+}
+
 # checks_stop_run SIGNAL CODE: the command's own shell got SIGNAL while a run was in the
-# background. Later signals are ignored until it is done. The flag tells the run to
+# background, or before what its runs found was saved. Later signals are ignored until it is done. The flag tells the run to
 # start nothing and its waits to end; every check's group gets TERM, and KILL once the
 # grace has passed; the run's shell is waited for, its partial results (the units that
 # finished, never a stopped one) go to the command's hook, which saves them; then the
 # places this command holds are given back and it exits with CODE.
 checks_stop_run() {
   trap '' INT TERM HUP
-  local f g n=0 any pid=${CHECKS_RUN_PID:-$!}
+  local f g n=0 any pid=
+  # No run in the background: no process to wait for.
+  [ -z "$CHECKS_STOPPABLE" ] || pid=${CHECKS_RUN_PID:-$!}
   : > "$CHECK_OUT/stop"
   while :; do
     any=0
@@ -278,12 +287,12 @@ checks_stop_run() {
         checks_signal_group TERM "$g"
       fi
     done
-    if [ "$any" -eq 0 ] && ! kill -0 "$pid" 2> /dev/null; then break; fi
+    if [ "$any" -eq 0 ] && { [ -z "$pid" ] || ! kill -0 "$pid" 2> /dev/null; }; then break; fi
     [ "$n" -lt $((CHECKS_STOP_GRACE + 100)) ] || break
     sleep 0.1
     n=$((n + 1))
   done
-  { wait "$pid"; } 2> /dev/null || true
+  [ -z "$pid" ] || { wait "$pid"; } 2> /dev/null || true
   CHECKS_PARTIAL=
   # shellcheck disable=SC2034 # read by the command's hook
   [ ! -f "$CHECKS_CAP_OUT" ] || CHECKS_PARTIAL=$(cat "$CHECKS_CAP_OUT")

@@ -122,25 +122,17 @@ cmd_prove() {
     proofcopy_release
     prooftime_step copies
   fi
-  checks_end
-  # The store keeps a read list as files, folders and git use; where the file
-  # system records no reads no list is saved at all.
-  # A set of results with no result in it stays as it is: no pass over it (R326).
-  local off=false
-  [ -z "$noreads" ] || off=true
-  [ "$checks" = '{}' ] || checks=$(printf '%s' "$checks" | jq -c --argjson off "$off" "$PROVE_FLAT")
-  [ "$commands" = '{}' ] || commands=$(printf '%s' "$commands" | jq -c --argjson off "$off" "$PROVE_FLAT")
-  [ "$files" = '{}' ] || files=$(printf '%s' "$files" | jq -c --argjson off "$off" "$PROVE_FLAT")
   prooftime_step saving
   slots_hold vbw:save || true
   prooftime_mark
-  # The save drops the runs of units that no longer exist (a deleted test file, a removed check).
-  proofreuse_save "$record" "$checks" "$commands" "$head" "$at" "$(proofreuse_stale "$record" "$(testfiles_keys)")"
-  [ "$files" = "{}" ] || testfiles_save "$record" "$files" "$head" "$at"
-  # The kernel's own reads (R279) are the store's, never the evidence's.
-  files=$(printf "%s" "$files" | jq -c "map_values(del(.kernel_reads))")
+  # After a run that can be stopped (R325) the save is one too: a stop waits for its end.
+  # shellcheck disable=SC2034 # the save prints nothing
+  local saved
+  if [ -n "$VBW_TRAPS_HELD" ]; then checks_capture saved prove_save; else prove_save; fi
   prooftime_step saving
   slots_release vbw:save
+  checks_capture_end
+  checks_end
   checks=$(prove_stamp "$record" check "$checks" "$at" "$WHY_CHECKS")
   # Nothing awaited and nothing left to the main session: no check to mark, no pass over the results (R326).
   if [ -n "$awaited" ]; then
@@ -236,33 +228,42 @@ cmd_prove() {
   return "$rc"
 }
 
-# prove_stopped SIGNAL: the proof was told to stop (checks_stop_run) while its units ran.
-# The results of the units that finished (CHECKS_PARTIAL, those of the phase PROVE_PHASE,
-# after the earlier phases' own) are saved to the store of runs in one atomic write, so
-# the next proof reuses them and runs the stopped check and those never started. Nothing
-# is recorded as a proof result, and a unit that was stopped has no result here at all.
-# It runs inside cmd_prove, so its variables are cmd_prove's own.
+# prove_save: the results of the units this proof ran (checks, commands, files) go to the
+# store of runs, which keeps a read list as files, folders and git use; where the file
+# system records no reads no list is saved at all. The runs of units that no longer exist
+# (a deleted test file, a removed check) are dropped. Saving the same results twice leaves
+# the store as saving them once does. It runs inside cmd_prove, so its variables are cmd_prove's own.
+prove_save() {
+  local off=false c=$checks m=$commands f=$files
+  [ -z "$noreads" ] || off=true
+  # A set of results with no result in it stays as it is: no pass over it (R326).
+  [ "$c" = '{}' ] || c=$(printf '%s' "$c" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  [ "$m" = '{}' ] || m=$(printf '%s' "$m" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  [ "$f" = '{}' ] || f=$(printf '%s' "$f" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  proofreuse_save "$record" "$c" "$m" "$head" "$at" "$(proofreuse_stale "$record" "$(testfiles_keys)")"
+  [ "$f" = '{}' ] || testfiles_save "$record" "$f" "$head" "$at"
+}
+
+# prove_stopped SIGNAL: the proof was told to stop (checks_stop_run) after its first unit
+# started and before its results were saved. The results of the units that finished
+# (CHECKS_PARTIAL, those of the phase PROVE_PHASE, after the earlier phases' own) are saved,
+# so the next proof reuses them and runs the stopped check and those never started. Nothing
+# is recorded as a proof result, and a unit that was stopped has no result here at all. The
+# proof's copies go with the rest of what the guard holds (an interrupted proof keeps none,
+# #738). It runs inside cmd_prove, so its variables are cmd_prove's own.
 prove_stopped() {
-  local part off
-  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'if type == "object" then . else {} end' 2> /dev/null) || part='{}'
-  case "${PROVE_PHASE:-}" in
-    checks) checks=$part ;;
-    commands) commands=$part ;;
-    files) files=$part ;;
-  esac
-  off=false
-  [ -z "${noreads:-}" ] || off=true
-  checks_keep "$checks" "$commands" "$files"
-  # The proof's copies are removed with the rest of what the guard holds (an interrupted
-  # proof keeps none, #738); the unit-run folder goes with them.
-  checks_end
-  checks=$(printf '%s' "$checks" | jq -c --argjson off "$off" "$PROVE_FLAT")
-  commands=$(printf '%s' "$commands" | jq -c --argjson off "$off" "$PROVE_FLAT")
-  files=$(printf '%s' "$files" | jq -c --argjson off "$off" "$PROVE_FLAT")
-  if [ "$checks$commands$files" != '{}{}{}' ]; then
-    proofreuse_save "$record" "$checks" "$commands" "$head" "$at"
-    [ "$files" = '{}' ] || testfiles_save "$record" "$files" "$head" "$at"
+  local part
+  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
+  # Without a run in the background (between two phases) the phases' results are all there.
+  if [ -n "$part" ]; then
+    case "$PROVE_PHASE" in
+      checks) checks=$part ;;
+      commands) commands=$part ;;
+      files) files=$part ;;
+    esac
   fi
+  checks_keep "$checks" "$commands" "$files"
+  prove_save
   proofsteps_end 2> /dev/null || true
 }
 
