@@ -331,10 +331,12 @@ reads_doubt() {
   jq -Rj --rawfile k "$st/iwritten" '($k | split("\u0000") | map({key: ., value: true}) | from_entries) as $known
     | split("\u0000")[] | select(length > 0 and ($known[.] | not)) | . + "\u0000"' "$st/ilate" > "$st/iunseen" || return 0
   [ -s "$st/iunseen" ] || return 1
-  # Each file's access and modification times, to the fraction of a second (GNU stat, else BSD's).
+  # Each is asked by itself, so more than a unit's watched files are a doubt unasked.
+  [ "$(LC_ALL=C tr -dc '\000' < "$st/iunseen" | wc -c)" -le "$READS_WATCHED" ] || return 0
+  # Read after its change: its access time is newer than its own modification time.
   # shellcheck disable=SC2016 # the inner shell's own words
-  (cd "$copy" && xargs -0 -r sh -c 'stat -c "%.9X %.9Y" "$@" 2> /dev/null || stat -f "%Fa %Fm" "$@"' sh < "$st/iunseen") > "$st/itimes" 2> /dev/null || return 0
-  ! awk '$1 + 0 > $2 + 0 { late = 1 } END { exit late }' "$st/itimes"
+  (cd "$copy" && xargs -0 -r sh -c 'for f; do find "$f" -neweram "$f" || exit 1; done' sh < "$st/iunseen") > "$st/iread" 2> /dev/null || return 0
+  [ -s "$st/iread" ]
 }
 
 # reads_names COPY LIST LIMIT TESTS [TEST FILE]: find on the paths of LIST (NUL-separated,
