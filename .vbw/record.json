@@ -39015,7 +39015,22 @@
           "to": "deep",
           "reason": "Dev blocked P258.1: The first run was cut short, because my bash 3.2 test run did not finish. Task 5 will be rerun after task 6 is unblocked.; task 6: Blocked: R326.7 is not met. The remaining time is in prooftime.sh, slots.sh, contract.sh, checks.sh and delivered.sh, which are outside the plan."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "46874c6b8693ea215101bdd1ab7c7073ae619351e4a66af8f33717c698256fa7",
+        "at": "2026-12-11T16:00:42Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 2
+      }
     },
     {
       "id": "P259",
