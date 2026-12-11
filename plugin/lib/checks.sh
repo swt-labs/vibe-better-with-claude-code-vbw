@@ -844,7 +844,9 @@ checks_run_units() {
       | jq -sc --rawfile n <(printf '%s\0' "${names[@]}") '($n | split("\u0000")) as $n | . as $r
         | reduce range(0; $r | length) as $k ({}; . + {($n[$k]): $r[$k]})'
   fi
-  rm -rf "$CU_DIR"
+  # A run told to stop leaves the folder to checks_stop_run, which reads the groups' files
+  # there until what a check left running has ended; it goes with CHECK_OUT.
+  checks_stopping || rm -rf "$CU_DIR"
 }
 
 # checks_run_all RECORD [ID...]: {C1: result, ...} for the given checks (all
