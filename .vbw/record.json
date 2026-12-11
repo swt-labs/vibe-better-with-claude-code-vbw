@@ -106874,6 +106874,13 @@
       "sort": "later",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T347",
+      "text": "vbw mutate records a break as caught when its check TIMED OUT (reported by a user project 2026-12-11 on 2.1.37; confirmed by reading: mutate_record in cmd-mutate.sh maps every status but pass to red, checks.sh gives timeout a status of its own). The same goes for a check that was killed or never gave a result. Adopt: such a break is neither red nor a survivor, it is refused and asked again; and the record keeps each result's status and seconds. A trust fault, so early in 2.1.39",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
