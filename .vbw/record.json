@@ -39165,7 +39165,22 @@
           "to": "deep",
           "reason": "Dev blocked P261.2: The three test files pass on macOS /bin/bash 3.2. The Linux bash 5 run was not possible: in a Debian container read tracking records nothing, so unrelated tests fail too. CI Linux shard must cover it."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "c5c74cb20dd1bb353be7b4cef9f2c161444a6c4fd2c0d6dde32714f57b72254d",
+        "at": "2026-12-11T15:59:05Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 1
+      }
     }
   ],
   "plans": [
