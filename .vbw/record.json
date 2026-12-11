@@ -106863,6 +106863,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T350",
+      "text": "A stopped or killed vbw prove of 2.1.37 loses every finished result (2026-12-11: 155 and 303 units lost); 2.1.38's R325 keeps them. Check after the release that vbw fix done and vbw check, which R325 left out, keep theirs too",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
