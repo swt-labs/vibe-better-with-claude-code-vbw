@@ -57,3 +57,29 @@ teardown_file() { fixture_teardown; }
   [ "$(printf '%s' "$loop" | jq -c '[.action, .instruction]')" = "$(printf '%s' "$fresh" | jq -c '[.action, .instruction]')" ] \
     || { echo "loop: $(printf '%s' "$loop" | jq -c '[.action, .instruction]')"; echo "next: $(printf '%s' "$fresh" | jq -c '[.action, .instruction]')"; false; }
 }
+
+# no_approval: the loop approved nothing: no decision of its own, and the contract still waits.
+no_approval() {
+  jq -e '[.decisions[]? | select(.text | test("approved by the loop"))] == []' .vbw/record.json > /dev/null \
+    || { echo "the loop approved the contract:"; jq -r '.decisions[-1].text' .vbw/record.json; false; }
+}
+
+@test "R327 ahead: a spec the kernel cannot read leaves the contract unapproved, and vbw next names the spec, never a corrupt record" {
+  [ "$(id -u)" -ne 0 ] || skip "root reads every file"
+  chmod 000 .vbw/spec.md
+  run "$VBW" next --json < /dev/null
+  [[ "$output" == *"spec.md is invalid"* && "$output" != *"record is corrupt"* ]] || { echo "$output"; false; }
+  run env VBW_SESSION_ID=s1 "$VBW" loop next --json < /dev/null
+  chmod 644 .vbw/spec.md
+  no_approval
+}
+
+@test "R327 ahead: an approval check that fails leaves the contract unapproved" {
+  local bin="$TEST_ROOT/failing"
+  mkdir -p "$bin"
+  # The approval's own pass over the record is ended, as on a starved machine; every other jq runs.
+  printf '#!/bin/sh\ncase "$*" in *"--argjson has "*) exit 137 ;; esac\nexec "%s" "$@"\n' "$(command -v jq)" > "$bin/jq"
+  chmod +x "$bin/jq"
+  run env PATH="$bin:$PATH" VBW_SESSION_ID=s1 "$VBW" loop next --json < /dev/null
+  no_approval
+}
