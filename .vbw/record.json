@@ -106856,6 +106856,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T349",
+      "text": "With T341 (user project, 2026-12-11): a second misread of the guard. A Python script in .vbw/runtime/scratch was refused because a sentence in one of its strings held the word open before a parenthesis-free phrase (a position open and no bill for it), taken as an open() call; and a path with a loop or shell variable inside .vbw/runtime/scratch is refused as outside the project",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
