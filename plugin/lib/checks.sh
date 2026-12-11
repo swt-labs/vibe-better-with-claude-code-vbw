@@ -168,7 +168,7 @@ checks_timer() {
   [ -z "$CHECKS_TIMER" ] || return 0
   if command -v perl > /dev/null 2>&1; then CHECKS_PERL='perl'; else CHECKS_PERL=; fi
   if command -v nice > /dev/null 2>&1; then CHECKS_NICE='nice'; else CHECKS_NICE=; fi
-  if command -v timeout > /dev/null 2>&1 && timeout --foreground 5 true > /dev/null 2>&1; then CHECKS_TIMER=timeout; else CHECKS_TIMER=perl; fi
+  if command -v timeout > /dev/null 2>&1 && timeout --foreground 5 true > /dev/null 2>&1; then CHECKS_TIMER='timeout'; else CHECKS_TIMER='perl'; fi
 }
 
 # Stopping a run (R325, D804). A proof or a check run told to stop (TERM, INT, HUP)
