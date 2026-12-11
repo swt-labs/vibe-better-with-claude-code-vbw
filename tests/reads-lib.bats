@@ -290,10 +290,9 @@ lib() {
   # back) at the second's start: bash 3.2's -nt, whole seconds only, took the first for no newer.
   run lib 'proofcopy_create_slots 1; c=$PROOF_COPY; s=$(dirname "$c")/reads
     reads_reset "$c" "$s" && (cd "$c" && cat src/a.txt > /dev/null) && reads_collect "$c" "$s" > /dev/null || exit 1
-    S=$(($(date +%s) - 10))
-    find "$c" -type f -print0 | xargs -0 perl -MTime::HiRes=utime -e "utime \$ARGV[0] + .2, \$ARGV[0] + .2, \$_ for @ARGV[1 .. \$#ARGV]" "$S"
-    perl -MTime::HiRes=utime -e "utime \$ARGV[0] + .9, \$ARGV[0] + .9, \$ARGV[1]" "$S" "$s/mark0"
-    date() { if [ "$1" = +%s ]; then echo "$((S + 2))"; else command date "$@"; fi; }
+    find "$c" -type f -print0 | xargs -0 touch -d 2026-01-01T00:00:00.2Z
+    touch -d 2026-01-01T00:00:00.9Z "$s/mark0"
+    date() { if [ "$1" = +%s ]; then echo 1767225602; else command date "$@"; fi; }
     reads_reset "$c" "$s" && (cd "$c" && cat src/b.txt > /dev/null) && reads_collect "$c" "$s" > /dev/null || exit 1
     jq -c ".files" "$s/written.json"'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
