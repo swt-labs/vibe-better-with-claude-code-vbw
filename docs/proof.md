@@ -1193,7 +1193,8 @@ failed bench (`failed: hook bench`, `failed: panel bench`).
 
 Press Ctrl+C, send `TERM`, or close the terminal (`HUP`), and `vbw prove`
 stops within a few seconds. It does not wait for the running check to end or
-time out (300 s by default).
+time out (300 s by default). This needs `perl`, which macOS and nearly every
+Linux have; without it the proof waits for its running checks, then stops.
 
 - **What it ends.** Every check the proof started, side by side or one at a
   time, with the check's own child processes. VBW signals the process group of
