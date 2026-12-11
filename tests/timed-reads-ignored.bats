@@ -8,7 +8,8 @@
 # VBW_BENCH_REFERENCE_MS stands in for the measure, a case over its budget but within
 # budget x ratio passes marked slow, and a machine whose jq startup alone is above the
 # hook limit is reported busy and judged not at all. Each figure is the median of three
-# copies' second unit, wall time. A timed file: the release run only (tools/test.sh
+# copies' second unit, in CPU time (a busy machine stretches the clock by more than the
+# budget: by the clock the same code read from 3 to 180 ms). A timed file: the release run only (tools/test.sh
 # --release), never vbw prove.
 
 load helper
@@ -19,19 +20,23 @@ setup_file() { reference; }
 setup() { vbw_setup; }
 teardown() { vbw_teardown; }
 
-now_ms() { perl -MTime::HiRes=time -e 'printf "%.0f\n", time * 1000'; }
-
-# median A B C: the middle value of three integers.
+# median A B C: the middle value of three numbers.
 median() { printf '%s\n%s\n%s\n' "$1" "$2" "$3" | sort -n | sed -n 2p; }
 
-# wall_n N CMD...: the mean wall milliseconds per call over N calls, one decimal.
-wall_n() {
-  local n=$1 a b
+# cpu_n N CMD...: the mean CPU milliseconds (user and system, the command and everything it
+# starts) per call over N calls, one decimal: bash's times, which a busy machine does not
+# stretch the way a clock does.
+cpu_n() {
+  local n=$1 log="$BATS_FILE_TMPDIR/times.$$.log"
   shift
-  a=$(now_ms)
+  : > "$log"
+  times >> "$log"
   for _ in $(seq 1 "$n"); do "$@" > /dev/null 2>&1 < /dev/null; done
-  b=$(now_ms)
-  perl -e 'printf "%.1f\n", ($ARGV[0] - $ARGV[1]) / $ARGV[2]' -- "$b" "$a" "$n"
+  times >> "$log"
+  awk -v runs="$n" '
+    function sec(s) { sub(/s$/, "", s); split(s, p, "m"); return p[1] * 60 + p[2] }
+    NR % 2 == 0 { t[++k] = sec($1) + sec($2) }
+    END { printf "%.1f\n", (t[2] - t[1]) * 1000 / runs }' "$log"
 }
 
 # reference: the bench's ratio for this machine, into $BATS_FILE_TMPDIR/ratio or the word busy.
@@ -41,12 +46,12 @@ reference() {
   [ -n "$nominal" ] || { echo "no NOMINAL_MS in tools/bench-hooks.sh"; return 1; }
   VBW_BENCH_REFERENCE_FILES="$dir" bash "$bench" > /dev/null
   [ -f "$dir/reference.jq" ] && [ -f "$dir/reference.json" ] || { echo "the bench wrote no reference files"; return 1; }
-  startup=$(wall_n 20 jq -n empty)
+  startup=$(cpu_n 20 jq -n empty)
   if perl -e 'exit($ARGV[0] > 20 ? 0 : 1)' -- "$startup"; then
     printf 'busy %s\n' "$startup" > "$BATS_FILE_TMPDIR/ratio"
     return 0
   fi
-  total=$(wall_n 20 jq -nc --rawfile glance /dev/null --arg root "$dir" --arg dir "$dir" --arg open 0 \
+  total=$(cpu_n 20 jq -nc --rawfile glance /dev/null --arg root "$dir" --arg dir "$dir" --arg open 0 \
     -f "$dir/reference.jq" - "$dir/reference.json" "$PLUGIN_ROOT/hooks/end.json")
   measured=$(perl -e 'printf "%.1f", $ARGV[0] - $ARGV[1]' -- "$total" "$startup")
   [ -z "${VBW_BENCH_REFERENCE_MS:-}" ] || measured="$VBW_BENCH_REFERENCE_MS"
@@ -54,16 +59,18 @@ reference() {
   printf 'ratio %s %s %s\n' "$ratio" "$measured" "$nominal" > "$BATS_FILE_TMPDIR/ratio"
 }
 
-# unit_ms: the wall milliseconds of the second unit's reset and collection in a new copy of
-# the project (the first unit starts the copy's tracking and is not timed).
+# unit_ms: the CPU milliseconds (this shell's and everything it starts) of the second unit's
+# reset and collection in a new copy of the project (the first unit starts the copy's tracking
+# and is not counted).
 unit_ms() {
   vbw_kernel '. "$VBW_LIB/proofcopy.sh"; . "$VBW_LIB/reads.sh"; mkdir -p "$VBW_RUNTIME"
-    now() { perl -MTime::HiRes=time -e "printf q(%.0f), time * 1000"; }
     proofcopy_create_slots 1; c=$PROOF_COPY; s=$(dirname "$c")/reads
     reads_reset "$c" "$s" || exit 1; (cd "$c" && cat src/a.txt > /dev/null); reads_collect "$c" "$s" > /dev/null || exit 1
-    a=$(now)
+    times > "$TEST_ROOT/times"
     reads_reset "$c" "$s" || exit 1; (cd "$c" && cat src/b.txt > /dev/null); reads_collect "$c" "$s" > /dev/null || exit 1
-    b=$(now); echo $((b - a))'
+    times >> "$TEST_ROOT/times"
+    awk "function sec(s) { sub(/s\$/, \"\", s); split(s, p, \"m\"); return p[1] * 60 + p[2] }
+      { t[NR > 2] += sec(\$1) + sec(\$2) } END { printf \"%.0f\\n\", (t[1] - t[0]) * 1000 }" "$TEST_ROOT/times"'
 }
 
 # three: the median of three units' milliseconds.
@@ -76,7 +83,7 @@ three() {
 @test "R328: with 50,000 ignored entries one unit's tracking costs at most 100 ms more than with none" {
   local kind ratio measured nominal scaled none many extra d
   read -r kind ratio measured nominal < "$BATS_FILE_TMPDIR/ratio"
-  [ "$kind" != busy ] || skip "the machine was busy: jq startup $ratio ms by the clock, above the 20 ms hook limit"
+  [ "$kind" != busy ] || skip "the machine was busy: jq startup $ratio ms of CPU, above the 20 ms hook limit"
   vbw_git_project
   mkdir -p src
   printf 'a\n' > src/a.txt
