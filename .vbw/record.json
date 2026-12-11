@@ -106881,6 +106881,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T348",
+      "text": "With T347 (user project, 2026-12-11; an idea to judge): a break that does not compile makes its check fail and counts as caught, though no test judged the behaviour. VBW cannot know in general; keeping the end of each break's output in the record lets a reader tell. Weigh that against the record's size; a check naming its own words of failure is the sender's other idea",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -111781,6 +111788,12 @@
       "at": "2026-12-11T07:07:52Z",
       "text": "Contract approved: 315 requirements, 778 checks, 763 plans (4a7b35f97870)",
       "plans": []
+    },
+    {
+      "id": "D825",
+      "text": "R328: when a proof is told to stop, the closing walk of the large ignored folders still runs, the copies side by side, instead of dropping the copies' read lists.",
+      "why": "Measured on 250,000 files: 0.6 to 1.3 s a copy on the busy Mac, so a stop stays within a few seconds; dropping the lists would make every finished check run again in any project with a node_modules folder, against R325's promise to keep them.",
+      "at": "2026-12-11T09:58:55Z"
     }
   ],
   "commands": {
