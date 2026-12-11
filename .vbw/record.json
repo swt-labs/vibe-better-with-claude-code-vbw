@@ -107021,6 +107021,11 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T351",
+      "text": "vbw check and vbw fix done stop within seconds too (F543, P257.1 task 3; D829): a TERM, INT or HUP ends their running checks and keeps what finished, as vbw prove does since 2.1.38 (checks_capture and CHECKS_STOP_HOOK in plugin/lib/cmd-check.sh and cmd-fix.sh); a regression test holds a check, sends TERM to each and requires an exit within seconds. With M66 (T342)",
+      "status": "open"
     }
   ],
   "decisions": [
