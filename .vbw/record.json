@@ -106867,6 +106867,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T346",
+      "text": "Two VBW commits at the same moment record a false commit failure (2.1.37 too; review of 2026-12-11): B finds the record changed, waits for the lock, A's commit takes B's change, B has nothing to commit and keeps that as a commit failure. Ask git again after record_lock, and take nothing changed as success (record.sh 581-584)",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
