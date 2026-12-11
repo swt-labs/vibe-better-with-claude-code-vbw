@@ -1,6 +1,38 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "fix-20261211T085214Z",
+    "kind": "fix",
+    "started_at": "2026-12-11T08:52:14Z",
+    "files": null,
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "editable": [
+      "tests/fix-files.bats",
+      "tests/l3-plugindir-probe.bats",
+      "tests/l3-plugindir.bats",
+      "tests/loop-cycle.bats",
+      "tests/loop-docs.bats",
+      "tests/loop-gate.bats",
+      "tests/loop-human-skip.bats",
+      "tests/loop-park-guard.bats",
+      "tests/loop-park-report.bats",
+      "tests/loop-report.bats",
+      "tests/loop-retry-park.bats",
+      "tests/loop-skill.bats",
+      "tests/loop-stops.bats",
+      "tests/outside-writes-docs.bats",
+      "tests/plugindir-bench.bats",
+      "tests/plugindir-docs.bats",
+      "tests/plugindir-statusline.bats",
+      "tests/prove-signal.bats",
+      "tests/qa-finding-phase.bats",
+      "tests/skills-grant.bats",
+      "tests/standards.bats"
+    ],
+    "cost": {
+      "usd": 348.077142
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -106825,6 +106857,13 @@
     {
       "id": "T344",
       "text": "M66, with T342 (owner 2026-12-11, ok go): the test audit's cleanup. 370 cases run twice or more (about 5% of unit time; nine check commands exist two or three times: C334/C342/C343, C369/C430/C431, C632/C676, C345/C347, C346/C348, C322/C326, C214/C216, C399/C400, C52/C373), checks C560, C665 and C666 belong to retired rules only, docs tests that pin exact wording fail on harmless rewording, and the 100 slowest units take 56% of the time",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
+    },
+    {
+      "id": "T345",
+      "text": "Idea from a user project (2026-12-11, 2.1.37; to judge by measurement, not accepted): vbw mutate spends nearly all its time waiting there. Four plans' mutate --run jobs together: 3 pairs of breaks in 60 min, 3580 s of it waits, 15 s breaks, 65 s copies and tracking; two others 1728 of 2087 s and 3449 of 3762 s. Two suspected causes: one plan's breaks queue behind another command's check (waiting for another VBW command's check break0), and each proof copy compiles its Cargo workspaces from nothing. Measure both first. The sender suggests cloning a warm target folder and keeping the kept copies' targets between runs; both meet R73 (a proof never reads build output left over), so a fix must keep that: a compile cache keyed by content, for example",
       "sort": "next",
       "size": "medium",
       "status": "open"
