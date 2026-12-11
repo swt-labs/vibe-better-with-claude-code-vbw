@@ -36,6 +36,9 @@ within seconds and keeps what it had already finished.
 - **A check that lists the folder of a script it runs** (`./script` and `ls`,
   for example) now runs again when a file is added to that folder. It could be
   skipped before.
+- **Fewer needless re-runs on a Mac.** Early in a proof, VBW could mistake the
+  project files it had just copied for files a check wrote, and then ran checks
+  again for nothing.
 
 ### For you to do
 

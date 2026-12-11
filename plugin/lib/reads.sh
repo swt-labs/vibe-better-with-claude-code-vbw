@@ -217,7 +217,7 @@ reads_unbuild() {
 # systems), but never before the copy's first reset. A file the previous run
 # wrote just before may be taken for this run's, and then carries both lists.
 reads_reset() {
-  local copy=$1 st=$2 slack=2 sec exact=true
+  local copy=$1 st=$2 slack=2 sec exact=true early
   mkdir -p "$st" || return 1
   # A unit before this one was never collected: what it wrote in the copy is unknown.
   [ ! -e "$st/open" ] || : > "$st/lost" || return 1
@@ -256,7 +256,9 @@ reads_reset() {
   : > "$st/mark" || return 1
   [ "$slack" -eq 0 ] && [ "$exact" = true ] || reads_mark "$st/mark" "$slack" || return 1
   # Never earlier than the first mark: nothing made with the copy is a write.
-  [ ! "$st/mark0" -nt "$st/mark" ] || touch -r "$st/mark0" "$st/mark" || return 1
+  # Asked of find: bash 3.2's -nt compares whole seconds.
+  early=$(find "$st/mark0" -maxdepth 0 -newer "$st/mark") || return 1
+  [ -z "$early" ] || touch -r "$st/mark0" "$st/mark" || return 1
   # A run moves the access time of only what it read, and its collection left those paths
   # (moved: files read, folders listed, written files opened): the next reset sets back just
   # them. Without that list (the copy's first run, or a run that was never collected) every
