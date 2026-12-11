@@ -111708,6 +111708,12 @@
       "text": "Proof of 2026-12-10 19:09, what each failure is: F533 and F534 (C726, C727, C731 to C735) are not faults: at 18:58:06 another program on this Mac ran pkill on every cat process, which ended the seven running bats runs; close them with vbw fix done alone. F530: C302 only ran out of time on a busy Mac (60 s alone); C301 is a real fault of P259.1: a loop step that approves after a hand-back leaves .vbw/record.json uncommitted (loop-stops.bats line 128 passes on 2.1.37). F529: the test's check sleeps 5 s, so on a busy Mac one ends before the stop; a longer sleep fixes the test. F531 and F532: AGENTS.md's line lost the words Four exceptions. F535: six unused-variable warnings of shellcheck in cmd-next.sh, core.sh and reads.sh.",
       "why": "Read from the units' logs (all seven ended at 18:58:07), that session's command log, and the two loop tests run alone on this branch and on 2.1.37.",
       "at": "2026-12-10T19:16:56Z"
+    },
+    {
+      "id": "D824",
+      "at": "2026-12-11T07:07:52Z",
+      "text": "Contract approved: 315 requirements, 778 checks, 763 plans (4a7b35f97870)",
+      "plans": []
     }
   ],
   "commands": {
