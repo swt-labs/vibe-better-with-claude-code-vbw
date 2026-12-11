@@ -1971,7 +1971,7 @@ scenario_edgecase() {
     local rule="" rc="" listed=false appr=false sol=false nof=false passed=true h v tmp pat
     pat='maria|several|multiple|more than one|separate|words|two arg'
     # The record as it was when the user approved: the commit that approves.
-    h=$(git -C "$dir" log --reverse --format='%H %s' -- .vbw/record.json | grep -m1 'chore(vbw): approve contract' | cut -d' ' -f1 || true)
+    h=$(git -C "$dir" log --reverse --format='%H %s' -- .vbw/record.json | awk '/chore\(vbw\): approve contract/ && !n++ { print $1 }')
     if [ -n "$h" ]; then
       v=$(git -C "$dir" show "$h^:.vbw/record.json" 2> /dev/null || true)
       rule=$(printf '%s' "$v" | jq -r --arg p "$pat" 'first(.requirements[]?.rules[]? | select(.text | test($p; "i"))) | .text // empty' 2> /dev/null || true)
