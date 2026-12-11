@@ -1573,7 +1573,9 @@ read list and nothing on it has changed since that pass.
   entry is a path, a folder ending in `/`, or `*`).
 - Its last result failed (fail, timeout or lost).
 - It never passed: it is new, or no earlier proof ran it.
-- It has no read list (for example, the earlier run recorded none).
+- It has no read list. A read list is whole or there is none: when VBW cannot
+  tell everything a run read (its search of the copy failed), the run keeps no
+  list, and neither does any later run in the same copy in that proof.
 
 A check removed from the contract is left out of the new proof.
 
@@ -1784,6 +1786,16 @@ They read `checks: N ran, M reused` and `test files: N ran, M reused`. After
   opening it or listing its folder, does not put that file on its read list: a
   change to that file does not run the check again, and neither does its
   addition or deletion unless a plan of the check's requirement lists it.
+- VBW never searches the folders git ignores (`node_modules`, a cache) after
+  every unit, so in there it sees what a unit wrote like this: a file added or
+  removed, anywhere; a file rewritten in place, in the smaller ignored folders
+  only (up to 2,000 files in all, the smallest folders first). One limit
+  remains: when a unit rewrites a file in place in a larger ignored folder, a
+  later unit that reads that file does not inherit the writer's read list, so it
+  can be reused although what the writer read changed.
+- A file written with an older date than the run (`cp -p`, an unpacked archive)
+  is not seen as written, in any folder, with the same effect on a later unit
+  that reads it.
 - A script a unit executes by its path (`./greet.sh`) keeps the listing of its
   own folder on the read list when the unit also lists that folder itself, so a
   file added there runs the unit again. The cause is a start-up listing: the
@@ -1797,8 +1809,8 @@ They read `checks: N ran, M reused` and `test files: N ran, M reused`. After
   check that is `./script` itself.
 - The one exemption is a check that is `./script` on macOS, where the script is
   a short text file of comments and plain `echo`, `printf`, `true`, `false`,
-  `exit`, `set` or `:` lines (no glob, pipe, substitution, redirect or
-  semicolon). Its folder stays off the read list, because such a script cannot
+  `exit`, `set` or `:` lines (no variable, glob, pipe, substitution, redirect or
+  semicolon), run by `/bin/sh` or `/bin/bash`. Its folder stays off the read list, because such a script cannot
   list anything. A real script keeps its folder on the list, so a file added
   beside it runs the check again. Running the script through `sh greet.sh`
   never had the start-up listing.
