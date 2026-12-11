@@ -111996,7 +111996,7 @@
     "rigor": "auto"
   },
   "evidence": {
-    "at": "2026-12-11T15:39:06Z",
+    "at": "2026-12-11T16:04:39Z",
     "contract": "fe77a3c8eee6e1efe1ae66cdc7dc77b036582a229e090a839da3d06b8e1c17ee",
     "tree": "6e9a877e7dd1e3b41f79e1b9e93388f2e6e6d286",
     "head": "6e9a877e7dd1e3b41f79e1b9e93388f2e6e6d286",
@@ -113266,36 +113266,36 @@
         "exit": 0,
         "seconds": 44.7,
         "tail": "1..2\nok 1 R94: shared checks wait for a long alone check beyond any time limit, then run and report; the proof prints no warning\nok 2 R94: an interrupt during a wait removes the wait registration and leaves no gate file behind",
-        "fp": "fd4cdeadd4ab2188ba4402ef69589f8b7db8f9408e28e4da58c11b08b22c1dba",
         "at": "2026-12-11T15:39:06Z",
-        "why": "definition changed"
+        "fp": "fd4cdeadd4ab2188ba4402ef69589f8b7db8f9408e28e4da58c11b08b22c1dba",
+        "reused": true
       },
       "C146": {
         "status": "pass",
         "exit": 0,
         "seconds": 14.7,
         "tail": "1..1\nok 1 R94: when the holder dies a waiting check takes over the gate and runs, with no time limit ending its wait first",
-        "fp": "9a49019c3888d8c157b7f9ccd5936005fc2c16f963a560f295285af7856d521b",
         "at": "2026-12-11T15:39:06Z",
-        "why": "definition changed"
+        "fp": "9a49019c3888d8c157b7f9ccd5936005fc2c16f963a560f295285af7856d521b",
+        "reused": true
       },
       "C147": {
         "status": "pass",
         "exit": 0,
         "seconds": 82.3,
         "tail": "1..2\nok 1 R94: a check whose runner ends without a result is reported not run with the reason; every other result stands; the proof fails without dying\nok 2 R94: many quick checks run a few at a time print no shell job warning, in bash 3.2 and bash 5",
-        "fp": "72edf31c1649d4a06de485f683272bfb9b7473de405672c9b21cba4240400757",
         "at": "2026-12-11T15:39:06Z",
-        "why": "definition changed"
+        "fp": "72edf31c1649d4a06de485f683272bfb9b7473de405672c9b21cba4240400757",
+        "reused": true
       },
       "C148": {
         "status": "pass",
         "exit": 0,
         "seconds": 5.1,
         "tail": "1..1\nok 1 R94: the wait setting VBW_CHECK_WAIT_SECONDS is gone from the code and the docs no longer say it ends a wait",
-        "fp": "2ed97e5d717f44f17f3acfc62ad02946f6c63db9ed0f63290d362963ff046d77",
         "at": "2026-12-11T15:39:06Z",
-        "why": "definition changed"
+        "fp": "2ed97e5d717f44f17f3acfc62ad02946f6c63db9ed0f63290d362963ff046d77",
+        "reused": true
       },
       "C149": {
         "status": "pass",
@@ -113788,9 +113788,9 @@
         "exit": 0,
         "seconds": 31.9,
         "tail": "1..8\nok 1 R142: for 1 to 5 shards, together the shards list every tests/*.bats file exactly once\nok 2 R142: the same inputs give the same shares\nok 3 R142: shares are balanced by test count: no shard of 4 holds much more than a quarter of the tests\nok 4 R142: a newly added test file lands in exactly one shard, with no list to edit\nok 5 R142: the tool lint and the hook and panel benchmarks are listed by shard 1 only\nok 6 R142: a shard runs its share in one parallel batch, then its timed files alone, and only shard 1 lints and benchmarks\nok 7 R142: a failing test file in a shard makes the shard fail, in the batch and in the timed files\nok 8 R142: an invalid shard argument exits 2 with the usage line and runs nothing",
-        "fp": "a7a168580dd6010bf07effe9337ea968f9b2d34565451af92b8c3264f462f124",
         "at": "2026-12-11T15:39:06Z",
-        "why": "tests/plugindir-bench.bats changed"
+        "fp": "a7a168580dd6010bf07effe9337ea968f9b2d34565451af92b8c3264f462f124",
+        "reused": true
       },
       "C205": {
         "status": "pass",
@@ -114049,9 +114049,9 @@
         "exit": 0,
         "seconds": 54.7,
         "tail": "1..14\nok 1 R152: bash tools/test.sh with no option runs the lint and every test file except the timed ones, and neither benchmark\nok 2 R152: bash tools/test.sh --release runs the lint, both benchmarks, the suite in one parallel batch, then the timed files alone\nok 3 R152: the release run fails when a benchmark, the batch or a timed file fails\nok 4 R152: --quick still runs without the benchmarks and without any timed file\nok 5 R152: the CI shards together make one release run: shard 1 runs both benchmarks, each shard runs its timed files alone after its batch\nok 6 R152: tools/test.sh refuses --release with other arguments, naming the release way in its usage line, and runs nothing\nok 7 R152: CI runs the release way: every job runs its shard of the release run\nok 8 R152: the clock rule sees every kind of timer a test file could read, and passes comments and plain words\nok 9 R152: no test file of the default run measures a duration; the timed tests live in tests/timed-*.bats\nok 10 R303: in CI shard 1 a failed hook bench stops nothing: the panel bench, the lint and every test file run, then the shard fails naming the hook bench\nok 11 R303: in CI shard 1 a failed panel bench stops nothing either, and the shard fails naming it\nok 12 R303: the non-shard release run runs every test file after a failed benchmark, then fails naming it\nok 13 R303: a failed benchmark and a failed batch: the run fails and still names the benchmark\nok 14 R303: with every benchmark passing the shard and the release run exit 0 and name no failed benchmark; with only a test file failing, the run fails and names none",
-        "fp": "d6a91300a2cc3c178950148fe6689a3b3301183cc8e7951d2509592e254757f9",
         "at": "2026-12-11T15:39:06Z",
-        "why": "tests/plugindir-bench.bats changed"
+        "fp": "d6a91300a2cc3c178950148fe6689a3b3301183cc8e7951d2509592e254757f9",
+        "reused": true
       },
       "C234": {
         "status": "pass",
@@ -114229,9 +114229,9 @@
         "exit": 0,
         "seconds": 295.6,
         "tail": "ok 3 R166: a check that declares no files is reused when nothing it read changed, and runs when a file it read changed\nok 4 R166: deleting a file a check read runs that check again\nok 5 R166: renaming a file a check read runs that check again\nok 6 R166: removing a file from a folder a check listed runs that check again, and only it\nok 7 R166: a content change to a file in a listed folder that no check opened runs nothing\nok 8 R166: a changed approved definition runs that check again\nok 9 R166: a change to a check's own test file, approved again, runs that check again\nok 10 R166: a check whose last result failed runs again though nothing it read changed, and the summary says why\nok 11 R166: a check that never passed runs, and the summary says why\nok 12 R166: results saved without a read list always run again, and the summary says why\nok 13 R166: vbw prove --full runs every check, reuses nothing and is recorded as full; a proof that reused results is not full\nok 14 R166: a proof saves the read list of every check and project command in the store, and none in the record\nok 15 R166: a check runs in a clean copy of the committed code, not in the working folder\nok 16 R175: a passing proof records the fingerprint of the record without its evidence or schema, so a later record change is no 'nothing committed'\nok 17 R166: a change to a file a check and the test command read runs both and nobody else, each saying why\nok 18 R166: a reused line keeps the time of the proof that really ran it, across proofs\nok 19 R166: vbw fix done takes the checks of every finished requirement as candidates, reuses the unchanged ones and saves read lists\nok 20 R166: vbw fix done runs its checks in clean copies\nok 21 R166: a failing check that no named fix's files serve fails every named fix\nok 22 R166: a failing check that a named fix's files serve fails that fix and not another",
-        "fp": "4fd10815d16b00a8e3f550072664418550d8d9c4bb4e1d368983bbd5de9777ea",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "4fd10815d16b00a8e3f550072664418550d8d9c4bb4e1d368983bbd5de9777ea",
+        "reused": true
       },
       "C254": {
         "status": "pass",
@@ -114281,10 +114281,10 @@
       "C259": {
         "status": "pass",
         "exit": 0,
-        "seconds": 3.3,
+        "seconds": 1.1,
         "tail": "1..5\nok 1 R167: VBW's spec declares its single-file form: bats on one file\nok 2 R167: VBW's declared test files are every tracked tests/*.bats except the timed ones\nok 3 R167: VBW's spec names the shell lint as its own project command\nok 4 R167: bash tools/test.sh --lint runs shellcheck on every shell file under tools/ and runs no test file\nok 5 R167: tools/test.sh keeps its usage line and documents --lint in it",
         "fp": "a4c3fc4a1c937f7ed83dbad83a14a23b4a955b4576464496a0b301351ed0b484",
-        "at": "2026-12-11T15:39:06Z",
+        "at": "2026-12-11T16:04:39Z",
         "why": "reads the project through git"
       },
       "C260": {
@@ -114301,9 +114301,9 @@
         "exit": 0,
         "seconds": 237.5,
         "tail": "1..14\nok 1 R168: a changed approved command re-runs that command only, and its line says why\nok 2 R168: a changed single-file form re-runs every test file and nothing else\nok 3 R168: a changed list of test files runs the files it adds and nothing else\nok 4 R168: a change to a file every test file reads re-runs those files and nothing else, and each line names the file\nok 5 R168: an added file that no recorded run read or listed the folder of runs nothing: no run could see it\nok 6 R168: a deleted file that no recorded run read or listed the folder of runs nothing\nok 7 R168: a deleted file of the check's requirement's plans runs that check again though no run read it: a check may test whether a path exists\nok 8 R168: a content change to a file no recorded run read runs nothing\nok 9 R168: when the file system cannot record reads, everything runs and the summary says so\nok 10 R168: where a copy is not seen as a read, a unit that copies a file runs again when it changes, and the summary says why\nok 11 R168: a clone with no earlier recorded run runs everything and says so\nok 12 R168: several causes at once are each listed\nok 13 R168: a proof cut short saved nothing: the next proof reuses as if it had not run, and names no cause\nok 14 R168: every summary, full or not, counts the checks and the test files that ran and were reused, and each reused result names its proof",
-        "fp": "992ae02d7523f41a5a6bb86c89f829cd7303fbff22a1c2259e245f1b96573335",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "992ae02d7523f41a5a6bb86c89f829cd7303fbff22a1c2259e245f1b96573335",
+        "reused": true
       },
       "C262": {
         "status": "pass",
@@ -114355,9 +114355,9 @@
         "exit": 0,
         "seconds": 133.5,
         "tail": "1..11\nok 1 R166: a sub-folder that appears inside a listed folder runs the check again, naming the listing, and only it\nok 2 R166: once the check ran with the sub-folder, it is reused until the listing changes again\nok 3 R166: a sub-folder that vanishes from a listed folder (its last file deleted) runs the check again, and only it\nok 4 R166: a new sub-folder with several files, nested deeper, is seen through the listing once\nok 5 R166: a content change to a file in the listed folder that the check never read reuses it\nok 6 R166: a file added directly inside the listed folder still runs the check again, and only it\nok 7 R168: a file added to a sub-folder that already existed, which no run listed, runs nothing: no run could see it\nok 8 R168: a file deleted from a sub-folder that keeps other files, which no run listed, runs nothing\nok 9 R226: a check whose test only executes a script by its path has no folder on its read list, as the one that runs it through sh has none\nok 10 R226: a commit that adds an unrelated file at the project root reuses the check that only executes a script by its path, and the proof names it as reused\nok 11 R226: a folder the script run by its path lists itself stays on its read list, and a file added to it reruns the check",
-        "fp": "340378e93ff671f5b4a44d7a7ea0d2e37cf0c40184bfddbe3f423078b54afa15",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "340378e93ff671f5b4a44d7a7ea0d2e37cf0c40184bfddbe3f423078b54afa15",
+        "reused": true
       },
       "C268": {
         "status": "pass",
@@ -114409,9 +114409,9 @@
         "exit": 0,
         "seconds": 18.2,
         "tail": "1..2\nok 1 R172: no test file writes a bats file and also starts the real bats\nok 2 R172: the rule sees the pattern that failed on Linux, and passes the filter form and the stand-in form",
-        "fp": "ab7e91af533b5933eea6fff46b276d511c63f30112f526ece27beda6a441b2d5",
         "at": "2026-12-11T15:39:06Z",
-        "why": "tests/plugindir-bench.bats changed"
+        "fp": "ab7e91af533b5933eea6fff46b276d511c63f30112f526ece27beda6a441b2d5",
+        "reused": true
       },
       "C274": {
         "status": "pass",
@@ -114445,9 +114445,9 @@
         "exit": 0,
         "seconds": 119.9,
         "tail": "1..10\nok 1 R176 (F155): vbw fix done right after a passing proof of this very state reuses every unchanged test file: the nothing-committed reason is vbw prove's alone\nok 2 R176 (F152): for vbw fix done the test files never meet the proof's nothing-committed reason: with a passing proof of this very state, fix reuses them and prove would not\nok 3 R176: the failed file and a file whose read list changed run and are named; the rest are reused and counted\nok 4 R176: a test file that still fails adds the last line of its output; the fix stays open and the exit code is non-zero\nok 5 R176: a changed test file runs again on its own content\nok 6 R176: a test file fix done ran is saved in the run store and the next vbw prove reuses it\nok 7 R176: with a cause (no earlier recorded run) every test file runs with no 'ran:' part, the cause prints once and the count is the true total\nok 8 R305: before its first unit runs, fix done prints vbw prove's opening line: run again, N of M units, top reasons\nok 9 R305: a change no unit read reruns only the failed file and reuses every other unit, counted in the opening line\nok 10 R305: when fix done must run every unit, its first line says so and why, before any unit runs",
-        "fp": "745817a6b91177331a9b17c3cd0a46cfea2e9bda623fa98b63748d71beb44ef4",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "745817a6b91177331a9b17c3cd0a46cfea2e9bda623fa98b63748d71beb44ef4",
+        "reused": true
       },
       "C278": {
         "status": "pass",
@@ -114580,9 +114580,9 @@
         "exit": 0,
         "seconds": 143.3,
         "tail": "1..7\nok 1 R178: the loop step approves a contract made of exactly its items: consent, shape, snapshot, commands, decision and commit, as vbw approve writes them\nok 2 R178: the test-file form is approved too (D315)\nok 3 R178: a [human] requirement an earlier ship carried over does not stop the delegation\nok 4 R178: the approval is idempotent: a second loop step approves nothing again and records no second decision\nok 5 R178 (F174): the approval of edited test files (vbw next row 4a, detail.files) is never delegated: the loop waits for the user\nok 6 R178 (F199): the loop grants the consents for a project command and a shape that had none before\nok 7 R178 (F200): a project command changed after the contract's approval is approved by the loop with its own decision and commit, never by a consent alone",
-        "fp": "31033674661df477b2810d54259104f7e8c0fe2c6beba134ffb2655830643f43",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "31033674661df477b2810d54259104f7e8c0fe2c6beba134ffb2655830643f43",
+        "reused": true
       },
       "C293": {
         "status": "pass",
@@ -114634,9 +114634,9 @@
         "exit": 0,
         "seconds": 128.8,
         "tail": "1..4\nok 1 R179: the first step opens the item's milestone (renamed when empty), adds its requirement, marks it in progress, and returns plan with the router's fields\nok 2 R179: a backlog item starting with [human] becomes a [human] requirement\nok 3 R179: through one item from milestone to ship: approve by delegation, build, prove, ship, backlog done, then the next item's milestone\nok 4 R179: done when the list is finished, and the loop is recorded as ended",
-        "fp": "a8af3d1f818030ae9d3f4f1b1cfeb152e393721b974439bf5cd2d68887b53271",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "a8af3d1f818030ae9d3f4f1b1cfeb152e393721b974439bf5cd2d68887b53271",
+        "reused": true
       },
       "C299": {
         "status": "pass",
@@ -114670,9 +114670,9 @@
         "exit": 0,
         "seconds": 212.3,
         "tail": "1..5\nok 1 R179: at the loop's end the report names what shipped, with its commits, and what it cost in dollars\nok 2 R179: an old roadmap's commit naming the item's plan id, older than the record, is not among its commits\nok 3 R179: a cost VBW did not see is unknown, never 0 or an estimate\nok 4 R179: the report is refreshed each time an item ends, before the loop is over\nok 5 R179: a stop reason is in the report and in the record",
-        "fp": "701f6ca0c323bea9b5fc256c57694f14733b0d5d69263df80ff9cdf8e2d63d5b",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "701f6ca0c323bea9b5fc256c57694f14733b0d5d69263df80ff9cdf8e2d63d5b",
+        "reused": true
       },
       "C303": {
         "status": "pass",
@@ -114688,9 +114688,9 @@
         "exit": 0,
         "seconds": 321.2,
         "tail": "1..11\nok 1 R179: the first escalation of an item is retried (vbw fix retry) and recorded; the second parks it\nok 2 R179: after a park the project proves as before the item started, and the parked milestone is left behind like a shipped one\nok 3 R179: a blocked plan is reset once; blocked again, the item is parked\nok 4 R179: a scope violation parks the item\nok 5 R179: vbw loop park by hand with no item in progress refuses and names what to do\nok 6 R179 (F166): a commit that changes code and a .vbw file together is left in place and named, never skipped in silence\nok 7 R179 (F181): a commit touching a file the user edited by hand is left in place and named; the user's edit stays\nok 8 R179 (F185): a file you staged stays staged and the commit touching it is left and named; a check file you edited by hand stays\nok 9 R179 (F185): a commit that does not revert cleanly is left in place and named, and so are the older ones its change sits next to; no half-done revert remains\nok 10 R179 (F193): beside a commit that does not revert cleanly, the one that does is reverted\nok 11 R179 (F194): vbw loop park by hand while a run is open refuses, names what to do and changes nothing",
-        "fp": "6b0f8ba7f88051270512dc99bfe42835f4a3be5afc2444dd614c8f6695ab9370",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "6b0f8ba7f88051270512dc99bfe42835f4a3be5afc2444dd614c8f6695ab9370",
+        "reused": true
       },
       "C305": {
         "status": "pass",
@@ -114994,9 +114994,9 @@
         "exit": 0,
         "seconds": 9.7,
         "tail": "1..3\nok 1 R185: the bench measures the loaded copy's status line against the 60 ms limit, and the hooks against 20 ms\nok 2 R185: a loaded copy's status line above 60 ms fails the bench, naming the cost and the limit\nok 3 R185: when the session start does not record the loaded copy, the bench fails instead of measuring the installed one",
-        "fp": "70edcfbe7dc6a57d89688d5212c7cffc2e1b541cb671ddf7f2f420eba2706a3d",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "70edcfbe7dc6a57d89688d5212c7cffc2e1b541cb671ddf7f2f420eba2706a3d",
+        "reused": true
       },
       "C339": {
         "status": "pass",
@@ -115102,9 +115102,9 @@
         "exit": 0,
         "seconds": 80.4,
         "tail": "\nok 4 R188: a check whose definition changed runs on the unbroken code again though the code did not change: red there is refused, never a kill\nok 5 R188: a rule's own check is the one that runs, even when the requirement has others\nok 6 R188: nothing differs from the plan's last commit: refused, nothing written\nok 7 R188: a break in a file outside the plan's files is refused, nothing written\nok 8 R188: a break that touches a check file is refused, nothing written: named, or left changed beside the break\nok 9 R188: checks that do not pass on the unbroken code are refused, nothing written\nok 10 R188: a break no check notices is recorded as a survivor, named with its rule, and the command fails\nok 11 R188: a red break after a survivor of the same rule is recorded when the check protects no files, under /bin/bash 3.2\nok 12 R265: after a mutation check every named file holds byte for byte what it held: content and mode, an untracked file still exists, a symlink is still a link, a deleted file stays deleted\nok 13 R265: a mutation entry carries one digest per broken file, a deleted file as absent, and the record validator requires the key's shape\nok 14 R265: the same broken bytes sent twice at the same commit are refused in one line naming the earlier break, its target and time, and saying the break was not edited out; nothing runs, nothing is recorded\nok 15 R265: cmd-mutate.sh and mutate-queue.sh run no git restore, no git checkout, and no rm on project paths outside .vbw/runtime\nok 16 R188: recording a break leaves the contract approved, its fingerprint unchanged\nok 17 R188: a task break runs the checks of the plan's requirements; --check narrows it to the named ones\nok 18 R188: a task marked as having no testable behaviour is recorded with its reason, and nothing runs\nok 19 R188: an unknown plan, rule or task, or a rule of a requirement the plan does not serve, is refused, nothing written\nok 20 R188: the new kernel code is bash 3.2 code that passes JSON only through jq",
-        "fp": "d86bb30bc8ac31c79484e27fa46ac7a26637ae85d523eb76b1859daf97ca604a",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "d86bb30bc8ac31c79484e27fa46ac7a26637ae85d523eb76b1859daf97ca604a",
+        "reused": true
       },
       "C351": {
         "status": "pass",
@@ -115120,9 +115120,9 @@
         "exit": 0,
         "seconds": 66.9,
         "tail": "1..10\nok 1 R188: at standard, plan done refuses with no breaks recorded and lists every rule still missing one\nok 2 R188: rules that share one check each need their own break\nok 3 R188: a survivor alone covers nothing; a red break of the same rule after its check was strengthened does\nok 4 R188: a requirement another open plan still serves asks nothing of this plan; the completing plan counts every plan's breaks\nok 5 T174: at deep, plan done asks one red break per rule, as at standard, and none per task\nok 6 R188: at express, plan done asks for no mutation check\nok 7 R188: a plan whose requirements are all [human] asks for no mutation check, at standard or deep\nok 8 R188: a phase with no recorded tier (a record from before tiers) asks for no mutation check\nok 9 R188: outside a build run (a plan closed by hand) plan done asks for no mutation check\nok 10 R188 R265: plan done refuses while the plan's files differ from their last commit, naming them: a break vbw mutate left in the file included",
-        "fp": "897ae8ba3ce5070f74dcf3a232a4706d0279129a5eee6d6b8146069e7614fa2e",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "897ae8ba3ce5070f74dcf3a232a4706d0279129a5eee6d6b8146069e7614fa2e",
+        "reused": true
       },
       "C353": {
         "status": "pass",
@@ -115147,9 +115147,9 @@
         "exit": 0,
         "seconds": 61.1,
         "tail": "1..3\nok 1 R188: under the loop, a check file strengthened by a mutation check is approved by the loop, with a decision naming it\nok 2 R188: under the loop, a check file changed with no mutation check still waits for the user\nok 3 R188: under the loop, a strengthened check file edited again after its red break waits for the user",
-        "fp": "c0cfbbb96a4b345305c2090f48f1b1eebad170b2cf530f7d71f1aeebf0e4326a",
         "at": "2026-12-11T15:39:06Z",
-        "why": "last result failed"
+        "fp": "c0cfbbb96a4b345305c2090f48f1b1eebad170b2cf530f7d71f1aeebf0e4326a",
+        "reused": true
       },
       "C356": {
         "status": "pass",
@@ -115856,10 +115856,10 @@
       "C434": {
         "status": "pass",
         "exit": 0,
-        "seconds": 62.0,
-        "tail": "1..4\nok 1 R202: --generate builds a stand-in of at least the asked size, approved, with cache-writing and cache-reading units\nok 2 R202: the measurement prints every figure for a proof, a one-file fix round and vbw next\nok 3 R202: the sampler of the written-file lists polls at least five times a second, so a fast proof is still seen\nok 4 R202: nothing of a real user project is in the tool or in what it generates # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.7/a_non_prod_docs/private-words.txt): nothing checked",
+        "seconds": 52.5,
+        "tail": "1..4\nok 1 R202: --generate builds a stand-in of at least the asked size, approved, with cache-writing and cache-reading units\nok 2 R202: the measurement prints every figure for a proof, a one-file fix round and vbw next\nok 3 R202: the sampler of the written-file lists polls at least five times a second, so a fast proof is still seen\nok 4 R202: nothing of a real user project is in the tool or in what it generates # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.2/a_non_prod_docs/private-words.txt): nothing checked",
         "fp": "23729cd8ad38ab6e167a995bfb1b9288496cd3335bae0e6b534d82be4f5e38a7",
-        "at": "2026-12-11T15:39:06Z",
+        "at": "2026-12-11T16:04:39Z",
         "why": "reads the project through git"
       },
       "C435": {
@@ -116522,10 +116522,10 @@
       "C508": {
         "status": "pass",
         "exit": 0,
-        "seconds": 4.9,
+        "seconds": 4.2,
         "tail": "1..3\nok 1 R223 standards: tools/check-jq-builtins.sh refuses a jq program that uses a builtin newer than 1.7.0 unless the file defines the name, naming file and line, and passes the plugin\nok 2 R223 standards: tools/check-jq-builtins.sh refuses a call of one of jq's private builtins (a name starting with _, such as _nwise, which jq 1.8 removed) unless the file defines it; a shell variable named _x passes\nok 3 R223 standards: each CI shard prints jq --version beside bash --version",
         "fp": "d4ee780802f6df0f483f9b8715273cc59c441ec7d3a3d358965da4a52071dfad",
-        "at": "2026-12-11T15:39:06Z",
+        "at": "2026-12-11T16:04:39Z",
         "why": "reads the project through git"
       },
       "C509": {
@@ -116810,10 +116810,10 @@
       "C540": {
         "status": "pass",
         "exit": 0,
-        "seconds": 3.5,
+        "seconds": 3.1,
         "tail": "1..4\nok 1 R233: without arguments the container is ubuntu:24.04 and runs the release run, as before\nok 2 R233: --image ubuntu:26.04 shapes the container after that image and --bench runs only the hook bench\nok 3 R233: a command after -- runs inside the container in place of the release run, its words kept\nok 4 R233: an unknown option or an image the script does not know exits 2 with the usage and builds nothing",
         "fp": "4babb0ea3b7fd899ad23ca30b774bd9248999e3a134b11344a30f5a48780e52d",
-        "at": "2026-12-11T15:39:06Z",
+        "at": "2026-12-11T16:04:39Z",
         "why": "reads the project through git"
       },
       "C541": {
@@ -118171,9 +118171,9 @@
         "exit": 0,
         "seconds": 1.2,
         "tail": "1..1\nok 1 R300: no test judges a file by its inode number, whether read by ls, stat or find",
-        "fp": "c04e55a68cbce9595e656e5ef38629b8ba1976f270be42258066e27ff04f606c",
         "at": "2026-12-11T15:39:06Z",
-        "why": "tests/plugindir-bench.bats changed"
+        "fp": "c04e55a68cbce9595e656e5ef38629b8ba1976f270be42258066e27ff04f606c",
+        "reused": true
       },
       "C692": {
         "status": "pass",
@@ -118952,10 +118952,10 @@
       "C779": {
         "status": "pass",
         "exit": 0,
-        "seconds": 18.8,
+        "seconds": 16.3,
         "tail": "1..3\nok 1 R325: never terminates processes but its own checks' process groups, through checks_signal_group (ledger D54, D285–D288, D804)\nok 2 R325: checks_signal_group in plugin/lib/checks.sh is the kernel's one signal sender, and it signals process groups\nok 3 R325: a group signal inside checks_signal_group of lib/checks.sh passes; the same kill elsewhere, a signal to one pid there, or pkill there is caught (D804)",
         "fp": "39b5e9dd2c4cb8bea6c632578c4fc43858db36c578969327f96289eaea7c016a",
-        "at": "2026-12-11T15:39:06Z",
+        "at": "2026-12-11T16:04:39Z",
         "why": "reads the project through git"
       },
       "C780": {
@@ -118972,9 +118972,9 @@
         "exit": 0,
         "seconds": 33.5,
         "tail": "1..4\nok 1 R327 once: vbw loop next on an approve step approves and works out the next step once\nok 2 R327 once: the step the loop answers after its approval is the step a fresh vbw next gives then\nok 3 R327 ahead: a spec the kernel cannot read leaves the contract unapproved, and vbw next names the spec, never a corrupt record\nok 4 R327 ahead: an approval check that fails leaves the contract unapproved",
-        "fp": "29f6a3d53a3589c1f1ab225b8583df1386e0609662de122281a49d44258789d2",
         "at": "2026-12-11T15:39:06Z",
-        "why": "definition changed"
+        "fp": "29f6a3d53a3589c1f1ab225b8583df1386e0609662de122281a49d44258789d2",
+        "reused": true
       },
       "C782": {
         "status": "pass",
@@ -119017,7 +119017,7 @@
       "test": {
         "status": "pass",
         "exit": 0,
-        "seconds": 8438.2,
+        "seconds": 8419,
         "tail": "",
         "command": "bats --print-output-on-failure {file} (one test file per run)",
         "of_files": true
@@ -120422,19 +120422,19 @@
       "tests/standards-selftest.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 154.0,
+        "seconds": 137.7,
         "tail": "ok 3 process killing is caught\nok 4 the signal-free liveness probe kill -0 passes, any other kill is caught\nok 5 /tmp paths are caught\nok 6 git path listings without -z are caught, with -z pass\nok 7 plugin-root discovery is caught\nok 8 a clean file breaks no rule\nok 9 hooks naming a missing file are caught\nok 10 per-tool-call hooks that start a shell or can exit non-zero are caught\nok 11 per-tool-call hooks: only assignments and [ ] tests may come before jq, and the command must end in || true\nok 12 the vision rule check passes on the repository as it is\nok 13 the vision rule check catches the rule removed from a contributor file\nok 14 the vision rule check catches the rule moved below another rule in AGENTS.md\nok 15 the privacy guard lists the files that hold a word, in any case, and never the word\nok 16 the privacy guard passes a clean tree: comments and blank lines in the list are not words\nok 17 the privacy guard checks nothing, and says so, without a list or without words\nok 18 the privacy guard in tracked mode reads every tracked file of this repository, .vbw/ included\nok 19 the privacy guard refuses bad usage\nok 20 the hook answer check passes on the repository as it is\nok 21 the hook answer check catches a new unpinned answer shape\nok 22 the hook answer check catches a hook that answers allow",
         "fp": "ea4eaf80470ac01634a219c3be88eb6f3e9f3de8477611eb7fb41a20c71ef988",
-        "at": "2026-12-11T15:39:06Z",
+        "at": "2026-12-11T16:04:39Z",
         "why": "reads the project through git"
       },
       "tests/standards.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 23.2,
+        "seconds": 20.3,
         "tail": "1..17\nok 1 no eval or data-as-code (ledger D108, D139)\nok 2 no bash-4-only features: macOS /bin/bash 3.2 is the floor (K2, ledger D294)\nok 3 no predictable /tmp paths or writes outside the project (K3, ledger D296)\nok 4 git path listings are NUL-separated (ledger D293)\nok 5 no plugin-root discovery: paths come from ${CLAUDE_PLUGIN_ROOT} substitution or $0 (K4)\nok 6 shell files parse on the minimum bash and pass shellcheck\nok 7 plugin manifests are valid\nok 8 hooks.json is valid and every file a hook names exists in hooks/\nok 9 per-tool-call hooks run jq directly and never exit non-zero (K20)\nok 10 Claude Code's own validator accepts the plugin and the marketplace\nok 11 no brace-literal parameter defaults (a default of {} written inside the expansion): bash 3.2 keeps the backslash (tests and tools too)\nok 12 the vision rule is VBW's first development rule, and every contributor file states it (owner mandate, 2026-10-06)\nok 13 every answer a hook gives Claude Code has a test pinning its meaning, and no hook answers allow (R128)\nok 14 no tracked file, .vbw/ included, names a private project of the owner (owner rule, 2026-10-21; needs the maintainer-local list, skipped without it) # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.2/a_non_prod_docs/private-words.txt): nothing checked\nok 15 no shell code pipes into a quiet grep: grep -q stops early, and under pipefail the producer's SIGPIPE fails the pipeline (tools/check-pipefail-grep.sh)\nok 16 self-test: the pipefail rule refuses each quiet grep after a pipe, whatever the producer, naming its line, and passes every form that reads to the end\nok 17 no committed result file names a home folder: the L3 results and the probes write the checkout as <checkout> and the home folder as ~ (T213)",
         "fp": "6b6d1da0e053ac66dec09f4d5221e907eac135df20fd5b08882a56d309ac2ec8",
-        "at": "2026-12-11T15:39:06Z",
+        "at": "2026-12-11T16:04:39Z",
         "why": "reads the project through git"
       },
       "tests/statusline-step-miss.bats": {
@@ -120487,9 +120487,9 @@
         "exit": 0,
         "seconds": 5.0,
         "tail": "1..3\nok 1 rule: no test file of VBW asserts with a negated command that is not its block's last\nok 2 rule self-test: a negated command before the end of a test, of a helper or of a loop body is caught\nok 3 rule self-test: a negated last command, one with its own failure and here-document text pass",
-        "fp": "8c61ff59230361dbdb436c003e3fb43eb1501c47b194eac97219f68f139b7f49",
         "at": "2026-12-11T15:39:06Z",
-        "why": "tests/plugindir-bench.bats changed"
+        "fp": "8c61ff59230361dbdb436c003e3fb43eb1501c47b194eac97219f68f139b7f49",
+        "reused": true
       },
       "tests/testfiles-forms.bats": {
         "status": "pass",
@@ -120618,19 +120618,19 @@
     "causes": [],
     "full": false,
     "passed": true,
-    "record": "bc274d64b83e6073068fbd1a8de9b3bc3c4dd0b1923fbb77903e628cbb80785f",
+    "record": "c736938bfde1e651353352d4b21cdda378966bcefe5a0a873985ff26f654d665",
     "own": {
-      "planning": 22.951,
-      "copies": 13.851,
-      "tracking": 8.612,
-      "saving": 2.755,
-      "record": 9.791,
-      "wall": 827.917,
+      "planning": 21.091,
+      "copies": 18.459,
+      "tracking": 2.212,
+      "saving": 2.378,
+      "record": 8.055,
+      "wall": 244.661,
       "copy_slots": {
-        "claimed": 7,
+        "claimed": 5,
         "refreshed": 0,
         "made": 0,
-        "refresh": 6.936
+        "refresh": 3.776
       }
     }
   },
