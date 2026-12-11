@@ -327,10 +327,12 @@ checks_exec() {
   # runs: the stop signals the group (checks_signal_group), the unit's own children included.
   # A unit that never leaves its group could not be stopped, so the group is made first.
   # Then the signals the run ignores (checks_capture) get their defaults back, before the
-  # file is there and the group can be signalled.
+  # file is there and the group can be signalled. The group is not the terminal's, so a
+  # unit that uses the terminal would be suspended, its timeout never reaching it: with
+  # TTIN and TTOU ignored its read fails at once instead.
   if [ -n "${CHECKS_PG:-}" ]; then
     checks_stop_point
-    grp=(perl -e 'setpgrp(0, 0); $SIG{$_} = "DEFAULT" for qw(INT QUIT TERM HUP); if (open(my $f, ">", shift @ARGV)) { print $f $$; close $f } exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' "$CHECKS_PG")
+    grp=(perl -e 'setpgrp(0, 0); $SIG{$_} = "DEFAULT" for qw(INT QUIT TERM HUP); $SIG{$_} = "IGNORE" for qw(TTIN TTOU); if (open(my $f, ">", shift @ARGV)) { print $f $$; close $f } exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' "$CHECKS_PG")
   fi
   # The unit's share of the cores (CHECKS_UNIT_SHARE, set by checks_unit_run), told to
   # the build tools that read it, unless the user's environment already sets them.
