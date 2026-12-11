@@ -1,38 +1,6 @@
 {
   "schema": 18,
-  "lease": {
-    "run": "fix-20261211T085214Z",
-    "kind": "fix",
-    "started_at": "2026-12-11T08:52:14Z",
-    "files": null,
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "editable": [
-      "tests/fix-files.bats",
-      "tests/l3-plugindir-probe.bats",
-      "tests/l3-plugindir.bats",
-      "tests/loop-cycle.bats",
-      "tests/loop-docs.bats",
-      "tests/loop-gate.bats",
-      "tests/loop-human-skip.bats",
-      "tests/loop-park-guard.bats",
-      "tests/loop-park-report.bats",
-      "tests/loop-report.bats",
-      "tests/loop-retry-park.bats",
-      "tests/loop-skill.bats",
-      "tests/loop-stops.bats",
-      "tests/outside-writes-docs.bats",
-      "tests/plugindir-bench.bats",
-      "tests/plugindir-docs.bats",
-      "tests/plugindir-statusline.bats",
-      "tests/prove-signal.bats",
-      "tests/qa-finding-phase.bats",
-      "tests/skills-grant.bats",
-      "tests/standards.bats"
-    ],
-    "cost": {
-      "usd": 348.077142
-    }
-  },
+  "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -126208,6 +126176,17 @@
         "ended": "2026-12-10T19:45:29Z",
         "cost": {
           "usd": 0.924266
+        }
+      },
+      {
+        "id": "fix-20261211T085214Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-11T08:52:14Z",
+        "ended": "2026-12-11T10:01:19Z",
+        "cost": {
+          "usd": 18.154641
         }
       }
     ],
