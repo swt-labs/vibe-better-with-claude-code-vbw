@@ -111831,6 +111831,18 @@
       "text": "R328: when a proof is told to stop, the closing walk of the large ignored folders still runs, the copies side by side, instead of dropping the copies' read lists.",
       "why": "Measured on 250,000 files: 0.6 to 1.3 s a copy on the busy Mac, so a stop stays within a few seconds; dropping the lists would make every finished check run again in any project with a node_modules folder, against R325's promise to keep them.",
       "at": "2026-12-11T09:58:55Z"
+    },
+    {
+      "id": "D826",
+      "text": "Proof 4's one failure (C338) was the test's own pattern, not a slow hook: tests/plugindir-bench.bats now accepts the line the bench marks slow (R222); the guard measures the same as 2.1.37 side by side",
+      "why": "A test fix, approved with the next contract; the alternative, waiting for a quiet Mac, would leave the case failing on every busy machine",
+      "at": "2026-12-11T15:16:00Z"
+    },
+    {
+      "id": "D827",
+      "at": "2026-12-11T15:38:26Z",
+      "text": "Contract approved: 315 requirements, 778 checks, 763 plans (fe77a3c8eee6)",
+      "plans": []
     }
   ],
   "commands": {
