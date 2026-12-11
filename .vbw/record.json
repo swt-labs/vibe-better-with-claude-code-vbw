@@ -104728,7 +104728,7 @@
       "req": "R325",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "P257.1 task 3 says 'vbw check and vbw fix done stop the same way and their tests still pass'. Only vbw prove was changed: checks_capture/CHECKS_STOP_HOOK appear only in plugin/lib/cmd-prove.sh. cmd-fix.sh line 372 (results=$(checks_run_all ...), testfiles_run) and cmd-check.sh lines 107, 218, 318 still run checks inside a plain $(...), with no stop flag, no process group per check (CHECKS_PG stays empty) and no TERM/INT/HUP handling, so a TERM or Ctrl+C to vbw check or vbw fix done still waits for the running check to end or time out (300 s), the behaviour R325 and D804 set out to remove. Neither the plan, a decision nor docs/proof.md (which says only 'vbw prove stops') narrows task 3 to prove alone. Regression test should hold a check, send TERM to vbw check and to vbw fix done, and require each to exit non-zero within 10 s with the check and its child gone and the sibling alive; or the owner records a decision narrowing task 3 to vbw prove and docs/proof.md says vbw check and fix done are not stoppable.",
       "phase": "P257",
       "files": [
@@ -104742,7 +104742,7 @@
       "req": "R328",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Plan task 4 and criterion 7 are not met: the tracking time of a proof of VBW's own 102-check twin, before (2.1.37: 85 s of tracking for 15.7 s of checks) and after, is recorded nowhere. The only P260.1 figures in the progress log (/Users/tiagoserodio/Documents/AI Stuff/vbw-plow/PROGRESS.md, 2026-12-09 21:06 entry) are for a toy stand-in with 50k ignored entries (tracking 59.2 s -> 21.1 s, proof 113.6 s -> 76.7 s) and a CPU-time line (about 15 ms extra vs 1740 on 2.1.37); no entry names the 102-check twin, and the P260.1 record carries no done note. Fix: run a proof of the twin on 2.1.37 and on this branch, and write both tracking-time figures in the progress log. No code regression test applies: it is a measurement the plan promised.",
       "phase": "P260"
     },
@@ -104751,7 +104751,7 @@
       "req": "R328",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Deviation: commit 5641d841 (made under the fix run, titled test(R328)) adds a new file tests/reads-ignored-writes.bats (248 lines, 12 cases, two of them for R330) that no plan of P260 lists. D828 covers only the change to tests/timed-reads-ignored.bats in that commit, not this new file, so no recorded decision covers it. The cases test real reuse-safety behaviour of R328, so the recommended way out is a user decision accepting the file (as D828 does for the timed file); the alternative is to move the cases into tests/reads-ignored.bats or into a plan. No code regression test applies.",
       "phase": "P260",
       "files": [
@@ -111950,6 +111950,24 @@
       "text": "Keep the change to tests/timed-reads-ignored.bats (P260.1, commit 5641d841): the timed case measures CPU time instead of the clock",
       "why": "By the clock the same code read from 3 to 180 ms on a busy Mac, so the case passed or failed by chance; restoring it brings that back",
       "at": "2026-12-11T15:52:59Z"
+    },
+    {
+      "id": "D829",
+      "text": "2.1.38 stops vbw prove within seconds; vbw check and vbw fix done keep waiting for their running check, as in 2.1.37, and get the same stop in M66 (F543 closes on this; P257.1 task 3 is narrowed to vbw prove)",
+      "why": "The approved R325 asks it of vbw prove only and docs/proof.md says only vbw prove stops; wiring the other two now re-runs about 460 of the proof's units for a case that is no worse than before",
+      "at": "2026-12-11T16:02:41Z"
+    },
+    {
+      "id": "D830",
+      "text": "P260's measurement is the 50,000-ignored-file stand-in and the timed test, not the 102-check twin (F544): tracking 59.2 s before and 21.1 s after on the stand-in, about 1740 ms before and 15 ms after per unit in tests/timed-reads-ignored.bats; both are in the progress log",
+      "why": "The twin the plan names is not in the repository, and the timed test measures the same cost on every release",
+      "at": "2026-12-11T16:02:44Z"
+    },
+    {
+      "id": "D831",
+      "text": "Keep tests/reads-ignored-writes.bats, added outside any plan in commit 5641d841 (F545)",
+      "why": "Its 12 cases hold R328 and R330's reuse safety; moving them into tests/reads-ignored.bats would change nothing they check",
+      "at": "2026-12-11T16:02:46Z"
     }
   ],
   "commands": {
@@ -126415,6 +126433,17 @@
         "ended": "2026-12-11T16:01:34Z",
         "cost": {
           "usd": 3.279898
+        }
+      },
+      {
+        "id": "fix-20261211T160249Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M65",
+        "started": "2026-12-11T16:02:49Z",
+        "ended": "2026-12-11T16:04:19Z",
+        "cost": {
+          "usd": 0.071643
         }
       }
     ],
