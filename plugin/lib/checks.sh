@@ -161,8 +161,12 @@ CHECKS_TIMER=
 # CHECKS_NICE: "nice" (the system program that lowers a process's priority) when it
 # is on PATH, else empty; every unit then runs under it. Looked up with the timer.
 CHECKS_NICE=
+# CHECKS_PERL: "perl" when it is on PATH, else empty: only perl can start a unit in a
+# process group of its own, so without it a run is not stoppable (checks_capture).
+CHECKS_PERL=
 checks_timer() {
   [ -z "$CHECKS_TIMER" ] || return 0
+  if command -v perl > /dev/null 2>&1; then CHECKS_PERL='perl'; else CHECKS_PERL=; fi
   if command -v nice > /dev/null 2>&1; then CHECKS_NICE='nice'; else CHECKS_NICE=; fi
   if command -v timeout > /dev/null 2>&1 && timeout --foreground 5 true > /dev/null 2>&1; then CHECKS_TIMER=timeout; else CHECKS_TIMER=perl; fi
 }
@@ -224,10 +228,17 @@ checks_stop_point() {
 # with the command's own shell free to answer a stop while it waits. COMMAND and every
 # shell under it ignore INT, TERM and HUP (VBW_TRAPS_HELD keeps it so): a signal sent to
 # the whole process group (Ctrl+C, a closed terminal) is the command's own shell's to
-# answer, and the run ends by its flag, its results whole.
+# answer, and the run ends by its flag, its results whole. On a machine without perl no
+# unit can be stopped (CHECKS_PERL): a plain VAR=$(COMMAND ...), a signal waiting for its end.
 checks_capture() {
   local cap_var=$1 cap_pid cap_rc=0 cap_out
   shift
+  checks_timer
+  if [ -z "$CHECKS_PERL" ]; then
+    cap_out=$("$@")
+    printf -v "$cap_var" '%s' "$cap_out"
+    return 0
+  fi
   cap_out=$(mktemp "$CHECK_OUT/cap.XXXXXX") || vbw_die "cannot create a file in $CHECK_OUT"
   VBW_TRAPS_HELD=1
   trap 'checks_stop_run INT 130' INT
