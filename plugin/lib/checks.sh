@@ -221,22 +221,30 @@ checks_stop_point() {
 }
 
 # checks_capture VAR COMMAND...: VAR is what COMMAND prints, like VAR=$(COMMAND ...),
-# with the command's own shell free to answer a stop while it waits.
+# with the command's own shell free to answer a stop while it waits. COMMAND and every
+# shell under it ignore INT, TERM and HUP (VBW_TRAPS_HELD keeps it so): a signal sent to
+# the whole process group (Ctrl+C, a closed terminal) is the command's own shell's to
+# answer, and the run ends by its flag, its results whole.
 checks_capture() {
   local cap_var=$1 cap_pid cap_rc=0 cap_out
   shift
   cap_out=$(mktemp "$CHECK_OUT/cap.XXXXXX") || vbw_die "cannot create a file in $CHECK_OUT"
+  VBW_TRAPS_HELD=1
   trap 'checks_stop_run INT 130' INT
   trap 'checks_stop_run TERM 143' TERM
   trap 'checks_stop_run HUP 129' HUP
   CHECKS_STOPPABLE=1
   CHECKS_CAP_OUT=$cap_out
-  "$@" > "$cap_out" &
+  (
+    trap '' INT TERM HUP
+    "$@"
+  ) > "$cap_out" &
   cap_pid=$!
   CHECKS_RUN_PID=$cap_pid
   wait "$cap_pid" || cap_rc=$?
   CHECKS_RUN_PID=
   CHECKS_STOPPABLE=
+  VBW_TRAPS_HELD=
   if [ "${SLOTS_STATE:-}" = on ]; then slots_traps; else vbw_guard_traps; fi
   printf -v "$cap_var" '%s' "$(cat "$cap_out")"
   rm -f "$cap_out"
@@ -298,9 +306,11 @@ checks_exec() {
   # process group of its own, the group id written to that file before the unit's command
   # runs: the stop signals the group (checks_signal_group), the unit's own children included.
   # A unit that never leaves its group could not be stopped, so the group is made first.
+  # Then the signals the run ignores (checks_capture) get their defaults back, before the
+  # file is there and the group can be signalled.
   if [ -n "${CHECKS_PG:-}" ]; then
     checks_stop_point
-    grp=(perl -e 'setpgrp(0, 0); if (open(my $f, ">", shift @ARGV)) { print $f $$; close $f } exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' "$CHECKS_PG")
+    grp=(perl -e 'setpgrp(0, 0); $SIG{$_} = "DEFAULT" for qw(INT QUIT TERM HUP); if (open(my $f, ">", shift @ARGV)) { print $f $$; close $f } exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' "$CHECKS_PG")
   fi
   # The unit's share of the cores (CHECKS_UNIT_SHARE, set by checks_unit_run), told to
   # the build tools that read it, unless the user's environment already sets them.

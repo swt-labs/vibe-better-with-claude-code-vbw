@@ -278,6 +278,7 @@ slots_open() {
 # runner) are removed before the guard's cleanup. The EXIT trap (vbw_die ends
 # through it) is set once, by slots_open, never in a subshell.
 slots_traps() {
+  [ -z "${VBW_TRAPS_HELD:-}" ] || return 0
   trap 'slots_gone "$SLOTS_UNIT"; vbw_guard_run; exit 130' INT
   trap 'slots_gone "$SLOTS_UNIT"; vbw_guard_run; exit 143' TERM
   trap 'slots_gone "$SLOTS_UNIT"; vbw_guard_run; exit 129' HUP

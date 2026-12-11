@@ -52,8 +52,13 @@ vbw_guard_add() {
   fi
 }
 
+# VBW_TRAPS_HELD: set while a run that can be told to stop (checks_capture, R325) answers
+# INT, TERM and HUP itself, or ignores them: the guard and the slots leave the three alone.
+VBW_TRAPS_HELD=
+
 # vbw_guard_traps: INT, TERM and HUP remove what is registered and exit (130, 143, 129).
 vbw_guard_traps() {
+  [ -z "$VBW_TRAPS_HELD" ] || return 0
   trap 'vbw_guard_run; exit 130' INT
   trap 'vbw_guard_run; exit 143' TERM
   trap 'vbw_guard_run; exit 129' HUP
@@ -108,7 +113,7 @@ vbw_guard_forget() {
   for p in ${VBW_GUARD_DIRS[@]+"${VBW_GUARD_DIRS[@]}"}; do [ "$p" = "$1" ] || keep+=("$p"); done
   VBW_GUARD_DIRS=(${keep[@]+"${keep[@]}"})
   [ $(( ${#VBW_GUARD_FILES[@]} + ${#VBW_GUARD_LOCKS[@]} + ${#VBW_GUARD_DIRS[@]} )) -eq 0 ] || return 0
-  trap - INT TERM HUP
+  [ -n "$VBW_TRAPS_HELD" ] || trap - INT TERM HUP
   if [ "$VBW_GUARD_EXIT" -eq 1 ]; then trap - EXIT; VBW_GUARD_EXIT=0; fi
 }
 
