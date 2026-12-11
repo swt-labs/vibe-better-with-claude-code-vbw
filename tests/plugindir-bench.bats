@@ -52,8 +52,8 @@ line() {
 @test "R185: the bench measures the loaded copy's status line against the 60 ms limit, and the hooks against 20 ms" {
   bench
   quiet_or_skip
-  line '^status line \(loaded copy\): [0-9.]+ ms CPU per call; budget 60 ms(: OVER)?$' > /dev/null
-  line '^guard \(.*\): [0-9.]+ ms own CPU per call .*; budget 20 ms(: OVER)?$' > /dev/null
+  line '^status line \(loaded copy\): [0-9.]+ ms CPU per call; budget 60 ms(: OVER|: slow \(ratio .*\))?$' > /dev/null
+  line '^guard \(.*\): [0-9.]+ ms own CPU per call .*; budget 20 ms(: OVER|: slow \(ratio .*\))?$' > /dev/null
   bench VBW_BENCH_ONLY="$LOADED" VBW_HOOK_BUDGET_MS=100000 VBW_STATUSLINE_BUDGET_MS=100000
   [ "$status" -eq 0 ] || {
     printf '%s\n' "$output"
