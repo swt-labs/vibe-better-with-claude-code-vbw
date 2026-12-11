@@ -87,19 +87,23 @@ proofsteps_names() {
 # a unit to run carries its reason, a reused one is marked reused, a held check
 # waits. Plan data reaches jq by file.
 prove_plan_object() {
-  jq -n --slurpfile tc <(printf '%s\0' ${TODO_CHECKS[@]+"${TODO_CHECKS[@]}"} | jq -Rsc 'split("\u0000") | map(select(length > 0))') \
-    --slurpfile held <(printf '%s\n' "${CHECK_HELD:-}" | jq -Rsc 'split("\n") | map(select(length > 0))') \
-    --slurpfile cm <(proofsteps_command_names "$1" "$TODO_COMMANDS" | proofsteps_names) \
-    --slurpfile tf <(printf '%s\0' ${TF_TODO[@]+"${TF_TODO[@]}"} | jq -Rsc 'split("\u0000") | map(select(length > 0))') \
-    --slurpfile wc <(printf '%s' "$WHY_CHECKS") --slurpfile wm <(printf '%s' "$WHY_COMMANDS") --slurpfile wf <(printf '%s' "$TF_WHY") \
-    --slurpfile rc <(printf '%s' "$REUSE_CHECKS") --slurpfile rm <(printf '%s' "$REUSE_COMMANDS") --slurpfile rf <(printf '%s' "$TF_REUSE") \
-    --slurpfile cz <(printf '%s' "$2" | jq -Rsc 'split("\n") | map(select(length > 0))') '
+  local tc='[]' held='[]' cm='[]' tf='[]' cz='[]'
+  # What is empty is the empty array, with no process to say so (R326); the rest goes through jq as it did.
+  [ -z "${TODO_CHECKS[*]+x}" ] || tc=$(printf '%s\0' "${TODO_CHECKS[@]}" | jq -Rsc 'split("\u0000") | map(select(length > 0))')
+  [ -z "${CHECK_HELD:-}" ] || held=$(printf '%s\n' "$CHECK_HELD" | jq -Rsc 'split("\n") | map(select(length > 0))')
+  [ "$TODO_COMMANDS" = '[]' ] || cm=$(proofsteps_command_names "$1" "$TODO_COMMANDS" | proofsteps_names)
+  [ -z "${TF_TODO[*]+x}" ] || tf=$(printf '%s\0' "${TF_TODO[@]}" | jq -Rsc 'split("\u0000") | map(select(length > 0))')
+  [ -z "$2" ] || cz=$(printf '%s' "$2" | jq -Rsc 'split("\n") | map(select(length > 0))')
+  # One pipe carries the eleven values, in the order $v reads them (a value that is empty is null).
+  printf '%s\n' "$tc" "$held" "$cm" "$tf" "${WHY_CHECKS:-null}" "${WHY_COMMANDS:-null}" "${TF_WHY:-null}" \
+    "${REUSE_CHECKS:-null}" "${REUSE_COMMANDS:-null}" "${TF_REUSE:-null}" "$cz" | jq -n '
     def todo($names; $why; $skip): $names | map({key: ., value: (if $skip | index(.) then {status: "waiting"} else {status: "pass"} + (if $why[.] then {why: $why[.]} else {} end) end)}) | from_entries;
     def reused($m): $m | map_values({status: "pass", reused: true});
-    {checks: (todo($tc[0]; $wc[0]; $held[0]) + reused($rc[0])),
-     commands: (todo($cm[0]; $wm[0]; []) + reused($rm[0])),
-     test_files: (todo($tf[0]; $wf[0]; []) + reused($rf[0])),
-     causes: $cz[0]}'
+    [inputs] as $v
+    | {checks: (todo($v[0]; $v[4]; $v[1]) + reused($v[7])),
+       commands: (todo($v[2]; $v[5]; []) + reused($v[8])),
+       test_files: (todo($v[3]; $v[6]; []) + reused($v[9])),
+       causes: $v[10]}'
 }
 
 # prove_plan_line RECORD CAUSES: the opening line of vbw prove and of vbw fix done, in the form of the closing one
@@ -151,7 +155,7 @@ proofsteps_begin() {
   PS_DOING=
   PS_START=$(vbw_now)
   PS_COUNT="$VBW_RUNTIME/proofsteps.$$.count"
-  mkdir -p "$VBW_RUNTIME" 2> /dev/null || true
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" 2> /dev/null || true
   printf '0\n' > "$PS_COUNT" 2> /dev/null || true
   vbw_guard_add file "$PS_COUNT"
   me=$(vbw_session)

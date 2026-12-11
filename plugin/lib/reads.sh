@@ -14,6 +14,33 @@
 # writes remembers that run's read list; a later run in the same copy that
 # reads it adds that list to its own.
 #
+# A read list is whole or there is none: a result must never be reused when its check should
+# run again. A walk of the copy that fails (it is made twice), or a search that cannot start,
+# fails the unit's reset or collection: its read list is null, and proofreuse.sh runs its
+# check again. What that unit wrote is then unknown too, so no later unit in that copy gets a
+# read list in this proof (open and lost, below).
+#
+# Git-ignored folders (node_modules, caches, build trees) are never walked by the tracking
+# around a unit, so its cost does not grow with the entries a project ignores (R328). A file
+# ignored on its own, beside tracked ones, is walked with them. An ignored folder is no read
+# of the unit's; only what a unit writes in it matters, and that is found without a walk. When
+# the copy's tracking starts (once per proof) the ignored folders are walked to list every
+# folder in them (istat) and the files of the small ones (ifiles: READS_WATCHED files at most,
+# the smallest ignored folders first). A unit's collection asks each of these by name, and each
+# file units wrote there before (iwritten), whether its modification time moved since the run's
+# mark: a file that moved was rewritten in place; a folder that moved had an entry made or
+# removed, so it alone is listed, and a folder in it that was not known is walked in full and
+# known from then on. When the ignored folders' names take more than READS_PRUNE_BYTES, none is
+# left out: the walks go through them all, which costs more and sees every write.
+# A file rewritten in place in a larger ignored folder (ibig) is not seen then. Once the units
+# of a run are done, one walk of those folders (reads_doubt) looks for a file changed since the
+# tracking began that no unit is known to have written and that was read after its change: one
+# such file, and no unit that ran in that copy keeps its read list (checks_doubt).
+# Limit, where a write is not seen and a later unit that reads the file does not inherit its
+# writer's read list: a file that keeps a modification time older than the run (cp -p, tar, a
+# file an earlier unit made and this one moved), outside the larger ignored folders. The kept
+# copy's refresh (proofcopy.sh) still finds it, and brings the copy back before the next proof.
+#
 # Per slot a state folder (outside the copy) holds: tracked (the tracked paths,
 # a submodule's under its folder, reads_tracked), files and dirs (the
 # tracked paths, "./"-prefixed, NUL-separated), kids.json ({kids: folder -> names
@@ -24,13 +51,24 @@
 # yardstick "read since" compares with), mark (just before the run started:
 # "written since"), moved (every path whose access time moved in the last
 # collected run, NUL-separated), wlist (written files, for a full set-back),
-# written.json ({lists: run id -> read list, files: path -> [run id]}) and
+# iroots (the ignored folders of the copy and of each submodule's copy, "./"-prefixed; empty
+# when their names are too many), iprune (the same as find patterns), istat (every folder in
+# them), ibig (the ones too large for ifiles), ifiles (the files in the others, watched by
+# name) and iwritten (the files units wrote in them), all NUL-separated, open (a unit began and its collection has not ended well), lost
+# (one never did: no read list from then on), written.json ({lists: run id -> read list, files: path -> [run id]}) and
 # runid (the last run id given).
 
 # The old date, for touch -t (local time): a set-back time is a day before the
 # yardstick file (READS_OLD_DAY) that "read since" is compared with.
 READS_OLD=200001010000
 READS_OLD_DAY=200001020000
+
+# The most files in ignored folders that each unit's collection asks by name whether they were
+# rewritten: about 20 ms per 1,000 on a Mac at load 25 (2026-12-11), so 40 ms a unit at most.
+READS_WATCHED=2000
+# The most bytes the ignored folders' names may take in the walks' command line, where macOS
+# allows 1 MB for all the words and the environment.
+READS_PRUNE_BYTES=65536
 
 # reads_probe DIR: the start-of-proof test of the file system DIR is on. A
 # file's access time is set back and must stay behind the yardstick; reading
@@ -77,6 +115,20 @@ reads_probe() {
     *) printf 'this file system does not record which files are read\n' >&2 ;;
   esac
   return 1
+}
+
+# reads_probe_once DIR: reads_probe's answer for DIR, asked once per vbw process: READS_PROBE_RC is
+# its status and READS_PROBE_MSG what it said. Call it in the current shell, never in $(...), so
+# the answer stays for the step after it (R326: vbw prove asks once, proofcauses_find reads it).
+reads_probe_once() {
+  if [ "${READS_PROBED:-}" != "$1" ]; then
+    # shellcheck disable=SC2034  # read by proofcauses.sh
+    READS_PROBE_RC=0
+    # shellcheck disable=SC2034  # read by proofcauses.sh
+    READS_PROBE_MSG=$(reads_probe "$1" 2>&1) || READS_PROBE_RC=$?
+    READS_PROBED=$1
+  fi
+  return 0
 }
 
 # reads_mark FILE SECONDS [NOW]: set FILE's modification time to SECONDS before NOW (now
@@ -165,8 +217,11 @@ reads_unbuild() {
 # systems), but never before the copy's first reset. A file the previous run
 # wrote just before may be taken for this run's, and then carries both lists.
 reads_reset() {
-  local copy=$1 st=$2 slack=2 sec exact=true
+  local copy=$1 st=$2 slack=2 sec exact=true early
   mkdir -p "$st" || return 1
+  # A unit before this one was never collected: what it wrote in the copy is unknown.
+  [ ! -e "$st/open" ] || : > "$st/lost" || return 1
+  : > "$st/open" || return 1
   if [ ! -f "$st/ready" ]; then
     # The copy was just made. On a file system with whole-second times, wait for the next whole
     # second, so that no file of it can look written by the first run; with finer times the
@@ -191,6 +246,8 @@ reads_reset() {
       | ("." , $d[]) + "\u0000"' "$st/tracked" > "$st/dirs" || return 1
     reads_kids "$st/files" > "$st/kids.json" || return 1
     reads_built "$copy" > "$st/built" || return 1
+    reads_ignored "$copy" > "$st/iroots" || return 1
+    reads_watch "$copy" "$st" || return 1
     : > "$st/ready" || return 1
   fi
   [ -f "$st/written.json" ] || printf '{"lists":{},"files":{}}\n' > "$st/written.json"
@@ -199,7 +256,9 @@ reads_reset() {
   : > "$st/mark" || return 1
   [ "$slack" -eq 0 ] && [ "$exact" = true ] || reads_mark "$st/mark" "$slack" || return 1
   # Never earlier than the first mark: nothing made with the copy is a write.
-  [ ! "$st/mark0" -nt "$st/mark" ] || touch -r "$st/mark0" "$st/mark" || return 1
+  # Asked of find: bash 3.2's -nt compares whole seconds.
+  early=$(find "$st/mark0" -maxdepth 0 -newer "$st/mark") || return 1
+  [ -z "$early" ] || touch -r "$st/mark0" "$st/mark" || return 1
   # A run moves the access time of only what it read, and its collection left those paths
   # (moved: files read, folders listed, written files opened): the next reset sets back just
   # them. Without that list (the copy's first run, or a run that was never collected) every
@@ -216,6 +275,134 @@ reads_reset() {
   reads_touch "$st/dirs" "$copy"
   touch -a -t "$READS_OLD" "$copy/.git" 2> /dev/null || return 1
   reads_subgits "$copy" | xargs -0 -r touch -a -t "$READS_OLD" 2> /dev/null || return 1
+}
+
+# reads_ignored COPY: the wholly git-ignored folders of the copy, each "./"-prefixed and NUL-
+# terminated, less .git and .vbw: git names each as one path ending in "/", without going
+# into it. A checked-out submodule's (vbw_subs) are listed by its own repository.
+reads_ignored() {
+  local p
+  git -C "$1" ls-files -z --others --ignored --exclude-standard --directory | jq -Rj '
+    split("\u0000")[] | select(endswith("/")) | rtrimstr("/")
+    | select(. != ".git" and . != ".vbw" and (startswith(".git/") or startswith(".vbw/") | not))
+    | "./" + . + "\u0000"' || return 1
+  while IFS= read -r -d '' p; do
+    [ -e "$1/$p/.git" ] || continue
+    git -C "$1/$p" ls-files -z --others --ignored --exclude-standard --directory | jq -Rj --arg p "$p" '
+      split("\u0000")[] | select(endswith("/")) | rtrimstr("/") | select(. != ".git" and (startswith(".git/") | not))
+      | "./" + $p + "/" + . + "\u0000"' || return 1
+  done < <(vbw_subs)
+}
+
+# reads_watch COPY STATE: once per copy, from STATE/iroots: iprune, istat, ifiles, ibig and an
+# empty iwritten (see the header). Fails when a walk does: no unit has run yet, so each must be whole.
+reads_watch() {
+  local copy=$1 st=$2 n
+  # Each is a pattern of find -path, so the glob characters of a name are escaped.
+  jq -Rj --argjson max "$READS_PRUNE_BYTES" '[split("\u0000")[] | select(length > 0) | gsub("(?<c>[\\\\*?\\[])"; "\\\(.c)") + "\u0000"]
+    | if (map(utf8bytelength) | add // 0) > $max then empty else .[] end' "$st/iroots" > "$st/iprune" || return 1
+  [ -s "$st/iprune" ] || : > "$st/iroots" || return 1
+  : > "$st/iwritten" && : > "$st/ibig" || return 1
+  reads_names "$copy" "$st/iroots" 1 "-type d" > "$st/istat" || return 1
+  reads_names "$copy" "$st/iroots" 1 "-type f" > "$st/ifiles" || return 1
+  n=$(LC_ALL=C tr -dc '\000' < "$st/ifiles" | wc -c) || return 1
+  [ "$n" -gt "$READS_WATCHED" ] || return 0
+  # Too many: the files of the smallest folders only. The walk named the files folder by
+  # folder, in the folders' own order, so one pass counts each folder's.
+  jq -Rj --rawfile r "$st/iroots" --argjson max "$READS_WATCHED" '
+    ($r | split("\u0000")[:-1]) as $roots | ($roots | map(. + "/")) as $in | ($roots | length) as $len
+    | (reduce split("\u0000")[:-1][] as $p ({i: 0, n: ($roots | map(0))};
+        until(.i == $len or (.i as $i | $p | startswith($in[$i])); .i += 1)
+        | if .i < $len then .n[.i] += 1 else . end) | .n) as $n
+    | foreach ([range($len)] | sort_by($n[.]))[] as $k (0; . + $n[$k]; select(. <= $max) | $roots[$k] + "\u0000")' \
+    "$st/ifiles" > "$st/ismall" || return 1
+  jq -Rj --rawfile s "$st/ismall" '($s | split("\u0000") | map({key: ., value: true}) | from_entries) as $small
+    | split("\u0000")[] | select(length > 0 and ($small[.] | not)) | . + "\u0000"' "$st/iroots" > "$st/ibig" || return 1
+  reads_names "$copy" "$st/ismall" 1 "-type f" > "$st/ifiles"
+}
+
+# reads_doubt COPY STATE: once the units that ran in COPY are done: success when a file of the
+# larger ignored folders (STATE/ibig) was changed since the tracking began, no unit is known to
+# have written it, and it was read after its change, or when that cannot be told. Changed by its
+# change time, which no tool sets back.
+reads_doubt() {
+  local copy=$1 st=$2
+  [ -s "$st/ibig" ] || return 1
+  reads_names "$copy" "$st/ibig" 1 "-type f" -newercm "$st/mark0" > "$st/ilate" || return 0
+  [ -s "$st/ilate" ] || return 1
+  jq -Rj --rawfile k "$st/iwritten" '($k | split("\u0000") | map({key: ., value: true}) | from_entries) as $known
+    | split("\u0000")[] | select(length > 0 and ($known[.] | not)) | . + "\u0000"' "$st/ilate" > "$st/iunseen" || return 0
+  [ -s "$st/iunseen" ] || return 1
+  # Each is asked by itself, so more than a unit's watched files are a doubt unasked.
+  [ "$(LC_ALL=C tr -dc '\000' < "$st/iunseen" | wc -c)" -le "$READS_WATCHED" ] || return 0
+  # Read after its change: its access time is newer than its own modification time.
+  # shellcheck disable=SC2016 # the inner shell's own words
+  (cd "$copy" && xargs -0 -r sh -c 'for f; do find "$f" -neweram "$f" || exit 1; done' sh < "$st/iunseen") > "$st/iread" 2> /dev/null || return 0
+  [ -s "$st/iread" ]
+}
+
+# reads_names COPY LIST LIMIT TESTS [TEST FILE]: find on the paths of LIST (NUL-separated,
+# relative to COPY) with TESTS (find's words, none holding a space) and then TEST FILE; prints
+# what it finds, NUL-separated. Fails when a find ends with LIMIT or more: 1 for a search that
+# must be whole, 126 (it could not start, or was killed) where a path of LIST may be gone.
+reads_names() {
+  # shellcheck disable=SC2016 # the inner shell's own words
+  (cd "$1" && xargs -0 -r -s 120000 sh -c 'k=$1 e=$2 t=$3 f=$4; shift 4
+    find "$@" $e ${t:+"$t" "$f"} -print0; [ "$?" -lt "$k" ]' sh "$3" "$4" "${5:-}" "${6:-}" < "$2") 2> /dev/null
+}
+
+# reads_prune STATE: sets READS_PRUNE, the find test that stops at .git and at every ignored
+# folder (STATE/iprune).
+reads_prune() {
+  local r a=()
+  while IFS= read -r -d '' r; do a+=(-o -path "$r"); done < "$1/iprune" || return 1
+  READS_PRUNE=(-path ./.git)
+  # Only a folder is compared with them: most of what is walked is files.
+  [ ${#a[@]} -eq 0 ] || READS_PRUNE+=(-o -type d '(' "${a[@]:1}" ')')
+}
+
+# reads_walk COPY OUT TEST...: what passes TEST in the copy, less READS_PRUNE, NUL-separated,
+# into OUT. A walk that fails (a file gone while it ran) is made once more, then it fails; the
+# second finds the folders the first listed as listed: more is read by it, never less.
+reads_walk() {
+  local copy=$1 out=$2
+  shift 2
+  for _ in 1 2; do
+    if (cd "$copy" && find . \( ${READS_PRUNE[@]+"${READS_PRUNE[@]}"} \) -prune -o "$@" -print0) > "$out" 2> /dev/null; then return 0; fi
+  done
+  return 1
+}
+
+# reads_ignored_new COPY STATE: after a run, the files it wrote inside the ignored folders,
+# "./"-prefixed and NUL-separated, into STATE/inew, found by name (see the header); added to
+# STATE/iwritten, and the folders the run made to STATE/istat.
+reads_ignored_new() {
+  local copy=$1 st=$2 m=$2/mark
+  : > "$st/inew" || return 1
+  [ -s "$st/istat" ] || return 0
+  cat "$st/istat" "$st/ifiles" "$st/iwritten" > "$st/inames" || return 1
+  reads_names "$copy" "$st/inames" 126 "-maxdepth 0" -newer "$m" > "$st/ichanged" || return 1
+  [ -s "$st/ichanged" ] || return 0
+  # The files rewritten, and the files made in a changed folder.
+  reads_names "$copy" "$st/ichanged" 126 "-maxdepth 0 -type f" >> "$st/inew" || return 1
+  reads_names "$copy" "$st/ichanged" 126 "-maxdepth 0 -type d" > "$st/ichd" || return 1
+  if [ -s "$st/ichd" ]; then
+    reads_names "$copy" "$st/ichd" 1 "-mindepth 1 -maxdepth 1 -type f" -newer "$m" >> "$st/inew" || return 1
+    reads_names "$copy" "$st/ichd" 1 "-mindepth 1 -maxdepth 1 -type d" -newer "$m" > "$st/icand" || return 1
+    # A folder it did not know is walked in full, and known from then on.
+    jq -Rj --rawfile k "$st/istat" '
+      ($k | split("\u0000") | map({key: ., value: true}) | from_entries) as $known
+      | split("\u0000")[] | select(length > 0 and ($known[.] | not)) | . + "\u0000"' "$st/icand" > "$st/ifresh" || return 1
+    if [ -s "$st/ifresh" ]; then
+      reads_names "$copy" "$st/ifresh" 1 "-type f" -newer "$m" >> "$st/inew" || return 1
+      reads_names "$copy" "$st/ifresh" 1 "-type d" >> "$st/istat" || return 1
+      LC_ALL=C sort -zu "$st/istat" > "$st/istat.tmp" && mv "$st/istat.tmp" "$st/istat" || return 1
+    fi
+  fi
+  if [ -s "$st/inew" ]; then
+    LC_ALL=C sort -zu "$st/inew" > "$st/inew.tmp" && mv "$st/inew.tmp" "$st/inew" || return 1
+    cat "$st/inew" >> "$st/iwritten" && LC_ALL=C sort -zu "$st/iwritten" > "$st/iwritten.tmp" && mv "$st/iwritten.tmp" "$st/iwritten" || return 1
+  fi
 }
 
 # reads_tracked COPY: the copy's tracked paths, NUL-separated, each checked-out
@@ -273,15 +460,48 @@ reads_program_dir() {
     "$root"/*) rel=${d#"$root"/} ;;
     *) return 1 ;;
   esac
+  reads_start_only "$f" || return 1
   printf '%s\n' "$rel"
 }
 
-# reads_collect COPY STATE [PROGRAM]: after a run; prints its read list as one JSON
-# object {files, dirs: [{path, fp}], git}. The folder holding PROGRAM (the unit's
-# first word, when it is a file inside COPY) is left out of the run's own listings:
-# the system lists it on the first exec of that file, never the test. Limit: a test
-# that both executes a script of the folder by its path and lists that folder itself
-# loses that listing. fp fingerprints the names of the
+# reads_start_only FILE: success when FILE is a short text script that provably lists
+# nothing: every line is blank, a comment, or a plain echo, printf, true, false, exit,
+# set or : with no $ (an unquoted variable can hold a glob), glob, pipe, list or
+# substitution, run by /bin/sh or /bin/bash (a script with no #! line is run by a shell
+# too; another program may list whatever the lines say). On macOS the start of a script marks its folder as listed, and that mark cannot be told from a listing
+# the script asks for itself (R330, D810), so the folder is left off the read list
+# only for a script that cannot list; any other script keeps its folder.
+reads_start_only() {
+  local f=$1 line first n=0
+  [ -f "$f" ] && [ -r "$f" ] || return 1
+  [ "$(wc -c < "$f" 2> /dev/null | tr -d ' ')" -le 4096 ] 2> /dev/null || return 1
+  [ -z "$(tr -d '\n\t -~' < "$f" 2> /dev/null | head -c 1)" ] || return 1
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line#"${line%%[![:space:]]*}"}
+    case "$line" in
+      '#!/bin/sh' | '#!/bin/bash') continue ;;
+      '#!'*) return 1 ;;
+      "" | "#"*) continue ;;
+    esac
+    n=$((n + 1))
+    case "$line" in
+      *'$'* | *'`'* | *'('* | *'*'* | *'?'* | *'['* | *'|'* | *';'* | *'&'* | *'<'* | *'>'* | *'~'* | *'{'* | *'\'*) return 1 ;;
+    esac
+    first=${line%%[[:space:]]*}
+    case "$first" in
+      echo | printf | true | false | exit | set | :) ;;
+      *) return 1 ;;
+    esac
+  done < "$f"
+  [ "$n" -gt 0 ]
+}
+
+# reads_collect COPY STATE [PROGRAM]: after a run; prints its read list, or fails and
+# prints none when it cannot be known whole, as one JSON object {files, dirs: [{path, fp}], git}. The folder holding PROGRAM (the unit's
+# first word, when it is a file inside COPY) is left out of the run's own listings
+# when that script provably lists nothing itself (reads_start_only): the system lists
+# the folder on the first exec of that file, never the test. Any other script keeps
+# its folder, so a listing the script asks for stays a read (R330). fp fingerprints the names of the
 # tracked files and folders directly in the listed folder: the SHA-256 of the
 # compact JSON text [path, names]. A fixed number of processes whatever the
 # number of tracked or listed paths: one find walks the copy once for every path
@@ -296,9 +516,14 @@ reads_collect() {
   local copy=$1 st=$2 git=false line n=0 id skip=
   local -a names
   skip=$(reads_program_dir "$copy" "${3:-}") || skip=
-  [ -z "$(find "$copy/.git" -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null)" ] || git=true
-  [ "$git" = true ] || [ -z "$(reads_subgits "$copy" | xargs -0 -r -I{} find {} -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null)" ] || git=true
-  (cd "$copy" && find . -path ./.git -prune -o -anewer "$st/ref" -print0) > "$st/moved" 2> /dev/null || true
+  line=$(find "$copy/.git" -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null) || return 1
+  [ -n "$line" ] || line=$(reads_subgits "$copy" | xargs -0 -r -I{} find {} -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null) || return 1
+  [ -z "$line" ] || git=true
+  reads_prune "$st" || return 1
+  reads_walk "$copy" "$st/moved" -anewer "$st/ref" || return 1
+  # The files written inside ignored folders, by this run or before it: those the run opened moved too.
+  reads_ignored_new "$copy" "$st" || return 1
+  [ ! -s "$st/iwritten" ] || reads_names "$copy" "$st/iwritten" 126 "-maxdepth 0" -anewer "$st/ref" >> "$st/moved" || return 1
   # The tracked paths never change (the copy is a detached checkout): sorted out once at the
   # first reset, here only when a state lacks it.
   [ -s "$st/kids.json" ] || reads_kids "$st/files" > "$st/kids.json" || return 1
@@ -309,7 +534,7 @@ reads_collect() {
     | . as $d
     | select($skip == "" or $d != ($skip | strip))
     | select($kids | has($d))
-    | [(if $d == "" then "." else $d end), ($kids[$d] | unique)]' > "$st/listings"
+    | [(if $d == "" then "." else $d end), ($kids[$d] | unique)]' > "$st/listings" || return 1
   rm -rf "$st/fp"; mkdir -p "$st/fp"
   while IFS= read -r line; do
     printf '%s' "$line" > "$st/fp/$n"
@@ -332,7 +557,8 @@ reads_collect() {
         | {files: (.files + $l.files), dirs: (.dirs + $l.dirs), git: (.git or $l.git)})
     | {files: (.files | unique), dirs: (.dirs | unique_by(.path)), git}' > "$st/last.json" || return 1
   # What the run wrote (not in .git) now carries its read list, stored once.
-  (cd "$copy" && find . -path ./.git -prune -o -type f -newer "$st/mark" -print0) > "$st/new" 2> /dev/null || true
+  reads_walk "$copy" "$st/new" -type f -newer "$st/mark" || return 1
+  cat "$st/inew" >> "$st/new" || return 1
   if [ -s "$st/new" ]; then
     id=$(( $(cat "$st/runid" 2> /dev/null || echo 0) + 1 ))
     printf '%s\n' "$id" > "$st/runid"
@@ -342,6 +568,9 @@ reads_collect() {
       | reduce ($n | split("\u0000") | map(select(length > 0) | strip))[] as $p (.; .files[$p] += [$id])' \
       "$st/written.json" > "$st/written.tmp" && mv "$st/written.tmp" "$st/written.json" || return 1
   fi
+  rm -f "$st/open" || return 1
+  # A unit before this one was never collected, and this one may have read what it wrote.
+  [ ! -e "$st/lost" ] || return 1
   # The files the unit's kernel read for its own bookkeeping (R279, VBW_KERNEL_READS,
   # logged by absolute path), relative to the copy, beside the unit's own reads.
   jq -c --rawfile k "$st/kernel-reads" --arg c1 "$copy" --arg c2 "$(cd "$copy" && pwd -P)" '

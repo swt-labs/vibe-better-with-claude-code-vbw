@@ -278,6 +278,7 @@ slots_open() {
 # runner) are removed before the guard's cleanup. The EXIT trap (vbw_die ends
 # through it) is set once, by slots_open, never in a subshell.
 slots_traps() {
+  [ -z "${VBW_TRAPS_HELD:-}" ] || return 0
   trap 'slots_gone "$SLOTS_UNIT"; vbw_guard_run; exit 130' INT
   trap 'slots_gone "$SLOTS_UNIT"; vbw_guard_run; exit 143' TERM
   trap 'slots_gone "$SLOTS_UNIT"; vbw_guard_run; exit 129' HUP
@@ -340,6 +341,8 @@ slots_hold() {
     # Every waiter looks at the same pace, however long it has waited: the store gives a
     # freed slot to the waiter whose turn it is, and a newer waiter looking more often
     # would start first (no backoff here; slots_nap is for lock retries).
+    # A run told to stop (R325) ends a unit that waits here; its place in the store is given back.
+    if [ -n "${CHECK_OUT:-}" ] && [ -e "$CHECK_OUT/stop" ]; then checks_stop_point; fi
     sleep 0.1
     slots_look "$1" || slots_apply "$SLOTS_TAKE" "$1" || rc=$?
   done

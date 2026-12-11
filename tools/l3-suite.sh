@@ -71,6 +71,11 @@ spec_section_lines() {
   ' "$1" 2> /dev/null
 }
 
+# asking: a question is on screen. Its last line names the keys: "Enter to select" up to
+# Claude Code 2.1.344; from 2.1.345 in small letters, with "enter to submit" on the typed
+# answer and "space to toggle" where several options can be picked.
+asking() { screen | grep -iE 'enter to (select|submit)|space to toggle|ready to submit' > /dev/null; }
+
 # Answer the question on screen with the first (recommended) option. A
 # multi-select question needs the option ticked, then Submit.
 answer_recommended() {
@@ -108,7 +113,7 @@ drive() {
     idle
     screen > /dev/null 2>&1 || { say "the Claude Code session is gone"; return 1; }
     done_yet && return 0
-    if screen | grep 'Enter to select\|Ready to submit' > /dev/null; then
+    if asking; then
       on_question || answer_recommended
       continue
     fi
@@ -1242,7 +1247,7 @@ scenario_panel() {
     l3 type "$scenario" "/vbw:approve"
     for ((i = 0; i < 40; i++)); do
       sleep 3
-      if screen | grep 'Enter to select\|Ready to submit' > /dev/null; then answer_recommended; continue; fi
+      if asking; then answer_recommended; continue; fi
       if ! screen | grep "VBW needs you" > /dev/null && [ "$(next_action)" != approve ]; then cleared=true; break; fi
     done
     # 3. The build: helpers come and go on Comms. A row seen once, then gone while the
@@ -1252,7 +1257,7 @@ scenario_panel() {
     local waiting=0
     for ((i = 0; i < 400; i++)); do
       sleep 3
-      if screen | grep 'Enter to select\|Ready to submit' > /dev/null; then answer_recommended; continue; fi
+      if asking; then answer_recommended; continue; fi
       act=$(next_action)
       # Claude Code goes on to the build by itself after an approval; if it has not within 45 s, the user asks.
       if [ "$started" = false ] && [ "$act" = build ] && ! screen | grep 'esc to interrupt' > /dev/null; then
@@ -1971,7 +1976,7 @@ scenario_edgecase() {
     local rule="" rc="" listed=false appr=false sol=false nof=false passed=true h v tmp pat
     pat='maria|several|multiple|more than one|separate|words|two arg'
     # The record as it was when the user approved: the commit that approves.
-    h=$(git -C "$dir" log --reverse --format='%H %s' -- .vbw/record.json | grep -m1 'chore(vbw): approve contract' | cut -d' ' -f1 || true)
+    h=$(git -C "$dir" log --reverse --format='%H %s' -- .vbw/record.json | awk '/chore\(vbw\): approve contract/ && !n++ { print $1 }')
     if [ -n "$h" ]; then
       v=$(git -C "$dir" show "$h^:.vbw/record.json" 2> /dev/null || true)
       rule=$(printf '%s' "$v" | jq -r --arg p "$pat" 'first(.requirements[]?.rules[]? | select(.text | test($p; "i"))) | .text // empty' 2> /dev/null || true)

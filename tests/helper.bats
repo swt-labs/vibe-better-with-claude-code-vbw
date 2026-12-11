@@ -19,3 +19,21 @@ load helper
   [ "$(git config --global --get maintenance.auto)" = false ]
   vbw_teardown
 }
+
+@test "the shared helper's test repository is refused inside the project the helper belongs to, and nothing there changes" {
+  vbw_setup
+  local real="$TEST_ROOT/real project"
+  mkdir -p "$real/tests"
+  cp "$REPO_ROOT/tests/helper.bash" "$real/tests/helper.bash"
+  cd "$real"
+  git init -q
+  printf 'the real readme\n' > README.md
+  git add README.md && git commit -q -m "chore: start"
+  # As a test that loads the helper and forgets vbw_setup: no test folder of its own.
+  run env -u TEST_ROOT BATS_TEST_DIRNAME="$real/tests" bash -c '. "$1" && vbw_git_project' _ "$real/tests/helper.bash"
+  [ "$status" -ne 0 ] || { echo "not refused"; false; }
+  [[ "$output" == *"vbw_setup"* ]] || { echo "$output"; false; }
+  [ "$(cat README.md)" = "the real readme" ] || { echo "README.md was overwritten"; false; }
+  [ "$(git rev-list --count HEAD)" -eq 1 ] || { echo "a commit was made"; false; }
+  vbw_teardown
+}

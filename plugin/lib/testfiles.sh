@@ -171,7 +171,7 @@ testfiles_plan() {
   fi
   off=$(proofreuse_allowed "$record" "${3:-prove}") || true
   if [ -z "$off" ]; then
-    head=$(vbw_head_tree) || head=
+    vbw_head_tree_into head || head=
     [ -n "$head" ] || off='no committed code'
   fi
   verdicts=$(proofreuse_judge "$keys" "$head" "$off")
@@ -188,7 +188,8 @@ testfiles_plan() {
 # one hashing pass (testfiles_ids), the units from one jq pass over the record:
 # the argv of the file's form (TF_INDEX) with {file} replaced by the file's path
 # relative to the form's dir, the dir the unit runs in, and the command timeout
-# (the seconds a test file may take, as a project command).
+# (the seconds a test file may take, as a project command). A file a stop left
+# without a result (R325) is not among them.
 testfiles_run() {
   local ids res
   [ ${#TF_TODO[@]} -gt 0 ] || { printf '{}\n'; return 0; }
@@ -203,7 +204,7 @@ testfiles_run() {
          + (if $f.dir == null then {} else {dir: $f.dir} end)]')")
   printf '%s' "$res" | jq -c --rawfile p <(printf '%s\0' "${TF_TODO[@]}") --rawfile n <(printf '%s' "$ids") '. as $r
     | ($p | split("\u0000")[:-1]) as $ps | ($n | split("\n")) as $ns
-    | [range(0; $ps | length) as $k | {key: $ps[$k], value: ($r[$ns[$k]] + {id: $ns[$k]})}] | from_entries'
+    | [range(0; $ps | length) as $k | select($r[$ns[$k]] != null) | {key: $ps[$k], value: ($r[$ns[$k]] + {id: $ns[$k]})}] | from_entries'
 }
 
 # testfiles_save RECORD FILES TREE AT: record the runs that really happened in

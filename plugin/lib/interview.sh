@@ -7,7 +7,7 @@
 
 interview_private_file() {
   local common
-  common=$(git -C "$VBW_ROOT" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || vbw_die "not a git repository"
+  common=$(vbw_git_common) || vbw_die "not a git repository"
   vbw_out '%s/vbw/profile.json\n' "$common"
 }
 

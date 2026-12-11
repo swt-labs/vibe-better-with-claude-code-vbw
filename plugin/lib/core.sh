@@ -45,13 +45,23 @@ vbw_guard_add() {
     dir) VBW_GUARD_DIRS+=("$path") ;;
     *) VBW_GUARD_FILES+=("$path") ;;
   esac
-  trap 'vbw_guard_run; exit 130' INT
-  trap 'vbw_guard_run; exit 143' TERM
-  trap 'vbw_guard_run; exit 129' HUP
+  vbw_guard_traps
   if [ "$VBW_GUARD_EXIT" -eq 0 ] && [ -z "$(trap -p EXIT)" ]; then
     trap vbw_guard_run EXIT
     VBW_GUARD_EXIT=1
   fi
+}
+
+# VBW_TRAPS_HELD: set while a run that can be told to stop (checks_capture, R325) answers
+# INT, TERM and HUP itself, or ignores them: the guard and the slots leave the three alone.
+VBW_TRAPS_HELD=
+
+# vbw_guard_traps: INT, TERM and HUP remove what is registered and exit (130, 143, 129).
+vbw_guard_traps() {
+  [ -z "$VBW_TRAPS_HELD" ] || return 0
+  trap 'vbw_guard_run; exit 130' INT
+  trap 'vbw_guard_run; exit 143' TERM
+  trap 'vbw_guard_run; exit 129' HUP
 }
 
 # Forget everything registered (a subshell calls this: it owns none of it).
@@ -103,7 +113,7 @@ vbw_guard_forget() {
   for p in ${VBW_GUARD_DIRS[@]+"${VBW_GUARD_DIRS[@]}"}; do [ "$p" = "$1" ] || keep+=("$p"); done
   VBW_GUARD_DIRS=(${keep[@]+"${keep[@]}"})
   [ $(( ${#VBW_GUARD_FILES[@]} + ${#VBW_GUARD_LOCKS[@]} + ${#VBW_GUARD_DIRS[@]} )) -eq 0 ] || return 0
-  trap - INT TERM HUP
+  [ -n "$VBW_TRAPS_HELD" ] || trap - INT TERM HUP
   if [ "$VBW_GUARD_EXIT" -eq 1 ]; then trap - EXIT; VBW_GUARD_EXIT=0; fi
 }
 
@@ -133,9 +143,7 @@ vbw_now() {
 # panel reads {"sound": "<value>"} from this file; unset means any voice).
 vbw_clone_settings_file() {
   local common
-  # Asked of the project, not of the folder the code runs in: inside a clean copy
-  # (lib/proofcopy.sh) the current folder is a repository of its own.
-  common=$(git -C "${VBW_ROOT:-.}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || vbw_die "not a git repository"
+  common=$(vbw_git_common) || vbw_die "not a git repository"
   vbw_out '%s/vbw/settings.json\n' "$common"
 }
 
@@ -245,16 +253,91 @@ vbw_check_jobs_set() {
   vbw_clone_setting_set check_jobs "$1"
 }
 
-# Absolute path of the enclosing git repository, or die.
+# What git is asked once per vbw process (R326). The git common folder, the top
+# folder, HEAD's tree and the code tree are worked out once and kept in this
+# process's variables, never on disk: the next vbw process asks git again. A
+# command substitution runs in a subshell and loses what it works out, so a
+# caller asks in its own shell (vbw_head_tree_into, vbw_code_tree_into) and the
+# shared helpers (vbw_git_common, vbw_head_tree, vbw_code_tree) answer from what
+# that shell kept. An answer is kept only for the project's own folder (VBW_ROOT
+# as vbw_project or vbw_require_project set it); a proof copy, a submodule or any
+# other folder asks git every time. What the command itself changes (a commit, the
+# index) calls vbw_git_forget, and the next read asks again.
+vbw_git_forget() {
+  VBW_GC_HEAD_SET=
+  VBW_GC_CODE_SET=
+  # shellcheck disable=SC2034  # read by the git answers' readers, sourced alongside
+  VBW_GC_BASE_SET=
+  # shellcheck disable=SC2034
+  VBW_GC_HARGS_SET=
+  # shellcheck disable=SC2034  # read by qa-inputs.sh
+  QA_MEMO_KEY=
+  VBW_CHM_KEYS=()
+  VBW_CHM_START=()
+  VBW_CHM_COUNT=()
+  VBW_CHM_ITEMS=()
+}
+
+# vbw_gc_here: VBW_ROOT is the project's folder this process kept answers for.
+vbw_gc_here() {
+  [ -n "${VBW_GC_PROJECT:-}" ] && [ "${VBW_ROOT:-}" = "$VBW_GC_PROJECT" ]
+}
+
+# vbw_git_common: the git common folder of the project (absolute), from this
+# process's answer when it has one.
+vbw_git_common() {
+  if [ -n "${VBW_GC_COMMON:-}" ] && [ "${VBW_GC_COMMON_ROOT:-}" = "${VBW_ROOT:-.}" ]; then
+    vbw_out '%s\n' "$VBW_GC_COMMON"
+    return 0
+  fi
+  # Asked of the project, not of the folder the code runs in: inside a clean copy
+  # (lib/proofcopy.sh) the current folder is a repository of its own.
+  git -C "${VBW_ROOT:-.}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null
+}
+
+# vbw_git_common_keep: ask once in the caller's shell, so the later vbw_git_common
+# calls (in a command substitution too) answer from this process.
+vbw_git_common_keep() {
+  local c
+  { [ "${VBW_GC_COMMON_ROOT:-}" = "${VBW_ROOT:-.}" ] && [ -n "${VBW_GC_COMMON:-}" ]; } && return 0
+  c=$(vbw_git_common) || return 1
+  VBW_GC_COMMON=$c
+  VBW_GC_COMMON_ROOT=${VBW_ROOT:-.}
+}
+
+# Absolute path of the enclosing git repository, or die. One question gives the top
+# folder and the common folder; the same folder asked again (vbw next runs
+# vbw_require_project twice) answers from the first.
 vbw_git_root() {
-  local root
-  root=$(git rev-parse --show-toplevel 2>/dev/null) || vbw_die "not a git repository (VBW needs git: it commits with provenance)"
-  vbw_out '%s\n' "$root"
+  local out
+  if [ "${VBW_GC_PWD:-}" != "$PWD" ] || [ -z "${VBW_GC_TOP:-}" ]; then
+    out=$(git rev-parse --path-format=absolute --show-toplevel --git-common-dir --git-path index 2> /dev/null) || out=
+    VBW_GC_INDEX=
+    case "$out" in
+      *$'\n'*$'\n'*)
+        VBW_GC_TOP=${out%%$'\n'*}
+        VBW_GC_COMMON=${out#*$'\n'}
+        VBW_GC_INDEX=${VBW_GC_COMMON#*$'\n'}
+        VBW_GC_COMMON=${VBW_GC_COMMON%%$'\n'*}
+        ;;
+      *)
+        VBW_GC_TOP=$(git rev-parse --show-toplevel 2> /dev/null) \
+          || vbw_die "not a git repository (VBW needs git: it commits with provenance)"
+        VBW_GC_COMMON=
+        ;;
+    esac
+    VBW_GC_COMMON_ROOT=$VBW_GC_TOP
+    VBW_GC_PWD=$PWD
+    vbw_git_forget
+  fi
+  vbw_out '%s\n' "$VBW_GC_TOP"
 }
 
 # Sets VBW_ROOT, VBW_DIR, VBW_RECORD and VBW_RUNTIME for the current project.
 vbw_project() {
-  VBW_ROOT=$(vbw_git_root)
+  vbw_git_root > /dev/null
+  VBW_ROOT=$VBW_GC_TOP
+  VBW_GC_PROJECT=$VBW_ROOT
   VBW_DIR="$VBW_ROOT/.vbw"
   VBW_RECORD="$VBW_DIR/record.json"
   VBW_RUNTIME="$VBW_DIR/runtime"
@@ -282,6 +365,10 @@ vbw_require_project() {
   done
   if [ "$up" != "$VBW_ROOT" ] && [ -f "$up/.vbw/record.json" ] && [ -e "$up/.git" ]; then
     VBW_ROOT=$up
+    VBW_GC_PROJECT=$up
+    VBW_GC_INDEX=
+    vbw_git_forget
+    vbw_git_common_keep || true
     VBW_DIR="$VBW_ROOT/.vbw"
     VBW_RECORD="$VBW_DIR/record.json"
     VBW_RUNTIME="$VBW_DIR/runtime"
@@ -385,7 +472,51 @@ vbw_in_repo() {
 # to REPO. A repository's folder inside REPO (a moved submodule pointer, or a
 # nested clone that is no submodule, which git lists as "DIR/") is never listed:
 # VBW commits inside a repository, never a pointer to it in the one above.
+# What vbw_changed_prime asked in this process (or in the shell this one was
+# started from) is answered from it, until a commit or the index changes it (R326).
 vbw_changed() {
+  local i
+  if vbw_gc_here; then
+    vbw_changed_find "$@"
+    if [ "$VBW_CHM_AT" -ge 0 ]; then
+      for ((i = VBW_CHM_START[VBW_CHM_AT]; i < VBW_CHM_START[VBW_CHM_AT] + VBW_CHM_COUNT[VBW_CHM_AT]; i += 2)); do
+        vbw_out '%s\0%s\0' "${VBW_CHM_ITEMS[i]}" "${VBW_CHM_ITEMS[i + 1]}"
+      done
+      return 0
+    fi
+  fi
+  vbw_changed_ask "$@"
+}
+
+# vbw_changed_find REPO PATH...: VBW_CHM_AT, the place of this question in the answers kept.
+vbw_changed_find() {
+  local k=$1 p i
+  shift
+  for p in "$@"; do k="$k"$'\x01'"$p"; done
+  VBW_CHM_AT=-1
+  for i in ${VBW_CHM_KEYS[@]+"${!VBW_CHM_KEYS[@]}"}; do
+    if [ "${VBW_CHM_KEYS[i]}" = "$k" ]; then VBW_CHM_AT=$i; return 0; fi
+  done
+  VBW_CHM_KEY=$k
+}
+
+# vbw_changed_prime REPO PATH...: ask git once, in the caller's shell, and keep the
+# answer for vbw_changed (a command substitution asks from what this shell kept).
+vbw_changed_prime() {
+  local t f
+  vbw_gc_here || return 0
+  vbw_changed_find "$@"
+  [ "$VBW_CHM_AT" -lt 0 ] || return 0
+  local key=$VBW_CHM_KEY items=() n
+  while IFS= read -r -d '' t && IFS= read -r -d '' f; do items+=("$t" "$f"); done < <(vbw_changed_ask "$@")
+  n=${#VBW_CHM_ITEMS[@]}
+  VBW_CHM_KEYS+=("$key")
+  VBW_CHM_START+=("$n")
+  VBW_CHM_COUNT+=("${#items[@]}")
+  VBW_CHM_ITEMS+=(${items[@]+"${items[@]}"})
+}
+
+vbw_changed_ask() {
   local d="$VBW_ROOT${1:+/$1}" f
   shift
   git -C "$d" diff --name-only -z HEAD -- "$@" | while IFS= read -r -d '' f; do
@@ -422,6 +553,7 @@ vbw_commit_paths() {
   for r in ${VBW_REPOS[@]+"${VBW_REPOS[@]}"}; do
     rels=()
     while IFS= read -r -d '' f; do rels+=("$f"); done < <(vbw_in_repo "$r")
+    vbw_changed_prime "$r" "${rels[@]}"
     [ -n "$(vbw_changed "$r" "${rels[@]}" | tr -d '\0')" ] || continue
     [ -z "$r" ] || git -C "$VBW_ROOT/$r" symbolic-ref -q HEAD > /dev/null \
       || vbw_die "$r is on no branch: a commit there would be lost at the next submodule update
@@ -432,6 +564,7 @@ Next: put it on a branch (git -C $r switch BRANCH), then commit again"
   for r in "${todo[@]}"; do
     rels=() changed=() untracked=()
     while IFS= read -r -d '' f; do rels+=("$f"); done < <(vbw_in_repo "$r")
+    vbw_changed_prime "$r" "${rels[@]}"
     while IFS= read -r -d '' t && IFS= read -r -d '' f; do
       changed+=("$f")
       [ "$t" = c ] || untracked+=("$f")
@@ -440,12 +573,14 @@ Next: put it on a branch (git -C $r switch BRANCH), then commit again"
     # with no path would commit the user's index).
     [ ${#changed[@]} -gt 0 ] || continue
     ok=1
+    vbw_git_forget
     [ ${#untracked[@]} -eq 0 ] || git -C "$VBW_ROOT${r:+/$r}" add -- "${untracked[@]}" || ok=0
     if [ "$ok" = 1 ] && [ -n "$trailers" ]; then
       git -C "$VBW_ROOT${r:+/$r}" commit --quiet --only -m "$msg" -m "$trailers" -- "${changed[@]}" || ok=0
     elif [ "$ok" = 1 ]; then
       git -C "$VBW_ROOT${r:+/$r}" commit --quiet --only -m "$msg" -- "${changed[@]}" || ok=0
     fi
+    vbw_git_forget
     if [ "$ok" = 1 ]; then
       hash=$(git -C "$VBW_ROOT${r:+/$r}" rev-parse --short HEAD)
       VBW_COMMITS+=("$r	$hash	${#changed[@]}")
@@ -517,6 +652,30 @@ vbw_sha256() {
   printf '%s\n' "${out%% *}"
 }
 
+# vbw_arg NAME VALUE: VALUE into the file "$VBW_ARGDIR/NAME" (the folder is made once per process,
+# the first time, and removed when the process ends), for a jq option that reads a file
+# (--slurpfile, --rawfile): a write by the shell itself, where <(printf '%s' "$VALUE") is a process
+# for each value (R326). A NAME belongs to one call site.
+vbw_arg() {
+  if [ -z "${VBW_ARGDIR:-}" ] || [ ! -d "$VBW_ARGDIR" ]; then
+    VBW_ARGDIR=$(mktemp -d "$VBW_RUNTIME/args.XXXXXX") || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
+    vbw_guard_add dir "$VBW_ARGDIR"
+  fi
+  printf '%s' "$2" > "$VBW_ARGDIR/$1"
+}
+
+# vbw_sha256_into VAR: the same digest of stdin into VAR, one process where $(vbw_sha256) is
+# three (a command substitution, the function's own, the digest tool); call it in the current shell.
+vbw_sha256_into() {
+  local _h
+  if command -v sha256sum > /dev/null 2>&1; then
+    read -r _h _ < <(sha256sum)
+  else
+    read -r _h _ < <(shasum -a 256)
+  fi
+  printf -v "$1" '%s' "$_h"
+}
+
 # The git tree id of the project's files as they are now (tracked and new,
 # committed or not; ignored files, .vbw/ and a kept VBW 1 .vbw-planning/
 # excluded): a content fingerprint that no commit changes. Built in a temporary
@@ -528,52 +687,125 @@ vbw_sha256() {
 # A checked-out submodule counts at its own HEAD (vbw_subs), not at the commit
 # the project points it at: what the proof copy holds (lib/proofcopy.sh).
 vbw_head_tree() {
-  local idx status p sha subs=()
-  git -C "$VBW_ROOT" rev-parse -q --verify HEAD > /dev/null 2>&1 || return 0
-  while IFS= read -r -d '' p; do
-    sha=$(git -C "$VBW_ROOT/$p" rev-parse -q --verify HEAD 2> /dev/null) && subs+=("160000,$sha,$p")
-  done < <(vbw_subs)
+  if vbw_gc_here && [ -n "${VBW_GC_HEAD_SET:-}" ]; then
+    [ -z "$VBW_GC_HEAD" ] || vbw_out '%s\n' "$VBW_GC_HEAD"
+    return 0
+  fi
+  vbw_head_tree_ask
+}
+
+# vbw_head_tree_into VAR: VAR is HEAD's tree (empty when there is no commit), worked out
+# once in the caller's shell and kept for the next ask; fails as vbw_head_tree does.
+vbw_head_tree_into() {
+  if vbw_gc_here && [ -n "${VBW_GC_HEAD_SET:-}" ]; then
+    printf -v "$1" '%s' "$VBW_GC_HEAD"
+    return 0
+  fi
+  vbw_head_tree_set || return 1
+  if vbw_gc_here; then
+    VBW_GC_HEAD=$VBW_TREE_OUT
+    VBW_GC_HEAD_SET=1
+  fi
+  printf -v "$1" '%s' "$VBW_TREE_OUT"
+}
+
+vbw_head_tree_ask() {
+  vbw_head_tree_set || return 1
+  [ -z "$VBW_TREE_OUT" ] || printf '%s\n' "$VBW_TREE_OUT"
+}
+
+# vbw_head_tree_set: VBW_TREE_OUT is the tree of the committed code, worked out now by git in this
+# shell (no command substitution or subshell around the git calls: each is one process); empty
+# when there is no commit yet.
+vbw_head_tree_set() {
+  local idx p sha subs=() status=0
+  VBW_TREE_OUT=
+  # A project with no submodule has nothing for vbw_subs to list.
+  if [ -f "$VBW_ROOT/.gitmodules" ] || [ -f "$VBW_ROOT/.git" ]; then
+    while IFS= read -r -d '' p; do
+      sha=$(git -C "$VBW_ROOT/$p" rev-parse -q --verify HEAD 2> /dev/null) && subs+=("160000,$sha,$p")
+    done < <(vbw_subs)
+  fi
   idx=$(mktemp "$VBW_RUNTIME/index.XXXXXX") || return 1
   vbw_guard_add file "$idx"
-  (
-    cd "$VBW_ROOT" || exit 1
-    export GIT_INDEX_FILE="$idx"
-    git read-tree HEAD || exit 1
-    for p in ${subs[@]+"${subs[@]}"}; do git update-index --cacheinfo "$p" || exit 1; done
-    git rm -r -q --cached --ignore-unmatch -- .vbw .vbw-planning > /dev/null 2>&1 &&
-      git write-tree
-  )
-  status=$?
+  if ! GIT_INDEX_FILE=$idx git -C "$VBW_ROOT" read-tree HEAD 2> /dev/null; then
+    # No commit yet is no tree; any other failure is one.
+    git -C "$VBW_ROOT" rev-parse -q --verify HEAD > /dev/null 2>&1 && status=1
+    vbw_guard_drop "$idx"
+    return $status
+  fi
+  for p in ${subs[@]+"${subs[@]}"}; do
+    GIT_INDEX_FILE=$idx git -C "$VBW_ROOT" update-index --cacheinfo "$p" || status=1
+    [ "$status" = 0 ] || break
+  done
+  if [ "$status" = 0 ] && GIT_INDEX_FILE=$idx git -C "$VBW_ROOT" rm -r -q --cached --ignore-unmatch -- .vbw .vbw-planning > /dev/null 2>&1; then
+    VBW_TREE_OUT=$(GIT_INDEX_FILE=$idx git -C "$VBW_ROOT" write-tree) || status=1
+  else
+    status=1
+  fi
   vbw_guard_drop "$idx"
   return $status
 }
 
 vbw_code_tree() {
-  local idx real
+  if vbw_gc_here && [ -n "${VBW_GC_CODE_SET:-}" ]; then
+    vbw_out '%s\n' "$VBW_GC_CODE"
+    return 0
+  fi
+  vbw_code_tree_ask
+}
+
+# vbw_code_tree_into VAR: as vbw_head_tree_into, for the project's files as they are.
+vbw_code_tree_into() {
+  if vbw_gc_here && [ -n "${VBW_GC_CODE_SET:-}" ]; then
+    printf -v "$1" '%s' "$VBW_GC_CODE"
+    return 0
+  fi
+  vbw_code_tree_set || return 1
+  if vbw_gc_here; then
+    VBW_GC_CODE=$VBW_TREE_OUT
+    VBW_GC_CODE_SET=1
+  fi
+  printf -v "$1" '%s' "$VBW_TREE_OUT"
+}
+
+vbw_code_tree_ask() {
+  vbw_code_tree_set || return 1
+  printf '%s\n' "$VBW_TREE_OUT"
+}
+
+# vbw_code_tree_set: VBW_TREE_OUT is the tree of the project's files as they are, worked out now
+# by git in this shell, each call one process. The index's own path is the one the first question
+# gave (VBW_GC_INDEX) when this is the project's folder.
+vbw_code_tree_set() {
+  local idx real ignored dir here status=0
+  local -a skip=()
+  VBW_TREE_OUT=
   idx=$(mktemp "$VBW_RUNTIME/index.XXXXXX") || return 1
   vbw_guard_add file "$idx"
-  real=$(git -C "$VBW_ROOT" rev-parse --path-format=absolute --git-path index)
+  if vbw_gc_here && [ -n "${VBW_GC_INDEX:-}" ]; then real=$VBW_GC_INDEX
+  else real=$(git -C "$VBW_ROOT" rev-parse --path-format=absolute --git-path index); fi
   if [ -f "$real" ]; then cp "$real" "$idx"; else rm -f "$idx"; fi
-  (
-    cd "$VBW_ROOT" || exit 1
-    export GIT_INDEX_FILE="$idx"
-    # git add fails on an exclude naming an ignored path (#695); an ignored
-    # folder needs none, since add -A skips it and git rm drops its tracked files.
-    local ignored dir
-    local -a skip=()
-    ignored=$(git check-ignore --no-index -- .vbw .vbw-planning 2> /dev/null)
-    for dir in .vbw .vbw-planning; do
-      case "
+  # git add fails on an exclude naming an ignored path (#695); an ignored
+  # folder needs none, since add -A skips it and git rm drops its tracked files.
+  ignored=$(git -C "$VBW_ROOT" check-ignore --no-index -- .vbw .vbw-planning 2> /dev/null) || ignored=
+  for dir in .vbw .vbw-planning; do
+    case "
 $ignored
 " in *"
 $dir
 "*) ;; *) skip+=(":(exclude)$dir") ;; esac
-    done
-    git add -A -- . ${skip[@]+"${skip[@]}"} > /dev/null 2>&1 &&
-      git rm -r -q --cached --ignore-unmatch -- .vbw .vbw-planning > /dev/null 2>&1 &&
-      git write-tree
-  )
-  local status=$?
+  done
+  # From the project's folder, as these git commands always ran: the shell enters and leaves it itself.
+  here=$PWD
+  cd "$VBW_ROOT" || { vbw_guard_drop "$idx"; return 1; }
+  if GIT_INDEX_FILE=$idx git add -A -- . ${skip[@]+"${skip[@]}"} > /dev/null 2>&1 &&
+    GIT_INDEX_FILE=$idx git rm -r -q --cached --ignore-unmatch -- .vbw .vbw-planning > /dev/null 2>&1; then
+    VBW_TREE_OUT=$(GIT_INDEX_FILE=$idx git write-tree) || status=1
+  else
+    status=1
+  fi
+  cd "$here" || true
   vbw_guard_drop "$idx"
   return $status
 }
@@ -635,23 +867,55 @@ vbw_stamp_newer() {
 # HEAD or are new, comma-separated, each read in the repository that tracks it
 # (vbw_plan_paths: a folder entry covers the submodules inside it; vbw_changed).
 vbw_dirty_files() {
+  vbw_dirty_compute "$@"
+  printf '%s' "$VBW_DIRTY"
+}
+
+# vbw_dirty_files_into VAR FILE...: vbw_dirty_files in VAR, asked in the caller's shell so
+# the answer is kept for the commit that follows (vbw_changed_prime).
+vbw_dirty_files_into() {
+  local v=$1
+  shift
+  vbw_dirty_compute "$@"
+  printf -v "$v" '%s' "$VBW_DIRTY"
+}
+
+vbw_dirty_compute() {
+  VBW_DIRTY=
   [ $# -gt 0 ] || return 0
   local f r t rels out=""
   vbw_plan_paths "$@"
   for r in ${VBW_REPOS[@]+"${VBW_REPOS[@]}"}; do
     rels=()
     while IFS= read -r -d '' f; do rels+=("$f"); done < <(vbw_in_repo "$r")
+    vbw_changed_prime "$r" "${rels[@]}"
     while IFS= read -r -d '' t && IFS= read -r -d '' f; do out="$out${out:+, }${r:+$r/}$f"; done \
       < <(vbw_changed "$r" "${rels[@]}")
   done
-  printf '%s' "$out"
+  VBW_DIRTY=$out
 }
 
 VBW_MIN_JQ=1.7
 
 # version_at_least HAVE NEED: dotted numeric comparison.
 version_at_least() {
-  [ "$(printf '%s\n%s\n' "$2" "$1" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = "$2" ]
+  # What sort -t. -k1,1n -k2,2n -k3,3n | head -n 1 answers, without a process (R326): the first
+  # three dotted parts compared as numbers (a missing or non-numeric part counts 0), a tie going to
+  # the line that sorts first as text.
+  local -a h n
+  local i a b
+  IFS=. read -r -a h <<< "$1"
+  IFS=. read -r -a n <<< "$2"
+  for i in 0 1 2; do
+    a=${h[$i]:-0}
+    b=${n[$i]:-0}
+    a=${a%%[!0-9]*}
+    b=${b%%[!0-9]*}
+    a=$((10#${a:-0}))
+    b=$((10#${b:-0}))
+    [ "$a" -eq "$b" ] || { [ "$b" -lt "$a" ]; return; }
+  done
+  [ "$2" = "$1" ] || [[ "$2" < "$1" ]]
 }
 
 # vbw_jq_floor: read `jq --version` once and set VBW_JQ_VERSION (empty when jq is
@@ -660,7 +924,10 @@ version_at_least() {
 vbw_jq_floor() {
   local raw=""
   raw=$(jq --version 2> /dev/null) || raw=""
-  VBW_JQ_VERSION=$(printf '%s' "$raw" | sed 's/^jq-//; s/-.*//')
+  # What sed 's/^jq-//; s/-.*//' leaves of it (the first line only, as sed reads it per line).
+  VBW_JQ_VERSION=${raw%%$'\n'*}
+  VBW_JQ_VERSION=${VBW_JQ_VERSION#jq-}
+  VBW_JQ_VERSION=${VBW_JQ_VERSION%%-*}
   VBW_JQ_MSG="" VBW_JQ_FIX=""
   if [ -z "$VBW_JQ_VERSION" ]; then
     VBW_JQ_MSG="jq is missing"

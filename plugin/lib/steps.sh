@@ -91,7 +91,7 @@ def step_sentence($s; $t):
 step_history_file() {
   local common
   # Asked of the project, not of the current folder (inside a clean copy that is a repository of its own).
-  common=$(git -C "${VBW_ROOT:-.}" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || return 0
+  common=$(vbw_git_common) || return 0
   vbw_out '%s/vbw/steps.json\n' "$common"
 }
 
@@ -343,7 +343,9 @@ step_start() {
 # R229): the size and the words come from the same code as step.say for a plan step.
 step_replan_say() {
   local size est
-  size=$(step_size "$1" plan '[]' | jq -c '.reqs += 1' 2> /dev/null) || size=
+  # NP_STEP_SIZE: the plan size vbw next worked out beside its approve answer (lib/cmd-next.sh), when it has it.
+  if [ -n "${NP_STEP_SIZE:-}" ]; then size=$(printf '%s' "$NP_STEP_SIZE" | jq -c '.reqs += 1' 2> /dev/null) || size=
+  else size=$(step_size "$1" plan '[]' | jq -c '.reqs += 1' 2> /dev/null) || size=; fi
   est=$(step_estimate plan "$size")
   [ -n "$est" ] || est=null
   jq -nr --argjson e "$est" "$VBW_STEP_DEFS"'(vbw_now | floor) as $t
@@ -411,7 +413,7 @@ step_proof_plan() {
   local head idx rec store cache tmp plan storef
   # shellcheck source=proofreuse.sh
   . "$VBW_LIB/proofreuse.sh"
-  head=$(vbw_head_tree 2> /dev/null) || head=
+  vbw_head_tree_into head 2> /dev/null || head=
   idx=$(git -C "$VBW_ROOT" ls-files -s -z 2> /dev/null | vbw_sha256) || idx=
   rec=$(vbw_sha256 < "$VBW_RECORD" 2> /dev/null) || rec=
   storef=$(proofreuse_store_file 2> /dev/null) || storef=
@@ -451,13 +453,16 @@ step_proof_units_plan() {
     # shellcheck source=cmd-prove.sh
     . "$VBW_LIB/cmd-prove.sh"
     local causes alln=0
+    # STEP_PLAN_HASH: vbw next hands the plan its slim record and the contract's hash (R329): the ties are then
+    # read from the record only when a unit needs them, the record's fingerprint likewise, and the hash is not worked out again.
+    [ -z "${STEP_PLAN_HASH:-}" ] || PROOFREUSE_SLIM=1
     proofreuse_plan "$1" "$2"
     causes=$(proofcauses_find "$1" "$2" "$(vbw_head_tree 2> /dev/null)")
     [ -z "$causes" ] || alln=1
     testfiles_plan "$1" "$alln"
     [ -z "$causes" ] || prove_plan_all "$1"
     # The same list the proof itself names (held checks and unapproved commands left out), in one jq.
-    CHECK_HELD=$(contract_held "$1")
+    CHECK_HELD=$(contract_held "$1" "${STEP_PLAN_HASH:-}")
     jq -nc --slurpfile u <(prove_unit_names "$1") --slurpfile t <(prove_plan_object "$1" "$causes" | prooftime_top) '{units: $u[0], top: $t[0]}'
   ) 2> /dev/null || echo '{"units": [], "top": null}'
 }
@@ -466,7 +471,8 @@ step_proof_units_plan() {
 # seconds, low, high, runs, rough, end, end_low, end_high, say} for an answer that runs a step (plan, build, fix, qa, a
 # proof with units left to run), else null. A kind without parts has parts null.
 # RECORD may be vbw next's working record (lib/cmd-next.sh); the proof's reuse plan
-# reads FULL, the record itself, when it is given.
+# reads FULL when it is given: the record itself, or vbw next's slim record with
+# STEP_PLAN_HASH, the contract's hash, set (step_proof_units_plan).
 step_next() {
   local kind ids='[]' parts=null full units n est size=null plan why=null
   case "$(printf '%s' "$2" | jq -r .action)" in

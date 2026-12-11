@@ -14,10 +14,12 @@
 
 load helper
 load big-record-helper
+load big-record-plans
 load fixture-helper
 
 setup_file() {
   fixture_build twins twin_fixture
+  fixture_build plans plans_twin_fixture
   reference
 }
 setup() { twin_copy twins; }
@@ -120,4 +122,36 @@ timed() {
 
 @test "R249: vbw todo add on the large twin finishes within 2.5 s" {
   timed 2500 todo add "one more idea"
+}
+
+# R329 (T242): the same budget for vbw next --json on the plans-heavy twin
+# (tests/big-record-plans.bash: at least 300 requirements, 750 checks and 750 plans,
+# the shape of VBW's own record) in the contract, approve and prove steps.
+
+# plans_timed STEP: the plans-heavy twin in the state of vbw next's STEP, which must
+# answer that step (the case times the step it names; the replan state is the approve
+# step with its note), then vbw next --json timed within 1.5 s as the R149 cases are.
+plans_timed() {
+  twin_copy plans
+  plans_at "$1"
+  cd "$PLANS" || return 1
+  "$VBW" next --json < /dev/null | jq -e --arg a "$1" '.action == ($a | if . == "replan" then "approve" else . end)' > /dev/null \
+    || { echo "vbw next --json did not answer the $1 step"; return 1; }
+  BIG="$PLANS" timed 1500 next --json
+}
+
+@test "R329: vbw next --json on the plans-heavy twin answers the contract step within 1.5 s" {
+  plans_timed contract
+}
+
+@test "R329: vbw next --json on the plans-heavy twin answers the approve step within 1.5 s" {
+  plans_timed approve
+}
+
+@test "R329: vbw next --json on the plans-heavy twin answers the approve step with its replan note within 1.5 s" {
+  plans_timed replan
+}
+
+@test "R329: vbw next --json on the plans-heavy twin answers the prove step within 1.5 s" {
+  plans_timed prove
 }

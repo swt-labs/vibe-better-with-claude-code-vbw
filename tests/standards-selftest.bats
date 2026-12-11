@@ -7,6 +7,11 @@ load helper
 setup() { vbw_setup; }
 teardown() { vbw_teardown; }
 
+# The signal sender every plugin has (R325, D804), so a tree without another defect breaks no rule.
+signal_sender() {
+  printf '#!/usr/bin/env bash\nchecks_signal_group() {\n  kill -TERM -- "-$2" 2> /dev/null || true\n}\n' > "$1/lib/checks.sh"
+}
+
 # Build a plugin tree whose only defect is the given shell line, run the
 # standards suite against it, and print the names of the failing tests.
 failing_rules_for() {
@@ -14,6 +19,7 @@ failing_rules_for() {
   mkdir -p "$bad/bin" "$bad/lib" "$bad/hooks" "$bad/.claude-plugin"
   cp "$PLUGIN_ROOT/.claude-plugin/plugin.json" "$bad/.claude-plugin/plugin.json"
   cp "$PLUGIN_ROOT/VERSION" "$bad/VERSION"
+  signal_sender "$bad"
   printf '#!/usr/bin/env bash\n%s\n' "$1" > "$bad/lib/bad.sh"
   VBW_TEST_PLUGIN_ROOT="$bad" bats "$REPO_ROOT/tests/standards.bats" 2>/dev/null | sed -n 's/^not ok [0-9]* //p'
 }
@@ -46,6 +52,33 @@ failing_rules_for() {
   [[ "$output" == *"never terminates"* ]]
   run failing_rules_for 'pkill -f vbw'
   [[ "$output" == *"never terminates"* ]]
+}
+
+# failing_rules_in FILE TEXT: as failing_rules_for, with TEXT (several lines) as the
+# plugin's lib/FILE.
+failing_rules_in() {
+  local bad="$TEST_ROOT/bad-plugin"
+  rm -rf "$bad"
+  mkdir -p "$bad/bin" "$bad/lib" "$bad/hooks" "$bad/.claude-plugin"
+  cp "$PLUGIN_ROOT/.claude-plugin/plugin.json" "$bad/.claude-plugin/plugin.json"
+  cp "$PLUGIN_ROOT/VERSION" "$bad/VERSION"
+  signal_sender "$bad"
+  printf '#!/usr/bin/env bash\n%s\n' "$2" > "$bad/lib/$1"
+  VBW_TEST_PLUGIN_ROOT="$bad" bats "$REPO_ROOT/tests/standards.bats" 2>/dev/null | sed -n 's/^not ok [0-9]* //p'
+}
+
+@test "R325: a group signal inside checks_signal_group of lib/checks.sh passes; the same kill elsewhere, a signal to one pid there, or pkill there is caught (D804)" {
+  run failing_rules_in checks.sh $'checks_signal_group() {\n  kill -TERM -- "-$1" 2> /dev/null || true\n}'
+  [[ "$output" != *"never terminates"* ]] || { echo "$output"; false; }
+  [[ "$output" != *"R325"* ]] || { echo "$output"; false; }
+  run failing_rules_in checks.sh $'checks_other() {\n  kill -TERM -- "-$1"\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
+  run failing_rules_in proofcopy.sh $'checks_signal_group() {\n  kill -TERM -- "-$1"\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
+  run failing_rules_in checks.sh $'checks_signal_group() {\n  kill -TERM -- "$1"\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
+  run failing_rules_in checks.sh $'checks_signal_group() {\n  kill -TERM -- "-$1"\n  pkill -f vbw\n}'
+  [[ "$output" == *"never terminates"* ]] || { echo "$output"; false; }
 }
 
 @test "/tmp paths are caught" {

@@ -95,11 +95,11 @@ contract_shape() {
   printf '%s' "$1" | jq -cS "$VBW_CONTRACT_DEFS"'without_fix | contract_core' | vbw_sha256
 }
 
-# contract_held RECORD_JSON: the ids, one per line, of the checks a fix added
+# contract_held RECORD_JSON [HASH]: the ids, one per line, of the checks a fix added
 # that the last approval does not hold as they are (new or changed): nothing
 # runs them before the user approves. Empty when the contract is approved exactly.
 contract_held() {
-  contract_approved "$(contract_hash "$1")" && return 0
+  contract_approved "${2:-$(contract_hash "$1")}" && return 0
   printf '%s' "$1" | jq -r --slurpfile old "$VBW_RUNTIME/approved-contract.json" '.checks[] | select(has("fix")) | . as $c
     | select($old[0].checks[$c.id] != ($c | del(.amendments))) | .id' 2> /dev/null \
     || printf '%s' "$1" | jq -r '.checks[] | select(has("fix")) | .id'

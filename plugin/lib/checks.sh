@@ -161,10 +161,157 @@ CHECKS_TIMER=
 # CHECKS_NICE: "nice" (the system program that lowers a process's priority) when it
 # is on PATH, else empty; every unit then runs under it. Looked up with the timer.
 CHECKS_NICE=
+# CHECKS_PERL: "perl" when it is on PATH, else empty: only perl can start a unit in a
+# process group of its own, so without it a run is not stoppable (checks_capture).
+CHECKS_PERL=
 checks_timer() {
   [ -z "$CHECKS_TIMER" ] || return 0
+  if command -v perl > /dev/null 2>&1; then CHECKS_PERL='perl'; else CHECKS_PERL=; fi
   if command -v nice > /dev/null 2>&1; then CHECKS_NICE='nice'; else CHECKS_NICE=; fi
-  if command -v timeout > /dev/null 2>&1 && timeout --foreground 5 true > /dev/null 2>&1; then CHECKS_TIMER=timeout; else CHECKS_TIMER=perl; fi
+  if command -v timeout > /dev/null 2>&1 && timeout --foreground 5 true > /dev/null 2>&1; then CHECKS_TIMER='timeout'; else CHECKS_TIMER='perl'; fi
+}
+
+# Stopping a run (R325, D804). A proof or a check run told to stop (TERM, INT, HUP)
+# ends the checks it started and keeps what finished. Each unit of a stoppable run
+# starts in a process group of its own (checks_exec), the group id kept in a file
+# of the unit's folder; checks_signal_group is the kernel's one place that sends a
+# signal, and only to such a group: TERM, then KILL after a short grace. The run
+# itself goes on in the background (checks_capture) so the command's own shell
+# waits on it with a wait a signal can interrupt, never in a foreground $(...).
+CHECKS_STOPPABLE=
+CHECKS_RUN_PID=
+CHECKS_CAP_OUT=
+# shellcheck disable=SC2034 # read by the command's hook
+CHECKS_PARTIAL=
+CHECKS_UNIT_NAME=
+# CHECKS_STOP_HOOK: a function the command sets to save what finished (it reads
+# CHECKS_PARTIAL, the results of the units that finished, and gets the signal's name).
+# shellcheck disable=SC2034 # set by the command that stops
+CHECKS_STOP_HOOK=
+# shellcheck disable=SC2034 # set by the command that stops
+CHECKS_STOP_WHAT="the run"
+# The grace between TERM and KILL, in tenths of a second.
+CHECKS_STOP_GRACE=20
+
+# checks_signal_group SIGNAL GROUP: send SIGNAL (TERM or KILL) to the process group
+# GROUP of a check VBW started itself; nothing else is ever signalled. A group id
+# that is not a plain number above 1 is refused.
+checks_signal_group() {
+  case "$2" in '' | *[!0-9]* | 0 | 1) return 1 ;; esac
+  case "$1" in
+    TERM) kill -TERM -- "-$2" 2> /dev/null || true ;;
+    KILL) kill -KILL -- "-$2" 2> /dev/null || true ;;
+    *) return 1 ;;
+  esac
+}
+
+# checks_group_alive GROUP: some process of the group is still there (a probe, no signal).
+checks_group_alive() {
+  case "$1" in '' | *[!0-9]* | 0 | 1) return 1 ;; esac
+  kill -0 -- "-$1" 2> /dev/null
+}
+
+# checks_stopping: the run was told to stop (its flag is in the run's folder).
+checks_stopping() {
+  [ -n "${CHECK_OUT:-}" ] && [ -e "$CHECK_OUT/stop" ]
+}
+
+# checks_stop_point: in a runner or a unit, called where it waits and before it starts
+# anything: a stopping run gives back what the unit holds and ends it at once.
+checks_stop_point() {
+  checks_stopping || return 0
+  [ -z "$CHECKS_UNIT_NAME" ] || checks_gate_forget "$CHECKS_UNIT_NAME"
+  exit 0
+}
+
+# checks_capture VAR COMMAND...: VAR is what COMMAND prints, like VAR=$(COMMAND ...),
+# with the command's own shell free to answer a stop while it waits. COMMAND and every
+# shell under it ignore INT, TERM and HUP (VBW_TRAPS_HELD keeps it so): a signal sent to
+# the whole process group (Ctrl+C, a closed terminal) is the command's own shell's to
+# answer, and the run ends by its flag, its results whole. On a machine without perl no
+# unit can be stopped (CHECKS_PERL): a plain VAR=$(COMMAND ...), a signal waiting for its end.
+checks_capture() {
+  local cap_var=$1 cap_pid cap_rc=0 cap_out
+  shift
+  checks_timer
+  if [ -z "$CHECKS_PERL" ]; then
+    cap_out=$("$@")
+    printf -v "$cap_var" '%s' "$cap_out"
+    return 0
+  fi
+  cap_out=$(mktemp "$CHECK_OUT/cap.XXXXXX") || vbw_die "cannot create a file in $CHECK_OUT"
+  VBW_TRAPS_HELD=1
+  trap 'checks_stop_run INT 130' INT
+  trap 'checks_stop_run TERM 143' TERM
+  trap 'checks_stop_run HUP 129' HUP
+  CHECKS_STOPPABLE=1
+  CHECKS_CAP_OUT=$cap_out
+  (
+    trap '' INT TERM HUP
+    "$@"
+  ) > "$cap_out" &
+  cap_pid=$!
+  CHECKS_RUN_PID=$cap_pid
+  wait "$cap_pid" || cap_rc=$?
+  CHECKS_RUN_PID=
+  CHECKS_STOPPABLE=
+  printf -v "$cap_var" '%s' "$(cat "$cap_out")"
+  rm -f "$cap_out"
+  return "$cap_rc"
+}
+
+# checks_capture_end: what the command's runs found is saved: a stop has nothing more to
+# keep, and the three signals are the slots' and the guard's again. Until then, between
+# two runs and after the last one too, a stop saves it (checks_stop_run).
+checks_capture_end() {
+  [ -n "$VBW_TRAPS_HELD" ] || return 0
+  VBW_TRAPS_HELD=
+  if [ "${SLOTS_STATE:-}" = on ]; then slots_traps; else vbw_guard_traps; fi
+}
+
+# checks_stop_run SIGNAL CODE: the command's own shell got SIGNAL while a run was in the
+# background, or before what its runs found was saved. Later signals are ignored until it is done. The flag tells the run to
+# start nothing and its waits to end; every check's group gets TERM, and KILL once the
+# grace has passed; the run's shell is waited for, its partial results (the units that
+# finished, never a stopped one) go to the command's hook, which saves them; then the
+# places this command holds are given back and it exits with CODE.
+checks_stop_run() {
+  trap '' INT TERM HUP
+  local f g n=0 any pid=
+  # No run in the background: no process to wait for.
+  [ -z "$CHECKS_STOPPABLE" ] || pid=${CHECKS_RUN_PID:-$!}
+  : > "$CHECK_OUT/stop"
+  while :; do
+    any=0
+    for f in "$CHECK_OUT"/units.*/*.pg; do
+      [ -f "$f" ] || continue
+      g=
+      { read -r g < "$f"; } 2> /dev/null || true
+      case "$g" in '' | *[!0-9]*) any=1; continue ;; esac
+      checks_group_alive "$g" || continue
+      any=1
+      [ -e "$f.stopped" ] || : > "$f.stopped"
+      if [ "$n" -ge "$CHECKS_STOP_GRACE" ]; then
+        checks_signal_group KILL "$g"
+      elif [ ! -e "$f.termed" ]; then
+        : > "$f.termed"
+        checks_signal_group TERM "$g"
+      fi
+    done
+    if [ "$any" -eq 0 ] && { [ -z "$pid" ] || ! kill -0 "$pid" 2> /dev/null; }; then break; fi
+    [ "$n" -lt $((CHECKS_STOP_GRACE + 100)) ] || break
+    sleep 0.1
+    n=$((n + 1))
+  done
+  [ -z "$pid" ] || { wait "$pid"; } 2> /dev/null || true
+  CHECKS_PARTIAL=
+  # shellcheck disable=SC2034 # read by the command's hook
+  [ ! -f "$CHECKS_CAP_OUT" ] || CHECKS_PARTIAL=$(cat "$CHECKS_CAP_OUT")
+  [ -z "$CHECKS_STOP_HOOK" ] || "$CHECKS_STOP_HOOK" "$1" || true
+  vbw_out 'vbw: %s was stopped (%s); the checks that finished are kept\n' "$CHECKS_STOP_WHAT" "$1" >&2
+  slots_gone "${SLOTS_UNIT:-}"
+  vbw_guard_run
+  exit "$2"
 }
 
 # checks_exec TIMEOUT OUTFILE ARGV...: run ARGV from the project root, output to
@@ -173,8 +320,20 @@ checks_timer() {
 # timer reads it (the time keyword with TIMEFORMAT %R: milliseconds, bash 3.2, no
 # process of its own); a failed read falls back to whole seconds.
 checks_exec() {
-  local t="$1" out="$2" TIMEFORMAT=%R tf ms cenv=() unstore=()
+  local t="$1" out="$2" TIMEFORMAT=%R tf ms cenv=() unstore=() grp=()
   shift 2
+  # A unit of a stoppable run (CHECKS_PG: the file that remembers its group) starts in a
+  # process group of its own, the group id written to that file before the unit's command
+  # runs: the stop signals the group (checks_signal_group), the unit's own children included.
+  # A unit that never leaves its group could not be stopped, so the group is made first.
+  # Then the signals the run ignores (checks_capture) get their defaults back, before the
+  # file is there and the group can be signalled. The group is not the terminal's, so a
+  # unit that uses the terminal would be suspended, its timeout never reaching it: with
+  # TTIN and TTOU ignored its read fails at once instead.
+  if [ -n "${CHECKS_PG:-}" ]; then
+    checks_stop_point
+    grp=(perl -e 'setpgrp(0, 0); $SIG{$_} = "DEFAULT" for qw(INT QUIT TERM HUP); $SIG{$_} = "IGNORE" for qw(TTIN TTOU); if (open(my $f, ">", shift @ARGV)) { print $f $$; close $f } exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' "$CHECKS_PG")
+  fi
   # The unit's share of the cores (CHECKS_UNIT_SHARE, set by checks_unit_run), told to
   # the build tools that read it, unless the user's environment already sets them.
   if [ -n "${CHECKS_UNIT_SHARE:-}" ]; then
@@ -203,12 +362,15 @@ checks_exec() {
   # it does under perl; without it GNU timeout starts a group of its own and an
   # interrupted run waited for its units to end (T148, Linux).
   if [ "$CHECKS_TIMER" = timeout ]; then
-    { time env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} timeout --foreground -k 5 "$t" "$@" > "$out" 2>&1 < /dev/null || CHECK_CODE=$?; } 2> "$tf"
+    { time ${grp[@]+"${grp[@]}"} env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} timeout --foreground -k 5 "$t" "$@" > "$out" 2>&1 < /dev/null || CHECK_CODE=$?; } 2> "$tf"
   else
-    { time env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} perl -e '$SIG{ALRM} = "DEFAULT"; alarm shift @ARGV; exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' \
+    { time ${grp[@]+"${grp[@]}"} env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} perl -e '$SIG{ALRM} = "DEFAULT"; alarm shift @ARGV; exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' \
       "$t" "$@" > "$out" 2>&1 < /dev/null || CHECK_CODE=$?; } 2> "$tf"
   fi
   CHECK_SECONDS=$SECONDS
+  # The unit's command ended on its own: its group is no one's to stop (a stopped
+  # unit keeps its file, so the stop can still look for what its command left).
+  [ -z "${CHECKS_PG:-}" ] || checks_stopping || rm -f "$CHECKS_PG"
   # The reading is "S.mmm"; anything else (an empty file) keeps the whole seconds.
   ms=$(tail -n 1 "$tf" 2> /dev/null)
   rm -f "$tf"
@@ -370,7 +532,7 @@ checks_gate_enter() {
         if [ $(($(vbw_lock_seconds) - lost)) -ge 5 ] && vbw_lock_takeover "$file" ""; then took=1; fi
       fi
     fi
-    [ "$took" = 1 ] || slots_nap "$idle"
+    [ "$took" = 1 ] || { checks_stop_point; slots_nap "$idle"; }
   done
 }
 
@@ -460,9 +622,16 @@ checks_unit_run() {
   local i=$1 name out t want re alone copy here=$PWD st="" reads=true res t0 collected=false list a c why base
   name=${CU_NAME[i]} out=$CHECK_OUT/${CU_OUT[i]} t=${CU_TIMEOUT[i]} want=${CU_EXIT[i]} re=${CU_OUTPUT[i]} alone=${CU_ALONE[i]}
   a=${CU_AT[i]} c=${CU_ARGC[i]} list=$CU_DIR/$i.reads
+  CHECKS_UNIT_NAME=$name
+  checks_stop_point
+  # In a stoppable run the unit's command starts in a group of its own (checks_exec).
+  local CHECKS_PG=
+  [ -z "$CHECKS_STOPPABLE" ] || CHECKS_PG=$CU_DIR/$i.pg
   if [ -n "${2:-}" ]; then
     copy=${PROOF_COPIES[$2]}
     st="${copy%/*}/reads"
+    # Which copy it ran in, for checks_doubt.
+    printf '%s\n' "$2" > "$CU_DIR/$i.copy" || return 1
     cd "$copy" || return 1
   fi
   checks_gate_enter "$name" "$alone"
@@ -508,6 +677,8 @@ checks_unit_run() {
   if [ -n "$st" ]; then
     t0=
     [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
+    # Only the unit's own first word can leave its folder off (reads_program_dir, and only
+    # for a script that lists nothing); a script started from inside a test never does (D810).
     if [ "$reads" = true ] && reads_collect "$copy" "$st" "${CU_ARGV[a]:-}" > "$list"; then collected=true; fi
     [ -z "$t0" ] || prooftime_span tracking "$t0"
     [ -z "${CU_JUDGED[i]:-}" ] || proofcopy_unjudge "$copy" "${CU_JUDGED[i]}"
@@ -560,8 +731,10 @@ checks_wake_wait() {
 checks_units_parallel() {
   local cap=$1 slots=$2 i k r pin slot pid pids=() active=() keep copy_run=() run_copy=()
   for ((i = 0; i < CU_COUNT; i++)); do
+    checks_stopping && break
     pin=${CU_PIN[i]}
     while :; do
+      checks_stopping && break 2
       # The runners whose copy and place are free. One that died before it gave its
       # slot and gate place back (killed outright) has them given back here.
       keep=()
@@ -606,6 +779,8 @@ checks_units_parallel() {
         # The unit's run ended without a result (killed or crashed): its places are given back now.
         checks_gate_forget "${CU_NAME[i]}"
         checks_unit_free "$i"
+        # A run told to stop leaves no result for a unit it ended.
+        ! checks_stopping || exit 0
         res=$(checks_lost "${CU_NAME[i]}")
       fi
       printf '%s\n' "$res" > "$CU_DIR/$i.tmp" && mv -f "$CU_DIR/$i.tmp" "$CU_DIR/$i.res"
@@ -619,7 +794,7 @@ checks_units_parallel() {
     # An alone unit is at the gate before the next one starts, so a shared
     # unit launched after it never runs first (it wakes the launcher there).
     if [ "${CU_ALONE[i]}" = true ]; then
-      while kill -0 "${pids[i]}" 2> /dev/null && [ ! -e "$VBW_RUNTIME/gate/reg.$$.${CU_NAME[i]}" ] \
+      while ! checks_stopping && kill -0 "${pids[i]}" 2> /dev/null && [ ! -e "$VBW_RUNTIME/gate/reg.$$.${CU_NAME[i]}" ] \
         && [ ! -e "$VBW_RUNTIME/gate/want.$$.${CU_NAME[i]}" ]; do
         checks_wake_wait
       done
@@ -629,8 +804,42 @@ checks_units_parallel() {
   for pid in "${pids[@]}"; do { wait "$pid" || true; } 2> /dev/null; done
   # A runner killed outright left no result: the unit is skipped, its places given back.
   for ((i = 0; i < CU_COUNT; i++)); do
-    [ -s "$CU_DIR/$i.res" ] || { checks_lost "${CU_NAME[i]}" > "$CU_DIR/$i.res"; checks_gate_forget "${CU_NAME[i]}"; }
+    [ -s "$CU_DIR/$i.res" ] && continue
+    checks_gate_forget "${CU_NAME[i]}"
+    checks_stopping || checks_lost "${CU_NAME[i]}" > "$CU_DIR/$i.res"
   done
+}
+
+# checks_doubt: once a run's units are done, before their results are merged: each copy they
+# ran in is asked once whether a file there was changed unseen and read (reads_doubt); if so
+# its units' read lists may lack what the writer read, so they have none and run again. The
+# copies are asked side by side: each walks its large ignored folders, and a stop waits for it.
+checks_doubt() {
+  local i k copies=() in=() pids=() doubt=' ' t0=''
+  [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
+  for ((i = 0; i < CU_COUNT; i++)); do
+    in[i]=
+    [ -s "$CU_DIR/$i.copy" ] && [ -s "$CU_DIR/$i.res" ] || continue
+    IFS= read -r k < "$CU_DIR/$i.copy" || vbw_die "cannot read $CU_DIR/$i.copy"
+    in[i]=$k
+    copies[k]=$k
+  done
+  for k in ${copies[@]+"${copies[@]}"}; do
+    (! reads_doubt "${PROOF_COPIES[k]}" "${PROOF_COPIES[k]%/*}/reads") &
+    pids[k]=$!
+  done
+  # An answer that failed is a doubt too.
+  for k in ${copies[@]+"${copies[@]}"}; do
+    wait "${pids[k]}" || doubt="$doubt$k "
+  done
+  for ((i = 0; i < CU_COUNT; i++)); do
+    case "$doubt" in
+      *" ${in[i]:-none} "*)
+        jq -c 'if has("reads") then .reads = null else . end' "$CU_DIR/$i.res" > "$CU_DIR/$i.tmp" && mv -f "$CU_DIR/$i.tmp" "$CU_DIR/$i.res" \
+          || vbw_die "cannot write in $CU_DIR" ;;
+    esac
+  done
+  [ -z "$t0" ] || prooftime_span tracking "$t0"
 }
 
 # checks_run_units UNITS: {name: result} for the units (a JSON array), at most
@@ -667,8 +876,14 @@ checks_run_units() {
     slot=""
     [ "$slots" -eq 0 ] || slot=0
     for ((i = 0; i < CU_COUNT; i++)); do
+      checks_stopping && break
       res=$(checks_unit_run "$i" "${CU_PIN[i]:-$slot}") || res=
-      [ -n "$res" ] || { res=$(checks_lost "${CU_NAME[i]}"); checks_gate_forget "${CU_NAME[i]}"; }
+      if [ -z "$res" ]; then
+        checks_gate_forget "${CU_NAME[i]}"
+        # A run told to stop leaves no result for a unit it ended.
+        checks_stopping && break
+        res=$(checks_lost "${CU_NAME[i]}")
+      fi
       printf '%s\n' "$res" > "$CU_DIR/$i.res"
     done
   elif mkfifo "$CU_DIR/wake" 2> /dev/null && { : 8<> "$CU_DIR/wake"; } 2> /dev/null; then
@@ -678,11 +893,27 @@ checks_run_units() {
   else
     checks_units_parallel "$cap" "$slots"
   fi
-  # One jq pass over every result, in the units' order.
-  for ((i = 0; i < CU_COUNT; i++)); do printf '%s\0' "$CU_DIR/$i.res"; done | xargs -0 cat \
-    | jq -sc --rawfile n <(printf '%s\0' "${CU_NAME[@]}") '($n | split("\u0000")) as $n | . as $r
-      | reduce range(0; $r | length) as $k ({}; . + {($n[$k]): $r[$k]})'
-  rm -rf "$CU_DIR"
+  checks_doubt
+  # One jq pass over every result, in the units' order. A run told to stop (R325) gives the
+  # units that finished, never one it stopped (its group's file has a .stopped beside it)
+  # and never one that did not start.
+  local names=() files=()
+  for ((i = 0; i < CU_COUNT; i++)); do
+    [ -s "$CU_DIR/$i.res" ] || continue
+    if checks_stopping && [ -e "$CU_DIR/$i.pg.stopped" ]; then continue; fi
+    names+=("${CU_NAME[i]}")
+    files+=("$CU_DIR/$i.res")
+  done
+  if [ ${#files[@]} -eq 0 ]; then
+    printf '{}\n'
+  else
+    printf '%s\0' "${files[@]}" | xargs -0 cat \
+      | jq -sc --rawfile n <(printf '%s\0' "${names[@]}") '($n | split("\u0000")) as $n | . as $r
+        | reduce range(0; $r | length) as $k ({}; . + {($n[$k]): $r[$k]})'
+  fi
+  # A run told to stop leaves the folder to checks_stop_run, which reads the groups' files
+  # there until what a check left running has ended; it goes with CHECK_OUT.
+  checks_stopping || rm -rf "$CU_DIR"
 }
 
 # checks_run_all RECORD [ID...]: {C1: result, ...} for the given checks (all
@@ -711,7 +942,7 @@ checks_run_all() {
   checks_say_waiting "$record" $(printf '%s' "$plan" | jq -r '.units[].name')
   res=$(checks_run_units "$(printf '%s' "$plan" | jq -c '.units')")
   # The checks' own order, the waiting ones among them.
-  printf '%s' "$res" | jq -c --slurpfile p <(printf '%s' "$plan") '. + $p[0].waiting | . as $m | reduce $p[0].ids[] as $i ({}; . + {($i): $m[$i]})'
+  printf '%s' "$res" | jq -c --slurpfile p <(printf '%s' "$plan") '. + $p[0].waiting | . as $m | reduce $p[0].ids[] as $i ({}; if $m[$i] == null then . else . + {($i): $m[$i]} end)'
 }
 
 # checks_must_pass RECORD WHAT CHECK...: run the checks now and die with

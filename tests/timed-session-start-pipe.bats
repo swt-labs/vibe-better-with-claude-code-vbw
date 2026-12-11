@@ -32,7 +32,8 @@ loaded() { export CLAUDE_PLUGIN_DATA="$TEST_ROOT/plugins/data/vbw-inline"; }
     t1=$(perl -MTime::HiRes=time -e 'printf "%d", time*1000')
     echo $((t1 - t0))
   })
-  [ "$ms" -lt 800 ] || {
+  # A hook that waited for the pipe would take its 3 s; a busy runner takes up to a second.
+  [ "$ms" -lt 2000 ] || {
     echo "the hook took $ms ms with the input pipe left open"
     false
   }

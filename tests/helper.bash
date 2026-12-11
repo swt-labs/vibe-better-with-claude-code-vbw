@@ -11,6 +11,8 @@ REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
 PLUGIN_ROOT="${VBW_TEST_PLUGIN_ROOT:-$REPO_ROOT/plugin}"
 VBW="$PLUGIN_ROOT/bin/vbw"
 export REPO_ROOT PLUGIN_ROOT VBW
+# The project this helper belongs to: its own folder's parent, whatever folder the test is in.
+HELPER_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 # Host Claude Code session identity must never reach a test.
 unset CLAUDE_SESSION_ID CLAUDE_CODE_SESSION_ID CLAUDE_PLUGIN_ROOT CLAUDE_PLUGIN_DATA \
@@ -49,8 +51,17 @@ vbw_teardown() {
   [ -z "${TEST_ROOT:-}" ] || rm -rf "$TEST_ROOT"
 }
 
-# A git repository with one commit, as most kernel tests need.
+# A git repository with one commit, as most kernel tests need. Refused inside the project this
+# helper belongs to: a test that forgot vbw_setup would overwrite that project's README.md and
+# commit it (it did once, from a scratch test).
 vbw_git_project() {
+  local here
+  here=$(pwd -P)
+  case "$here/" in
+    "$HELPER_ROOT"/*)
+      echo "vbw_git_project: refused in $here, the project itself: call vbw_setup first" >&2
+      return 1 ;;
+  esac
   git init -q
   printf 'seed\n' > README.md
   git add README.md

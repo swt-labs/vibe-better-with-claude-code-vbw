@@ -229,10 +229,10 @@ nothing_global() { ! printf '%s\n' "$output" | grep -q 'ran everything' || { ech
 
 @test "R168: a proof cut short saved nothing: the next proof reuses as if it had not run, and names no cause" {
   # tests/c1.sh ends the proof while it runs, once (the session's proving mark names
-  # the process): a proof cut short before it saved anything.
+  # the process), and goes on until it is stopped: no unit finished, so nothing is kept (R325).
   export FLAG="$TEST_ROOT/cut" MARK="$PROJECT/.vbw/runtime/proving.s1"
   : > "$FLAG"
-  printf 'echo C1 >> "$RANLOG"\ngrep -q . src/c.txt\nif [ -e "$FLAG" ]; then rm -f "$FLAG"; kill -TERM "$(cat "$MARK")"; fi\n' > tests/c1.sh
+  printf 'echo C1 >> "$RANLOG"\ngrep -q . src/c.txt\nif [ -e "$FLAG" ]; then rm -f "$FLAG"; kill -TERM "$(cat "$MARK")"; while :; do sleep 0.1; done; fi\n' > tests/c1.sh
   git add tests/c1.sh && git commit -q -m "fix: c1 ends the proof once"
   "$VBW" approve > /dev/null
   VBW_SESSION_ID=s1 vbw_run prove

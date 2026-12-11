@@ -284,3 +284,17 @@ lib() {
     done'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
 }
+
+@test "R166: a file made with the copy is no write of a run whose mark falls in the same second" {
+  # The copy's files at .2 of a second, its first mark at .9, the next unit's mark (two seconds
+  # back) at the second's start: bash 3.2's -nt, whole seconds only, took the first for no newer.
+  run lib 'proofcopy_create_slots 1; c=$PROOF_COPY; s=$(dirname "$c")/reads
+    reads_reset "$c" "$s" && (cd "$c" && cat src/a.txt > /dev/null) && reads_collect "$c" "$s" > /dev/null || exit 1
+    find "$c" -type f -print0 | xargs -0 touch -d 2026-01-01T00:00:00.2Z
+    touch -d 2026-01-01T00:00:00.9Z "$s/mark0"
+    date() { if [ "$1" = +%s ]; then echo 1767225602; else command date "$@"; fi; }
+    reads_reset "$c" "$s" && (cd "$c" && cat src/b.txt > /dev/null) && reads_collect "$c" "$s" > /dev/null || exit 1
+    jq -c ".files" "$s/written.json"'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$output" = '{}' ] || { echo "taken for written: $output"; false; }
+}

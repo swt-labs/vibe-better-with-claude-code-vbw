@@ -76,6 +76,9 @@ qa_combined() {
 #      (lib/qa-inputs.sh qa_listing), without and, when the project has results folders, with them;
 #   8. QA's closure of the phases (lib/qa.jq without digests);
 #   9. the passed phases qa_settle reads (qa_settle_in);
+#  10. the plans' skills and the fixes' files (skills_delivery_json);
+#  11. the reasons the contract cannot be approved yet that the record and spec.md decide
+#      (cmd-approve.sh approve_lines, the spec parsed in the same run), newline-joined (R329);
 #   4. the working record: the record without the bodies of its finished history, a
 #      record of a size that does not grow with the project's past. What is left out
 #      is what no part of vbw next or vbw status reads: the goal and criteria of the
@@ -92,7 +95,7 @@ def record_slim:
   | {checks, commands, settings, milestone,
      project: {name: .project.name, interview: .project.interview, legacy: .project.legacy, results: .project.results},
      lease: (if .lease == null then null else {run: .lease.run, session: .lease.session} end),
-     evidence: {tree: .evidence.tree, head: .evidence.head,
+     evidence: {tree: .evidence.tree, head: .evidence.head, passed: .evidence.passed, record: .evidence.record,
                 checks: ([$awaiting[].awaits[]] | unique | map({key: ., value: {status: ($ec[.].status // null)}}) | from_entries)},
      shipped: [(.shipped // [])[] | {id, title}], parked: [(.parked // [])[] | {id, reason}],
      requirements: [.requirements[] | {id, milestone, status} + (if .queued then {queued: true} else {} end)],
@@ -120,7 +123,8 @@ def record_work:
   (if ($r.project.results // []) != [] then [$r | qa_listing($r.project.results)] | tojson else "" end),
   ($r | qa_prog(null; null) | .closure | tojson),
   ($r | qa_settle_in | tojson),
-  ({plans: [$r.plans[] | select((.skills // []) | length > 0) | {id, skills, reqs, files}], fixes: [$r.fixes[] | {id, status, req, files}]} | tojson)'
+  ({plans: [$r.plans[] | select((.skills // []) | length > 0) | {id, skills, reqs, files}], fixes: [$r.fixes[] | {id, status, req, files}]} | tojson),
+  ([$r | approve_lines($spec; $has_spec)] | join("\n") | tojson)'
 
 # next_prepare: read the record and make everything vbw next and vbw status judge
 # from, in one pass (VBW_NEXT_PASS). Sets, in the caller's shell: NP_RECORD (the
@@ -132,11 +136,13 @@ def record_work:
 next_prepare() {
   vbw_require_project
   local facts
+  record_warm
   NP_RECORD=$(record_read) || return $?
-  mkdir -p "$VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME"
   NP_PASS=$(mktemp "$VBW_RUNTIME/pass.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"
   vbw_guard_add file "$NP_PASS"
-  printf '%s' "$NP_RECORD" | jq -r --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS$VBW_CONTRACT_DEFS$VBW_NEXT_PASS" > "$NP_PASS" || vbw_die "record is corrupt: the contract cannot be read ($VBW_RECORD)" 3
+  approve_spec_file
+  printf '%s' "$NP_RECORD" | jq -r --argjson fpv "$QA_FP_VERSION" --rawfile spec "$AP_SPEC" --argjson has_spec "$AP_HAS" "$VBW_JQ_DEFS$VBW_QA_DEFS$VBW_CONTRACT_DEFS$APPROVE_DEFS$VBW_NEXT_PASS" > "$NP_PASS" || vbw_die "record is corrupt: the contract cannot be read ($VBW_RECORD)" 3
   facts=$(sed -n 3p "$NP_PASS")
   NP_NEXT_PHASE=$(printf '%s' "$facts" | jq -r '.next_phase')
   NP_FILES=$(printf '%s' "$facts" | jq -c '.files')
@@ -147,6 +153,7 @@ next_prepare() {
   NP_CLOSURE=$(sed -n 8p "$NP_PASS")
   NP_SETTLE=$(sed -n 9p "$NP_PASS")
   NP_SKILLED=$(sed -n 10p "$NP_PASS")
+  NP_PROBLEMS=$(sed -n 11p "$NP_PASS" | jq -r '.')
 }
 
 # next_answer: vbw next's answer without the step and the road (lib/next.jq), on
@@ -209,7 +216,7 @@ next_decide() {
     commands_approved "$slim" && approved=true
   fi
   # An unapproved contract that approval would refuse is not offered for approval (R171).
-  [ "$approved" = true ] || problems=$(approve_problems "$record") || return $?
+  [ "$approved" = true ] || problems=$(approve_problems "$record" "$NP_PROBLEMS" "$NP_FILES") || return $?
   next_code_changed "$slim" && changed=true
   # A VBW 1 plan not yet converted (docs/convert.md).
   [ -d "$VBW_ROOT/.vbw-planning" ] && ! printf '%s' "$slim" | jq -e 'has("converted") or .project.legacy.choice == "fresh"' > /dev/null && legacy=true
@@ -267,7 +274,7 @@ next_decide() {
        size: (if $want_step == 1 and $ok then
                 (($n.action) as $a
                  | (if $a == "build" then ["build", $n.detail.plans] elif $a == "fix" then ["fix", $n.detail.fixes]
-                    elif $a == "qa" then ["qa", $n.detail.phases] elif $a == "plan" then ["plan", []] else null end) as $ks
+                    elif $a == "qa" then ["qa", $n.detail.phases] elif $a == "plan" or $a == "approve" then ["plan", []] else null end) as $ks
                  | if $ks == null then null else ($work | try step_size_prog($ks[0]; $ks[1]) catch null) end)
               else null end),
        road: (if $want_road == 1 and $ok then (try (null | road_prog) catch null) else null end)}') || return $?
@@ -275,7 +282,7 @@ next_decide() {
   # A plan that names a plan or phase that is not there cannot be judged.
   printf '%s' "$qa" | jq -e '.problems | any(.[]; contains("does not exist")) | not' > /dev/null || vbw_die "$(printf '%s' "$qa" | jq -r '.problems | join("; ")')"
   printf '%s' "$out" | jq -e '.next | has("error") | not' > /dev/null || vbw_die "$(printf '%s' "$out" | jq -r '.next.error')"
-  printf '%s' "$out" | jq -c '{next, size, road, packs}'
+  printf '%s' "$out" | jq -c --arg contract "$hash" '{next, size, road, packs, hash: $contract}'
 }
 
 # The jq definitions of the stack packs (docs/packs.md): a pattern without a slash matches a
@@ -283,8 +290,11 @@ next_decide() {
 # the manifests. Defined here because next_decide's one pass over the record computes the plans'
 # packs (R249): next_with_root adds only what the plan action's tracked files select.
 NEXT_PACKS_DEFS='def pack_rx: split("*") | map(gsub("(?<c>[^A-Za-z0-9_])"; "\\\(.c)")) | join("[^/]*") | "^" + . + "$";
-  def packs_of($files): [$mf[] | select(.patterns as $ps | any($files[]; . as $f | ($f | split("/") | last) as $b | any($ps[]; . as $p | (if contains("/") then $f else $b end) | test($p | pack_rx)))) | .name];
-  def plan_packs: [.plans[]? | {id, phase, p: packs_of(.files // [])} | select(.p | length > 0)];
+  # The patterns of each pack as two expressions, built once: the basename ones and the whole-path ones (a pattern with a slash).
+  def pack_sets: [$mf[] | {name, base: ([.patterns[] | select(contains("/") | not) | pack_rx] | join("|")), path: ([.patterns[] | select(contains("/")) | pack_rx] | join("|"))}];
+  def packs_with($sets; $files): [$sets[] | . as $k | select(($k.base != "" and any($files[]; split("/") | last | test($k.base))) or ($k.path != "" and any($files[]; test($k.path)))) | .name];
+  def packs_of($files): packs_with(pack_sets; $files);
+  def plan_packs: pack_sets as $sets | [.plans[]? | {id, phase, p: packs_with($sets; .files // [])} | select(.p | length > 0)];
 '
 
 # next_tracked NEXT: the project's tracked files (git ls-files -z) at the plan action, where no
@@ -345,11 +355,17 @@ cmd_next() {
   # the proof's reuse plan and keeps the road of the previous answer, so the
   # status line and Mission Control keep the last vbw next's road.
   if [ "$main" = 1 ]; then
-    # The working record stands for the record in all of it; a proof's reuse plan reads the record itself.
+    # The working record stands for the record in all of it; a proof's reuse plan reads the slim record.
     record=$NP_WORK
     # shellcheck disable=SC2034  # read by step_next
     NP_STEP_SIZE=$(printf '%s' "$out" | jq -c '.size | select(. != null)')
-    step=$(step_next "$record" "$next" "$NP_RECORD")
+    # The proof's reuse plan works from the slim record and the contract's hash the answer already has (R329);
+    # it reads the record itself only for what the slim form cannot give (steps.sh step_proof_units_plan).
+    # shellcheck disable=SC2034  # read by steps.sh
+    STEP_PLAN_HASH=
+    # shellcheck disable=SC2034  # read by steps.sh
+    case $next in *'"action":"prove"'*) STEP_PLAN_HASH=$(printf '%s' "$out" | jq -r '.hash') ;; esac
+    step=$(step_next "$record" "$next" "$NP_SLIM")
     road=$(printf '%s' "$out" | jq -c '.road')
     next=$(printf '%s' "$next" | jq -c --argjson step "$step" --argjson road "${road:-null}" '. + {step: $step, road: $road}')
     # What a yes to a suggestion that adds a requirement costs at the approval (R229).
@@ -393,10 +409,10 @@ next_code_changed() {
   local proved head now
   proved=$(printf '%s' "$1" | jq -r '.evidence.tree // empty')
   [ -n "$proved" ] || return 1
-  now=$(vbw_code_tree) || return 0
+  vbw_code_tree_into now || return 0
   [ "$now" = "$proved" ] || return 0
   head=$(printf '%s' "$1" | jq -r '.evidence.head // empty')
   [ -n "$head" ] || return 1
-  now=$(vbw_head_tree) || return 0
+  vbw_head_tree_into now || return 0
   [ "$now" != "$head" ]
 }

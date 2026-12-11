@@ -55,7 +55,7 @@ def qa_prog($inputs; $cache):
 # vbw_guard_drop when done.
 vbw_scratch_json() {
   local _f
-  mkdir -p "$VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME"
   _f=$(mktemp "$VBW_RUNTIME/$1.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"
   vbw_guard_add file "$_f"
   printf '%s' "$2" > "$_f" || vbw_die "cannot write $_f"
@@ -158,6 +158,12 @@ QA_TREE_LISTS=()
 # line; the whole tree otherwise.
 qa_tree_load() {
   local u=() l r s rels size
+  if vbw_gc_here && [ "${QA_MEMO_KEY:-}" = "$1
+$2" ]; then
+    QA_TREE_REPOS=(${QA_MEMO_REPOS[@]+"${QA_MEMO_REPOS[@]}"})
+    QA_TREE_LISTS=(${QA_MEMO_LISTS[@]+"${QA_MEMO_LISTS[@]}"})
+    return 0
+  fi
   QA_TREE_REPOS=()
   QA_TREE_LISTS=()
   while IFS= read -r l; do u+=("$l"); done < <(printf '%s\n' "$2" | jq -Rr 'sub("^[^ ]+ "; "") | fromjson | .files[], .check_files[]')
@@ -182,6 +188,19 @@ qa_tree_load() {
     QA_TREE_REPOS+=("$r")
     QA_TREE_LISTS+=("$l")
   done
+}
+
+# qa_tree_prime REV LISTING: qa_tree_load in the caller's shell, and keep what it read for the
+# same question asked from a command substitution (qa_digests runs in one), until a commit or
+# the index changes the answer (vbw_git_forget; R326).
+qa_tree_prime() {
+  qa_tree_load "$1" "$2" || return $?
+  if vbw_gc_here; then
+    QA_MEMO_KEY="$1
+$2"
+    QA_MEMO_REPOS=(${QA_TREE_REPOS[@]+"${QA_TREE_REPOS[@]}"})
+    QA_MEMO_LISTS=(${QA_TREE_LISTS[@]+"${QA_TREE_LISTS[@]}"})
+  fi
 }
 
 # qa_spec_emit FILE PATH...: the lines of the specs file (QA_TREE_AWK) for one path set whose
@@ -217,6 +236,33 @@ qa_hash_batch() {
   while IFS= read -r line; do printf '%s\n' "${line%% *}"; done <<< "$out"
 }
 
+# qa_listing_of RECORD: qa_listing's lines for the record as it stands (the saved results folders
+# count only while the contract naming them is approved).
+qa_listing_of() {
+  local res=null
+  # The listing qa_tree_prime_record worked out for this very record, in the caller's shell (R326).
+  if [ -n "${QA_LISTING_SET:-}" ] && [ "${QA_LISTING_REC-}" = "$1" ]; then
+    printf '%s\n' "$QA_LISTING_VAL"
+    return 0
+  fi
+  if printf '%s' "$1" | jq -e '(.project.results // []) != []' > /dev/null && contract_waiting "$1" > /dev/null; then
+    res=$(printf '%s' "$1" | jq -c '.project.results')
+  fi
+  printf '%s' "$1" | jq -r --argjson res "$res" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_listing($res)'
+}
+
+# qa_tree_prime_record RECORD: qa_tree_prime for the commit HEAD and the listing of RECORD, in the
+# caller's shell, so the qa_digests that follow (each in a command substitution) read the trees
+# of the commit once.
+qa_tree_prime_record() {
+  local lst
+  lst=$(qa_listing_of "$1") || return 0
+  QA_LISTING_REC=$1
+  QA_LISTING_VAL=$lst
+  QA_LISTING_SET=1
+  [ -z "$lst" ] || qa_tree_prime HEAD "$lst" || true
+}
+
 # qa_digests RECORD [REV]: {Pn: {files, tests, plan, reqs, combined, deps}} for the active
 # milestone's phases as commit REV (default HEAD) holds their files and checks'
 # files and RECORD their goal, plans and requirements; deps lists every phase Pn builds on.
@@ -227,16 +273,13 @@ qa_hash_batch() {
 # texts of the combined digests and one for the answer. The bytes hashed are those the
 # digests have always been made of (QA_FP_VERSION).
 qa_digests() {
-  local lst cl res=null rev="${2:-HEAD}" pre=0 dir n i r x id nf nc plan auto checks out
+  local lst cl rev="${2:-HEAD}" pre=0 dir n i r x id nf nc plan auto checks out
   local ids=() chk=() files=() cfs=() hf=() hc=() hp=() hq=() ht=() hm=() ck=() names=()
   # The caller's pass (QA_PRE_LISTING, QA_PRE_CLOSURE: set by next_decide for the record it
   # judged) stands in for the two reads of the record, for the current commit only.
   [ "$rev" = HEAD ] && [ -n "${QA_PRE_CLOSURE:-}" ] && pre=1
-  if [ "$pre" = 0 ] && printf '%s' "$1" | jq -e '(.project.results // []) != []' > /dev/null && contract_waiting "$1" > /dev/null; then
-    res=$(printf '%s' "$1" | jq -c '.project.results')
-  fi
   if [ "$pre" = 1 ]; then lst=$QA_PRE_LISTING
-  else lst=$(printf '%s' "$1" | jq -r --argjson res "$res" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_listing($res)'); fi
+  else lst=$(qa_listing_of "$1"); fi
   if [ -z "$lst" ]; then
     vbw_out '{}\n'
     return 0
@@ -245,7 +288,7 @@ qa_digests() {
   qa_tree_load "$rev" "$lst"
   if [ "$pre" = 1 ]; then cl=$QA_PRE_CLOSURE
   else cl=$(printf '%s' "$1" | jq -c --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_prog(null; null) | .closure'); fi
-  mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
+  [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   dir=$(mktemp -d "$VBW_RUNTIME/qa.XXXXXX") || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
   vbw_guard_add dir "$dir"
   printf '%s\n' "$lst" | jq -Rj 'index(" ") as $i | .[:$i] as $id | (.[$i + 1:] | fromjson) as $p
@@ -340,7 +383,7 @@ qa_digests() {
 
 # qa_cache_file: this clone's record of what each pass covered.
 qa_cache_file() {
-  printf '%s/vbw/qa.json\n' "$(git -C "$VBW_ROOT" rev-parse --path-format=absolute --git-common-dir)"
+  printf '%s/vbw/qa.json\n' "$(vbw_git_common)"
 }
 
 # qa_cache_read: the cache as JSON, or null when it is missing or damaged.

@@ -67,7 +67,7 @@ unittime_total() {
 # unittime_file: the clone's figures file (shared by the clone's worktrees).
 unittime_file() {
   local common
-  common=$(git -C "$VBW_ROOT" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || return 1
+  common=$(vbw_git_common) || return 1
   vbw_out '%s/vbw/unit-time.json\n' "$common"
 }
 
