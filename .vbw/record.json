@@ -38966,12 +38966,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
         "tree": "0671898be9f9d48c11abc895ab51ff349226e864d73abafaaaa9e61f6288b874",
-        "at": "2026-12-11T15:57:41Z",
-        "note": "30/31 checks",
-        "rounds": 1
+        "at": "2026-12-11T16:09:43Z",
+        "note": "31/31 checks (re-check round 2: F543 closed by D829)"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -104744,7 +104751,7 @@
       "req": "R325",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "P257.1 task 3 says 'vbw check and vbw fix done stop the same way and their tests still pass'. Only vbw prove was changed: checks_capture/CHECKS_STOP_HOOK appear only in plugin/lib/cmd-prove.sh. cmd-fix.sh line 372 (results=$(checks_run_all ...), testfiles_run) and cmd-check.sh lines 107, 218, 318 still run checks inside a plain $(...), with no stop flag, no process group per check (CHECKS_PG stays empty) and no TERM/INT/HUP handling, so a TERM or Ctrl+C to vbw check or vbw fix done still waits for the running check to end or time out (300 s), the behaviour R325 and D804 set out to remove. Neither the plan, a decision nor docs/proof.md (which says only 'vbw prove stops') narrows task 3 to prove alone. Regression test should hold a check, send TERM to vbw check and to vbw fix done, and require each to exit non-zero within 10 s with the check and its child gone and the sibling alive; or the owner records a decision narrowing task 3 to vbw prove and docs/proof.md says vbw check and fix done are not stoppable.",
       "phase": "P257",
       "files": [
