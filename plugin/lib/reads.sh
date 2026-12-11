@@ -442,8 +442,9 @@ reads_program_dir() {
 
 # reads_start_only FILE: success when FILE is a short text script that provably lists
 # nothing: every line is blank, a comment, or a plain echo, printf, true, false, exit,
-# set or : with no expansion, glob, pipe, list or substitution. On macOS the start of
-# a script marks its folder as listed, and that mark cannot be told from a listing
+# set or : with no $ (an unquoted variable can hold a glob), glob, pipe, list or
+# substitution, run by /bin/sh or /bin/bash (a script with no #! line is run by a shell
+# too; another program may list whatever the lines say). On macOS the start of a script marks its folder as listed, and that mark cannot be told from a listing
 # the script asks for itself (R330, D810), so the folder is left off the read list
 # only for a script that cannot list; any other script keeps its folder.
 reads_start_only() {
@@ -453,10 +454,14 @@ reads_start_only() {
   [ -z "$(tr -d '\n\t -~' < "$f" 2> /dev/null | head -c 1)" ] || return 1
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line#"${line%%[![:space:]]*}"}
-    case "$line" in "" | "#"*) continue ;; esac
+    case "$line" in
+      '#!/bin/sh' | '#!/bin/bash') continue ;;
+      '#!'*) return 1 ;;
+      "" | "#"*) continue ;;
+    esac
     n=$((n + 1))
     case "$line" in
-      *'`'* | *'$('* | *'${'* | *'*'* | *'?'* | *'['* | *'|'* | *';'* | *'&'* | *'<'* | *'>'* | *'~'* | *'{'* | *'\'*) return 1 ;;
+      *'$'* | *'`'* | *'('* | *'*'* | *'?'* | *'['* | *'|'* | *';'* | *'&'* | *'<'* | *'>'* | *'~'* | *'{'* | *'\'*) return 1 ;;
     esac
     first=${line%%[[:space:]]*}
     case "$first" in
