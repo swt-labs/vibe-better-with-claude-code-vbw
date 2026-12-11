@@ -111992,6 +111992,12 @@
       "id": "D832",
       "at": "2026-12-11T16:10:35Z",
       "text": "Shipped M65 Faster proofs: the slowest units within budget, reuse kept, VBW's own work cut (T305, T242, T219, T194): 6 requirements proven or accepted"
+    },
+    {
+      "id": "D833",
+      "text": "timed session-start test limit 2000 ms (was 800)",
+      "why": "the test proves the hook does not wait for a pipe held open 3 s; 929 ms on a busy macOS CI runner failed the 800 ms limit while the hook code is unchanged since before 2.1.38; 2 s still catches a wait",
+      "at": "2026-12-11T19:13:11Z"
     }
   ],
   "commands": {
