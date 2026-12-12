@@ -186,7 +186,9 @@ freed. Checks that run alone are unchanged.
 
 The results are the same as running the checks one after another: the
 evidence lists them in the checks' own order, whatever order they finish in.
-Checks marked `alone` (below) still run by themselves. A proof of many checks
+Checks marked `alone` (below) run after all the shared checks, one at a
+time, however they are listed; the results still come in the checks' own
+order. A proof of many checks
 takes about as long as its slowest checks, not the sum of all of them. The next
 check starts as soon as a running one gives its slot back, while that one
 still writes its result. Reading what the checks need to start and gathering
@@ -314,9 +316,17 @@ A check with `"alone": true` never runs at the same time as another VBW check
 in the same project, even when several fixes or builds run checks in parallel.
 Other checks keep running in parallel with each other.
 
+In one run (`vbw prove`, `vbw check`, `vbw fix done`), the shared checks run
+first, as many at once as the slot limit allows. The alone checks run after
+the last shared one has finished, one at a time, whatever order the checks are
+listed in. An alone check listed first still runs last, so it never holds up
+the run while free slots stand empty. In `vbw prove` the shared checks and the
+shared test files are one pool; the proof's own commands and its alone checks
+start after it.
+
 Every running check registers in `.vbw/runtime/gate`. An alone check starts
-when nothing else is running. A shared check starts when no alone check is
-running or waiting, so a waiting alone check is not starved. The registration
+when nothing else is running, including a check of another command that holds
+the gate. The registration
 is released when the check ends, times out or is interrupted, and a
 registration left by a dead process is taken over.
 
