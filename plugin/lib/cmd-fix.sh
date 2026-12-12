@@ -196,6 +196,27 @@ cmd_fix() {
   cmd_fix_done_run "$@"
 }
 
+# fix_stopped SIGNAL: vbw fix done was told to stop (checks_stop_run) after its checks
+# started and before its runs were saved: the units that finished are saved to the proof's
+# reuse store (the next round reuses them), the failed ones' output is kept, and no finding
+# is judged or closed. A unit that was stopped has no result here. It runs inside
+# cmd_fix_done_body, so its variables are that command's own.
+fix_stopped() {
+  local part res='{}' tf='{}' off=false
+  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
+  # Between the run and its save the results are all there.
+  [ -n "$part" ] || part=${fixres:-}
+  [ -n "$part" ] || return 0
+  [ ${#todo[@]} -eq 0 ] || res=$(checks_plan_results "$part")
+  [ ${#TF_TODO[@]} -eq 0 ] || tf=$(testfiles_results "$part")
+  checks_keep "$res" '{}' "$tf"
+  [ -z "$noreads" ] || off=true
+  res=$(printf '%s' "$res" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  tf=$(printf '%s' "$tf" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  proofreuse_save "$record" "$res" '{}' "$head" "$at"
+  [ "$tf" = '{}' ] || testfiles_save "$record" "$tf" "$head" "$at"
+}
+
 # cmd_fix_done_body ID...: the round's re-check and the judging of each fix (the body of
 # vbw fix done, unchanged by its being a job); notes what stays open and why for fixjob.sh.
 cmd_fix_done_body() {
@@ -380,7 +401,11 @@ cmd_fix_done_body() {
     fi
     testfiles_units "$record"
     fixunits=$(jq -sc 'add' <(printf '%s' "$fixunits") <(printf '%s' "$TF_UNITS"))
-    fixres=$(checks_run_units "$fixunits")
+    # Told to stop (R334) it saves the runs that finished and judges nothing: the run goes on
+    # in the background (checks_capture), so this shell answers TERM, INT and HUP while it waits.
+    # shellcheck disable=SC2034 # read by checks_stop_run
+    CHECKS_STOP_HOOK=fix_stopped CHECKS_STOP_WHAT="vbw fix done"
+    checks_capture fixres checks_run_units "$fixunits"
     [ ${#todo[@]} -eq 0 ] || results=$(checks_plan_results "$fixres")
     [ ${#TF_TODO[@]} -eq 0 ] || tfres=$(testfiles_results "$fixres")
     prooftime_mark
@@ -400,6 +425,7 @@ cmd_fix_done_body() {
     prooftime_mark
     proofreuse_save "$record" "$results" '{}' "$head" "$at"
     [ "$tfres" = '{}' ] || testfiles_save "$record" "$tfres" "$head" "$at"
+    checks_capture_end
     prooftime_step saving
     slots_release vbw:save
     tfbad=$(printf '%s' "$tfres" | jq -r '[to_entries[] | select(.value.status != "pass") | "\(.key) \(.value.status)"] | join(", ")')
