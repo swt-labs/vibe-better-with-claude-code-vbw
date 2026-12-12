@@ -1202,7 +1202,8 @@ failed bench (`failed: hook bench`, `failed: panel bench`).
 ### Stopping a proof
 
 Press Ctrl+C, send `TERM`, or close the terminal (`HUP`), and `vbw prove`
-stops within a few seconds. It does not wait for the running check to end or
+stops within a few seconds. `vbw check` and `vbw fix done` stop the same way
+(`TERM` exits 143, `INT` 130, `HUP` 129). It does not wait for the running check to end or
 time out (300 s by default). This needs `perl`, which macOS and nearly every
 Linux have; without it the proof waits for its running checks, then stops.
 
@@ -1221,10 +1222,19 @@ Linux have; without it the proof waits for its running checks, then stops.
 - **Never a pass.** A stopped check is not recorded as passed, the record gets
   no proof result, and the proof exits non-zero with a message that it was
   stopped.
+- **`vbw check` and `vbw fix done`.** Each ends the checks it started and
+  exits within a few seconds. What finished stays where it is kept today: the
+  full output of a check that failed before the stop, and the runs of
+  `vbw fix done` in `runs.json`. A stopped check counts as neither passed nor
+  failed, and a check that never started stays unstarted. `vbw check --main`
+  stopped in a red-first run records no red-first row for the stopped check and
+  leaves the plan waiting. A stopped `vbw fix done` closes no finding, and the
+  record stays valid (untouched or committed). Slots, gate places and the
+  record lock are given back, so the next `vbw check` starts at once.
 - **Cleaned up.** The proof gives back its proof copy, gate places,
   machine-wide slots and the record lock.
 
-Evidence: L1, `tests/proof-stop.bats` (R325).
+Evidence: L1, `tests/proof-stop.bats` (R325) and `tests/check-stop.bats` (R334).
 
 ### Full and partial proofs: `vbw prove --full`
 
