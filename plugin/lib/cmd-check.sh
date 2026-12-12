@@ -77,6 +77,51 @@ check_report() {
       end)')
 }
 
+# check_main_keep RESULTS NOREADS: what vbw check --main keeps of the checks that ran: a
+# failure's full output and each pass in the proof's reuse store, on the committed code (R324).
+# Reads CHECK_OUT, so it runs before checks_end; $record is cmd_check_main's.
+check_main_keep() {
+  local res="$1" nr="$2" head
+  checks_keep "$res" '{}' '{}'
+  head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
+  proofreuse_save "$record" "$(printf '%s' "$res" | jq -c --argjson off "$([ -n "$nr" ] && echo true || echo false)" \
+    "$PROVE_FLAT"' | with_entries(select(.value.status == "pass"))')" '{}' "$head" "$(vbw_now)"
+}
+
+# check_main_stopped SIGNAL: vbw check --main was told to stop (checks_stop_run) while its
+# checks ran: the checks that finished are kept as a finished run keeps them. A check that
+# was stopped has no result here, so it is neither passed nor failed. It runs inside
+# cmd_check_main, so its variables are that command's own.
+check_main_stopped() {
+  local part
+  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
+  [ -n "$part" ] || return 0
+  check_main_keep "$part" "${noreads:-}"
+}
+
+# check_red_first_stopped SIGNAL: a red-first run was told to stop: it leaves no row, so the
+# plan stays waiting and the run is made again.
+check_red_first_stopped() { return 0; }
+
+# check_stopped SIGNAL: vbw check was told to stop while its checks ran: the output of a
+# check that failed before the stop is kept, and with --expect-red the finished checks stay
+# in the evidence of the plans they concern. The stopped check has no result and no row.
+# It runs inside cmd_check, so its variables are that command's own.
+check_stopped() {
+  local part
+  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
+  [ -n "$part" ] && [ "$part" != '{}' ] || return 0
+  check_save "$part"
+}
+
+# check_save RESULTS: vbw check's keeping of a run's results (cmd_check's red and record).
+check_save() {
+  # A failure's complete output is kept (a pass removes nothing); --expect-red keeps no output.
+  [ "$red" -eq 1 ] || checks_keep "$1" '{}' '{}' pass-leaves
+  # --expect-red keeps the run in the evidence of the plans it concerns (R292).
+  [ "$red" -eq 0 ] || [ "$1" = "{}" ] || red_keep "$record" "$1"
+}
+
 # cmd_check_main: vbw check --main (R324), the main session's own step between two build waves.
 # It runs every main-session check of the waiting plans' requirements once, on the committed code,
 # for the whole wave. All pass: each waiting plan is recorded done. One fails: its full output is
@@ -100,17 +145,20 @@ Next: vbw plan reset each of them, then build them again"
   checks_begin "$record"
   # The run records which files each check reads, so the proof's reuse can vouch for a pass
   # on the same code (R324): a passing result is kept where vbw prove reads it.
-  local noreads head
+  local noreads
   noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
   proofcopy_create_slots 1
+  # Told to stop (R334) it keeps what finished where it keeps it today (check_main_keep).
+  # shellcheck disable=SC2034 # read by checks_stop_run
+  CHECKS_STOP_HOOK=check_main_stopped CHECKS_STOP_WHAT="vbw check --main"
   # shellcheck disable=SC2086 # one word per check id
-  results=$(checks_run_all "$record" $ids)
+  checks_run_all_stoppable results "$record" $ids
   proofcopy_release
-  checks_keep "$results" '{}' '{}'
+  local saved
+  # shellcheck disable=SC2034 # the save prints nothing
+  checks_capture saved check_main_keep "$results" "$noreads" || vbw_die "cannot keep the results"
+  checks_capture_end
   checks_end
-  head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
-  proofreuse_save "$record" "$(printf '%s' "$results" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" \
-    "$PROVE_FLAT"' | with_entries(select(.value.status == "pass"))')" '{}' "$head" "$(vbw_now)"
   # A failure that printed nothing still keeps a line saying so: the fix's note points at the file.
   local failed_id kept
   while IFS= read -r failed_id; do
@@ -214,8 +262,11 @@ check_main_red_first() {
     fi
   done
   vbw_stamp_newer "$copy" "${changed[@]}"
+  # A red-first run stopped records no row for the stopped check (R334).
+  # shellcheck disable=SC2034 # read by checks_stop_run
+  CHECKS_STOP_HOOK=check_red_first_stopped CHECKS_STOP_WHAT="vbw check --main"
   for c in $checks; do
-    res=$(checks_run_all "$record" "$c")
+    checks_run_all_stoppable res "$record" "$c"
     mark=red
     printf '%s' "$res" | jq -e --arg c "$c" '.[$c].status == "pass"' > /dev/null && mark=green
     record_update '(.plans[] | select(.id == $p)).red_runs = (((.plans[] | select(.id == $p)).red_runs // []) + [{at: $at, head: $h, first: true, checks: {($c): $m}}])' \
@@ -226,6 +277,7 @@ check_main_red_first() {
       vbw_out '%s passed before %s'"'"'s code (%s): it proves nothing\n' "$c" "$plan" "${parent:0:8}"
     fi
   done
+  checks_capture_end
   mutate_clean "$copy" "${changed[@]}"
   proofcopy_release
   checks_end
@@ -315,12 +367,16 @@ cmd_check() {
     fi
   fi
   checks_begin "$record"
-  results=$(checks_run_all "$record" "$@")
-  # A failure's complete output is kept (a pass removes nothing); --expect-red keeps no output.
-  [ $red -eq 1 ] || checks_keep "$results" '{}' '{}' pass-leaves
+  # Told to stop (R334) it keeps what finished: the checks run in the background, so this
+  # shell answers TERM, INT and HUP while it waits.
+  # shellcheck disable=SC2034 # read by checks_stop_run
+  CHECKS_STOP_HOOK=check_stopped CHECKS_STOP_WHAT="vbw check"
+  checks_run_all_stoppable results "$record" "$@"
+  local saved
+  # shellcheck disable=SC2034 # the save prints nothing
+  checks_capture saved check_save "$results" || vbw_die "cannot keep the results"
+  checks_capture_end
   checks_end
-  # --expect-red keeps the run in the evidence of the plans it concerns (R292).
-  [ $red -eq 0 ] || [ "$results" = "{}" ] || red_keep "$record" "$results"
   [ "$results" != "{}" ] || vbw_die "no checks to run"
   check_report "$results" "$red"
   slots_say

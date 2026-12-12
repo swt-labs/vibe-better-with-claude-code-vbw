@@ -965,6 +965,17 @@ checks_run_all() {
   checks_plan_results "$res"
 }
 
+# checks_run_all_stoppable VAR RECORD [ID...]: checks_run_all's results into VAR, the run
+# in the background (checks_capture), so the command's own shell answers TERM, INT and
+# HUP while it waits (R334). The caller sets CHECKS_STOP_HOOK and CHECKS_STOP_WHAT.
+checks_run_all_stoppable() {
+  local ras_var=$1 ras_res CHECKS_PLAN=''
+  shift
+  checks_plan "$@"
+  checks_capture ras_res checks_run_units "$(printf '%s' "$CHECKS_PLAN" | jq -c '.units')"
+  printf -v "$ras_var" '%s' "$(checks_plan_results "$ras_res")"
+}
+
 # checks_must_pass RECORD WHAT CHECK...: run the checks now and die with
 # "WHAT: <the failing checks>" unless every one passes. No checks: nothing runs.
 checks_must_pass() {
