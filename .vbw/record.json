@@ -101433,7 +101433,7 @@
       "after": [
         "P262.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw check (plain and --main, its red-first loop included) runs its checks through the stoppable runner (checks_capture) with a stop hook that keeps what finished where vbw check keeps it today: the full output of a failed check, the proof-reuse entries of --main, no red-first row for a stopped check; it exits 143, 130 or 129",
@@ -101441,6 +101441,234 @@
         "Both give back their slots, gate places, proof copies and the record lock on a stop, and the stop message names the command that was stopped; only the process groups of the checks VBW started are signalled (checks_signal_group)",
         "Add timed cases to tests/timed-proof-stop.bats: vbw check and vbw fix done end within 5 s of TERM, INT, HUP and with a check that ignores TERM",
         "Run tests/check-stop.bats, tests/proof-stop.bats and tests/alone-last.bats under macOS /bin/bash 3.2 and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-12T11:12:20Z",
+          "head": "65ca8066e2ef378fe9aab9ea7702395be00c41a7",
+          "first": true,
+          "checks": {
+            "C787": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R334",
+            "k": 1
+          },
+          "what": "vbw check runs its checks in the foreground again, run now",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:31:18Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "d10798b6c27d89ba49475e5997ec4aa7c80fa46cbf12a3dc6a6cfa9582aef7a9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 2
+          },
+          "what": "vbw fix done foreground, run now",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:32:44Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "61d0e803a9006b6b7d2a8ddf20d15930650e4e26fd3bdd4405c42abca7c12f4d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 3
+          },
+          "what": "red-first foreground, run now",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:33:43Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "0dc8c8970c5cac400c63c4959fab9cc679046c4f795352f6c7772f573e5fb109"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 4
+          },
+          "what": "no KILL, run now",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:34:41Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "032be17f04bd4c48927ecc99bbde692a95f0dedfc77c6ce402616304028a0a6f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 5
+          },
+          "what": "stopped vbw check keeps nothing, run now",
+          "files": [
+            "plugin/lib/cmd-check.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:35:30Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-check.sh",
+              "sha256": "a65c91be297845bb30cb9d4096ed2495a26a7238c1b26c964cbc339d581d7207"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 6
+          },
+          "what": "stopped fix done closes finding, run now",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:36:12Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "fe97808c8b2028eed5115023de00b54d30f1070e94864be45f70c5cf30017919"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 7
+          },
+          "what": "no give back on a stop, run now",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C787": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-12T11:37:26Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "01971b676dba5774f7da7d1674a4ef3d91ae28ed38f97f4f9e11c33ce5fecb3e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 7
+          },
+          "what": "a stop leaves the places held: no give back and no exit trap",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:38:40Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "046e6c99d226478038752e7d2f6cc686aaa16e2e8713010d2980baef43f5dacd"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R334",
+            "k": 8
+          },
+          "what": "TERM also reaches a sleep the command did not start, run now",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C787": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:39:25Z",
+          "head": "4ce30f0ffb0109ac620d5dbb02a126cd80d4a475",
+          "tree": "31f2841343e0bea33faa36c855324108261b1d7a",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "b747bd12cb3c3db266f25094ff59a4e7b7747bc3026c6263d135f72fdd0651a4"
+            }
+          ]
+        }
       ]
     },
     {
@@ -101456,11 +101684,37 @@
       "after": [
         "P262.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "The stop section names vbw check and vbw fix done beside vbw prove: what each keeps (kept output, runs.json, red-first rows) and that a stopped vbw fix done closes no finding",
         "Its evidence line names tests/check-stop.bats (R334) beside tests/proof-stop.bats"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R334",
+            "k": 9
+          },
+          "what": "evidence line names other-stop.bats instead of check-stop.bats",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C788": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:10:39Z",
+          "head": "65ca8066e2ef378fe9aab9ea7702395be00c41a7",
+          "tree": "005ca9edacf0950d6957817fd3fe2b1d85325251",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "16c211bd7cd8760bff3007999489c2ad177a3d33921e07cc1355ed8bc10880b8"
+            }
+          ]
+        }
       ]
     },
     {
@@ -127925,6 +128179,17 @@
         "ended": "2026-12-12T11:09:10Z",
         "cost": {
           "usd": 6.523935
+        }
+      },
+      {
+        "id": "build-20261212T110937Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-12T11:09:37Z",
+        "ended": "2026-12-12T11:40:37Z",
+        "cost": {
+          "usd": 1.451416
         }
       }
     ],
