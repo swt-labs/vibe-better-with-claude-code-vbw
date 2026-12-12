@@ -107834,6 +107834,11 @@
       "id": "T351",
       "text": "vbw check and vbw fix done stop within seconds too (F543, P257.1 task 3; D829): a TERM, INT or HUP ends their running checks and keeps what finished, as vbw prove does since 2.1.38 (checks_capture and CHECKS_STOP_HOOK in plugin/lib/cmd-check.sh and cmd-fix.sh); a regression test holds a check, sends TERM to each and requires an exit within seconds. With M66 (T342)",
       "status": "open"
+    },
+    {
+      "id": "T352",
+      "text": "Idea to judge (M66 planning note): vbw apply could refuse a check whose run command duplicates another check's in any project's spec, so no user project pays a check twice; R333 covers only VBW's own suite",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -112787,6 +112792,12 @@
       "text": "timed session-start test limit 2000 ms (was 800)",
       "why": "the test proves the hook does not wait for a pipe held open 3 s; 929 ms on a busy macOS CI runner failed the 800 ms limit while the hook code is unchanged since before 2.1.38; 2 s still catches a wait",
       "at": "2026-12-11T19:13:11Z"
+    },
+    {
+      "id": "D834",
+      "text": "M66 protected test-file and record clean-up: one main-session pass after P264.1, P264.2 and P265.1 are built, one vbw apply --patch plus the test-file edits, approved once, before the proof",
+      "why": "option A of the plan's blocker: one approval as D808 asked; B adds an approval for no gain; C would keep the duplicate runs and per-case cost R331/R333 exist to remove",
+      "at": "2026-12-12T10:24:34Z"
     }
   ],
   "commands": {
