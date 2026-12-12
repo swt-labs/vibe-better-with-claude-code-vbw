@@ -182,29 +182,44 @@ testfiles_plan() {
   if printf '%s' "$PROOFREUSE_STORE" | jq -e '(.runs | length) == 0' > /dev/null; then TF_WHY='{}'; fi
 }
 
-# testfiles_run RECORD: run the test files in TF_TODO, each as a unit of its
-# own (several at a time, in slot copies); {path: result}, each result with
-# "id" (its output file's name) and its read list. The units' names come from
-# one hashing pass (testfiles_ids), the units from one jq pass over the record:
+# testfiles_units RECORD: the units of the test files in TF_TODO, each a unit of its
+# own, in TF_UNITS (a JSON array; "[]" with none) and their names in TF_IDS. The names
+# come from one hashing pass (testfiles_ids), the units from one jq pass over the record:
 # the argv of the file's form (TF_INDEX) with {file} replaced by the file's path
 # relative to the form's dir, the dir the unit runs in, and the command timeout
-# (the seconds a test file may take, as a project command). A file a stop left
-# without a result (R325) is not among them.
-testfiles_run() {
-  local ids res
-  [ ${#TF_TODO[@]} -gt 0 ] || { printf '{}\n'; return 0; }
-  ids=$(testfiles_ids "${TF_TODO[@]}")
-  res=$(checks_run_units "$(printf '%s' "$1" | jq -c --argjson d "$VBW_COMMAND_TIMEOUT" --slurpfile x <(printf '%s' "$TF_INDEX") \
-    --rawfile p <(printf '%s\0' "${TF_TODO[@]}") --rawfile n <(printf '%s' "$ids") "$VBW_JQ_DEFS$PROOFREUSE_ARGV_JQ"'
+# (the seconds a test file may take, as a project command).
+testfiles_units() {
+  TF_UNITS='[]' TF_IDS=
+  [ ${#TF_TODO[@]} -gt 0 ] || return 0
+  TF_IDS=$(testfiles_ids "${TF_TODO[@]}")
+  TF_UNITS=$(printf '%s' "$1" | jq -c --argjson d "$VBW_COMMAND_TIMEOUT" --slurpfile x <(printf '%s' "$TF_INDEX") \
+    --rawfile p <(printf '%s\0' "${TF_TODO[@]}") --rawfile n <(printf '%s' "$TF_IDS") "$VBW_JQ_DEFS$PROOFREUSE_ARGV_JQ"'
     (.settings.command_timeout // $d) as $t | tf_forms as $fs
     | ($p | split("\u0000")[:-1]) as $ps | ($n | split("\n")) as $ns
     | [range(0; $ps | length) as $k | $ns[$k] as $id | $fs[$x[0].map[$ps[$k]] // 0] as $f
        | (if $f.dir == null then $ps[$k] else $ps[$k] | ltrimstr($f.dir + "/") end) as $rel
        | {name: $id, out: "\($id).out", argv: tf_argv($f; $rel; $x[0].fil[$ps[$k]]), timeout: $t, exit: 0, output: "", alone: false}
-         + (if $f.dir == null then {} else {dir: $f.dir} end)]')")
-  printf '%s' "$res" | jq -c --rawfile p <(printf '%s\0' "${TF_TODO[@]}") --rawfile n <(printf '%s' "$ids") '. as $r
+         + (if $f.dir == null then {} else {dir: $f.dir} end)]')
+}
+
+# testfiles_results RESULTS: {path: result} of the test files out of RESULTS ({name:
+# result}, one pool's, TF_IDS the names), in the files' order, each result with "id"
+# (its output file's name) and its read list. A file a stop left without a result
+# (R325) is not among them.
+testfiles_results() {
+  [ ${#TF_TODO[@]} -gt 0 ] || { printf '{}\n'; return 0; }
+  printf '%s' "$1" | jq -c --rawfile p <(printf '%s\0' "${TF_TODO[@]}") --rawfile n <(printf '%s' "$TF_IDS") '. as $r
     | ($p | split("\u0000")[:-1]) as $ps | ($n | split("\n")) as $ns
     | [range(0; $ps | length) as $k | select($r[$ns[$k]] != null) | {key: $ps[$k], value: ($r[$ns[$k]] + {id: $ns[$k]})}] | from_entries'
+}
+
+# testfiles_run RECORD: run the test files in TF_TODO, each as a unit of its own
+# (several at a time, in slot copies); {path: result}.
+testfiles_run() {
+  local TF_UNITS='' TF_IDS=''
+  [ ${#TF_TODO[@]} -gt 0 ] || { printf '{}\n'; return 0; }
+  testfiles_units "$1"
+  testfiles_results "$(checks_run_units "$TF_UNITS")"
 }
 
 # testfiles_save RECORD FILES TREE AT: record the runs that really happened in
