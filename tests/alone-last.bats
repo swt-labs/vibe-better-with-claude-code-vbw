@@ -275,3 +275,16 @@ lib() {
   sec=$(awk '/^### Checks run in parallel/{on=1; next} on && /^### /{exit} on' "$REPO_ROOT/docs/proof.md" | tr '\n' ' ')
   printf '%s' "$sec" | grep -Eqi 'alone[^.]*(after|last)' || { echo "Checks run in parallel does not say the alone checks run after the shared ones"; false; }
 }
+
+@test "R332 run: no alone unit is launched, or waits at the gate, while a shared unit still runs" {
+  "$VBW" config set check_jobs 4 > /dev/null
+  export PEERS=1 TOTAL=3 SEEN="$TEST_ROOT/seen" GATE="$PWD/.vbw/runtime/gate"
+  # S is a shared unit that runs a while, then notes whether an alone unit is waiting at the gate.
+  printf 'echo "start S shared" >> "$LOG"\nsleep 2\nls "$GATE"/want.* > "$SEEN" 2>&1 || : > "$SEEN.none"\necho "end S shared" >> "$LOG"\n' > tests/seen.sh
+  run lib 'units=$(jq -sc . <(unit A true; unit U1 false; unit U2 false; jq -nc "{name: \"S\", out: \"S.out\", argv: [\"sh\", \"tests/seen.sh\"], timeout: 30, exit: 0, output: \"\", alone: false}"))
+    checks_run_units "$units" | jq -r "keys_unsorted | join(\",\")"'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$output" = "A,U1,U2,S" ] || { echo "$output"; false; }
+  [ -e "$SEEN.none" ] || { echo "an alone unit was waiting at the gate while a shared unit ran:"; cat "$SEEN"; false; }
+  order_ok 3 > /dev/null || { cat "$LOG"; false; }
+}
