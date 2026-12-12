@@ -22,8 +22,8 @@ for f in "$@"; do
       while (t ~ /^-[A-Za-z]+[ \t]+/) sub(/^-[A-Za-z]+[ \t]+/, "", t)
       m = t; sub(/[ \t;|&).].*$/, "", m); gsub(/["\047]/, "", m)
       if (m ~ /^[0-7]+$/) {
-        for (i = 1; i <= length(m); i++) { c = substr(m, i, 1); if (c ~ /[1357]/) return 1 }
-        return 0
+        # a writable executable: the owner digit is 7 (500 and 555 only lock a folder)
+        return (m ~ /^[0-7]?7[0-7][0-7]$/)
       }
       # symbolic: some clause adds x (the part after + or = holds x)
       n = split(m, cl, ",")
