@@ -369,8 +369,20 @@ cmd_fix_done_body() {
     } | proofsteps_names)"
     prooftime_step copies
     # Each unit counts its own read tracking; the units' commands are no step.
-    [ ${#todo[@]} -eq 0 ] || results=$(checks_run_all "$record" "${todo[@]}")
-    [ ${#TF_TODO[@]} -eq 0 ] || tfres=$(testfiles_run "$record")
+    # The candidate checks and the test files are one pool: every shared unit first, the
+    # alone ones after the last of them (R332).
+    local CHECKS_PLAN='' fixunits='[]' fixres
+    # shellcheck disable=SC2034 # TF_IDS is read by testfiles_results, in this scope
+    local TF_UNITS TF_IDS
+    if [ ${#todo[@]} -gt 0 ]; then
+      checks_plan "$record" "${todo[@]}"
+      fixunits=$(printf '%s' "$CHECKS_PLAN" | jq -c '.units')
+    fi
+    testfiles_units "$record"
+    fixunits=$(jq -sc 'add' <(printf '%s' "$fixunits") <(printf '%s' "$TF_UNITS"))
+    fixres=$(checks_run_units "$fixunits")
+    [ ${#todo[@]} -eq 0 ] || results=$(checks_plan_results "$fixres")
+    [ ${#TF_TODO[@]} -eq 0 ] || tfres=$(testfiles_results "$fixres")
     prooftime_mark
     # A failure's complete output stays readable under vbw prove's names (R195).
     checks_keep "$results" '{}' "$tfres"
