@@ -15,7 +15,20 @@ load road-helper
 load loop-helper
 load fixture-helper
 
-setup_file() { fixture_build loop loop_project; }
+# The stages the cases open from: the loop started, its item planned as P2 (greeting), on T1
+# alone (planned) or on T1 and T2 (planned2). A case that opens from one starts with fixture_copy.
+loop_stage() {
+  loop_project
+  VBW_SESSION_ID=s1 "$VBW" loop start "$@" --no-ceiling > /dev/null
+  [ "$(step)" = plan ]
+  loop_plan "$(item_req "Visitors can read a greeting")" P2
+}
+
+setup_file() {
+  fixture_build loop loop_project
+  fixture_build planned loop_stage T1
+  fixture_build planned2 loop_stage T1 T2
+}
 setup() { fixture_copy loop; }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
@@ -82,9 +95,7 @@ shipped_item() {
 }
 
 @test "T156: past its budget the loop ends before the next step, names the item, step, time and budget, and keeps the work" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned2
   opened_ago T1 18000
   head=$(git rev-parse HEAD)
   [ "$(step)" = stopped ] || { cat "$TEST_ROOT/step.json"; false; }
@@ -97,17 +108,13 @@ shipped_item() {
 }
 
 @test "T156: under its budget the step runs" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   opened_ago T1 3600
   [ "$(step)" = build ] || { cat "$TEST_ROOT/step.json"; false; }
 }
 
 @test "T156: a ship is never stopped by the budget; the next item gets its own" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned2
   [ "$(step)" = build ]
   loop_build P2
   [ "$(step)" = prove ]
@@ -141,9 +148,7 @@ road_known() {
 }
 
 @test "T156: once the item is planned and the road is timed, the budget is twice the time so far plus the road, set once" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   road_known
   opened_ago T1 1200
   [ "$(step)" = build ] || { cat "$TEST_ROOT/step.json"; false; }
@@ -159,27 +164,21 @@ road_known() {
 }
 
 @test "T156: a road shorter than a quarter of an hour still gets a budget of 30 minutes" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   road_known
   [ "$(step)" = build ]
   [ "$(budget T1)" = 1800 ] || { jq .loop.items[0].budget .vbw/record.json; false; }
 }
 
 @test "T156: with no timed road the label's budget stays, and its basis says so" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   [ "$(step)" = build ]
   [ "$(budget T1)" = 14400 ]
   jq -e '.loop.items[0].budget | .planned == null and (.basis | test("default"))' .vbw/record.json
 }
 
 @test "T156: the report names the basis of the budget it shows" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   road_known
   [ "$(step)" = build ]
   "$VBW" loop stop > /dev/null
@@ -211,9 +210,7 @@ stepped_ago() { edit_record "(.loop.items[] | select(.id == \"$1\")).stepped_at 
 away() { jq -r --arg i "$1" '.loop.items[] | select(.id == $i) | .away // 0' .vbw/record.json; }
 
 @test "T156: after the loop's session was gone, the time from the item's last step to the resumed step is left out" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   # Opened 5 hours ago, its last step 4 hours ago, then the session was gone until now.
   opened_ago T1 18000
   stepped_ago T1 14400
@@ -226,9 +223,7 @@ away() { jq -r --arg i "$1" '.loop.items[] | select(.id == $i) | .away // 0' .vb
 }
 
 @test "T156: after a turn ended on an API error, the time from the failure to the resumed step is left out; time working still counts" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   # Opened 5 hours ago, its last step 4 hours ago, a turn failed 3 hours ago: 2 hours counted.
   opened_ago T1 18000
   stepped_ago T1 14400
@@ -242,9 +237,7 @@ away() { jq -r --arg i "$1" '.loop.items[] | select(.id == $i) | .away // 0' .vb
 }
 
 @test "T156: the budget set from the plan counts the time so far without the time away" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned
   road_known
   opened_ago T1 2400
   edit_record '.loop.items[0].away = 1200'
@@ -256,9 +249,7 @@ away() { jq -r --arg i "$1" '.loop.items[] | select(.id == $i) | .away // 0' .vb
 }
 
 @test "T156: an item the last loop left in progress resumes when named again, keeping its work, time and budget, without the time stopped" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned2
   "$VBW" loop stop > /dev/null
   [ "$(step)" = stopped ]
   local head
@@ -278,9 +269,7 @@ away() { jq -r --arg i "$1" '.loop.items[] | select(.id == $i) | .away // 0' .vb
 }
 
 @test "T156: an item stopped after working past its budget is not resumed by a loop (finish it with /vbw:vibe); naming another item names it" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --no-ceiling > /dev/null
-  [ "$(step)" = plan ]
-  loop_plan "$(item_req "Visitors can read a greeting")" P2
+  fixture_copy planned2
   opened_ago T1 18000
   [ "$(step)" = stopped ]
   local before
