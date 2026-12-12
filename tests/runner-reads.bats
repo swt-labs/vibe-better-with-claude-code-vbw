@@ -52,7 +52,17 @@ SH
   git commit -q -m "chore(test): units"
 }
 
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # The stand-in programs of the cases are made once for the file (macOS checks a new
+  # executable on its first run); a case links one in first on its PATH.
+  JQ_COUNT_STUB="$BATS_FILE_TMPDIR/jq-count"
+  MKFIFO_STUB="$BATS_FILE_TMPDIR/mkfifo-fails"
+  export JQ_COUNT_STUB MKFIFO_STUB
+  printf '#!/bin/sh\necho run >> "$JQLOG"\nexec "%s" "$@"\n' "$(command -v jq)" > "$JQ_COUNT_STUB"
+  printf '#!/bin/sh\nexit 1\n' > "$MKFIFO_STUB"
+  chmod +x "$JQ_COUNT_STUB" "$MKFIFO_STUB"
+}
 setup() {
   fixture_copy built
 }
@@ -78,8 +88,7 @@ peak() { sort -n "$CONC/seen" | tail -1; }
 jq_counted() {
   JQLOG="$TEST_ROOT/jq.log"
   mkdir -p "$TEST_ROOT/jqbin"
-  printf '#!/bin/sh\necho run >> "$JQLOG"\nexec "%s" "$@"\n' "$(command -v jq)" > "$TEST_ROOT/jqbin/jq"
-  chmod +x "$TEST_ROOT/jqbin/jq"
+  ln -s "$JQ_COUNT_STUB" "$TEST_ROOT/jqbin/jq"
   PATH="$TEST_ROOT/jqbin:$PATH"
   export JQLOG PATH
 }
@@ -265,8 +274,7 @@ paused() {
   [ "$(peak)" -eq 2 ]
   # Without a FIFO (mkfifo fails) the launcher looks again after a short pause.
   mkdir -p "$TEST_ROOT/nofifo"
-  printf '#!/bin/sh\nexit 1\n' > "$TEST_ROOT/nofifo/mkfifo"
-  chmod +x "$TEST_ROOT/nofifo/mkfifo"
+  ln -s "$MKFIFO_STUB" "$TEST_ROOT/nofifo/mkfifo"
   rm -f "$CONC/seen"
   PATH="$TEST_ROOT/nofifo:$PATH" NAP=0.3 run paused "$body"
   [ "$status" -eq 0 ] || { echo "$output"; false; }

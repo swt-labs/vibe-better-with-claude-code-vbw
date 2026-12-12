@@ -6,14 +6,21 @@ load helper
 
 CHECK="$BATS_TEST_DIRNAME/../tools/check-contributor-files.sh"
 
+# The kernel stub is made once for the file (macOS checks a new executable on its first run).
+setup_file() {
+  KERNEL_STUB="$BATS_FILE_TMPDIR/vbw"
+  export KERNEL_STUB
+  # A kernel whose help lists two commands.
+  printf '#!/usr/bin/env bash\nprintf "usage: vbw <command> [args]\\n\\n  next [--json]     the next step\\n  show VIEW [ID]    a view\\n"\n' > "$KERNEL_STUB"
+  chmod +x "$KERNEL_STUB"
+}
+
 setup() {
   vbw_setup
   cd "$PROJECT"
   mkdir -p plugin/bin plugin/skills/vibe
   : > plugin/skills/vibe/SKILL.md
-  # A kernel whose help lists two commands.
-  printf '#!/usr/bin/env bash\nprintf "usage: vbw <command> [args]\\n\\n  next [--json]     the next step\\n  show VIEW [ID]    a view\\n"\n' > plugin/bin/vbw
-  chmod +x plugin/bin/vbw
+  ln -s "$KERNEL_STUB" plugin/bin/vbw
 }
 
 teardown() { vbw_teardown; }

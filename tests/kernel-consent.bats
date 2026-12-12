@@ -5,6 +5,14 @@
 
 load helper
 
+# An executable script is made once for the file (macOS checks a new executable on its first run).
+setup_file() {
+  EXEC_STUB="$BATS_FILE_TMPDIR/true.sh"
+  export EXEC_STUB
+  printf 'true\n' > "$EXEC_STUB"
+  chmod +x "$EXEC_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -91,9 +99,9 @@ detected_in() {
 }
 
 @test "an executable test.sh, tests.sh or run_tests.sh at the root is the test command" {
-  run detected_in 'printf "true\n" > test.sh && chmod +x test.sh'
+  run detected_in 'ln -s "$EXEC_STUB" test.sh'
   [ "$output" = '{"test":["./test.sh"]}' ]
-  run detected_in 'printf "true\n" > run_tests.sh && chmod +x run_tests.sh'
+  run detected_in 'ln -s "$EXEC_STUB" run_tests.sh'
   [ "$output" = '{"test":["./run_tests.sh"]}' ]
   run detected_in 'printf "true\n" > tests.sh'
   [ "$output" = '{}' ]

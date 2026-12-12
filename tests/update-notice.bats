@@ -8,6 +8,15 @@
 
 load helper
 
+# The kernel that hands every call to the real one is made once for the file (macOS checks a
+# new executable on its first run); plugin_version links it into the plugin copy.
+setup_file() {
+  KERNEL_STUB="$BATS_FILE_TMPDIR/vbw"
+  export KERNEL_STUB
+  printf '#!/usr/bin/env bash\nexec "%s/bin/vbw" "$@"\n' "$PLUGIN_ROOT" > "$KERNEL_STUB"
+  chmod +x "$KERNEL_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -24,8 +33,7 @@ plugin_version() {
   mkdir -p "$PLUG/hooks" "$PLUG/bin" "$PLUG/.claude-plugin"
   cp "$PLUGIN_ROOT/hooks/session-start.sh" "$PLUGIN_ROOT/hooks/project.sh" "$PLUG/hooks/"
   printf '{"name": "vbw", "version": "%s"}\n' "$1" > "$PLUG/.claude-plugin/plugin.json"
-  printf '#!/usr/bin/env bash\nexec "%s/bin/vbw" "$@"\n' "$PLUGIN_ROOT" > "$PLUG/bin/vbw"
-  chmod +x "$PLUG/bin/vbw"
+  ln -sf "$KERNEL_STUB" "$PLUG/bin/vbw"
 }
 
 # session_start [DIR]: one SessionStart of the plugin copy, as an installed copy

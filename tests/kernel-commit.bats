@@ -4,6 +4,14 @@
 
 load helper
 
+# The refusing hook is made once for the file (macOS checks a new executable on its first run).
+setup_file() {
+  HOOK_STUB="$BATS_FILE_TMPDIR/pre-commit"
+  export HOOK_STUB
+  printf '#!/bin/sh\necho "hook says no" >&2\nexit 1\n' > "$HOOK_STUB"
+  chmod +x "$HOOK_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -220,8 +228,7 @@ with_sub() {
   printf 'login\n' > sub/auth/login.js
   printf 'r\n' > src/root.js
   # The project's own pre-commit hook refuses; the submodule (first in the plan) has none.
-  printf '#!/bin/sh\necho "hook says no" >&2\nexit 1\n' > .git/hooks/pre-commit
-  chmod +x .git/hooks/pre-commit
+  ln -s "$HOOK_STUB" .git/hooks/pre-commit
   local root_head sub_head
   root_head=$(git rev-parse HEAD)
   vbw_run commit P1.3 "feat(sub): login"

@@ -38,14 +38,19 @@ SH
   hist_proof '[{"name": "check:C1", "seconds": 1}, {"name": "check:C2", "seconds": 2}]' 3 3
   "$VBW" config set check_jobs 1 > /dev/null
 }
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # A jq that logs which stores it reads is made once for the file (macOS checks a new
+  # executable on its first run); a case links it first on its PATH.
+  JQ_STUB="$BATS_FILE_TMPDIR/jq"
+  export JQ_STUB
+  printf '#!/bin/sh\nfor a in "$@"; do\n  case "$a" in\n    */vbw/runs.json) echo store >> "$LOG" ;;\n    */vbw/run-times.json) echo times >> "$LOG" ;;\n  esac\ndone\nexec "%s" "$@"\n' "$(command -v jq)" > "$JQ_STUB"
+  chmod +x "$JQ_STUB"
+}
 setup() {
   fixture_copy built
-  local real
-  real=$(command -v jq)
   mkdir -p "$TEST_ROOT/bin"
-  printf '#!/bin/sh\nfor a in "$@"; do\n  case "$a" in\n    */vbw/runs.json) echo store >> "$LOG" ;;\n    */vbw/run-times.json) echo times >> "$LOG" ;;\n  esac\ndone\nexec "%s" "$@"\n' "$real" > "$TEST_ROOT/bin/jq"
-  chmod +x "$TEST_ROOT/bin/jq"
+  ln -s "$JQ_STUB" "$TEST_ROOT/bin/jq"
   LOG="$TEST_ROOT/log"
   PATH="$TEST_ROOT/bin:$PATH"
   export LOG PATH

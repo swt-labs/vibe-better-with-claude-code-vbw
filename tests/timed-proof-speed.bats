@@ -13,6 +13,16 @@ PLANNING_LIMIT=5
 STARTUP_LIMIT_MS=20
 RUNS=20
 
+# The two logging shims are made once for the file (macOS checks a new executable on its first
+# run); a case links one in first on its PATH and names its log in SHIM_LOG.
+setup_file() {
+  FIND_SHIM="$BATS_FILE_TMPDIR/find-shim"
+  SLEEP_SHIM="$BATS_FILE_TMPDIR/sleep-shim"
+  export FIND_SHIM SLEEP_SHIM
+  printf '#!/bin/sh\necho run >> "$SHIM_LOG"\nexec "%s" "$@"\n' "$(command -v find)" > "$FIND_SHIM"
+  printf '#!/bin/sh\necho slept >> "$SHIM_LOG"\nexec /bin/sleep "$@"\n' > "$SLEEP_SHIM"
+  chmod +x "$FIND_SHIM" "$SLEEP_SHIM"
+}
 setup() { vbw_setup; }
 teardown() { vbw_teardown; }
 
@@ -120,7 +130,7 @@ startup_ms() {
 # into files read, folders listed and written files opened: three finds a collection, whatever the
 # number of tracked paths (the git flag, the walk, the files the run wrote).
 @test "R202: a collection walks the copy once for what moved: three finds, not one per list" {
-  local copy="$TEST_ROOT/copy" st="$TEST_ROOT/state" real log="$TEST_ROOT/finds" n
+  local copy="$TEST_ROOT/copy" st="$TEST_ROOT/state" log="$TEST_ROOT/finds" n
   mkdir -p "$copy/sub" "$TEST_ROOT/shim"
   git -C "$copy" init -q
   printf 'a\n' > "$copy/sub/a.txt"
@@ -128,9 +138,9 @@ startup_ms() {
   git -C "$copy" add -A
   git -C "$copy" commit -q -m "feat: files"
   as_copy "$copy"
-  real=$(command -v find)
-  printf '#!/bin/sh\necho run >> "%s"\nexec "%s" "$@"\n' "$log" "$real" > "$TEST_ROOT/shim/find"
-  chmod +x "$TEST_ROOT/shim/find"
+  ln -s "$FIND_SHIM" "$TEST_ROOT/shim/find"
+  SHIM_LOG=$log
+  export SHIM_LOG
   # shellcheck disable=SC1091
   source "$PLUGIN_ROOT/lib/reads.sh"
   reads_reset "$copy" "$st"
@@ -164,8 +174,9 @@ startup_ms() {
   git -C "$copy" add -A
   git -C "$copy" commit -q -m "feat: file"
   as_copy "$copy"
-  printf '#!/bin/sh\necho slept >> "%s/slept"\nexec /bin/sleep "$@"\n' "$TEST_ROOT" > "$TEST_ROOT/shim/sleep"
-  chmod +x "$TEST_ROOT/shim/sleep"
+  ln -s "$SLEEP_SHIM" "$TEST_ROOT/shim/sleep"
+  SHIM_LOG="$TEST_ROOT/slept"
+  export SHIM_LOG
   # Several fresh states: a wait that ends at once by luck (the second just changed) cannot hide it.
   for i in 1 2 3 4 5 6; do
     PATH="$TEST_ROOT/shim:$PATH" reads_reset "$copy" "$TEST_ROOT/state$i"

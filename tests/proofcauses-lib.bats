@@ -33,7 +33,15 @@ built_project() {
   store
 }
 
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # A touch that never sets an access time is made once for the file (macOS checks a new
+  # executable on its first run); noreads links it into a case.
+  NOREADS_STUB="$BATS_FILE_TMPDIR/touch"
+  export NOREADS_STUB
+  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$(command -v touch)" > "$NOREADS_STUB"
+  chmod +x "$NOREADS_STUB"
+}
 setup() {
   fixture_copy built
 }
@@ -71,11 +79,8 @@ change() {
 }
 
 noreads() {
-  local real
-  real=$(command -v touch)
   mkdir -p "$TEST_ROOT/noreads"
-  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$real" > "$TEST_ROOT/noreads/touch"
-  chmod +x "$TEST_ROOT/noreads/touch"
+  ln -s "$NOREADS_STUB" "$TEST_ROOT/noreads/touch"
 }
 
 @test "R168: nothing changed and every run recorded: no cause" {
