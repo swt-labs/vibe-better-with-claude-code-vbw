@@ -16,6 +16,7 @@
 load helper
 
 BUDGET_MS=5000
+STOP_CMD=(prove)
 
 setup_file() { reference; }
 setup() { vbw_setup; }
@@ -91,18 +92,19 @@ SH
   git add -A && git commit -q -m "feat(shop): again"
 }
 
-# timed_stop SIGNAL JOBS [ignore]: the milliseconds from SIGNAL to the end of a proof whose
+# timed_stop SIGNAL JOBS [ignore]: the milliseconds from SIGNAL to the end of STOP_CMD (a proof, vbw prove, unless a case sets it) whose
 # checks are held (and ignore TERM, INT and HUP with "ignore"), judged against the bound.
 timed_stop() {
   local sig=$1 jobs=$2 ignore=${3:-} kind ratio measured nominal a b took scaled i
   read -r kind ratio measured nominal < "$BATS_FILE_TMPDIR/ratio"
   [ "$kind" != busy ] || skip "the machine was busy: jq startup $ratio ms by the clock, above the 20 ms hook limit"
   project
+  if [ "${STOP_CMD[0]}" = fix ]; then open_fix; fi
   export MARK="$TEST_ROOT/mark" RANLOG="$TEST_ROOT/ran.log" HOLD=1
   [ -z "$ignore" ] || export IGNORE=1
   mkdir -p "$MARK"
   "$VBW" config set check_jobs "$jobs" > /dev/null
-  perl -e '$SIG{INT} = "DEFAULT"; exec { $ARGV[0] } @ARGV' "$VBW" prove > "$TEST_ROOT/out" 2>&1 < /dev/null &
+  perl -e '$SIG{INT} = "DEFAULT"; exec { $ARGV[0] } @ARGV' "$VBW" "${STOP_CMD[@]}" > "$TEST_ROOT/out" 2>&1 < /dev/null &
   PROOF=$!
   for i in $(seq 1 300); do
     [ -e "$MARK/start.C2" ] && { [ "$jobs" -eq 1 ] || [ -e "$MARK/start.C3" ]; } && break
@@ -136,3 +138,21 @@ timed_stop() {
 @test "R325: HUP ends a proof within 5 s, one check at a time" { timed_stop HUP 1; }
 @test "R325: HUP ends a proof within 5 s, checks side by side" { timed_stop HUP 2; }
 @test "R325: a check that ignores TERM is ended with KILL, and the proof still ends within 5 s" { timed_stop TERM 2 ignore; }
+
+# open_fix: a fix F1 of R2 is open (vbw fix done re-runs the checks of the finished requirements).
+open_fix() {
+  jq '.fixes = [{id: "F1", req: "R2", attempts: 0, status: "open", note: "x"}]' .vbw/record.json > "$TEST_ROOT/r.json"
+  cp "$TEST_ROOT/r.json" .vbw/record.json
+  vbw_consent_contract
+  git add .vbw/record.json && git commit -q -m "chore(vbw): fix"
+}
+
+# R334 (T351, F543): vbw check and vbw fix done end as fast as vbw prove does.
+@test "R334: TERM ends vbw check within 5 s" { STOP_CMD=(check); timed_stop TERM 1; }
+@test "R334: INT ends vbw check within 5 s" { STOP_CMD=(check); timed_stop INT 1; }
+@test "R334: HUP ends vbw check within 5 s" { STOP_CMD=(check); timed_stop HUP 1; }
+@test "R334: a check that ignores TERM is ended with KILL, and vbw check still ends within 5 s" { STOP_CMD=(check); timed_stop TERM 2 ignore; }
+@test "R334: TERM ends vbw fix done within 5 s" { STOP_CMD=(fix done F1); timed_stop TERM 1; }
+@test "R334: INT ends vbw fix done within 5 s" { STOP_CMD=(fix done F1); timed_stop INT 1; }
+@test "R334: HUP ends vbw fix done within 5 s" { STOP_CMD=(fix done F1); timed_stop HUP 1; }
+@test "R334: a check that ignores TERM is ended with KILL, and vbw fix done still ends within 5 s" { STOP_CMD=(fix done F1); timed_stop TERM 2 ignore; }
