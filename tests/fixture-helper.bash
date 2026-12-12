@@ -206,6 +206,8 @@ build that part in setup() instead"
   printf '%s\n%s\n' "$_fx_root" "$_fx_phys" > "$_fx_dir/from"
   printf '%s' "$_fx_cwd" > "$_fx_dir/cwd"
   mv "$_fx_root" "$_fx_dir/root"
+  # Read-only, so a copy's link to an executable can never be written through.
+  find "$_fx_dir/root" -type f -perm -u+x -exec chmod a-w {} +
 }
 
 # fixture_root [NAME]: the fixture's directory (the built TEST_ROOT), read only.
@@ -235,6 +237,17 @@ fixture_copy() {
   vbw_setup || return 1
   _FIXTURE_COPY=$TEST_ROOT
   cp -Rp "$_fx_src/." "$TEST_ROOT/" || { echo "fixture_copy: copying $_fx_src failed" >&2; return 1; }
+  # An executable file is a hard link to the fixture's, not a copy: macOS checks a
+  # newly written executable on its first run (175 to 530 ms, once 21 s) and a
+  # linked one pays about half (probe on this Mac, 2026-12-12, ms: fresh 357 to
+  # 1380, copy 227 to 785, clone (cp -c) 236 to 1281, hard link 101 to 211, symbolic
+  # link 17 to 24, which git sees as a changed file, so it is not used). The
+  # fixture's executables are read-only, so a case that writes one in place fails
+  # loudly instead of reaching every other case: it replaces the file (rm, then
+  # write), and never changes its mode in place.
+  while IFS= read -r -d '' _fx_n; do
+    rm -f "$TEST_ROOT/$_fx_n" && ln "$_fx_src/$_fx_n" "$TEST_ROOT/$_fx_n" || { echo "fixture_copy: linking $_fx_n failed" >&2; return 1; }
+  done < <(cd "$_fx_src" && find . -type f -perm -u+x -print0)
   { IFS= read -r _fx_old; IFS= read -r _fx_oldp; } < "$_fx_dir/from"
   _fx_newp=$(cd "$TEST_ROOT" && pwd -P)
   while IFS= read -r -d '' _fx_n && IFS= read -r -d '' _fx_op && IFS= read -r -d '' _fx_x && IFS= read -r -d '' _fx_v; do

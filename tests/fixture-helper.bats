@@ -24,7 +24,9 @@ marked() {
   PATH="$TEST_ROOT/bin:$PATH"
   export PATH
   unset GONE
-  mkdir sub
+  mkdir -p "$TEST_ROOT/bin" sub
+  printf '#!/bin/sh\necho stub\n' > "$TEST_ROOT/bin/stub"
+  chmod +x "$TEST_ROOT/bin/stub"
   cd sub || return 1
 }
 
@@ -245,4 +247,23 @@ in_array() { vbw_setup; vbw_git_project; printf '%s\n' "$TEST_ROOT" > "$BUILT"; 
   run fixture_build good plain
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   [ -d "$VBW_FIXTURE_STORE/good/root" ]
+}
+
+@test "R331 an executable of the fixture is a read-only hard link in each copy, and it runs; a file that is not executable is a copy" {
+  local root
+  root=$(fixture_root marked)
+  fixture_copy marked
+  [ "$(stub)" = stub ]
+  [ -x "$TEST_ROOT/bin/stub" ] && [ ! -L "$TEST_ROOT/bin/stub" ]
+  [ "$TEST_ROOT/bin/stub" -ef "$root/bin/stub" ]
+  ! printf 'x' >> "$TEST_ROOT/bin/stub" 2> /dev/null || { echo "a write through the link reached the fixture"; false; }
+  [ "$(cat "$root/bin/stub")" = '#!/bin/sh
+echo stub' ]
+  [ -f "$root${PROJECT#"$TEST_ROOT"}/.git/HEAD" ] && ! [ "$PROJECT/.git/HEAD" -ef "$root${PROJECT#"$TEST_ROOT"}/.git/HEAD" ]
+  # A case replaces an executable (rm, then write); the fixture's file is untouched.
+  rm "$TEST_ROOT/bin/stub"
+  printf '#!/bin/sh\necho mine\n' > "$TEST_ROOT/bin/stub"
+  chmod +x "$TEST_ROOT/bin/stub" # exec-subject: the case replaces a linked executable
+  [ "$(stub)" = mine ]
+  [ "$("$root/bin/stub")" = stub ]
 }
