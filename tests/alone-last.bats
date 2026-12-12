@@ -270,6 +270,7 @@ lib() {
   printf '%s' "$sec" | grep -Eqi 'shared[^.]*first' || { echo "the section does not say the shared checks run first"; false; }
   printf '%s' "$sec" | grep -Eqi 'alone[^.]*(after|last)' || { echo "the section does not say the alone checks run after them"; false; }
   printf '%s' "$sec" | grep -qi 'one at a time' || { echo "the section does not say the alone checks run one at a time"; false; }
+  printf '%s' "$sec" | grep -Eqi 'alone checks run after' || { echo "the section does not say 'alone checks run after' the shared ones"; false; }
   # Where the proof's order is told (Checks run in parallel), the same order.
   sec=$(awk '/^### Checks run in parallel/{on=1; next} on && /^### /{exit} on' "$REPO_ROOT/docs/proof.md" | tr '\n' ' ')
   printf '%s' "$sec" | grep -Eqi 'alone[^.]*(after|last)' || { echo "Checks run in parallel does not say the alone checks run after the shared ones"; false; }
