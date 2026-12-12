@@ -39720,7 +39720,7 @@
         "A demonstration case: rewording a sentence of a documented page without changing its facts leaves that page's docs tests passing; removing a fact (a command or a number) from the page makes them fail.",
         "The full proof after the change passes with fewer checks than before, and the number of checks removed and of docs patterns rewritten is recorded in the progress log."
       ],
-      "tier": "standard",
+      "tier": "deep",
       "reasons": [
         "requirements: 1",
         "files: 5 (162086 bytes)",
@@ -39730,7 +39730,21 @@
         "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R39 (C36), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R116 (C182, C183), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R134 (C201), R135 (C202), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R163 (C250), R167 (C257, C258, C259, C260), R177 (C287, C288), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325, C326), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R203 (C448, C449, C450), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C578, C585), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R264 (C613, C614, C615, C616), R265 (C605, C606, C607, C608, C609, C610, C611, C612), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
         "tests: project test command"
       ],
-      "predicted": "standard"
+      "predicted": "standard",
+      "escalations": [
+        {
+          "at": "2026-12-12T10:32:34Z",
+          "from": "standard",
+          "to": "deep",
+          "reason": "Dev blocked P264.1: C789 test 1 ('R333 remove: a patch removes a shipped check ...') cannot pass: its fixture leaves R3 [auto] in the active milestone M2 with no phase, so vbw next answers 'plan' (next.jq puts plan before approve), never the 'approve' it asserts at tests/apply-check-remove.bats line 79. The removal itself works: the hash changes, the decision is recorded, the other 6 cases pass. Fix needs the check file changed (e.g. plan R3 in the fixture, or assert the contract hash is no longer approved instead of next's action); it is approved and protected, so not mine to edit."
+        },
+        {
+          "at": "2026-12-12T10:36:12Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P264.2: Tasks 1-4 are committed (b1e965e6, 497fa180); C790 is green and breaks of R333.7 to R333.11 all turned it red. C791 and C792 stay red for reasons outside this plan's files, so R333.12 and R333.13 cannot be mutated or proven. C791: VBW's record still has 8 duplicate run groups plus overlapping cases; bash tools/check-suite-dups.sh --patch prints the patch that ends the overlaps and removes the 7 same-requirement duplicates, and the main session must run it with vbw apply --patch (agents may not), after P264.1 ships remove, then retire C560, C665, C666 and resolve three duplicate groups that span two requirements (C52/C373, C369/C430, C369/C431), which the tool names on stderr. C792: tools/check-docs-tests.sh finds 111 plain-wording patterns across about 35 tests/*-docs.bats files; those approved check files are outside this plan, so they need rewriting to facts or a '# fact: why' mark in a plan that owns them."
+        }
+      ]
     },
     {
       "id": "P265",
@@ -39762,7 +39776,15 @@
         "guarded: R18 (C18), R22 (C19), R23 (C20), R24 (C23), R27 (C21), R29 (C26), R32 (C28), R110 (C169, C170), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R175 (C274, C275), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-12T11:08:44Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P265.1: R331.3's check C794 runs tools/check-case-exec.sh over every tests/*.bats and still fails on 67 protected test files (approve-commands, clean-copy-*, machine-slots, next-step-failure, ...) that make an executable per case; builders may not edit them, D834 plans that one approved pass after this plan. Until then C794 is red on the unbroken code, so vbw mutate refuses R331.3 (and its queued break), task 3's and task 2's breaks, and vbw plan done cannot finish. Done and committed: tasks 1 to 4 (lint, fixture_copy hard links, 17 unprotected files converted; C793 green; R331.1 and R331.2 breaks recorded red). Left: after D834's pass makes C794 green, run vbw mutate P265.1 --run (R331.3 break queued) then vbw plan done P265.1."
+        }
+      ]
     }
   ],
   "plans": [
@@ -101065,7 +101087,7 @@
         "plugin/lib/cmd-fix.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "The runner (checks_run_units) starts every shared unit first, filling the free places up to the slot limit, and starts the alone units only after the last shared unit has finished, one at a time; the one-at-a-time path (slot limit 1) keeps the same order; results stay in the units' given order and an alone unit that names its own slot copy still waits for that copy",
@@ -101073,6 +101095,252 @@
         "vbw prove runs its checks, its test files and its approved commands as one pool in one runner call and splits the results back into checks, commands and test files; a stop keeps the finished results of every kind (prove_stopped reads them from the one pool instead of PROVE_PHASE)",
         "vbw fix done runs its candidate checks and its test files as one pool the same way",
         "Run tests/alone-last.bats, tests/runner-reads.bats, tests/check-alone-runner.bats, tests/prove-parallel.bats and tests/proof-stop.bats under macOS /bin/bash 3.2 and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-12T10:30:16Z",
+          "head": "31f0049309e9dff969759f1b313c153eab308dcb",
+          "first": true,
+          "checks": {
+            "C785": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R332",
+            "k": 1
+          },
+          "what": "launch order puts the units in the given order",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:53:59Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "44536389379b00fae47124d8077ddff94c844e3cb476908a21101bd1784fd58c"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 2
+          },
+          "what": "shared units run one at a time",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:54:02Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "d46979445d4149914f6a102652a63ca199d39e6dd02f38147f0f2d562897dbc8"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 3
+          },
+          "what": "test files left out of the proof pool",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:54:05Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "c6282431f61fdf6f0d167663f2af6c33435de161e4a3611e8eb15d64f1468f82"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 4
+          },
+          "what": "an alone unit may start beside running units",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C785": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-12T10:54:08Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "00d1581468aaaaf2ddee54515f66dbd615fd00db0f60c58ade497f24b0bd7eda"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 5
+          },
+          "what": "the checks' results come back in reverse order",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:54:11Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "eaf6a6868d1711d69ee2976842da1f6fd1e634626d482b372e7a26bb39fb8fb3"
+            }
+          ],
+          "pending": [
+            "tests/alone-last.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 6
+          },
+          "what": "the one-at-a-time path runs the units in the given order",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:54:15Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "0043e9d6761a01a3d0a1d2d868bb11d6c05e6695e7696a3c3300f59e1f67bd4a"
+            }
+          ],
+          "pending": [
+            "tests/alone-last.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 7
+          },
+          "what": "an alone unit no longer waits at the gate",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:54:18Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "7a59969e3c6f026939f9a8fc4ab0e12cead3728db34580134fdb39f451b7b224"
+            }
+          ],
+          "pending": [
+            "tests/alone-last.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 8
+          },
+          "what": "a stop keeps none of the finished results",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:54:21Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f",
+          "tree": "c23613f5416ccd798b2340f4053a81c2bab04ea2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "ccf2b44b57174c4d863836f1230ca456707c294163c8033fd01976c4b214f9c3"
+            }
+          ],
+          "pending": [
+            "tests/alone-last.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 4
+          },
+          "what": "an alone unit may start beside running units",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C785": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:56:09Z",
+          "head": "e9cf429b90e33f19d3a2c8f4728ec2ad14c8fa9e",
+          "tree": "c1f3f8c11a44f89396405acd9d69ff0c2082eff2",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "00d1581468aaaaf2ddee54515f66dbd615fd00db0f60c58ade497f24b0bd7eda"
+            }
+          ],
+          "strengthened": [
+            "tests/alone-last.bats"
+          ],
+          "pending": [
+            "tests/alone-last.bats"
+          ]
+        }
       ]
     },
     {
@@ -101086,11 +101354,67 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "'Checks that run alone': say the shared checks and test files run first, as wide as the slot limit allows, and the alone checks after them, one at a time, whatever order they are listed in",
         "'Checks run in parallel': say the same order where the proof's order is told, and that the evidence still lists results in the checks' own order"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R332",
+            "k": 9
+          },
+          "what": "alone checks run before the shared ones",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C786": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-12T10:27:50Z",
+          "head": "6d0557865fd83c173edc806393ef1c05333a3a73",
+          "tree": "30916f101c3444060f98b6a5056a927faf83c11a",
+          "contract": "f6bb9d1d813ef7d0f92d9023f92446ecaafc246ba29d2ca54f4f62775d2b04f9",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "f3344209a6432ba43cc8e35520bdd52cc83d33446890ed5ab40f04b713232eaa"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R332",
+            "k": 9
+          },
+          "what": "alone checks run before the shared ones",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C786": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:28:51Z",
+          "head": "d923338364f4c9b51abd1bbc437ed5a431a10b3e",
+          "tree": "0d6ed5521b4708f9e4661324d21640be4905e894",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "f3344209a6432ba43cc8e35520bdd52cc83d33446890ed5ab40f04b713232eaa"
+            }
+          ],
+          "strengthened": [
+            "tests/alone-last.bats"
+          ],
+          "pending": [
+            "tests/alone-last.bats"
+          ]
+        }
       ]
     },
     {
@@ -101152,14 +101476,25 @@
         "plugin/agents/lead.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "vbw apply --patch takes {\"id\", \"remove\": REASON, \"into\"?: CHECK} for a check of any milestone, a shipped one's included: the check leaves the record, a decision names it, its requirement and the reason, and the contract waits for the user's approval again",
         "With into, the live rules that named the removed check name the kept check of the same requirement; retired rules keep their words and place",
         "Refuse, changing nothing and naming the next step: an unknown check, an empty reason, a live rule still naming the check without into (naming the rule address), an into that is the check itself, another requirement's check or one removed in the same patch, and a removal that leaves a requirement with no check",
         "docs/workflows.md gives the remove form of vbw apply --patch, and the Lead's prompt names it beside the rule retire form"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-12T10:27:27Z",
+          "head": "6d0557865fd83c173edc806393ef1c05333a3a73",
+          "first": true,
+          "checks": {
+            "C789": "red"
+          }
+        }
+      ],
+      "note": "C789 test 1 ('R333 remove: a patch removes a shipped check ...') cannot pass: its fixture leaves R3 [auto] in the active milestone M2 with no phase, so vbw next answers 'plan' (next.jq puts plan before approve), never the 'approve' it asserts at tests/apply-check-remove.bats line 79. The removal itself works: the hash changes, the decision is recorded, the other 6 cases pass. Fix needs the check file changed (e.g. plan R3 in the fixture, or assert the contract hash is no longer approved instead of next's action); it is approved and protected, so not mine to edit."
     },
     {
       "id": "P264.2",
@@ -101173,7 +101508,7 @@
         "tools/check-docs-tests.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "awaits": [
         "C791",
@@ -101184,7 +101519,142 @@
         "tools/check-suite-dups.sh --patch: prints, as a vbw apply --patch document, the check rows that end every overlap (a case belongs to the check of the requirement its name names first, else to the check that would be left with no case, else to the oldest check; the others get a negative filter), so the clean-up of VBW's own record is mechanical",
         "tools/check-docs-tests.sh FILE...: refuses a grep pattern of a *-docs.bats file that holds a run of four or more plain words and no fact, naming file and line; a fact is a backticked term, a digit, a path or file name, a command or flag, a setting or code name, an id, an all-capitals word, a heading or table mark, or a capitalised name after the first word; a line marked '# fact: why' is exempt; the rule is written in the header",
         "Both tools pass shellcheck and run in well under a second on VBW's own suite"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-12T10:27:14Z",
+          "head": "558e285bb307536cb518a75ce702da7b1d141846",
+          "first": true,
+          "checks": {
+            "C790": "red",
+            "C791": "red",
+            "C792": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R333",
+            "k": 7
+          },
+          "what": "negative filters ignored",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:35:12Z",
+          "head": "497fa1802925783cf4a2a74049fcd152372d5bf2",
+          "tree": "18e8946a7e575ae81d098c97452e056355dfe8b2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "9c97168d6e37cf7803ac1ce725740fd4c7279a35835d81f1f0d85bb2f336973f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 8
+          },
+          "what": "cases need three checks to be named",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:35:16Z",
+          "head": "497fa1802925783cf4a2a74049fcd152372d5bf2",
+          "tree": "18e8946a7e575ae81d098c97452e056355dfe8b2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "ca5924731705b33e5ae02af72247a5c4a4bbb1c8d882610c473fa633982b3bdb"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 9
+          },
+          "what": "refuse only from six plain words",
+          "files": [
+            "tools/check-docs-tests.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:35:20Z",
+          "head": "497fa1802925783cf4a2a74049fcd152372d5bf2",
+          "tree": "18e8946a7e575ae81d098c97452e056355dfe8b2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "tools/check-docs-tests.sh",
+              "sha256": "2b1365f36275577e35a8f070f810909888359256891ae2299aa1cfe3ffdcb974"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 10
+          },
+          "what": "a backticked term is no fact",
+          "files": [
+            "tools/check-docs-tests.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:35:24Z",
+          "head": "497fa1802925783cf4a2a74049fcd152372d5bf2",
+          "tree": "18e8946a7e575ae81d098c97452e056355dfe8b2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "tools/check-docs-tests.sh",
+              "sha256": "c6284f118a5c31091c28ceb1cba741539f3f7402294c977dae2efaa83c660818"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 11
+          },
+          "what": "refuse from one plain word",
+          "files": [
+            "tools/check-docs-tests.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:35:29Z",
+          "head": "497fa1802925783cf4a2a74049fcd152372d5bf2",
+          "tree": "18e8946a7e575ae81d098c97452e056355dfe8b2",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "tools/check-docs-tests.sh",
+              "sha256": "d747bffcdc3099058a28e677d6f28224c06282567c1ff0aaf4474048727269e3"
+            }
+          ]
+        }
+      ],
+      "note": "Tasks 1-4 are committed (b1e965e6, 497fa180); C790 is green and breaks of R333.7 to R333.11 all turned it red. C791 and C792 stay red for reasons outside this plan's files, so R333.12 and R333.13 cannot be mutated or proven. C791: VBW's record still has 8 duplicate run groups plus overlapping cases; bash tools/check-suite-dups.sh --patch prints the patch that ends the overlaps and removes the 7 same-requirement duplicates, and the main session must run it with vbw apply --patch (agents may not), after P264.1 ships remove, then retire C560, C665, C666 and resolve three duplicate groups that span two requirements (C52/C373, C369/C430, C369/C431), which the tool names on stderr. C792: tools/check-docs-tests.sh finds 111 plain-wording patterns across about 35 tests/*-docs.bats files; those approved check files are outside this plan, so they need rewriting to facts or a '# fact: why' mark in a plan that owns them."
     },
     {
       "id": "P265.1",
@@ -101216,7 +101686,7 @@
         "tests/fixture-helper.bats"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "awaits": [
         "C794"
@@ -101226,7 +101696,69 @@
         "Measure on this Mac whether a hard link or a copy-on-write clone of an executable avoids macOS's first-run check that a plain copy pays; then make fixture_copy put the fixture's executable files into each copy the cheap way, so an executable made by a builder is checked once per file",
         "Move every executable the listed unprotected test files make per case into setup_file (or a builder) and link it into each case; every case keeps its name and its assertions",
         "Run each changed test file under macOS /bin/bash 3.2 and bash 5 from a path with a space"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-12T10:27:10Z",
+          "head": "558e285bb307536cb518a75ce702da7b1d141846",
+          "first": true,
+          "checks": {
+            "C793": "red",
+            "C794": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R331",
+            "k": 1
+          },
+          "what": "setup() no longer counts as a case (direct)",
+          "files": [
+            "tools/check-case-exec.sh"
+          ],
+          "checks": {
+            "C793": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:08:19Z",
+          "head": "515f19b3b9118d2d2f209560db78b64a3a0c6656",
+          "tree": "feb93949ebc7833fdba0684958489c75908b00e4",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "tools/check-case-exec.sh",
+              "sha256": "de84117c1e9e3cd8ff445fdb30d4343395ab5e33bbacb96fc2250d0aeaa83e0f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R331",
+            "k": 2
+          },
+          "what": "the exec-subject marker is no longer read",
+          "files": [
+            "tools/check-case-exec.sh"
+          ],
+          "checks": {
+            "C793": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T11:08:34Z",
+          "head": "515f19b3b9118d2d2f209560db78b64a3a0c6656",
+          "tree": "feb93949ebc7833fdba0684958489c75908b00e4",
+          "contract": "25bb096cffc2b3168fc1735030e3901e17b060e885291a6ecd246dd193b411a5",
+          "digests": [
+            {
+              "file": "tools/check-case-exec.sh",
+              "sha256": "1c3ca7a87eba6f633cb305df161cea41ccc2ce5d4990c395204e4c54a0cf0d94"
+            }
+          ]
+        }
+      ],
+      "note": "R331.3's check C794 runs tools/check-case-exec.sh over every tests/*.bats and still fails on 67 protected test files (approve-commands, clean-copy-*, machine-slots, next-step-failure, ...) that make an executable per case; builders may not edit them, D834 plans that one approved pass after this plan. Until then C794 is red on the unbroken code, so vbw mutate refuses R331.3 (and its queued break), task 3's and task 2's breaks, and vbw plan done cannot finish. Done and committed: tasks 1 to 4 (lint, fixture_copy hard links, 17 unprotected files converted; C793 green; R331.1 and R331.2 breaks recorded red). Left: after D834's pass makes C794 green, run vbw mutate P265.1 --run (R331.3 break queued) then vbw plan done P265.1."
     },
     {
       "id": "P265.2",
@@ -101239,7 +101771,7 @@
         "tests/loop-budget-stop.bats"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "awaits": [
         "C795",
@@ -101249,6 +101781,76 @@
         "Build the stage its cases open with (a loop started on T1, its item planned as P2) once in setup_file as a fixture of its own, beside the plain project",
         "Each case that opened that way starts from a copy of the stage; every case keeps its name, its steps after the opening and its assertions",
         "Run the file under macOS /bin/bash 3.2 and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-12T10:27:10Z",
+          "head": "558e285bb307536cb518a75ce702da7b1d141846",
+          "first": true,
+          "checks": {
+            "C795": "red",
+            "C796": "red",
+            "C797": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R331",
+            "k": 6
+          },
+          "what": "a case plans its item again",
+          "files": [
+            "tests/loop-budget-stop.bats"
+          ],
+          "checks": {
+            "C796": "red"
+          },
+          "result": "red",
+          "at": "2026-12-12T10:35:31Z",
+          "head": "9055d8e0438b11687eb50cc964008651f7be25c4",
+          "tree": "083b582f765e5b2fc5f65268f01049a5a11b912a",
+          "contract": "82c6f70f449ba9e2dca9a20f2b46726b757811e2c84e1c7f700205c6f483df77",
+          "digests": [
+            {
+              "file": "tests/loop-budget-stop.bats",
+              "sha256": "4c8705ee52183a9f87221683a9a40cc91b073f60f4749e47ac383789f76dff85"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "none": "task 3 is a run of the file under two shells; it changes no code",
+          "at": "2026-12-12T10:35:39Z"
+        },
+        {
+          "rule": {
+            "req": "R331",
+            "k": 4
+          },
+          "none": "built by another plan; this plan's only file is tests/loop-budget-stop.bats",
+          "at": "2026-12-12T10:36:11Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f"
+        },
+        {
+          "rule": {
+            "req": "R331",
+            "k": 5
+          },
+          "none": "its check reads helper.bash only, not this plan's file",
+          "at": "2026-12-12T10:36:30Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f"
+        },
+        {
+          "rule": {
+            "req": "R331",
+            "k": 7
+          },
+          "none": "its check reads loop-retry-park.bats and proof-reuse.bats, not this plan's file",
+          "at": "2026-12-12T10:36:54Z",
+          "head": "eef4b8e6e33000bbaf85d70c0b1bbfe4815da66f"
+        }
       ]
     },
     {
@@ -127312,6 +127914,17 @@
         "ended": "2026-12-12T10:24:05Z",
         "cost": {
           "usd": 12.811019
+        }
+      },
+      {
+        "id": "build-20261212T102639Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-12T10:26:39Z",
+        "ended": "2026-12-12T11:09:10Z",
+        "cost": {
+          "usd": 6.523935
         }
       }
     ],
