@@ -8,8 +8,10 @@
     "tests/addonly.bats",
     "tests/agent-scratch.bats",
     "tests/agents-tools.bats",
+    "tests/alone-last.bats",
     "tests/amend.bats",
     "tests/apply-beside-started.bats",
+    "tests/apply-check-remove.bats",
     "tests/apply-foreign-req.bats",
     "tests/apply-keeps-mutations.bats",
     "tests/apply-narrow.bats",
@@ -70,6 +72,7 @@
     "tests/check-jobs-once.bats",
     "tests/check-jobs-regress.bats",
     "tests/check-jobs-shared.bats",
+    "tests/check-stop.bats",
     "tests/check-wait-patient.bats",
     "tests/check-waiting-line.bats",
     "tests/ci-node24.bats",
@@ -539,6 +542,7 @@
     "tests/step-units-history.bats",
     "tests/stop-line.bats",
     "tests/suggestions.bats",
+    "tests/suite-cost.bats",
     "tests/test-linux.bats",
     "tests/test-shards.bats",
     "tests/testfiles-docs.bats",
@@ -10628,6 +10632,202 @@
       ],
       "files": [
         "tests/reads-listing-own.bats"
+      ]
+    },
+    {
+      "id": "C785",
+      "req": "R332",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R332 run",
+        "tests/alone-last.bats"
+      ],
+      "files": [
+        "tests/alone-last.bats"
+      ]
+    },
+    {
+      "id": "C786",
+      "req": "R332",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R332 docs",
+        "tests/alone-last.bats"
+      ],
+      "files": [
+        "tests/alone-last.bats"
+      ]
+    },
+    {
+      "id": "C787",
+      "req": "R334",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R334 stop",
+        "tests/check-stop.bats"
+      ],
+      "files": [
+        "tests/check-stop.bats"
+      ]
+    },
+    {
+      "id": "C788",
+      "req": "R334",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R334 docs",
+        "tests/check-stop.bats"
+      ],
+      "files": [
+        "tests/check-stop.bats"
+      ]
+    },
+    {
+      "id": "C789",
+      "req": "R333",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R333 remove",
+        "tests/apply-check-remove.bats"
+      ],
+      "files": [
+        "tests/apply-check-remove.bats"
+      ]
+    },
+    {
+      "id": "C790",
+      "req": "R333",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R333 selftest",
+        "tests/standards-selftest.bats"
+      ],
+      "files": [
+        "tests/standards-selftest.bats"
+      ]
+    },
+    {
+      "id": "C791",
+      "req": "R333",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R333 suite",
+        "tests/standards.bats"
+      ],
+      "files": [
+        "tests/standards.bats"
+      ]
+    },
+    {
+      "id": "C792",
+      "req": "R333",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R333 docs-tests",
+        "tests/standards.bats"
+      ],
+      "files": [
+        "tests/standards.bats"
+      ]
+    },
+    {
+      "id": "C793",
+      "req": "R331",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R331 selftest",
+        "tests/standards-selftest.bats"
+      ],
+      "files": [
+        "tests/standards-selftest.bats"
+      ]
+    },
+    {
+      "id": "C794",
+      "req": "R331",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R331 exec",
+        "tests/standards.bats"
+      ],
+      "files": [
+        "tests/standards.bats"
+      ]
+    },
+    {
+      "id": "C795",
+      "req": "R331",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R331 setup",
+        "tests/suite-cost.bats"
+      ],
+      "files": [
+        "tests/suite-cost.bats"
+      ]
+    },
+    {
+      "id": "C796",
+      "req": "R331",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R331 stages budget",
+        "tests/suite-cost.bats"
+      ],
+      "files": [
+        "tests/suite-cost.bats"
+      ]
+    },
+    {
+      "id": "C797",
+      "req": "R331",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R331 stages (park|reuse|url)",
+        "tests/suite-cost.bats"
+      ],
+      "files": [
+        "tests/suite-cost.bats"
+      ]
+    },
+    {
+      "id": "C798",
+      "req": "R331",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R331 times",
+        "tests/suite-cost.bats"
+      ],
+      "files": [
+        "tests/suite-cost.bats"
       ]
     }
   ],
@@ -25767,6 +25967,237 @@
           "plan": "P261.2"
         }
       ]
+    },
+    {
+      "id": "R331",
+      "text": "VBW's own test suite pays no fixed cost twice: tests/helper.bash's vbw_setup writes the test git config in one write, a test that needs an executable file makes it once per test file and links it into each case (macOS checks a newly written executable on its first run, 175 to 530 ms and once 21 s), the repeated case openings of tests/loop-retry-park.bats, tests/loop-budget-stop.bats and tests/proof-reuse.bats become fixture stages built once per file (the submodule through a relative URL), and each of the ten slowest test files of the last proof runs alone within 120 s on the nominal Mac (T342)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M66",
+      "rules": [
+        {
+          "text": "tools/check-case-exec.sh refuses an executable made inside a test case, in setup() or in a function a case calls, naming the file and line",
+          "check": "C793",
+          "plan": "P265.1"
+        },
+        {
+          "text": "tools/check-case-exec.sh accepts an executable made in setup_file, in a fixture builder, or in a case marked '# exec-subject:'",
+          "check": "C793",
+          "plan": "P265.1"
+        },
+        {
+          "text": "no test file of VBW's own suite makes a new executable per case outside a named exception",
+          "check": "C794",
+          "plan": "P265.1"
+        },
+        {
+          "text": "vbw_setup writes the test git config in one write with no git config call, and git reads the same user.email, user.name, init.defaultBranch, gc.auto and maintenance.auto as before",
+          "check": "C795",
+          "plan": "P265.2"
+        },
+        {
+          "text": "vbw_git_project still refuses to run in the project its helper belongs to",
+          "check": "C795",
+          "plan": "P265.2"
+        },
+        {
+          "text": "the opening of tests/loop-budget-stop.bats (a started loop with its item planned) is a stage built once in setup_file, and no case plans its item again",
+          "check": "C796",
+          "plan": "P265.2"
+        },
+        {
+          "text": "the openings of tests/loop-retry-park.bats (built and broken) and tests/proof-reuse.bats (its submodules) are stages built once in setup_file, and proof-reuse adds its submodules through a relative URL",
+          "check": "C797",
+          "plan": "P265.2"
+        },
+        {
+          "text": "each of the ten slowest test files ran alone within 120 s under macOS /bin/bash 3.2, its seconds before and after recorded in tools/probes/test-file-times.json",
+          "check": "C798",
+          "plan": "P265.3"
+        }
+      ]
+    },
+    {
+      "id": "R332",
+      "text": "Checks marked alone never stall a proof in its middle: vbw prove, vbw check and vbw fix done run every shared unit first, as wide as the slot limit allows, and the units marked alone after them, one at a time, so an alone unit never waits for the running units while free places stand empty (2026-12-11: one waited over 20 min for another); docs/proof.md says so (T343)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M66",
+      "rules": [
+        {
+          "text": "vbw prove, vbw check and vbw fix done start no alone unit until every shared unit of the run has finished, whatever order the ids come in: an alone check listed first in the record or on the command line still runs last",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "while shared units remain, as many run at once as the slot limit allows (the limit, or the shared units left when fewer): with a limit of 3, five shared units and an alone one listed first, 3 shared units run at once before the alone one starts",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "in vbw prove the shared checks and the shared test files are one pool; the proof's own commands and its alone checks start only after the last of them has finished",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "alone units run one at a time and never beside a shared unit of the run",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "results and evidence stay in the checks' own order: vbw check reports in the order given (the record's when none is given), the proof's evidence lists checks and test files in their own order, every result as before",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "only alone units, only shared units, no units, a slot limit of 1 and an alone unit that names its own slot copy each give the same results as before, the alone unit running in its own copy after the shared ones",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "a unit of another command that holds the gate still makes an alone unit wait for it",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "a stop while the alone units run ends vbw prove within seconds (143) and keeps the results of every unit that finished, the shared ones included",
+          "check": "C785",
+          "plan": "P262.1"
+        },
+        {
+          "text": "docs/proof.md, in 'Checks that run alone' and in 'Checks run in parallel', says the shared checks run first and the alone checks one at a time after them",
+          "check": "C786",
+          "plan": "P262.2"
+        }
+      ]
+    },
+    {
+      "id": "R333",
+      "text": "VBW's own test suite has no duplicate and no dead weight: no check command of the spec appears twice (nine were defined two or three times), no case is run by two checks, no check proves only a retired rule (C560, C665, C666), and a docs test pins the facts a page must state (commands, settings, file names, numbers), never a sentence's exact wording, so harmless rewording passes (T344)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M66",
+      "rules": [
+        {
+          "text": "vbw apply --patch with {id, remove: REASON} removes a check of any milestone, a shipped one's included; a decision names the check, its requirement and the reason, and the contract waits for the user's approval again",
+          "check": "C789",
+          "plan": "P264.1"
+        },
+        {
+          "text": "with into, the live rules that named the removed check name the kept check of the same requirement; retired rules keep their words and their place",
+          "check": "C789",
+          "plan": "P264.1"
+        },
+        {
+          "text": "refused with the record unchanged: a live rule still naming the check and no into (the refusal names the rule address)",
+          "check": "C789",
+          "plan": "P264.1"
+        },
+        {
+          "text": "refused with the record unchanged: an unknown check, an empty reason, an into that is the check itself, a check of another requirement or a check removed in the same patch",
+          "check": "C789",
+          "plan": "P264.1"
+        },
+        {
+          "text": "refused with the record unchanged: a removal that leaves a requirement no check, naming the requirement",
+          "check": "C789",
+          "plan": "P264.1"
+        },
+        {
+          "text": "docs/workflows.md gives the remove form with into, and the Lead's prompt names the remove form",
+          "check": "C789",
+          "plan": "P264.1"
+        },
+        {
+          "text": "tools/check-suite-dups.sh passes a suite whose checks run each case once (bats --filter and --negative-filter, node --test-name-pattern and --test-skip-pattern, an env prefix counted as its own environment)",
+          "check": "C790",
+          "plan": "P264.2"
+        },
+        {
+          "text": "tools/check-suite-dups.sh fails naming a run command given twice and every case two checks select, bats and node alike, and names no case only one check selects",
+          "check": "C790",
+          "plan": "P264.2"
+        },
+        {
+          "text": "tools/check-docs-tests.sh refuses a grep pattern that holds a run of four or more plain words and no fact, naming the file and line, for single-quoted, double-quoted and alternation patterns",
+          "check": "C790",
+          "plan": "P264.2"
+        },
+        {
+          "text": "tools/check-docs-tests.sh accepts a command, a flag, a setting, a file name, a number, a backticked term, a heading, a capitalised name, a short term, words with a gap between them, and a line marked '# fact:'",
+          "check": "C790",
+          "plan": "P264.2"
+        },
+        {
+          "text": "rewording a page's plain words leaves a docs test that pins facts passing, and removing a fact from the page makes it fail",
+          "check": "C790",
+          "plan": "P264.2"
+        },
+        {
+          "text": "VBW's own record has no run command twice and no test case selected by two checks: the eight duplicate groups, the ninth near-duplicate and C560, C665 and C666 are gone, every requirement keeping a check",
+          "check": "C791",
+          "plan": "P264.2"
+        },
+        {
+          "text": "every *-docs.bats file of VBW's own suite passes tools/check-docs-tests.sh",
+          "check": "C792",
+          "plan": "P264.2"
+        }
+      ]
+    },
+    {
+      "id": "R334",
+      "text": "vbw check and vbw fix done stop when told to, as vbw prove does since 2.1.38: a TERM, INT or HUP ends their running checks and they exit within a few seconds, keeping the results of the checks that finished, with a regression test that holds a check, sends the signal and requires the exit within seconds (T351, F543)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M66",
+      "rules": [
+        {
+          "text": "vbw check with a check held exits within seconds of TERM with 143, of INT with 130 and of HUP with 129",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "vbw fix done with a check held exits within seconds of TERM with 143, of INT with 130 and of HUP with 129",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "vbw check --main stopped in a red-first run of a plan's check exits within seconds, records no red-first row for the stopped check and leaves the plan waiting",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "after the exit the held check's process group and its child are gone; a check that ignores TERM is ended with KILL after the grace and the exit still comes within seconds",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "what finished is kept where it is kept today (the full output of a check that failed before the stop, vbw fix done's runs in runs.json); the stopped check is reported and recorded as neither passed nor failed, and a check that never started stays unstarted",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "a stopped vbw fix done closes no finding, and the record is valid and either untouched or committed",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "on a stop the command gives back its slots, gate places, proof copies and the record lock, and the next vbw check starts at once and passes",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "only the process groups of checks VBW started are signalled: a program the command did not start, in the same process group, is left running",
+          "check": "C787",
+          "plan": "P263.1"
+        },
+        {
+          "text": "docs/proof.md's stop section names vbw check and vbw fix done beside vbw prove, and its evidence line names tests/check-stop.bats",
+          "check": "C788",
+          "plan": "P263.2"
+        }
+      ]
     }
   ],
   "phases": [
@@ -39206,6 +39637,132 @@
         "qa_findings": 0,
         "escalations": 1
       }
+    },
+    {
+      "id": "P262",
+      "title": "Checks that must run alone wait at the end, not in the middle",
+      "reqs": [
+        "R332"
+      ],
+      "milestone": "M66",
+      "goal": "In vbw prove, vbw check and vbw fix done, every shared unit (a check or test file that may run beside others) runs first and fills the free places up to the slot limit; the units marked alone then run one at a time after them, so no free place stays empty while an alone unit waits.",
+      "criteria": [
+        "In vbw prove, vbw check and vbw fix done, no unit marked alone starts until every shared unit of the same run has finished, whatever order the ids were given in, record order included (an alone check listed first still runs last).",
+        "While shared units remain to start, the number running at once reaches min(slot limit, shared units left): a test with slot limit 3, five shared units and one alone unit listed first records 3 shared units running at once before the alone unit starts.",
+        "In vbw prove, the shared test files of the single-file test form and the shared checks count as one pool of shared units: prove's own commands and alone checks start only after the last shared check and the last shared test file have finished.",
+        "Alone units run strictly one at a time, and no shared unit of the run is running while an alone unit runs.",
+        "Results and evidence are listed in the checks' own order, unchanged from before: reordering the run changes no output, no evidence order and no result.",
+        "Edge cases each pass with the same results as before: only alone units, only shared units, no units, slot limit 1, and an alone unit that names its own slot copy.",
+        "A unit of another VBW run or another project that holds the machine-wide gate still makes an alone unit wait for it (the gate's existing rule); only this run's own ordering changes.",
+        "A stop signal (R325) that arrives while the alone units run still ends the run within seconds and keeps the results of every unit that finished, shared ones included.",
+        "A regression test that fails on 2.1.38 (where an alone unit listed first holds back the shared units) passes after the change, under macOS /bin/bash 3.2 and bash 5.",
+        "docs/proof.md, in its 'Checks that run alone' section and where it explains the order of a proof, says that shared checks run first and alone checks run one at a time after them, and a docs test pins that fact (the words shared, alone and the order), not the sentence."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (260248 bytes)",
+        "files: more than 2 in a repository tracking 1368 files",
+        "risk: none",
+        "breaks: R325",
+        "guarded: R12 (C11), R25 (C24), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R220 (C500, C501, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R326 (C780), R329 (C782), R330 (C784)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P263",
+      "title": "vbw check and vbw fix done stop within seconds when told to",
+      "reqs": [
+        "R334"
+      ],
+      "milestone": "M66",
+      "goal": "A TERM, INT or HUP sent to vbw check or vbw fix done ends its running checks and the command exits within a few seconds, keeping the results of the checks that had finished, as vbw prove does since 2.1.38.",
+      "criteria": [
+        "vbw check, with a check held running (a test check that sleeps far longer than the test allows), exits within 5 seconds of TERM with exit code 143; of INT with 130; of HUP with 129.",
+        "vbw fix done behaves the same for all three signals, both for its own checks and for its first-red runs of a plan's checks (cmd-check.sh's per-check loop).",
+        "After the exit, the held check's process group and its child processes are gone; a check that ignores TERM is ended with KILL after the grace period and the exit still comes within the same few seconds.",
+        "Results of checks that finished before the signal are kept where they are kept today (vbw check's kept results and proof-reuse entries, vbw fix done's evidence); the check that was stopped is recorded as not run, never as passed or failed.",
+        "vbw fix done stopped mid-run never closes a finding: every finding it was asked to close stays open, and the record is valid and committed or untouched (never half-written).",
+        "vbw check and vbw fix done give back their slots and remove their proof copies on a stop, as vbw prove does; a following vbw check or vbw prove starts normally with no leftover lock, slot or copy.",
+        "VBW signals only the process groups of the checks it started, through checks_signal_group (D804); the existing test that proves VBW signals no other program covers vbw check and vbw fix done too.",
+        "Regression tests hold a check, send the signal and require the exit within seconds, one per command; each fails on 2.1.38 and passes after the change, under macOS /bin/bash 3.2 and bash 5.",
+        "docs/proof.md's stop section names vbw check and vbw fix done beside vbw prove, and its evidence line names the new tests."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (232221 bytes)",
+        "files: more than 2 in a repository tracking 1368 files",
+        "risk: none",
+        "breaks: R325",
+        "guarded: R12 (C11), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320, C321), R182 (C322, C323, C324, C325, C326), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399, C400), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R220 (C500, C501, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R330 (C784)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P264",
+      "title": "VBW's own test suite: no duplicates, no dead weight, docs tests pin facts",
+      "reqs": [
+        "R333"
+      ],
+      "milestone": "M66",
+      "goal": "Every check of VBW's own spec runs a distinct command over cases no other check runs, no check proves only a retired rule, and every docs test pins a page's facts (commands, settings, file names, numbers) rather than the exact wording of a sentence.",
+      "criteria": [
+        "No two checks of .vbw/record.json have the same run command: a jq query grouping checks by run argv returns no group of two or more (today eight groups: C345/C347, C346/C348, C322/C326, C334/C342/C343, C399/C400, C214/C216, C369/C430/C431, C52/C373).",
+        "The ninth duplicate named by R333 (a near-duplicate with different flags or filter that runs the same cases) is identified and removed.",
+        "No test case is run by two checks: a listing of which checks select each case (by file and --filter) shows every case under at most one check.",
+        "C560, C665 and C666 are retired through the kernel, along with any test cases that exist only for them; each requirement they served (R241, R289, R290) still has at least one live check that proves its current wording, or the requirement is itself retired through the kernel.",
+        "Every requirement that had a check before still has at least one check afterwards (no requirement loses its proof through the removal of a duplicate).",
+        "A standing check in tests/standards.bats (or a tool it calls) fails when a run command appears twice or a case is selected by two checks, so the suite cannot drift back.",
+        "Every *-docs.bats file asserts facts a page must state (commands, setting names, file names, numbers, named sections), not whole sentences; a lint in tests/standards.bats refuses a docs-test pattern that pins ordinary wording with no fact in it, with its rule written in the lint's header.",
+        "A demonstration case: rewording a sentence of a documented page without changing its facts leaves that page's docs tests passing; removing a fact (a command or a number) from the page makes them fail.",
+        "The full proof after the change passes with fewer checks than before, and the number of checks removed and of docs patterns rewritten is recorded in the progress log."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (162086 bytes)",
+        "files: more than 2 in a repository tracking 1368 files",
+        "risk: none",
+        "breaks: none",
+        "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R39 (C36), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R116 (C182, C183), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R134 (C201), R135 (C202), R147 (C212, C215, C237), R148 (C213, C214, C216, C238), R149 (C217, C218, C219, C220, C221, C222), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R163 (C250), R167 (C257, C258, C259, C260), R177 (C287, C288), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325, C326), R186 (C344, C345, C346, C347, C348), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R203 (C448, C449, C450), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C478, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489, C490), R216 (C491, C492, C493), R219 (C497, C498, C499), R220 (C500, C501, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550, C560), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C578, C585), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R264 (C613, C614, C615, C616), R265 (C605, C606, C607, C608, C609, C610, C611, C612), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P265",
+      "title": "VBW's own test suite pays no fixed cost twice; the slowest files run in 2 minutes",
+      "reqs": [
+        "R331"
+      ],
+      "milestone": "M66",
+      "goal": "Each test pays its fixed set-up cost once (one write for the test git config, one executable per test file, one built fixture per file), and each of the ten slowest test files of the last proof runs alone within 120 seconds on the nominal Mac.",
+      "criteria": [
+        "tests/helper.bash's vbw_setup writes the test git config file in one write (no git config calls); git reads the same values as before for user.email, user.name, init.defaultBranch, gc.auto and maintenance.auto, checked by a case that reads each with git config.",
+        "vbw_git_project still refuses to run outside its own temporary test folder (D819's guard and its test kept).",
+        "A test that needs an executable file makes it once per test file in setup_file and links it into each case; no test case in next-step-failure.bats, test-shards.bats, prove-own-work.bats, timed-proof-speed.bats, runner-reads.bats, release-run.bats, reads-listing.bats or reads-lib.bats writes and chmods a new executable per case, except a case whose subject is the making of an executable (each such exception named in a comment).",
+        "A standing check refuses a new per-case executable in a test case outside the named exceptions, so the cost does not return.",
+        "The repeated case openings of tests/loop-retry-park.bats, tests/loop-budget-stop.bats and tests/proof-reuse.bats become fixture stages built once per file in setup_file and copied or reset per case; no case of those files repeats the opening work.",
+        "tests/proof-reuse.bats adds its submodule through a relative URL, not the absolute file://$TEST_ROOT/subsrc URL, and its submodule cases pass from a checkout path that contains a space.",
+        "Each of the ten slowest files of the last proof (proofcopy-keep, qa-delivered, loop-budget-stop, testfiles-forms, submodule-history, kernel-prove, kernel-work, testfiles-spec, unit-time, qa-recheck-converge) runs alone, under macOS /bin/bash 3.2, within 120 seconds on the nominal Mac; the measured seconds of each, before and after, are recorded in the progress log.",
+        "No case loses an assertion: every case kept has the same name and the same checks it made before (diffs move set-up work only); cases removed are only those R333 retired.",
+        "The tests stay hermetic: no host HOME, Claude session variable or open stdin is relied on, and the suite passes under macOS /bin/bash 3.2 and bash 5 from a path containing a space.",
+        "The full proof after the change passes."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 31 (287739 bytes)",
+        "files: more than 2 in a repository tracking 1368 files",
+        "risk: none",
+        "breaks: R30",
+        "guarded: R18 (C18), R22 (C19), R23 (C20), R24 (C23), R27 (C21), R29 (C26), R32 (C28), R110 (C169, C170), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R175 (C274, C275), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -100493,6 +101050,238 @@
           ]
         }
       ]
+    },
+    {
+      "id": "P262.1",
+      "phase": "P262",
+      "title": "Shared units run first, as wide as the slot limit; alone units after them, one at a time",
+      "reqs": [
+        "R332"
+      ],
+      "files": [
+        "plugin/lib/checks.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/testfiles.sh",
+        "plugin/lib/cmd-fix.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "The runner (checks_run_units) starts every shared unit first, filling the free places up to the slot limit, and starts the alone units only after the last shared unit has finished, one at a time; the one-at-a-time path (slot limit 1) keeps the same order; results stay in the units' given order and an alone unit that names its own slot copy still waits for that copy",
+        "Split checks_run_all and testfiles_run each into a part that builds the units and a part that puts the results back in their own order, so a caller can run several kinds of units in one pool",
+        "vbw prove runs its checks, its test files and its approved commands as one pool in one runner call and splits the results back into checks, commands and test files; a stop keeps the finished results of every kind (prove_stopped reads them from the one pool instead of PROVE_PHASE)",
+        "vbw fix done runs its candidate checks and its test files as one pool the same way",
+        "Run tests/alone-last.bats, tests/runner-reads.bats, tests/check-alone-runner.bats, tests/prove-parallel.bats and tests/proof-stop.bats under macOS /bin/bash 3.2 and bash 5"
+      ]
+    },
+    {
+      "id": "P262.2",
+      "phase": "P262",
+      "title": "docs/proof.md says shared checks run first and alone checks after them",
+      "reqs": [
+        "R332"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "'Checks that run alone': say the shared checks and test files run first, as wide as the slot limit allows, and the alone checks after them, one at a time, whatever order they are listed in",
+        "'Checks run in parallel': say the same order where the proof's order is told, and that the evidence still lists results in the checks' own order"
+      ]
+    },
+    {
+      "id": "P263.1",
+      "phase": "P263",
+      "title": "vbw check and vbw fix done answer TERM, INT and HUP within seconds",
+      "reqs": [
+        "R334"
+      ],
+      "files": [
+        "plugin/lib/cmd-check.sh",
+        "plugin/lib/cmd-fix.sh",
+        "plugin/lib/checks.sh",
+        "tests/timed-proof-stop.bats"
+      ],
+      "after": [
+        "P262.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw check (plain and --main, its red-first loop included) runs its checks through the stoppable runner (checks_capture) with a stop hook that keeps what finished where vbw check keeps it today: the full output of a failed check, the proof-reuse entries of --main, no red-first row for a stopped check; it exits 143, 130 or 129",
+        "vbw fix done runs through the stoppable runner with a stop hook that saves the finished runs to runs.json and never judges or closes a finding; the record stays valid and committed or untouched",
+        "Both give back their slots, gate places, proof copies and the record lock on a stop, and the stop message names the command that was stopped; only the process groups of the checks VBW started are signalled (checks_signal_group)",
+        "Add timed cases to tests/timed-proof-stop.bats: vbw check and vbw fix done end within 5 s of TERM, INT, HUP and with a check that ignores TERM",
+        "Run tests/check-stop.bats, tests/proof-stop.bats and tests/alone-last.bats under macOS /bin/bash 3.2 and bash 5"
+      ]
+    },
+    {
+      "id": "P263.2",
+      "phase": "P263",
+      "title": "docs/proof.md's stop section covers vbw check and vbw fix done",
+      "reqs": [
+        "R334"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [
+        "P262.2"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "The stop section names vbw check and vbw fix done beside vbw prove: what each keeps (kept output, runs.json, red-first rows) and that a stopped vbw fix done closes no finding",
+        "Its evidence line names tests/check-stop.bats (R334) beside tests/proof-stop.bats"
+      ]
+    },
+    {
+      "id": "P264.1",
+      "phase": "P264",
+      "title": "vbw apply --patch can remove a check, with a reason and a decision",
+      "reqs": [
+        "R333"
+      ],
+      "files": [
+        "plugin/lib/cmd-apply.sh",
+        "docs/workflows.md",
+        "plugin/agents/lead.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw apply --patch takes {\"id\", \"remove\": REASON, \"into\"?: CHECK} for a check of any milestone, a shipped one's included: the check leaves the record, a decision names it, its requirement and the reason, and the contract waits for the user's approval again",
+        "With into, the live rules that named the removed check name the kept check of the same requirement; retired rules keep their words and place",
+        "Refuse, changing nothing and naming the next step: an unknown check, an empty reason, a live rule still naming the check without into (naming the rule address), an into that is the check itself, another requirement's check or one removed in the same patch, and a removal that leaves a requirement with no check",
+        "docs/workflows.md gives the remove form of vbw apply --patch, and the Lead's prompt names it beside the rule retire form"
+      ]
+    },
+    {
+      "id": "P264.2",
+      "phase": "P264",
+      "title": "Two standing checks: every case runs under one check, and docs tests pin facts",
+      "reqs": [
+        "R333"
+      ],
+      "files": [
+        "tools/check-suite-dups.sh",
+        "tools/check-docs-tests.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "awaits": [
+        "C791",
+        "C792"
+      ],
+      "tasks": [
+        "tools/check-suite-dups.sh ROOT: from ROOT/.vbw/record.json and the test files, names every run command given twice and every test case two checks select (bats --filter, -f and --negative-filter; node --test-name-pattern and --test-skip-pattern; other runners run the whole file; an env prefix is an environment of its own); exits 1 when it finds any",
+        "tools/check-suite-dups.sh --patch: prints, as a vbw apply --patch document, the check rows that end every overlap (a case belongs to the check of the requirement its name names first, else to the check that would be left with no case, else to the oldest check; the others get a negative filter), so the clean-up of VBW's own record is mechanical",
+        "tools/check-docs-tests.sh FILE...: refuses a grep pattern of a *-docs.bats file that holds a run of four or more plain words and no fact, naming file and line; a fact is a backticked term, a digit, a path or file name, a command or flag, a setting or code name, an id, an all-capitals word, a heading or table mark, or a capitalised name after the first word; a line marked '# fact: why' is exempt; the rule is written in the header",
+        "Both tools pass shellcheck and run in well under a second on VBW's own suite"
+      ]
+    },
+    {
+      "id": "P265.1",
+      "phase": "P265",
+      "title": "Executables in tests are made once per test file",
+      "reqs": [
+        "R331"
+      ],
+      "files": [
+        "tools/check-case-exec.sh",
+        "tests/fixture-helper.bash",
+        "tests/baseline-bench.bats",
+        "tests/baseline-project-bench.bats",
+        "tests/contributor-tools.bats",
+        "tests/discord-release.bats",
+        "tests/kernel-commit.bats",
+        "tests/kernel-consent.bats",
+        "tests/proof-stop-edges.bats",
+        "tests/proofcauses-lib.bats",
+        "tests/reads-ignored-writes.bats",
+        "tests/reads-lib.bats",
+        "tests/release-reads.bats",
+        "tests/run-store-reads.bats",
+        "tests/runner-reads.bats",
+        "tests/timed-hooks-session-nojq.bats",
+        "tests/timed-proof-speed.bats",
+        "tests/timed-prove-parallel.bats",
+        "tests/update-notice.bats",
+        "tests/fixture-helper.bats"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "awaits": [
+        "C794"
+      ],
+      "tasks": [
+        "tools/check-case-exec.sh FILE...: refuses an executable made (chmod adding execute) inside a test case, in setup() or in a function a case or setup() calls, naming file and line; accepts setup_file, a fixture builder given to fixture_build, and a line marked '# exec-subject: why'",
+        "Measure on this Mac whether a hard link or a copy-on-write clone of an executable avoids macOS's first-run check that a plain copy pays; then make fixture_copy put the fixture's executable files into each copy the cheap way, so an executable made by a builder is checked once per file",
+        "Move every executable the listed unprotected test files make per case into setup_file (or a builder) and link it into each case; every case keeps its name and its assertions",
+        "Run each changed test file under macOS /bin/bash 3.2 and bash 5 from a path with a space"
+      ]
+    },
+    {
+      "id": "P265.2",
+      "phase": "P265",
+      "title": "tests/loop-budget-stop.bats opens each case from a built stage",
+      "reqs": [
+        "R331"
+      ],
+      "files": [
+        "tests/loop-budget-stop.bats"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "awaits": [
+        "C795",
+        "C797"
+      ],
+      "tasks": [
+        "Build the stage its cases open with (a loop started on T1, its item planned as P2) once in setup_file as a fixture of its own, beside the plain project",
+        "Each case that opened that way starts from a copy of the stage; every case keeps its name, its steps after the opening and its assertions",
+        "Run the file under macOS /bin/bash 3.2 and bash 5"
+      ]
+    },
+    {
+      "id": "P265.3",
+      "phase": "P265",
+      "title": "The ten slowest test files each run alone within 2 minutes",
+      "reqs": [
+        "R331"
+      ],
+      "files": [
+        "tools/measure-test-files.sh",
+        "tools/probes/test-file-times.json",
+        "tests/qa-delivered.bats",
+        "tests/testfiles-forms.bats",
+        "tests/submodule-history.bats",
+        "tests/kernel-prove.bats",
+        "tests/kernel-work.bats",
+        "tests/testfiles-spec.bats",
+        "tests/unit-time.bats",
+        "tests/qa-recheck-converge.bats"
+      ],
+      "after": [
+        "P265.1",
+        "P265.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tools/measure-test-files.sh FILE...: runs each file alone under macOS /bin/bash 3.2, nothing else running, and writes its seconds and result to tools/probes/test-file-times.json with the system and bash version",
+        "Measure the ten slowest files before any change (proofcopy-keep, qa-delivered, loop-budget-stop, testfiles-forms, submodule-history, kernel-prove, kernel-work, testfiles-spec, unit-time, qa-recheck-converge)",
+        "In the listed files, move set-up work that cases repeat into stages built once in setup_file, until each runs within 120 s; no case loses its name or an assertion",
+        "Measure again and record before and after; a file still over 120 s whose cost sits in a protected file is named in a plan note for the main session"
+      ]
     }
   ],
   "fixes": [
@@ -126485,6 +127274,17 @@
         "ended": "2026-12-11T16:10:05Z",
         "cost": {
           "usd": 0.491422
+        }
+      },
+      {
+        "id": "plan-20261212T094034Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-12T09:40:34Z",
+        "ended": "2026-12-12T10:24:05Z",
+        "cost": {
+          "usd": 12.811019
         }
       }
     ],
