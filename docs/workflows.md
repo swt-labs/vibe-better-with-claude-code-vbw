@@ -633,10 +633,23 @@ full apply, and nothing else. VBW merges them into the record:
   retired rule stays in its place with its reason, so no other rule's address
   moves; it is owed no mutation break and is left out of the plan's rules
   (docs/proof.md, Rules);
+- a check is removed with `{"id": "C3", "remove": "a duplicate of C1", "into": "C1"}`
+  in `checks`, a shipped milestone's check included. The check leaves the
+  record, a decision names it, its requirement and the reason, and the
+  contract waits for the user's approval again. `into` is a check of the same
+  requirement that stays: the live rules that named the removed check name it
+  instead (retired rules keep their words and their place). It is refused,
+  with the record unchanged, for a check that does not exist, an empty reason,
+  a live rule that still names the check when `into` is missing (the refusal
+  names the rule's address), an `into` that is the check itself, another
+  requirement's check or a check removed in the same patch, and a removal that
+  leaves a requirement no check (the refusal names it). Retire the rule first
+  (or in the same patch) when its behaviour is gone;
 - phases, requirements and every plan, check and rule not named are untouched.
 
 ```
 echo '{"rules": [{"rule": "R1.2", "retire": "R4 lets a customer pay twice"}]}' | vbw apply --patch
+echo '{"checks": [{"id": "C3", "remove": "a duplicate of C1", "into": "C1"}]}' | vbw apply --patch
 ```
 
 An address that names no rule, a rule already retired, the same address
