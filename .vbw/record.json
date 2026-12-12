@@ -460,7 +460,6 @@
     "tests/record-schema-docs.bats",
     "tests/record-schema.bats",
     "tests/record-v4-compat.bats",
-    "tests/record.bats",
     "tests/red-first.bats",
     "tests/refusal-next-step.bats",
     "tests/release-reuse-helper.bash",
@@ -857,6 +856,8 @@
       "req": "R31",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R259: vbw spec sync with a changed \\[auto\\] text keeps the requirement's rules, their places and words, resets its status, marks it reworded and says how many rules it kept$|^R259: a requirement whose proof changes from auto to human loses its rules and its checks \\(neither can belong to a human requirement\\), and the sync message names them$|^R259: the reworded requirement reads changed in vbw show contract --changes and the contract needs approval again$|^R259: at the next plan step vbw next names the reworded requirements with their kept rules, and the Lead's full apply clears the mark while keeping the rules$",
         "tests/rules.bats"
       ],
       "files": [
@@ -969,6 +970,8 @@
       "req": "R40",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R229: the suggest skill names its three moments, in the description and under When, and still never offers mid-run$|^R229: at plan approval a suggestion that adds a requirement is priced from detail\\.replan and offers the backlog \\(Recommended\\), the milestone \\(replan\\) or no$|^R229: the router's approve step passes detail\\.replan to vbw:suggest as the cost of a yes$|^R229 docs: docs\\/interview\\.md's Suggestions name the three moments and the priced yes with the backlog recommended; docs\\/triage\\.md's now outcome names the suggestions$",
         "tests/suggestions.bats"
       ],
       "files": [
@@ -1331,6 +1334,8 @@
         "bats",
         "--filter",
         "R58",
+        "--negative-filter",
+        "^R56 and R58: the panel bench measures a refresh that also reads the cost and works out two estimates$",
         "tests/panel-glance.bats"
       ],
       "files": [
@@ -1628,6 +1633,8 @@
       "req": "R60",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R228: the spec step chooses ## Commands from the map's Tests section and prefers a command the map ran and dated$|^R228: a suite marked Not run is put to the user before planning: unverified, with its expected time or that the time is unknown, and the three D534 options with run it now recommended$|^R228: run it now is its own step: the suite runs once \\(a long one in the background, its whole result read\\), green or red with the failing tests named, recorded with vbw decide and never by editing the map$|^R228: a suite that fails today is named before planning with the narrower command recommended; a red suite enters ## Commands only on the user's choice, and the first proof is then said to be red$",
         "tests/router-spec-rules.bats"
       ],
       "files": [
@@ -1716,6 +1723,8 @@
       "req": "R76",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R219: a program naming its write target through a variable, an expression or another call is refused on a build lease whose files do not hold the file$|^R219: the reason names the call as written and ends with its own Next line; the user sees the call text first$|^R219: both inline forms of every interpreter the guard reads are judged, under build, fix, qa, map and plan leases; outside a run programs are not judged$|^R219: the R76 order is kept: a literal path outside the plan gets the R76 refusal naming the path, and an unreadable target is refused even when the lease allows any project file$|^R219: a program that writes nothing, a heredoc fed to a non-interpreter, a script file run by name and a string method on a bare variable pass$|^R219: the guard's header states the unreadable-target rule beside the heredoc-as-data rule, and the hook benchmark's program command holds a literal path and a path held in a variable$|^R219 words: docs\\/guards\\.md states the rule, docs\\/workflows\\.md's refusal table carries the Guards row with the guard's Next text, and the Dev brief says a program names its file as a literal path$",
         "tests/guard-interpreters.bats"
       ],
       "files": [
@@ -1787,6 +1796,8 @@
       "req": "R80",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R266: a plan row with only some fields keeps the row's other fields \\(the T248 shapes: id and files only; no reqs; no files\\)$|^R266: a check row with only some fields keeps the row's other fields$|^R266: an explicit null removes an optional field of a plan \\(after, tasks, role\\) or a check \\(exit, output, timeout, alone, files\\)$|^R266: null on a required field \\(plan: phase, title, reqs, files; check: req, run\\) is refused in one line naming the row and the field, with its next step; the record is unchanged$|^R266: a new row lacking a required field is refused as '--patch refused: \\.\\.\\.' naming the row and the field, with a Next: line; nothing is written and no jq or internal error shows$|^R266: while a build run is open, a plan or rule patch is still refused and a check-only partial row merges$|^R266 docs: docs\\/workflows\\.md's --patch row and merge list say a row with an existing id is merged field by field, that an explicit null removes an optional field, and that a missing required field is refused naming it$|^R277: a patch is never judged on a phase it does not touch: P1's file grew past its floor, a patch of P2\\.1 lands, and P1 keeps the tier it was accepted at$|^R277: a patch of a phase whose floor rose since it was accepted raises it to that floor in one line naming the phase and the tier, never names the Architect, and never lowers a tier$|^R277: a patch giving an express phase a second plan raises it to standard in one line naming the phase and the tier$|^R277 docs: docs\\/workflows\\.md's --patch row says a patch judges the floor only of the phases whose plans it touches and raises such a phase to a floor that rose$|^R278: a full apply, vbw apply --add and vbw apply --patch take awaits on a plan row, and a later apply that leaves it out keeps it$|^R278: awaits on a plan row is checked as vbw apply --amend checks it: a check that does not exist, or one of a requirement the plan does not build, is refused naming it, and nothing is written$|^R278: vbw apply --amend's refusal on an unapproved contract names a next step that takes the same change: the awaits sent with vbw apply --patch is recorded$|^R278 docs: docs\\/workflows\\.md's full apply, --patch and --add rows say a plan row may carry awaits$",
         "tests/apply-narrow.bats"
       ],
       "files": [
@@ -1954,6 +1965,8 @@
       "req": "R69",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R294: a check waiting for another command's check names that check's id and the command's pid beside since HH:MM, once, on stderr$|^R294: a wait at the shared limit names one of the other command's registrations, never one of the waiting process's own$|^R294: this run's own checks queuing behind each other print no wait line$",
         "tests/gate-race.bats"
       ],
       "files": [
@@ -2404,6 +2417,8 @@
       "req": "R102",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R315 waves: field case T274: a plan changing the root Cargo\\.lock and a plan changing only crates\\/b\\/src\\/lib\\.rs never share a wave; vbw next, the waves line, vbw show plan and vbw run start build give the same waves and say why$|^R315 waves: a member crate's manifest counts against the whole workspace, and two plans changing different workspace-wide files of one workspace build apart, whichever of them waits$|^R315 waves: separate workspaces stay parallel: a plan changing the nested crates\\/pay\\/Cargo\\.lock builds beside a plan outside crates\\/pay\\/, and apart from a plan inside it$|^R315 waves: a directory entry changes every workspace-wide file it covers: crates\\/a\\/ holds back the root workspace, crates\\/pay\\/ only its own$|^R315 waves: a file the spec names is workspace-wide for its own folder, on a project with no Rust; a Cargo\\.toml being created, with no Cargo\\.lock above it, holds back the whole project$",
         "tests/contract-waves.bats"
       ],
       "files": [
@@ -2426,6 +2441,8 @@
       "req": "R103",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R260: a moved submodule runs only the checks that read a changed file inside it, named by its project path, and reuses the rest; the summary names the reused count$|^R260: when the recorded submodule commit is missing from the submodule's repository, the run stays unknown and everything runs again$|^R260: a submodule added between the two trees keeps the run unknown: everything runs again$|^R260: a submodule removed between the two trees keeps the run unknown: everything runs again$|^R260: a moved nested submodule \\(one inside the submodule\\) keeps the run unknown: everything runs again$|^R260: a submodule whose pointer did not move changes nothing: the proof reuses everything and runs no git diff inside the submodule$",
         "tests/proof-reuse.bats"
       ],
       "files": [
@@ -2522,6 +2539,8 @@
       "req": "R109",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R225: vbw init states exactly once that VBW commits its plan of record and its checks to the branch checked out, naming it; it still succeeds on main and vbw config knows no branch key$|^R225: init on a branch other than main names that branch$|^R225: with no branch checked out, init's line says so and names the commit$|^R225 docs: docs\\/diagnostics\\.md lists doctor's branch line, and docs\\/record\\.md says VBW commits to the branch checked out$",
         "tests/init-approval-wording.bats"
       ],
       "files": [
@@ -2752,6 +2771,8 @@
       "req": "R121",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R229: the now outcome follows vbw:suggest once after the ideas are added, before the first planning run$",
         "tests/triage-skill.bats"
       ],
       "files": [
@@ -2895,6 +2916,8 @@
       "req": "R128",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R242 R128: guard-tools\\.jq deny and systemMessage: a VBW agent's call of an MCP tool the project has not opened to its role, or of a tool outside its role, is denied with a 'VBW guard:' reason, and the user sees what was refused$|^R242 R128: guard-tools\\.jq no output: the main session's call of any tool, and a VBW agent's call of its own tool or of a tool the project opened to its role, get no answer$|^R272 R128: approve-ask\\.sh deny and systemMessage: under a record written by a newer VBW the approval menu is refused with the kernel's own line \\(both versions named\\), shown to the user too, never answered in the user's place$|^R273 R128: read\\.sh deny and systemMessage: a script too large to read before it runs is refused by its size with a 'VBW guard:' reason, which blocks it and tells Claude why, and shows the user what was refused$|^R289 R128: guard-bash\\.jq and guard-file\\.jq deny: the session project's own record, by any name, is refused with the record reason; another folder's \\.vbw\\/record\\.json gets no record refusal$|^R290 R128: common\\.jq deny: a builder's write under \\.vbw\\/runtime\\/ outside \\.vbw\\/runtime\\/scratch\\/ is denied with a 'VBW guard:' reason whose Next names \\.vbw\\/runtime\\/scratch\\/ for scratch files$",
         "tests/hook-answers.bats"
       ],
       "files": [
@@ -2932,7 +2955,6 @@
         "bats",
         "tests/hooks-session-nojq.bats",
         "tests/hooks-session.bats",
-        "tests/hooks-session-guard.bats",
         "tests/hooks-session-scope.bats"
       ],
       "files": [
@@ -2955,8 +2977,7 @@
       "req": "R142",
       "run": [
         "bats",
-        "tests/ci-shards.bats",
-        "tests/ci-node24.bats"
+        "tests/ci-shards.bats"
       ],
       "files": [
         "tests/ci-shards.bats"
@@ -2978,9 +2999,7 @@
       "req": "R143",
       "run": [
         "bats",
-        "tests/ci-scope-wiring.bats",
-        "tests/ci-shards.bats",
-        "tests/ci-node24.bats"
+        "tests/ci-scope-wiring.bats"
       ],
       "files": [
         "tests/ci-scope-wiring.bats"
@@ -3080,17 +3099,6 @@
       ],
       "files": [
         "tests/check-jobs-docs.bats"
-      ]
-    },
-    {
-      "id": "C216",
-      "req": "R148",
-      "run": [
-        "bats",
-        "tests/fix-suite-once.bats"
-      ],
-      "files": [
-        "tests/fix-suite-once.bats"
       ]
     },
     {
@@ -3279,6 +3287,8 @@
       "req": "R151",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R222: the bench measures one fixed reference workload first and prints its cost, the nominal cost on the named machines and the ratio, once and before any case$|^R222: on a machine twenty times slower than nominal, a guard and a status line above their budgets but within budget times ratio are reported slow on stdout, naming cost, budget, ratio and scaled budget, and the bench exits 0$|^R222: on a slow machine a case above budget times ratio still fails: OVER on stderr, exit 1, and the measure-again rule names the scaled budget$|^R222: on a machine at nominal speed or faster \\(ratio 1 or less\\) the absolute budgets apply unchanged, with today's lines$|^R222: the busy rule stays: when sh and jq startup alone are above the hook limit the bench reports busy, judges nothing, reference or not, and exits 0$|^R231: the reference is one jq call of the guard's shape, over the bench's own program and document, never the shipped guard, a project file or the old counting program$|^R231: the reference program and document are deterministic and of the sizes the provenance states, the document a JSON object of at least 50 KB, and the guard-shaped call runs on them$|^R231: the provenance comment names the shape and the sizes, the M1 Max figures from five dated runs and GitHub's shard-1 figure, and NOMINAL_WHEN names a month$|^R233: the provenance comment names the two Linux images with their jq versions and dated figures beside the Mac and GitHub macOS ones$|^R233: the reference keeps the guard's proportion: its program is within 10% of the size of the shipped Bash guard and the programs\\.jq it includes \\(PR #730 grew the guard; the reference follows or the guard shrinks\\)$|^R233: the gap is never closed by a wider allowance: the bench reads no operating system name and has one nominal figure$|^R234: a first difference at or over the margin followed by one under it passes, and the first alone asks for the second measure$|^R234: two differences at or over the margin fail, and the words name both measures$|^R234: a startup above the hook budget in either run reads busy with the startup, as the bench's own rule; a startup at the budget never does$|^R234: the timed waiting case judges through waiting_judge: it skips as busy, measures again on again, and fails with the judge's words$|^R275: a case's budget is scaled by the reference measured beside it: a slow machine throughout marks every case slow and fails none$|^R275: a case slow on a machine whose reference beside it is nominal is over its budget, measured again first, while the other cases pass$|^R275: measured again, a case and the reference beside it are both measured anew: the second pair judges it$|^R275: the busy-machine rule stays: a startup above the hook limit judges nothing$",
         "tests/bench-limits.bats"
       ],
       "files": [
@@ -3291,6 +3301,8 @@
       "req": "R151",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R231: docs\\/guards\\.md describes the reference workload as a guard-shaped jq call over a fixed document and program$|^R233: docs\\/guards\\.md's bench paragraph holds the per-step table for the three runners, names the cause in one sentence, and dates the measure$|^R234: docs\\/guards\\.md says, where it describes the busy rule, that the timed waiting case applies the same rule$|^R275: the hot-path rule \\(CLAUDE\\.md, AGENTS\\.md\\) and docs\\/guards\\.md say the reference is measured beside each case, not once in the same run$",
         "tests/bench-limits-docs.bats"
       ],
       "files": [
@@ -3302,6 +3314,8 @@
       "req": "R152",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R303: in CI shard 1 a failed hook bench stops nothing: the panel bench, the lint and every test file run, then the shard fails naming the hook bench$|^R303: in CI shard 1 a failed panel bench stops nothing either, and the shard fails naming it$|^R303: the non-shard release run runs every test file after a failed benchmark, then fails naming it$|^R303: a failed benchmark and a failed batch: the run fails and still names the benchmark$|^R303: with every benchmark passing the shard and the release run exit 0 and name no failed benchmark; with only a test file failing, the run fails and names none$",
         "tests/release-run.bats"
       ],
       "files": [
@@ -3426,6 +3440,8 @@
       "req": "R156",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R211 R216: full apply refuses a check whose rules name two plans that build one after the other, through after, a chain or a shared file, naming the check and both plans, why, and the next step; the record is unchanged$|^R211 R216: --add and --patch refuse the same, naming their mode$|^R211 R215: no refusal when the check's rules name one plan or none, when one of the two plans is done, or when the check belongs to a requirement of another milestone; a retired rule counts for nothing$|^R212 R216: every mode refuses a requirement whose live rules name a plan on only some, naming the requirement and the counts, with its next step; the record is unchanged$|^R212: a patch reword that names a plan on one rule and leaves the requirement mixed is refused; every rule naming a plan, or none, is accepted; retired rules are not counted$|^R215 R216: every mode refuses a check whose rules name two plans that build beside each other \\(a shared wave\\), naming the check and both plans, the race, and the next step; the record is unchanged$|^R215 R216: a pair in an earlier and a later wave with no tie between them is refused with the ordered words and the wave reason$|^R215 R216: a pair with one plan blocked is refused like an open pair, with and without a blocked plan the later one waits for$|^R220: every mode refuses a check whose bats case filter matches no case name in the file, naming the check and the file with the mode's name and the pinned words, and ends with its own Next line; the record is unchanged and the runner never ran$|^R220: a missing test file counts as one with no case names and is named \\(missing\\); a pattern grep -E cannot parse matches nothing and is named; with several files or a directory word a match in any one passes; a pattern matching a case passes$|^R220: a check without a filter, a runner that is not bats, --filter-tags and --filter-status are not judged; -f and --filter= are judged like --filter, behind env and timeout wrappers too; a check resent unchanged is judged on the file as it stands; the two-owner and mixed-owner refusals come first$|^R296: a full apply, --add and --patch each refuse a plan whose files include a protected check file, naming the mode, the file and the guard's way on; the record is unchanged$|^R296: a patch carrying a check's own row, with the check file's new content, is accepted; a plan listing no check file beside it is accepted too$",
         "tests/apply-refusal-modes.bats"
       ],
       "files": [
@@ -3498,6 +3514,8 @@
       "req": "R162",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R216 R220: apply_next answers the two-owner \\(ordered and beside\\), mixed-owner and empty-filter messages with their own arms$",
         "tests/refusal-next-step.bats"
       ],
       "files": [
@@ -3523,6 +3541,8 @@
       "req": "R164",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R303: a release run that reuses the proof runs the timed tests after a failed hook bench, then fails naming it$",
         "tests/release-reuse.bats"
       ],
       "files": [
@@ -3583,6 +3603,8 @@
       "req": "R166",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R226: docs\\/proof\\.md names the cause of a start-up listing of the folder holding a script run by its path, what VBW does about it, and that a listing the test itself asks for stays a read$",
         "tests/reads-docs.bats"
       ],
       "files": [
@@ -3629,6 +3651,8 @@
       "req": "R167",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R228: the merge prompt tells the Lead to mark each test or lint command ran and dated, or Not run, in these words$|^R228: the map skill says what the two marks mean and that the router chooses ## Commands from them, and still never writes the map itself$|^R228 docs: docs\\/workflows\\.md's mapping row names the two marks, and docs\\/proof\\.md's project commands say the router chooses them from the map's Tests section and asks before planning about a suite marked Not run$|^R304 docs: docs\\/proof\\.md shows the filter, rest and join lines, says a file named only by filtered checks runs its other tests, and that a rest run must pass when nothing is left \\(bats --allow-empty-suite\\)$|^R304 docs: docs\\/record\\.md gives the form's filter, rest and join fields, and the Lead's instructions name the filter and rest lines$",
         "tests/testfiles-docs.bats"
       ],
       "files": [
@@ -3711,6 +3735,8 @@
       "req": "R166",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R226: a check whose test only executes a script by its path has no folder on its read list, as the one that runs it through sh has none$|^R226: a commit that adds an unrelated file at the project root reuses the check that only executes a script by its path, and the proof names it as reused$|^R226: a folder the script run by its path lists itself stays on its read list, and a file added to it reruns the check$",
         "tests/reads-listing.bats"
       ],
       "files": [
@@ -3827,6 +3853,8 @@
       "req": "R176",
       "run": [
         "bats",
+        "--negative-filter",
+        "^R305: before its first unit runs, fix done prints vbw prove's opening line: run again, N of M units, top reasons$|^R305: a change no unit read reruns only the failed file and reuses every other unit, counted in the opening line$|^R305: when fix done must run every unit, its first line says so and why, before any unit runs$",
         "tests/fix-done-testfiles.bats"
       ],
       "files": [
@@ -3952,6 +3980,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R290: a Dev's write under \\.vbw\\/runtime\\/ outside the scratch folder is refused with a Next naming \\.vbw\\/runtime\\/scratch\\/, never a replan$|^R290: under the scratch folder a Dev's write still passes; another path outside the plan's files keeps the replan answer; the glance keeps its own$",
         "tests/agent-scratch.bats"
       ],
       "files": [
@@ -4333,6 +4363,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R288: vbw check whose unit waits for a slot says once, when the wait starts, what it waits for and since when in local time$|^R288: a run that never waits prints no waiting line$|^R299: vbw plan done whose check waited for a slot ends with the waited line, after its done line$",
         "tests/machine-wait-line.bats"
       ],
       "files": [
@@ -4382,26 +4414,13 @@
       "fix": "F210"
     },
     {
-      "id": "C321",
-      "req": "R181",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "-f",
-        "exact wording",
-        "tests/machine-midrun.bats"
-      ],
-      "files": [
-        "tests/machine-midrun.bats"
-      ],
-      "fix": "F211"
-    },
-    {
       "id": "C322",
       "req": "R182",
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R316 round: no prompt hands an agent the plain vbw fix done to run and wait on, and neither fixing\\.js nor lead\\.md speaks of the 10-minute limit or of a command moved to the background$|^R316 round: the workflow starts the re-check with vbw fix done --start, then waits with vbw fix done --wait JOB, one agent per wait, until the kernel says finished$|^R316 round: every start and wait agent is a Lead on Haiku with the lead\\.close effort, asked for the kernel's answer as printed$|^R316 round: the round's end comes from the kernel only: an agent claiming success while the kernel says running, or open, is not complete, and the log names the command that finishes the round$|^R316 round: lead\\.md's Close a run names the re-check's job: vbw fix done --start and vbw fix done --wait, each answer returned exactly as printed$|^R316 router: the vibe skill's fix and run steps follow the re-check's job: detail\\.fixdone and its next command, vbw fix done --wait until it finishes$|^R316 round: an answer that is not finished but carries closed fixes closes none of them, and the round is not complete$",
         "tests/fix-round-once.bats"
       ],
       "files": [
@@ -4428,6 +4447,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R316 docs: docs\\/workflows\\.md says the fixing workflow starts the round's vbw fix done as a kernel job and waits for it with vbw fix done --wait, and the router follows detail\\.fixdone$|^R316 docs: docs\\/proof\\.md describes the job: --start and --wait, each wait 300 seconds at most, the progress while it runs, a job whose process is gone, one job per fix at a time, and vbw run end waiting for it$",
         "tests/fix-round-docs.bats"
       ],
       "files": [
@@ -4447,19 +4468,6 @@
         "tests/fix-round-measure.bats"
       ],
       "timeout": 600
-    },
-    {
-      "id": "C326",
-      "req": "R182",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "tests/fix-round-once.bats"
-      ],
-      "files": [
-        "tests/fix-round-once.bats"
-      ],
-      "fix": "F216"
     },
     {
       "id": "C327",
@@ -4493,6 +4501,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R224: outside a VBW project the setting shows the user's earlier status line unchanged, several lines and colour codes included, given Claude Code's own input$|^R224: outside a VBW project with no earlier status line, the setting shows nothing at all: no 'no project here' line, and no VBW 1 line for a \\.vbw-planning folder$|^R224: the script judges by the folder Claude Code reports, else the one it runs in: no input from an outside folder exits 3; an outside folder with a project named in the input renders as today$|^R224: a setting written by 2\\.1\\.19, its text unchanged, hands back outside a VBW project: no rewrite is needed$|^R224 docs: docs\\/statusline\\.md says exit 3 hands back both where VBW is turned off and where there is no VBW project, and no longer shows the no-project line as what is shown outside a project$",
         "tests/statusline-handback.bats"
       ],
       "files": [
@@ -4519,6 +4529,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R224: the bench measures VBW's own cost in the hand-back outside a VBW project as 'status line \\(no project\\)', as it measures 'status line \\(VBW off\\)', against the 10 ms hand-back budget$|^R224: a hand-back outside a VBW project that never shows the earlier status line fails the bench$|^R224: VBW's script above 10 ms, though under the status line's 60 ms, makes the hand-back outside a VBW project fail the bench$",
         "tests/statusline-off-bench.bats"
       ],
       "files": [
@@ -4559,6 +4571,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R285: 17 --plugin-dir starts and then an installed start leave one VBW PATH line, the installed copy's, and every other line byte for byte$|^R285: a --plugin-dir start after an installed start leaves one line, the tree's$|^R285: an installed start keeps the session record naming the copy Claude Code loaded for the session$",
         "tests/plugindir-path.bats"
       ],
       "files": [
@@ -4572,6 +4586,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R285 doctor: after an installed start, the installed copy's vbw first on PATH is ok, though doctor runs from another kernel$|^R285 doctor: after an installed start, a stale working tree first on PATH is a warning naming both folders and the fix: start or resume the session again$|^R285 doctor: a session id with no record says doctor cannot tell which copy the session loaded, with the fix, instead of comparing with itself$",
         "tests/plugindir-doctor.bats"
       ],
       "files": [
@@ -4659,32 +4675,6 @@
       "fix": "F218"
     },
     {
-      "id": "C342",
-      "req": "R185",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "tests/plugindir-path.bats"
-      ],
-      "files": [
-        "tests/plugindir-path.bats"
-      ],
-      "fix": "F219"
-    },
-    {
-      "id": "C343",
-      "req": "R185",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "tests/plugindir-path.bats"
-      ],
-      "files": [
-        "tests/plugindir-path.bats"
-      ],
-      "fix": "F220"
-    },
-    {
       "id": "C344",
       "req": "R186",
       "run": [
@@ -4724,32 +4714,6 @@
       "timeout": 60
     },
     {
-      "id": "C347",
-      "req": "R186",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "tests/close-haiku-docs.bats"
-      ],
-      "files": [
-        "tests/close-haiku-docs.bats"
-      ],
-      "fix": "F221"
-    },
-    {
-      "id": "C348",
-      "req": "R186",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "tests/close-haiku-runs.bats"
-      ],
-      "files": [
-        "tests/close-haiku-runs.bats"
-      ],
-      "fix": "F222"
-    },
-    {
       "id": "C349",
       "req": "R187",
       "run": [
@@ -4767,6 +4731,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R265: after a mutation check every named file holds byte for byte what it held: content and mode, an untracked file still exists, a symlink is still a link, a deleted file stays deleted$|^R265: a mutation entry carries one digest per broken file, a deleted file as absent, and the record validator requires the key's shape$|^R265: the same broken bytes sent twice at the same commit are refused in one line naming the earlier break, its target and time, and saying the break was not edited out; nothing runs, nothing is recorded$|^R265: cmd-mutate\\.sh and mutate-queue\\.sh run no git restore, no git checkout, and no rm on project paths outside \\.vbw\\/runtime$",
         "tests/mutate-command.bats"
       ],
       "files": [
@@ -4815,6 +4781,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R210: one definition of the files a plan may strengthen lives in record\\.sh's shared jq defs, beside own_rules; cmd-commit\\.sh holds no second one$|^R217: before any survivor of the plan nothing is pending: a strengthened check file committed with git waits for approval, the break prints the plain red line and records no pending$|^R217: a check file outside strengthen_files that the break ran, edited and waiting for approval, is neither pending nor strengthened: the plain red line$|^R217: this file's header names each reader of strengthen_files, and a case in the file covers each$|^R210 changes: vbw show contract --changes prints the whole diff under each changed test file line, every hunk included, committed or not; approved content missing from the git history is said in one line$",
         "tests/mutate-strengthen.bats"
       ],
       "files": [
@@ -4839,6 +4807,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R265: the Dev's mutation step says to commit every finished task before a break, that the kernel leaves the file as given, and to edit the break out right after each mutate and before the next --queue; the undo sentences are gone$|^R265: the Docs agent's mutation step says to commit every finished task before a break and to edit the break out right after each mutate; the undo sentences are gone$|^R265: docs\\/workflows\\.md's mutate row and its paragraph say the break stays in the working copy and the Dev edits it out; 'VBW undoes the break' is gone$",
         "tests/mutate-prompts.bats"
       ],
       "files": [
@@ -4955,6 +4925,7 @@
       "run": [
         "node",
         "--test",
+        "--test-skip-pattern=^R227: ",
         "tests/panel/r189/now-box.test.mjs"
       ],
       "files": [
@@ -4986,6 +4957,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R227: docs\\/panel\\.md says the Now panel's empty state reads 'VBW is not waiting on you\\.', and the old sentence is gone from plugin\\/ and docs\\/$",
         "tests/panel-now-docs.bats"
       ],
       "files": [
@@ -5015,6 +4988,7 @@
       "run": [
         "node",
         "--test",
+        "--test-skip-pattern=^R(199|200): ",
         "tests/panel/r189/containment.test.mjs"
       ],
       "files": [
@@ -5062,19 +5036,6 @@
       "files": [
         "tests/panel-colours-docs.bats"
       ]
-    },
-    {
-      "id": "C373",
-      "req": "R189",
-      "run": [
-        "node",
-        "--test",
-        "tests/panel/view.test.mjs"
-      ],
-      "files": [
-        "tests/panel/view.test.mjs"
-      ],
-      "fix": "F240"
     },
     {
       "id": "C374",
@@ -5137,6 +5098,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R240: a build note exactly as a run writes it \\(units and road keys\\) shows the end time in the step's first minute, then with the minutes$|^R240: a proof note exactly as plugin\\/lib\\/proofsteps\\.sh writes it at its start \\(proof null, road key\\) shows its end time$|^R240: the real-user suite's status line pattern reads the HH:MM the status line prints, so the two cannot diverge unseen$",
         "tests/statusline-step.bats"
       ],
       "files": [
@@ -5192,6 +5155,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R235: when the status line falls back, the bench's failure names the first line and jq's error from statusline\\.err$|^R235: a status line that renders without the step names the line it read, and no error file text$",
         "tests/step-bench.bats"
       ],
       "files": [
@@ -5244,6 +5209,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R240: the suite defines L3_STATUS_UNTIL once at top level, accepting 'until around HH:MM' with an optional day word and a rough 'until ~HH:MM' or 'until ~HH:MM-HH:MM'$|^R240: the steptime sampler and the road scenario read the status line column with L3_STATUS_UNTIL, and no stale 'until HH:MM' pattern remains$|^R240: the committed result is from a run on the fixed suite \\(2026-11-01 or later\\) with the status line's end time equal to the chat's and Comms'$",
         "tests/l3-step-time.bats"
       ],
       "files": [
@@ -5296,6 +5263,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R284: with the clock at 23:55 an end after midnight reads 'until around tomorrow 00:03'$|^R284: every test file that checks the kernel's clock times sets the kernel's clock and words its own clock from it, never from the wall clock$|^R284 docs: docs\\/panel\\.md says the kernel takes the time from one clock, which VBW_NOW sets for tests only$",
         "tests/step-ladder.bats"
       ],
       "files": [
@@ -5335,6 +5304,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R307: T277's shape, a proof running late until around an hour from now: the milestone's end is not before it$|^R307: every live note shape: a firm end, a rough range and a typical with low and high give a milestone end at or after the step's own$",
         "tests/road-note.bats"
       ],
       "files": [
@@ -5418,19 +5389,6 @@
         "tests/road-review-fixes.bats"
       ],
       "fix": "F251"
-    },
-    {
-      "id": "C400",
-      "req": "R191",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "tests/road-review-fixes.bats"
-      ],
-      "files": [
-        "tests/road-review-fixes.bats"
-      ],
-      "fix": "F252"
     },
     {
       "id": "C401",
@@ -5625,6 +5583,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R210: docs\\/proof\\.md, docs\\/record\\.md, docs\\/guards\\.md, the Dev prompt and the router say the strengthening rule in the same words: own rules' checks, shared files included, the rest refused by name, the whole diff at the approval$|^R217: docs\\/proof\\.md's 'caught by the pending one' paragraph and docs\\/record\\.md's mutations description say the pending and strengthened files are among the files the plan may strengthen, those of its own rules' checks$",
         "tests/mutate-pending-check-docs.bats"
       ],
       "files": [
@@ -5800,6 +5760,7 @@
       "run": [
         "node",
         "--test",
+        "--test-name-pattern=^R199: ",
         "tests/panel/r189/containment.test.mjs"
       ],
       "files": [
@@ -5817,6 +5778,7 @@
       "run": [
         "node",
         "--test",
+        "--test-name-pattern=^R200: ",
         "tests/panel/r189/containment.test.mjs"
       ],
       "files": [
@@ -5972,6 +5934,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R260 docs: docs\\/proof\\.md's reuse section says a moved submodule is diffed inside the submodule with its folder prefixed and judged by the read lists, and names the four cases that stay unknown$",
         "tests/proof-speed-reuse-docs.bats"
       ],
       "files": [
@@ -6037,6 +6001,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R264: --none REASON on a check whose recorded run reads the project through git is accepted: entry \\{rule, none, git, at, head\\} written, one line printed naming the check, git and the reason$|^R264: an empty or missing reason is refused saying a reason is needed and why \\(no read list can vouch for the check\\); nothing runs, nothing is recorded$|^R264: vbw show plan and vbw show req print the excuse as 'no break possible: CHECK reads the project through git \\(REASON\\)', and vbw plan done counts it$|^R264: vbw show contract and vbw show contract --changes list every git-read excuse since the last approval, one line each \\(plan, rule, check, reason\\), the block vbw ship shares; none listed after the next approval$|^R264: the validator accepts git: true only on a rule --none entry, and refuses it on a task entry, a recorded break, or as any other value$|^R295: with no current run, --none names the check it runs and why before the check's command starts, and still says it ran it$|^R295: with a current run of the check recorded, --none runs no check and says no such line$",
         "tests/mutate-rule-none.bats"
       ],
       "files": [
@@ -6063,6 +6029,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R264 docs: docs\\/proof\\.md's mutation check section says a check that reads the project through git is recorded --none on its reason alone, marked git, listed at the next gate, and that a check with a read list never needs it$|^R264 docs: docs\\/workflows\\.md's mutate row and mutation check section name the git case, its mark and its listing$",
         "tests/mutate-rule-none-docs.bats"
       ],
       "files": [
@@ -6128,6 +6096,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R214: a listed path is one word: a line with a space \\('- my data\\/'\\) is refused by vbw spec sync and vbw spec check with its line number and the expected \"- <path>\" wording; the record is unchanged$",
         "tests/clean-copy-spec.bats"
       ],
       "files": [
@@ -6140,6 +6110,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R214: proofcopy_entry reads the parsed list only: with PROOFCOPY_LEFT set, no raw list text and no record, the listed path is skipped and its sibling listed to copy; an empty list under set -u lists as well$",
         "tests/clean-copy-proof.bats"
       ],
       "files": [
@@ -6152,6 +6124,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R214: the section says a listed path is one word per line: a path with a space cannot be listed and is refused with its line number, in the kernel's expected \"- <path>\" words$|^R267 docs: docs\\/proof\\.md's init paragraph and doctor sentence say the leave-out suggestion is made only where the disk makes a plain copy, that a cloning disk gets the info line instead, and the proof-time line is unchanged$",
         "tests/clean-copy-docs.bats"
       ],
       "files": [
@@ -6200,6 +6174,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R232: prooftime_clock reads the file VBW_PROOFTIME_CLOCK names, and the machine clock when it is unset or unreadable$|^R232: this file waits no real time: nothing in it pauses the shell$|^R232: docs\\/proof\\.md names VBW_PROOFTIME_CLOCK as a test hook for the proof's clock$",
         "tests/mutate-time.bats"
       ],
       "files": [
@@ -6366,6 +6342,8 @@
         "--print-output-on-failure",
         "--filter",
         "R210:",
+        "--negative-filter",
+        "^R188 R210: before a survivor a build agent cannot write a check file; after it, the files of the plan's own rules' checks open, the file shared with another requirement included; another requirement's own file stays protected$|^R188 R210: vbw commit PLAN commits a check file of the plan's own rules' checks after a survivor, shared or not, with the plan's trailers; a file only other requirements' checks name is refused by name, with the rule and a next step$",
         "tests/mutate-strengthen.bats"
       ],
       "files": [
@@ -6412,20 +6390,6 @@
       ],
       "files": [
         "tests/apply-refusal-modes.bats"
-      ]
-    },
-    {
-      "id": "C478",
-      "req": "R211",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R211",
-        "tests/rules-prompts.bats"
-      ],
-      "files": [
-        "tests/rules-prompts.bats"
       ]
     },
     {
@@ -6520,6 +6484,8 @@
         "--print-output-on-failure",
         "--filter",
         "R214",
+        "--negative-filter",
+        "^R205 R214: the section states the refusals: not git-ignored \\(only ignored paths are copied in\\), the kernel's exact words for a listed path with nothing at it, and a bad path like a Test results folder$",
         "tests/clean-copy-docs.bats"
       ],
       "files": [
@@ -6534,6 +6500,8 @@
         "--print-output-on-failure",
         "--filter",
         "R214",
+        "--negative-filter",
+        "^R205 R214: a path with nothing at it is accepted \\(nothing to leave out\\), vbw spec check names it in the words docs\\/proof\\.md quotes, and the record keeps it$",
         "tests/clean-copy-spec.bats"
       ],
       "files": [
@@ -6562,6 +6530,8 @@
         "--print-output-on-failure",
         "--filter",
         "R215",
+        "--negative-filter",
+        "^R211 R215: no refusal when the check's rules name one plan or none, when one of the two plans is done, or when the check belongs to a requirement of another milestone; a retired rule counts for nothing$",
         "tests/apply-refusal-modes.bats"
       ],
       "files": [
@@ -6590,6 +6560,8 @@
         "--print-output-on-failure",
         "--filter",
         "R215",
+        "--negative-filter",
+        "^R211 R215: docs\\/proof\\.md's Rules bullet says vbw apply refuses a check whose rules two plans not yet built own, order or not, and names the race of a shared wave$|^R211 R215: docs\\/workflows\\.md's list of what vbw apply refuses covers any two plans not yet built, order or not, and names the race of a shared wave$",
         "tests/rules-docs.bats"
       ],
       "files": [
@@ -6604,6 +6576,8 @@
         "--print-output-on-failure",
         "--filter",
         "R216",
+        "--negative-filter",
+        "^R162 R216 R220: every refusal of a full apply ends with its next step$|^R162 R216 R220: every refusal of vbw apply --add ends with its next step$|^R162 R216 R220: every refusal of vbw apply --patch ends with its next step$",
         "tests/refusal-next-step.bats"
       ],
       "files": [
@@ -6618,6 +6592,8 @@
         "--print-output-on-failure",
         "--filter",
         "R216",
+        "--negative-filter",
+        "^R211 R216: full apply refuses a check whose rules name two plans that build one after the other, through after, a chain or a shared file, naming the check and both plans, why, and the next step; the record is unchanged$|^R211 R216: --add and --patch refuse the same, naming their mode$|^R212 R216: every mode refuses a requirement whose live rules name a plan on only some, naming the requirement and the counts, with its next step; the record is unchanged$|^R215 R216: every mode refuses a check whose rules name two plans that build beside each other \\(a shared wave\\), naming the check and both plans, the race, and the next step; the record is unchanged$|^R215 R216: a pair in an earlier and a later wave with no tie between them is refused with the ordered words and the wave reason$|^R215 R216: a pair with one plan blocked is refused like an open pair, with and without a blocked plan the later one waits for$",
         "tests/apply-refusal-modes.bats"
       ],
       "files": [
@@ -6646,6 +6622,8 @@
         "--print-output-on-failure",
         "--filter",
         "R217",
+        "--negative-filter",
+        "^R188 R210 R217: a strengthened shared check file lets the build finish; the same break is caught by the pending file; one approval is asked before the proof, which refuses until then; the scope check counts the commit as the plan's$",
         "tests/mutate-strengthen.bats"
       ],
       "files": [
@@ -6716,6 +6694,8 @@
         "--print-output-on-failure",
         "--filter",
         "R219",
+        "--negative-filter",
+        "^R162 R219: every block of the file guard and the Bash guard ends with its next step$",
         "tests/refusal-next-step.bats"
       ],
       "files": [
@@ -6744,6 +6724,8 @@
         "--print-output-on-failure",
         "--filter",
         "R220",
+        "--negative-filter",
+        "^R162 R216 R220: every refusal of a full apply ends with its next step$|^R162 R216 R220: every refusal of vbw apply --add ends with its next step$|^R162 R216 R220: every refusal of vbw apply --patch ends with its next step$|^R216 R220: apply_next answers the two-owner \\(ordered and beside\\), mixed-owner and empty-filter messages with their own arms$",
         "tests/refusal-next-step.bats"
       ],
       "files": [
@@ -6817,6 +6799,8 @@
         "--print-output-on-failure",
         "--filter",
         "R222",
+        "--negative-filter",
+        "^R151, R222: CI runs the benchmark with the local defaults: no CI-only hook or status line limit, and no stand-in reference$|^R151, R222: docs\\/guards\\.md states the 25 ms limit per hook call as the meaning on a nominal machine, the reference, the ratio and the slow report, the busy-machine report, and no longer 8 ms$|^R151, R222: docs\\/statusline\\.md states the 60 ms limit, the reference and the ratio, and no longer 30 ms$|^R151, R222: the hot-path rule of CLAUDE\\.md states 25 ms per hook call, 60 ms for the status line, the reference and ratio with the slow report, and the busy report$",
         "tests/bench-limits-docs.bats"
       ],
       "files": [
@@ -7020,6 +7004,7 @@
       "run": [
         "node",
         "--test",
+        "--test-name-pattern=^R227: ",
         "tests/panel/r189/now-box.test.mjs",
         "tests/panel/gate-default.test.mjs"
       ],
@@ -7091,6 +7076,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R237: on the template's spec \\(vbw init\\) the helper prints no command; a command written after the comment is the only line printed$|^R237: a comment that opens and closes on one line between two real lines drops only itself; a multi-line block drops its lines; another section's lines never print$|^R237: commands_lines calls the helper, and no scenario pipes a raw spec section into grep '\\^- '$",
         "tests/l3-mapnotrun.bats"
       ],
       "files": [
@@ -7117,6 +7104,8 @@
         "--print-output-on-failure",
         "--filter",
         "R229:",
+        "--negative-filter",
+        "^R40, R229: the router offers suggestions at spec proposal, at plan approval and right after triage adds work, and nowhere else$",
         "tests/suggestions.bats"
       ],
       "files": [
@@ -7215,6 +7204,8 @@
         "--print-output-on-failure",
         "--filter",
         "R232",
+        "--negative-filter",
+        "^R207, R232: the figures are measured by the proof's clock: a check that moves the injected clock one second on broken code puts exactly that second into the break's entry$",
         "tests/mutate-time.bats"
       ],
       "files": [
@@ -7307,6 +7298,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R243: the table has the net rows shell prelude, program compile, program run, reference compile and reference run, each with four figures and four quotients$|^R243: the reference run's quotient is 1\\.00 by definition, and the method line says the net rows subtract the startup and name their quotient to the reference run$|^R243: the reference program calls at least four in five of its definitions, as the guard calls its own, so it compiles as much as the guard does$|^R302: every guard row of the compile split names guard-bash\\.jq and each file it includes, programs\\.jq among them, and the run exits 0$|^R302: the step table's program compile row names the same files: guard-bash\\.jq and each file it includes$|^R302: the guard's files are read from its include lines: a guard with one more include, whose definition it calls, compiles in every guard row and each row names it$|^R302: a timed program that does not compile is never timed: the bench exits non-zero naming the row and jq's error, in the compile split and in the step table$",
         "tests/bench-guard-steps.bats"
       ],
       "files": [
@@ -7361,6 +7354,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R246: the scenario's copy_top pattern matches a toplevel line as a run writes it, ending \\/\\.vbw\\/runtime\\/proof\\.X\\/tree\\/sub, and not the old \\/proof\\.X\\/sub form or the project's own sub$|^R246: docs\\/proof\\.md's submodule paragraph says the toplevel is under \\.vbw\\/runtime\\/proof\\.\\*\\/tree\\/sub$|^R246 result: the submodule scenario's result is committed from a passing run, with the four facts true and the check's toplevel under proof\\.\\*\\/tree\\/sub$",
         "tests/l3-submodule.bats"
       ],
       "files": [
@@ -7494,6 +7489,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R245: the vibe skill says the chat commits nothing by hand, a ship refusal included \\(no git commit, add, stash, checkout or reset of files, no commit of a submodule pointer\\) and follows the refusal's Next line; and that a user's own uncommitted files are the user's: never committed, staged, stashed, discarded or named as blocking, the chat asks the user what to do and waits$|^R245: the vibe skill says the chat never attributes an instruction the user did not type \\(no 'as you asked'\\), and that an empty or unclear \\/vbw:vibe turn runs vbw next and reports its action, never inferring a request from silence$|^R245: no kernel or skill message tells the chat to commit a file outside the milestone's work: the old ship wording is gone, and every message telling to commit names vbw commit, check files or VBW's own files$|^R245 docs: docs\\/guards\\.md and docs\\/workflows\\.md say, where the R239 rows are, that the rule also holds on a ship refusal and that the user's own files are never committed by VBW's chat$",
         "tests/vibe-commit-rule.bats"
       ],
       "files": [
@@ -7553,23 +7550,6 @@
       ],
       "files": [
         "tests/bench-linux-step-docs.bats"
-      ]
-    },
-    {
-      "id": "C560",
-      "req": "R241",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R241",
-        "tests/record.bats",
-        "tests/record-protected.bats"
-      ],
-      "files": [
-        "tests/record.bats",
-        "tests/record-protected.bats",
-        "tests/protected-helper.bash"
       ]
     },
     {
@@ -7674,6 +7654,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R258 schema 12: a break naming its rule by place and a reworded requirement are schema 12, the table's top, which VBW_SCHEMA_MAX follows$|^R265 schema 13: a break that carries digests is schema 13, a table row of its own naming the digests$|^R264 schema 14: a rule's --none entry marked git is schema 14, a table row of its own; a none entry without the mark stays 12$|^R258 schema 12: the validator accepts a break's rule as \\{req, k\\} \\(k 1 to 9999\\) and as the older \\{req, text\\}, and refuses every other shape; reworded can only be true$|^R258 schema 12: a record whose breaks name their rules by text stays readable, and its first write converts each to the place of the rule with that text; a break matching no rule is kept as it is$|^R286 schema: a break whose digests are a list, or a plan's red-first runs, is schema 15; the older object stays 13$|^R315 schema: a record holding the spec's workspace-wide files \\(project\\.workspace_files\\) is schema 17; the validator refuses a malformed list; a VBW that reads up to 16 asks to be updated, never calling it corrupt, and leaves the record unchanged$|^R317 schema: a record holding a fix that names its files is schema 18; the validator refuses a malformed list; a VBW that reads up to 17 asks to be updated, never calling it corrupt; a schema-17 record with fixes loads as it is$|^R319 schema: a record holding settings\\.skills or a plan that names skills is schema 19; the validator accepts each only as a non-empty list of distinct skill names; a VBW that reads up to 18 asks to be updated, never calling it corrupt$|^R323 schema: a plan's add-only files or a lease's are schema 20, a table row of its own; the validator accepts a non-empty list of distinct project paths; a VBW that reads up to 19 asks to be updated, never calling it corrupt$|^R324 schema task: a plan blocked on a named task is schema 21, a row of its own; the validator accepts a task number of the plan's own list on a blocked plan only; a VBW that reads up to 20 asks to be updated$|^R324 schema main: a main-session check, a waiting plan or a rule with main-session trials is schema 22, a row of its own; the validator pins their shapes; a VBW that reads up to 21 asks to be updated$|^R286 schema: the validator refuses a break whose digests name a file twice, add a key, or name a file the break did not, and accepts the list and the older object$|^R286 schema: a VBW that reads up to schema 14 refuses this VBW's schema-15 record with the R272 line, never calling it corrupt, and leaves it unchanged$|^R286 layout: Gitleaks' generic-api-key pattern finds the old layout's path-and-digest lines, and nothing in the record this VBW writes from the same data$|^R286 convert: a schema 13 or 14 record's object digests become the list on its first write, every digest keeping its value and its file, nothing else changed$|^R286 readers: vbw mutate, vbw show, vbw next and vbw status answer an old record and its converted one the same$|^R286 readers: a break queued by VBW 2\\.1\\.28 \\(digests an object in its entry\\) runs and is recorded with the list$",
         "tests/record-schema.bats"
       ],
       "files": [
@@ -7686,6 +7668,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R258 docs: docs\\/record\\.md's plans row and Versioning describe the break by place, its one-time conversion and the moving places of a full apply; docs\\/proof\\.md says a break follows its rule's place$|^R265 docs: docs\\/record\\.md's Versioning table has a row 13 for a break's digests, and the plans row describes the digests$|^R264 docs: docs\\/record\\.md's Versioning table has a row 14 for a none entry marked git$|^R286 docs: docs\\/record\\.md's plans row gives the digests as a list of \\{file, sha256\\} kept off the path's line for secret scanners, the Versioning table has row 15, and an older VBW must update$|^R287 docs: docs\\/next\\.md describes the step a failed record commit stops at, the hook's message, the three ways on, and that VBW never skips the project's hooks$",
         "tests/record-schema-docs.bats"
       ],
       "files": [
@@ -7812,6 +7796,8 @@
         "--print-output-on-failure",
         "--filter",
         "is refused with today",
+        "--negative-filter",
+        "^R150: under a build run, an agent's Edit, Write or Bash change of a protected file is refused with today's message$",
         "tests/guard-protected.bats"
       ],
       "files": [
@@ -7888,6 +7874,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R273: a 264 KB shell script run by bash FILE is read to its end within the guard's time: the write on its last line is refused by name, not as a guard failure$|^R273: the here-docs of a script run by name are read once, each with the working folder of its own line: python3 - <<PY after a cd writes where the cd put it, as an inline command does$|^R273: a script too large to read before it runs is refused by its size, before any read, naming the file, its size in KB and the way out; committed during the run it is refused the same way, and only the project's own, unchanged since the run started, runs unread$|^R273: a script a command writes by a here-doc after a cd and then runs by name is read from that here-doc, found at the folder the cd put it in$|^R273 timed: tests\\/timed-guard-script\\.bats times the guard on an 80 KB and a 264 KB script: the big one within 5 s of CPU and within 1\\.5 times the size ratio of the small one's time, scaled by the bench's reference, skipped on a busy machine$",
         "tests/guard-script-files.bats"
       ],
       "files": [
@@ -8103,6 +8091,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R263 docs: the Rust pack section holds, word for word, the Lead's disjoint-files, one-manifest-change and skeleton-or-split sentences, the waiting-on-the-adding-plan sentence, QA's compile-or-test sentence and the path-dependency sentence$|^R315 docs: the Rust pack's Lead text says VBW builds a plan changing Cargo\\.toml or Cargo\\.lock in a wave with no other plan of its workspace, and docs\\/packs\\.md holds that line, names the manifest's workspace key and says it shapes the waves, not the contract$|^R315 docs: docs\\/next\\.md shows the workspace wait line; docs\\/proof\\.md describes the Workspace-wide files section, its format and that adding it changes the contract fingerprint; no page outside the packs lists lockfiles of several stacks$",
         "tests/packs-docs.bats"
       ],
       "files": [
@@ -8199,6 +8189,8 @@
         "--print-output-on-failure",
         "-f",
         "R265",
+        "--negative-filter",
+        "^R188 R265: while a break is being checked, the verdict comes from the set-aside bytes and the working copy holds the break the whole time, so another Dev's vbw check of a test that reads that file sees the break$",
         "tests/mutate-isolation.bats"
       ],
       "files": [
@@ -8213,6 +8205,8 @@
         "--print-output-on-failure",
         "-f",
         "R265",
+        "--negative-filter",
+        "^R188 R265: plan done refuses while the plan's files differ from their last commit, naming them: a break vbw mutate left in the file included$",
         "tests/mutate-plan-done.bats"
       ],
       "files": [
@@ -8531,19 +8525,6 @@
         "bats",
         "--filter",
         "R270 kernel",
-        "tests/step-range.bats"
-      ],
-      "files": [
-        "tests/step-range.bats"
-      ]
-    },
-    {
-      "id": "C632",
-      "req": "R270",
-      "run": [
-        "bats",
-        "--filter",
-        "R270 line",
         "tests/step-range.bats"
       ],
       "files": [
@@ -8885,6 +8866,8 @@
       "run": [
         "bats",
         "--print-output-on-failure",
+        "--negative-filter",
+        "^R300: every cd docs\\/guards\\.md lists as one the guard cannot read \\(cd -, cd ~-, a bare cd, cd ~, a cd to a variable\\) leaves the project's record refused$",
         "tests/guard-record-path.bats"
       ],
       "files": [
@@ -8969,34 +8952,6 @@
         "--print-output-on-failure",
         "--filter",
         "R285 docs",
-        "tests/guard-session-docs.bats"
-      ],
-      "files": [
-        "tests/guard-session-docs.bats"
-      ]
-    },
-    {
-      "id": "C665",
-      "req": "R289",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R289 docs",
-        "tests/guard-session-docs.bats"
-      ],
-      "files": [
-        "tests/guard-session-docs.bats"
-      ]
-    },
-    {
-      "id": "C666",
-      "req": "R290",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R290 docs",
         "tests/guard-session-docs.bats"
       ],
       "files": [
@@ -9123,6 +9078,8 @@
         "--print-output-on-failure",
         "--filter",
         "R291 kernel|R270 kernel",
+        "--negative-filter",
+        "^R270 kernel: no run still gives no end time, in the words of today$|^R270 kernel: one run gives a rough figure naming the one run; two runs a rough range naming both$|^R270 kernel: four runs that agree are still rough \\(fewer than 5 kept runs\\); five that agree give the single figure as before$|^R270 kernel: ten runs spread beyond 1\\.5 times give a rough range naming the ten runs$|^R270 kernel: the thresholds are one definition in lib\\/steps-expect\\.jq$|^R270 kernel: the road is a range when any part is rough or a tier's usual fix rounds rest on fewer than 3 finished phases, keeping its counting tail; tight parts with a known count keep the single figure$|^R270 kernel: the step note carries both ends, the rough flag and the run count; vbw run start and vbw status say the range$|^R270 kernel: a proof of VBW's own writes its note with the range fields, rough from thin or spread history, single from five tight runs$",
         "tests/step-range.bats"
       ],
       "files": [
@@ -9327,6 +9284,8 @@
         "--print-output-on-failure",
         "--filter",
         "R299|F441",
+        "--negative-filter",
+        "^R181: vbw check --expect-red whose unit waited still ends with the waited line, after keeping its red run \\(F441\\)$",
         "tests/machine-wait-line.bats"
       ],
       "files": [
@@ -15564,7 +15523,7 @@
         },
         {
           "text": "docs/proof.md describes the shared limit and docs/workflows.md the single test run of a fix round",
-          "check": "C216"
+          "check": "C214"
         },
         {
           "text": "the check_jobs limit is read once per process, so a setting changed while checks run does not change how many run at once",
@@ -18219,7 +18178,8 @@
         {
           "text": "The tab row is one line at 40 columns, beside the portrait",
           "check": "C369",
-          "plan": "P145.2"
+          "plan": "P145.2",
+          "retired": "R199.11 asserts whole tab rows at 100, 64, 60, 50 and 40 body columns, 40 included, and C430 asserts it"
         },
         {
           "text": "Comms stays within maxRows and its columns with a crew (full and calm, 12 down to 1 rows, 80 and 40 columns), with the needs-you line, during a celebration and after a ship",
@@ -20598,7 +20558,8 @@
         {
           "text": "the Lead's brief says a check's rules belong to one plan: plans of a requirement that build one after the other give each plan's rules a check of their own (a separate test file, or the same file with a case filter as a distinct check)",
           "check": "C478",
-          "plan": "P172.2"
+          "plan": "P172.2",
+          "retired": "R215.5 says the same for every order of a requirement's plans, the same wave included, and C489 asserts it"
         },
         {
           "text": "docs/proof.md's Rules section and docs/workflows.md's list of what vbw apply refuses name the refusal and its reason (red on unbroken code)",
@@ -23177,7 +23138,8 @@
         {
           "text": "the panel words a rough note from the same fields as the kernel",
           "check": "C632",
-          "plan": "P219.2"
+          "plan": "P219.2",
+          "retired": "R291.6 words the rough note from the same fields with the typical figure first, and C676 asserts it"
         },
         {
           "text": "docs/panel.md documents both thresholds and docs/next.md and docs/statusline.md the range wording",
@@ -108695,6 +108657,11 @@
       "id": "T352",
       "text": "Idea to judge (M66 planning note): vbw apply could refuse a check whose run command duplicates another check's in any project's spec, so no user project pays a check twice; R333 covers only VBW's own suite",
       "status": "open"
+    },
+    {
+      "id": "T353",
+      "text": "Bug seen 2026-12-12 with installed 2.1.38: vbw apply --patch with a partial row for a shipped milestone's check ({id, run}) is refused as 'a new check lacks req', and with req added it replaces the whole row (files and timeout lost) instead of merging field by field as docs/workflows.md says. Reproduce on the 2.1.39 kernel and fix test-first",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -113670,6 +113637,88 @@
         "P265.2",
         "P265.3"
       ]
+    },
+    {
+      "id": "D836",
+      "text": "M66: the check removals (duplicates and retired-rule checks) are applied once with the branch's plugin/bin/vbw; every other record write stays on the installed vbw",
+      "why": "owner allowed this one exception 2026-12-12; a clone test showed installed 2.1.38 reads the result (doctor valid, schema 18 unchanged); the alternative deferred R333.12 a release with a replan",
+      "at": "2026-12-12T11:57:38Z"
+    },
+    {
+      "text": "Check C400 of R191 removed: a duplicate of C399: the same command (its rules now name C399)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D837"
+    },
+    {
+      "text": "Check C326 of R182 removed: a duplicate of C322: the same command (its rules now name C322)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D838"
+    },
+    {
+      "text": "Check C342 of R185 removed: a duplicate of C334: the same command (its rules now name C334)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D839"
+    },
+    {
+      "text": "Check C216 of R148 removed: a duplicate of C214: the same command (its rules now name C214)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D840"
+    },
+    {
+      "text": "Check C343 of R185 removed: a duplicate of C334: the same command (its rules now name C334)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D841"
+    },
+    {
+      "text": "Check C347 of R186 removed: a duplicate of C345: the same command (its rules now name C345)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D842"
+    },
+    {
+      "text": "Check C348 of R186 removed: a duplicate of C346: the same command (its rules now name C346)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D843"
+    },
+    {
+      "text": "Check C373 of R189 removed: a duplicate of C52: the same command, view.test.mjs whole; R189 keeps C365 and C369",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D844"
+    },
+    {
+      "text": "Check C321 of R181 removed: a subset of C320: its exact-wording cases run in C320 already",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D845"
+    },
+    {
+      "text": "Check C560 of R241 removed: proves only R241.16, retired (R247 pins the schema table in tests/record-schema.bats)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D846"
+    },
+    {
+      "text": "Check C665 of R289 removed: proves only R289.6, retired",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D847"
+    },
+    {
+      "text": "Check C666 of R290 removed: proves only R290.5, retired",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D848"
+    },
+    {
+      "text": "Check C478 of R211 removed: proves only R211.4, retired (R215.5, C489)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D849"
+    },
+    {
+      "text": "Check C632 of R270 removed: proves only R270.7 and R270.8, both retired (R291.6, C676, the same cases)",
+      "at": "2026-12-12T12:00:26Z",
+      "id": "D850"
+    },
+    {
+      "id": "D851",
+      "text": "M66: the R241 case of tests/record.bats stays, renamed without its R241 label, instead of being deleted with C560",
+      "why": "it pins two record validation messages no other test pins (schema 2 when a check is alone; protected must be the sorted list): live behaviour, not dead weight; the test-file unit still runs it",
+      "at": "2026-12-12T12:02:25Z"
     }
   ],
   "commands": {
