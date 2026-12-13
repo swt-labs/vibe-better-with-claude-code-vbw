@@ -114432,6 +114432,14 @@
       "text": "R335 root cause and fix shape",
       "why": "Root cause: plugin/lib/cmd-prove.sh awaited pass (about line 139) adds awaiting:true but keeps status waiting; record.jq results (line 21) allows only pass, fail, timeout, skipped, so the evidence is refused. Fix: set status skipped with awaiting true there, as the left pass does; prooftime.sh (about line 189, the closing ran-again line) must then leave out skipped as unittime.sh does; cmd-next.sh about line 99 reads the awaited status. Second bug: proofsteps.sh about line 100, if $skip | index(.) is always true (index of itself), so every check is planned as waiting and the opening line counts none: use . as $n | any($skip[]; . == $n). tests/amend.bats R250 awaits cases pass with the bug because they never assert .evidence != null: make them assert the evidence is written with the awaited check skipped and awaiting, red first. Refused write: validate the evidence alone before the record write, keep evf at .vbw/runtime/evidence.refused.json and name the failing part; per-field messages in record.jq. Repro script: a 3-check fixture where P1.1 awaits C3 (amend.bats shop)",
       "at": "2026-12-13T13:26:31Z"
+    },
+    {
+      "id": "D859",
+      "at": "2026-12-13T13:34:51Z",
+      "text": "Contract approved: 320 requirements, 780 checks, 773 plans (ccd402ab3173)",
+      "plans": [
+        "P266.1"
+      ]
     }
   ],
   "commands": {
