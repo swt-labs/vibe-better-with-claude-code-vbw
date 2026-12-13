@@ -109219,6 +109219,13 @@
       "id": "T353",
       "text": "Bug seen 2026-12-12 with installed 2.1.38: vbw apply --patch with a partial row for a shipped milestone's check ({id, run}) is refused as 'a new check lacks req', and with req added it replaces the whole row (files and timeout lost) instead of merging field by field as docs/workflows.md says. Reproduce on the 2.1.39 kernel and fix test-first",
       "status": "open"
+    },
+    {
+      "id": "T354",
+      "text": "Faster vbw prove fixed cost (2026-12-13, from M66 timing): one vbw prove with one sh check takes about 3 s, about 400 processes, 180 of them jq. Spread over steps.sh 0.50 s (next_answer computing the road at proof start, 0.43 s), proofcopy.sh 0.45, record.sh 0.32, prooftime.sh 0.24 (perl clock forks), cmd-prove.sh 0.24, core.sh 0.23, reads.sh 0.23, proofreuse.sh 0.21. Every user pays it on every proof and fix done; VBW's own proofcopy tests run it 44 times. Profile and cut the fixed cost (road computed once or lazily, fewer jq passes)",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -114294,6 +114301,12 @@
       "text": "R331.8 is timed in the proof's own unit form: bats --print-output-on-failure FILE, no --jobs; P265.3's DEVN-02 (timing with bats --jobs 5) is declined",
       "why": "vbw prove runs each test file through the spec's test-file form, which has no --jobs, and already runs files side by side; a figure with --jobs 5 is a run form the proof never uses. Measured serially, proofcopy-keep 163 s, loop-budget-stop 125 s and kernel-prove 123 s miss 120 s, so R331 is not met and the files need staging work",
       "at": "2026-12-13T03:37:57Z"
+    },
+    {
+      "id": "D855",
+      "text": "Split tests/proofcopy-keep.bats into proofcopy-keep.bats and proofcopy-slots.bats, every case kept byte for byte",
+      "why": "Its 159 s alone are 44 vbw prove runs at about 3 s, each carrying an assertion or the opening a case claims; slots are bound to their folder, so the openings cannot be fixture stages. Splitting meets R331.8 and halves the proof's slowest unit; the per-prove fixed cost is kernel work for its own todo",
+      "at": "2026-12-13T03:58:33Z"
     }
   ],
   "commands": {
