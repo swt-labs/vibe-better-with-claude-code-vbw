@@ -109439,6 +109439,11 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T355",
+      "text": "vbw apply's empty-filter refusal (R220) judges the --filter pattern alone: a check whose --negative-filter excludes every case the filter selects is accepted and is red with 'Found no tests' at the proof (M66: eight such checks after the duplicates were narrowed). Judge the selection after the negative filter, and give tools/check-suite-dups.sh the same rule",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -114586,6 +114591,12 @@
       "text": "Check C608 of R265 removed: its negative filter leaves no case of tests/mutate-plan-done.bats: the R265 case runs under C352 (R188) (its rules now name C605)",
       "at": "2026-12-13T15:00:42Z",
       "id": "D867"
+    },
+    {
+      "id": "D868",
+      "text": "One-time owner exception: plugin/bin/vbw (2.1.39) wrote the patch removing C490, C492, C499, C501, C506, C578, C607 and C608 and pointing C790 and C793 at tests/suite-lints.bats",
+      "why": "The installed 2.1.38 has no check removal; the alternative was renaming test cases so their labels no longer said what they test. The removal code passed C789 in the M66 proof. Every later record write goes back through the installed vbw.",
+      "at": "2026-12-13T15:01:01Z"
     }
   ],
   "commands": {
