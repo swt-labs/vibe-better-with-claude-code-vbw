@@ -372,8 +372,8 @@ cmd_check() {
   # shellcheck disable=SC2034 # read by checks_stop_run
   CHECKS_STOP_HOOK=check_stopped CHECKS_STOP_WHAT="vbw check"
   checks_run_all_stoppable results "$record" "$@"
-  local saved
   # shellcheck disable=SC2034 # the save prints nothing
+  local saved
   checks_capture saved check_save "$results" || vbw_die "cannot keep the results"
   checks_capture_end
   checks_end
