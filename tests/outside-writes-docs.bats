@@ -10,13 +10,13 @@ load helper
   grep -qF '<claude-config-dir>/vbw/sessions/<session id>' "$g"
   grep -q '7' "$g"
   grep -q 'D364' "$g"
-  ! grep -q 'It never writes and never injects' "$g" || false
+  ! grep -q 'It never writes and never injects' "$g" || false # fact: the retired never-writes claim must stay gone
   grep -qF 'CLAUDE_ENV_FILE' "$g"
 }
 
 @test "R185 (F218): AGENTS.md's nothing-outside-the-project rule names four exceptions (R285: the session's env file the fourth), the session record among them" {
   local a="$REPO_ROOT/AGENTS.md" line
-  line=$(grep 'Nothing outside the project' "$a")
+  line=$(grep '\*\*Nothing outside the project:\*\*' "$a")
   [[ "$line" == *"Four exceptions"* ]]
   [[ "$line" == *"vbw/sessions/"* ]]
   [[ "$line" == *"R185"* ]]

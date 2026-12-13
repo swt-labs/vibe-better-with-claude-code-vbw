@@ -17,7 +17,7 @@ teardown() { vbw_teardown; }
 
 @test "R176: docs/proof.md shows the reused line with the time of the pass and the cause line" {
   grep -qE '^C[0-9]+ unchanged since its pass \([0-9]{4}-' "$DOC"
-  grep -qF 'every candidate check runs: ' "$DOC"
+  grep -qF 'every candidate check runs: ' "$DOC" # fact: the cause line vbw fix done prints (cmd-fix.sh)
 }
 
 @test "R176: docs/proof.md shows both count lines in the fix done output, printed every time" {
@@ -39,10 +39,10 @@ teardown() { vbw_teardown; }
     counts=$(grep -nE '^checks: ' "$tmp/block.txt" | cut -d: -f1)
     [ -n "$units" ] && [ -n "$counts" ] && [ "$units" -lt "$counts" ] || { cat "$tmp/block.txt"; false; }
     [ "$counts" -lt "$(grep -nE '^test files: ' "$tmp/block.txt" | cut -d: -f1)" ] || { cat "$tmp/block.txt"; false; }
-    cause=$(grep -nE '^every candidate check runs: ' "$tmp/block.txt" | cut -d: -f1 || true)
+    cause=$(grep -nE '^every candidate check runs: ' "$tmp/block.txt" | cut -d: -f1 || true) # fact: the cause line vbw fix done prints (cmd-fix.sh)
     if [ -n "$cause" ]; then
       [ "$cause" -eq 1 ] || { cat "$tmp/block.txt"; false; }
-      ! grep -qE ' ran: | unchanged since its pass' "$tmp/block.txt" || { cat "$tmp/block.txt"; false; }
+      ! grep -qE ' ran: | unchanged since its pass' "$tmp/block.txt" || { cat "$tmp/block.txt"; false; } # fact: the ran and reused unit lines vbw fix done prints (cmd-fix.sh)
     fi
   done
 }

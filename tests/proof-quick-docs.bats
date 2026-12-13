@@ -21,7 +21,7 @@ DOC="$REPO_ROOT/docs/proof.md"
 }
 
 @test "R111: docs/proof.md no longer says a proof that reuses results is a full proof" {
-  ! grep -q 'A proof that reuses results is a full proof' "$DOC"
+  ! grep -q 'A proof that reuses results is a full proof' "$DOC" # fact: the retired claim must stay gone
 }
 
 @test "R111: docs/next.md and docs/record.md describe the full-proof step and the evidence's full field" {

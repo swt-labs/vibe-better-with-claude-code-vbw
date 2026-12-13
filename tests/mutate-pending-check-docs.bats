@@ -18,8 +18,7 @@ section() {
 @test "R196: docs/proof.md's mutation section gives the sentence in its exact words and says the pending file still needs the one approval before the proof" {
   local s
   s=$(section proof.md '^### The mutation check')
-  printf '%s' "$s" | grep -qF 'survives the approved check; caught by the pending one' \
-    || { echo "docs/proof.md, The mutation check: the sentence is not given in its words"; false; }
+  printf '%s' "$s" | grep -qF 'survives the approved check; caught by the pending one' || { echo "docs/proof.md, The mutation check: the sentence is not given in its words"; false; } # fact: the sentence vbw mutate prints (cmd-mutate.sh)
   printf '%s' "$s" | grep -Eiq 'pending[^.]*approv|approv[^.]*pending' \
     || { echo "docs/proof.md, The mutation check: no sentence ties the pending file to its approval"; false; }
 }
@@ -51,7 +50,7 @@ has_line() {
   has_line "$DOCS/guards.md" "survivor" "own rules"
   has_line "$DOCS/guards.md" "survivor" "shared with other requirements"
   has_line "$DOCS/workflows.md" "vbw commit" "own rules" "refused"
-  ! grep -qi "no other requirement uses" "$DOCS/record.md" "$DOCS/guards.md" || { echo "the old rule (that no other requirement uses) is still worded in docs/record.md or docs/guards.md"; false; }
+  ! grep -qi "no other requirement[^.]*uses" "$DOCS/record.md" "$DOCS/guards.md" || { echo "the old rule (that no other requirement uses) is still worded in docs/record.md or docs/guards.md"; false; }
   has_line "$PLUGIN_ROOT/agents/dev.md" "survivor" "own rules" "never weaken"
   grep -E '^\| DEVN-04' "$PLUGIN_ROOT/agents/dev.md" | grep -qi 'survivor' || { echo "dev.md: the DEVN-04 row does not exclude a check file a survivor opened"; false; }
   ! grep -q "never another requirement's" "$PLUGIN_ROOT/agents/dev.md" || { echo "dev.md still forbids another requirement's check file"; false; }

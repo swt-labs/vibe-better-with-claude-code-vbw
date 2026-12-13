@@ -12,7 +12,7 @@ PROOF="$REPO_ROOT/docs/proof.md"
 # near: the twelve lines around the copy-on-write sentence of the clean-copy paragraph.
 near() {
   local n
-  n=$(grep -n 'copy-on-write clone where the file system offers one' "$PROOF" | head -n 1 | cut -d: -f1)
+  n=$(grep -nE 'copy-on-write clone[^.]*APFS' "$PROOF" | head -n 1 | cut -d: -f1)
   [ -n "$n" ] || { echo "no copy-on-write paragraph"; return 1; }
   sed -n "$((n > 6 ? n - 6 : 1)),$((n + 12))p" "$PROOF"
 }

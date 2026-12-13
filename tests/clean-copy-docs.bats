@@ -35,7 +35,7 @@ has_line() {
 @test "R205 R214: the section states the refusals: not git-ignored (only ignored paths are copied in), the kernel's exact words for a listed path with nothing at it, and a bad path like a Test results folder" {
   has_line "$(section)" "is not git-ignored" "only ignored paths are copied in"
   has_line "$(section)" "spec.md line" "is not here now, so nothing is left out for it yet"
-  ! section | grep -qi "does not exist here now" || { echo "the old wording 'does not exist here now' is still there"; false; }
+  ! section | grep -qi "does not exist[^.]*now" || { echo "the old wording 'does not exist here now' is still there"; false; }
   has_line "$(section)" "spec sync" "line"
   has_line "$(section)" ".." ".vbw/" ".git/"
 }

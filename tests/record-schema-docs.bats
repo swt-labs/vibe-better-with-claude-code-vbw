@@ -66,7 +66,7 @@ load helper
   printf '%s\n' "$section" | grep -qiE 'first write' || { echo "Versioning does not say the conversion happens at the first write"; false; }
   mut=$(awk '/^### The mutation check/{p=1; print; next} /^##(#)? /{p=0} p' "$proof")
   [ -n "$mut" ] || { echo "no section 'The mutation check' in docs/proof.md"; false; }
-  printf '%s\n' "$mut" | grep -qiE 'by (its|the rule.s) place|place in the requirement|Rn\.k' || { echo "docs/proof.md does not say a break is matched to its rule by place"; false; }
+  printf '%s\n' "$mut" | grep -qiE 'by (its|the rule.s) place|place in (the )?requirement|Rn\.k' || { echo "docs/proof.md does not say a break is matched to its rule by place"; false; }
   printf '%s\n' "$mut" | grep -qiE 'reword' || { echo "docs/proof.md does not say rewording a rule keeps its breaks"; false; }
 }
 
@@ -102,7 +102,7 @@ load helper
   local doc="$REPO_ROOT/docs/next.md"
   grep -qE '`commit`' "$doc" || { echo "docs/next.md names no commit step"; false; }
   grep -qiE 'pre-commit hook' "$doc" || { echo "docs/next.md does not name the project's pre-commit hook"; false; }
-  grep -qiE 'allow it in the checker' "$doc" || { echo "docs/next.md does not give the checker's settings way"; false; }
+  grep -qiE 'allow it[^.]*checker.s settings' "$doc" || { echo "docs/next.md does not give the checker's settings way"; false; }
   grep -qiE 'commit the VBW files yourself' "$doc" || { echo "docs/next.md does not give the commit-yourself way"; false; }
   grep -qF -- '--no-verify' "$doc" || { echo "docs/next.md does not say VBW never passes --no-verify"; false; }
 }

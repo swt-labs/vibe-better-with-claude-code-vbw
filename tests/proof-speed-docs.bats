@@ -17,7 +17,7 @@ RECORD="$REPO_ROOT/docs/record.md"
   grep -qF "ran again: N of M units; top reasons: " "$PROOF"
   grep -qF "ran again: 0 of 52 units; top reasons: none" "$PROOF"
   # The opening line, before the first unit runs, and where vbw next carries the top reason.
-  grep -qF "Before the first unit runs." "$PROOF"
+  grep -qF '**Before the first unit runs.** `vbw prove`' "$PROOF"
   grep -qE '^run again: [0-9]+ of [0-9]+ units; top reasons: ' "$PROOF"
   grep -qF 'step.why' "$PROOF"
   grep -qE '^VBW.s own work: [0-9.]+ of [0-9.]+ min$' "$PROOF"
@@ -27,8 +27,8 @@ RECORD="$REPO_ROOT/docs/record.md"
   # What own work counts, honestly: the scope check is planning, the wall ends with the
   # record step, and tracking summed over side-by-side units can exceed the wall.
   grep -qF 'the scope check' "$PROOF"
-  grep -qF 'end of its record step' "$PROOF"
-  grep -qF 'own work can exceed the wall time' "$PROOF"
+  grep -qE 'end of[^;]*record step; X is[^.]*VBW' "$PROOF"
+  grep -qE 'own work[^.]*exceed[^.]*wall time' "$PROOF"
 }
 
 @test "R202: docs/record.md describes evidence.own, evidence.causes and the not-recorded case" {

@@ -63,7 +63,7 @@ merge_prompt() {
   local prompt
   prompt=$(merge_prompt)
   [ -n "$prompt" ] || { echo "no merge prompt"; false; }
-  printf '%s' "$prompt" | grep -qF 'ran as of <short commit>, <date>: <what happened, how long it took>' || { echo "the ran mark is not in the merge prompt"; false; }
+  printf '%s' "$prompt" | grep -qF 'ran as of <short commit>, <date>: <what happened, how long it took>' || { echo "the ran mark is not in the merge prompt"; false; } # fact: the exact ran mark the Lead writes
   printf '%s' "$prompt" | grep -qF 'Not run' || { echo "the Not run mark is not in the merge prompt"; false; }
   printf '%s' "$prompt" | grep -qi 'Tests section' || { echo "the marks are not tied to the Tests section"; false; }
 }
@@ -74,7 +74,7 @@ merge_prompt() {
   grep -qF '## Commands' "$MAPSKILL"
   grep -qF 'Never write `.vbw/map.md` yourself' "$MAPSKILL"
   grep -qF 'or `Not run` (no scout ran it' "$MAPSKILL"
-  grep -qF '(a scout ran it' "$MAPSKILL"
+  grep -qE '`ran as of [^`]*` \(a scout ran it' "$MAPSKILL"
   grep -qF '` from these marks' "$MAPSKILL"
 }
 
@@ -95,15 +95,15 @@ merge_prompt() {
   local section
   section=$(sed -n '/^## Test files/,/^## `vbw prove`/p' "$DOC" | tr '\n' ' ' | tr -s ' ')
   sed -n '/^## Test files/,/^## `vbw prove`/p' "$DOC" | grep -qE '^  - dir: ' || { echo "no nested dir line"; false; }
-  printf '%s' "$section" | grep -qF 'relative to its dir' || { echo "{file} relative to dir not said"; false; }
-  printf '%s' "$section" | grep -qF 'matched by two forms' || { echo "the overlap refusal is not said"; false; }
+  printf '%s' "$section" | grep -qE '`\{file\}`[^.]*relative to its dir' || { echo "{file} relative to dir not said"; false; }
+  printf '%s' "$section" | grep -qE '`vbw spec sync` refuse[^.]*matched by two forms' || { echo "the overlap refusal is not said"; false; }
   printf '%s' "$section" | grep -qF '(webapp 2 ran, 30 reused; mobile 1 ran, 11 reused)' || { echo "the per-form count is not shown"; false; }
 }
 
 @test "#735 docs: docs/record.md and docs/workflows.md give both test_files shapes, and the Lead proposes one form per runner" {
   grep -qF '{name, dir, run, files}' "$REPO_ROOT/docs/record.md"
   grep -qF '"name"' "$FLOW"
-  grep -E '^8\. \*\*One-file test form' "$LEAD" | grep -qF 'one form per test runner'
+  grep -E '^8\. \*\*One-file test form' "$LEAD" | grep -qE 'one form per test runner[^.]*`\{"name", "dir", "run", "files"\}`'
 }
 
 @test "R304 docs: docs/proof.md shows the filter, rest and join lines, says a file named only by filtered checks runs its other tests, and that a rest run must pass when nothing is left (bats --allow-empty-suite)" {

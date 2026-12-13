@@ -20,7 +20,7 @@ has() { flat "$1" | grep -qE -- "$2" || { echo "$1 lacks: $2"; return 1; }; }
 
 @test "R192: docs/guards.md names the list of chats as VBW's one read outside the project, read-only, beside the three writes" {
   local line
-  line=$(grep -F 'writes nothing outside the project' "$GUARDS")
+  line=$(grep -E 'writes nothing outside[^.]*`<claude-config-dir>/vbw/slots.json`' "$GUARDS")
   [ -n "$line" ]
   grep -qF '<claude-config-dir>/sessions/' "$GUARDS"
   has "$GUARDS" '<claude-config-dir>/sessions/[^.]*(read|reads|read-only)'
@@ -74,7 +74,7 @@ has() { flat "$1" | grep -qE -- "$2" || { echo "$1 lacks: $2"; return 1; }; }
   local row
   row=$(grep -F '| `/vbw-why`' "$PANEL")
   [ -n "$row" ]
-  echo "$row" | grep -qF 'held by this chat'
+  echo "$row" | grep -qF '`held by this chat ("<name>")`'
   echo "$row" | grep -qF 'wait for it'
   echo "$row" | grep -qi 'file count'
 }

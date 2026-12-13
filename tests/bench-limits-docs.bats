@@ -23,7 +23,7 @@ old_limits() {
     echo "ci.yml still sets a limit or a reference of its own"
     false
   }
-  flat "$REPO_ROOT/docs/guards.md" | grep -qF 'ci sets no reference of its own' || {
+  flat "$REPO_ROOT/docs/guards.md" | grep -qE 'ci sets no reference[^.]*own' || {
     echo "docs/guards.md does not say CI sets no reference of its own"
     false
   }
@@ -105,7 +105,7 @@ old_limits() {
 
 @test "R231: docs/guards.md describes the reference workload as a guard-shaped jq call over a fixed document and program" {
   local f="$REPO_ROOT/docs/guards.md"
-  flat "$f" | grep -qE 'guard-shaped|shape of a guard|guard.{0,20}shape' || {
+  flat "$f" | grep -qE 'guard-shaped|shape of (a )?guard|guard.{0,20}shape' || {
     echo "docs/guards.md does not describe the reference as guard-shaped"
     false
   }
@@ -145,7 +145,7 @@ old_limits() {
   local g="$REPO_ROOT/docs/guards.md" para
   para=$(sed -n '/^- \*\*Budget:\*\*/,/^## /p' "$g")
   printf '%s\n' "$para" | grep -q 'timed-bench-hooks.bats' || { echo "the Budget bullet does not name tests/timed-bench-hooks.bats"; false; }
-  flat "$g" | grep -qE 'timed-bench-hooks\.bats[^.]*(same rule|as the bench does|measured once more)' || { echo "the Budget bullet does not say the timed case applies the same rule"; false; }
+  flat "$g" | grep -qE 'timed-bench-hooks\.bats[^.]*(same rule|as the bench[^.]*does|measured once more)' || { echo "the Budget bullet does not say the timed case applies the same rule"; false; }
 }
 
 @test "R275: the hot-path rule (CLAUDE.md, AGENTS.md) and docs/guards.md say the reference is measured beside each case, not once in the same run" {
@@ -154,6 +154,6 @@ old_limits() {
     flat "$f" | grep -qF 'beside each case' || { echo "$f does not say the reference is measured beside each case"; false; }
   done
   for f in "$REPO_ROOT/CLAUDE.md" "$REPO_ROOT/AGENTS.md"; do
-    ! grep -q 'on the same machine in the same run' "$f" || { echo "$f still says the reference is measured once in the same run"; false; }
+    ! grep -q 'same machine[^.]*same run' "$f" || { echo "$f still says the reference is measured once in the same run"; false; }
   done
 }

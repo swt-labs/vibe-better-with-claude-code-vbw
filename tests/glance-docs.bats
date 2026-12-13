@@ -25,6 +25,6 @@ paragraphs() { awk 'BEGIN { RS = "" } { gsub(/\n/, " "); gsub(/ - \*\*/, "\n- **
   local doc
   for doc in "$REPO_ROOT"/docs/*.md "$REPO_ROOT/README.md"; do
     ! paragraphs "$doc" | grep -iwE 'stream(s|ing|ed)?' | grep -iE 'guard' | grep -qi 'record' || { echo "$doc says the guards stream the record"; false; }
-    ! paragraphs "$doc" | grep -iE '(beginning|start) of the record' || { echo "$doc says the guards read the beginning of the record"; false; }
+    ! paragraphs "$doc" | grep -iE '(beginning|start) of (the )?record' || { echo "$doc says the guards read the beginning of the record"; false; }
   done
 }
