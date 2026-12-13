@@ -5,52 +5,52 @@
     "tests/proofcopy-keep.bats": {
       "before": 63,
       "status": "pass",
-      "after": null
+      "after": 49
     },
     "tests/qa-delivered.bats": {
       "before": 48,
       "status": "pass",
-      "after": null
+      "after": 36
     },
     "tests/loop-budget-stop.bats": {
       "before": 63,
       "status": "pass",
-      "after": null
+      "after": 50
     },
     "tests/testfiles-forms.bats": {
       "before": 20,
       "status": "pass",
-      "after": null
+      "after": 17
     },
     "tests/submodule-history.bats": {
       "before": 14,
       "status": "pass",
-      "after": null
+      "after": 10
     },
     "tests/kernel-prove.bats": {
       "before": 63,
       "status": "pass",
-      "after": null
+      "after": 33
     },
     "tests/kernel-work.bats": {
       "before": 47,
       "status": "pass",
-      "after": null
+      "after": 32
     },
     "tests/testfiles-spec.bats": {
       "before": 13,
       "status": "pass",
-      "after": null
+      "after": 10
     },
     "tests/unit-time.bats": {
       "before": 20,
       "status": "pass",
-      "after": null
+      "after": 10
     },
     "tests/qa-recheck-converge.bats": {
       "before": 43,
       "status": "pass",
-      "after": null
+      "after": 34
     }
   },
   "jobs": 5
