@@ -102756,13 +102756,122 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Red first: tests/prove-awaited.bats R335 cases on a fixture where P1.1 awaits C3 and P2.1, serving the same requirement, is not done (as tests/amend.bats R250 awaits builds it): vbw prove writes .evidence, C3 is skipped with awaiting true, the opening line reads run again: 2 of 2 units with C3 held; show them red on the current code",
         "cmd-prove.sh: the awaited pass sets status skipped with awaiting true (as the left pass sets skipped with left true); prooftime.sh's closing ran-again count and cmd-next.sh's reading of an awaited check follow skipped plus awaiting; proofsteps.sh plans a check as waiting only when it is held (compare each name with the held list, never index(.) of the list itself)",
         "Refused evidence: cmd-prove.sh validates the evidence object alone (the evidence part of record.jq) before the record write; on a violation it keeps the evidence file at .vbw/runtime/evidence.refused.json (out of the guard), names the failing part as a dotted path (evidence.at; for a result evidence.checks.C1 with its status) and the kept file, and writes nothing; an accepted proof removes the file. record.jq names the failing evidence part the same way for any record write. tests/prove-refused.bats drives the refusal with VBW_NOW set to a value that is no UTC time",
         "docs/proof.md: an awaited check reads skipped (awaiting) in the evidence; a refused evidence write and where its evidence is kept"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-13T13:35:45Z",
+          "head": "c2da2ee44005f6f7918c4a00aeec598266e2e76e",
+          "first": true,
+          "checks": {
+            "C799": "red",
+            "C800": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R335",
+            "k": 1
+          },
+          "what": "awaited check left waiting",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C799": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T13:41:20Z",
+          "head": "66f2ce4f96954f74908b1eb604fa0c7859850055",
+          "tree": "212cd652012c030ac22370bb4e0b0237fda7a251",
+          "contract": "ccd402ab317390a6d27e79a51adca78d3cf906ddb1d6e4963f5ac2041143504d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "9137aa2aa8d00ce6b28f6727b34b55d6663fbed724c7e2e4948514f740e4e7e9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R335",
+            "k": 2
+          },
+          "what": "held names compared against the list itself",
+          "files": [
+            "plugin/lib/proofsteps.sh"
+          ],
+          "checks": {
+            "C799": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T13:41:22Z",
+          "head": "66f2ce4f96954f74908b1eb604fa0c7859850055",
+          "tree": "212cd652012c030ac22370bb4e0b0237fda7a251",
+          "contract": "ccd402ab317390a6d27e79a51adca78d3cf906ddb1d6e4963f5ac2041143504d",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsteps.sh",
+              "sha256": "ecd9615ce0a37cf917906dd1c45c579e213eb3b1f6c0eaea2af8ff3837689a38"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R335",
+            "k": 3
+          },
+          "what": "refused evidence not kept",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C800": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T13:41:25Z",
+          "head": "66f2ce4f96954f74908b1eb604fa0c7859850055",
+          "tree": "212cd652012c030ac22370bb4e0b0237fda7a251",
+          "contract": "ccd402ab317390a6d27e79a51adca78d3cf906ddb1d6e4963f5ac2041143504d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "fa8ed1ce759c700564060a27bcce9e5db1a56a57c653dd9ab69f1cabace10d10"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R335",
+            "k": 4
+          },
+          "what": "kept evidence never removed",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C800": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T13:41:28Z",
+          "head": "66f2ce4f96954f74908b1eb604fa0c7859850055",
+          "tree": "212cd652012c030ac22370bb4e0b0237fda7a251",
+          "contract": "ccd402ab317390a6d27e79a51adca78d3cf906ddb1d6e4963f5ac2041143504d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "7135d91ccc1dbe88c1a67733bc653cb2d4c30a6058e4fafc94ee6234f939abb1"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -128982,6 +129091,17 @@
         "ended": "2026-12-13T03:37:27Z",
         "cost": {
           "usd": 0.772742
+        }
+      },
+      {
+        "id": "build-20261213T133510Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-13T13:35:10Z",
+        "ended": "2026-12-13T13:42:06Z",
+        "cost": {
+          "usd": 0.848071
         }
       }
     ],
