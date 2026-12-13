@@ -18,7 +18,20 @@ load helper
 load loop-helper
 load fixture-helper
 
-setup_file() { fixture_build loop loop_project; }
+# The stages the cases open from, built once: the plain project (loop), and the loop
+# started by s1 on T1 (broken) or on T1 and T2 (broken2), ceiling 50, with T1 built and
+# broken (built_and_broken below). A case that opens from a stage starts with fixture_copy.
+broken_stage() {
+  loop_project
+  VBW_SESSION_ID=s1 "$VBW" loop start "$@" --ceiling 50 > /dev/null
+  built_and_broken > /dev/null
+}
+
+setup_file() {
+  fixture_build loop loop_project
+  fixture_build broken broken_stage T1
+  fixture_build broken2 broken_stage T1 T2
+}
 setup() { fixture_copy loop; }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
@@ -54,8 +67,7 @@ parked_clean() {
 }
 
 @test "R179: the first escalation of an item is retried (vbw fix retry) and recorded; the second parks it" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --ceiling 50 > /dev/null
-  built_and_broken
+  fixture_copy broken2
   escalated
   [ "$(next_action)" = escalate ]
   [ "$(step)" = fix ] || { cat "$TEST_ROOT/step.json"; false; }
@@ -86,8 +98,7 @@ parked_clean() {
 }
 
 @test "R179: after a park the project proves as before the item started, and the parked milestone is left behind like a shipped one" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 --ceiling 50 > /dev/null
-  built_and_broken
+  fixture_copy broken
   escalated
   step > /dev/null
   escalated
@@ -155,8 +166,7 @@ parked_clean() {
 }
 
 @test "R179 (F166): a commit that changes code and a .vbw file together is left in place and named, never skipped in silence" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --ceiling 50 > /dev/null
-  built_and_broken
+  fixture_copy broken2
   printf 'other\n' > src/other.txt
   printf 'note\n' > .vbw/notes.md
   git add -f src/other.txt .vbw/notes.md && git commit -q -m "chore: code and record together"
@@ -177,8 +187,7 @@ parked_clean() {
 }
 
 @test "R179 (F181): a commit touching a file the user edited by hand is left in place and named; the user's edit stays" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --ceiling 50 > /dev/null
-  built_and_broken
+  fixture_copy broken2
   escalated
   [ "$(step)" = fix ] || { cat "$TEST_ROOT/step.json"; false; }
   escalated
@@ -192,8 +201,7 @@ parked_clean() {
 }
 
 @test "R179 (F185): a file you staged stays staged and the commit touching it is left and named; a check file you edited by hand stays" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --ceiling 50 > /dev/null
-  built_and_broken
+  fixture_copy broken2
   escalated
   [ "$(step)" = fix ] || { cat "$TEST_ROOT/step.json"; false; }
   escalated
@@ -210,8 +218,7 @@ parked_clean() {
 }
 
 @test "R179 (F185): a commit that does not revert cleanly is left in place and named, and so are the older ones its change sits next to; no half-done revert remains" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --ceiling 50 > /dev/null
-  built_and_broken
+  fixture_copy broken2
   # A later commit on the same file, changing code and a .vbw file together: left (D326), and it makes the oldest revert conflict.
   printf 'extra\n' >> src/greet.txt
   printf 'note\n' > .vbw/notes.md
@@ -238,8 +245,7 @@ parked_clean() {
 }
 
 @test "R179 (F193): beside a commit that does not revert cleanly, the one that does is reverted" {
-  VBW_SESSION_ID=s1 "$VBW" loop start T1 T2 --ceiling 50 > /dev/null
-  built_and_broken
+  fixture_copy broken2
   # A commit on another file reverts cleanly; the mixed commit after it is left and makes the greet.txt reverts conflict.
   printf 'other\n' > src/other.txt
   git add src/other.txt && git commit -q -m "feat(greet): other file"
