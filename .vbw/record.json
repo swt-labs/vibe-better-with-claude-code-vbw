@@ -114725,6 +114725,12 @@
       "text": "The R325 and R334 stop tests reset HUP to its default before starting the command, as they reset INT; the fix-done job keeps starting with HUP ignored for now",
       "why": "F557's re-check failed C777 and C787 only in their HUP cases: the job (fixjob.sh) ignores HUP, checks inherit it, and bash cannot trap a signal ignored at entry. The test side is hermetic now; changing the job's start needs the R316 sandbox probe (D761) run again, so it is todo T356, not this release",
       "at": "2026-12-13T16:46:24Z"
+    },
+    {
+      "id": "D876",
+      "at": "2026-12-13T17:02:41Z",
+      "text": "Contract approved: 320 requirements, 772 checks, 773 plans (a5499cd1c3bd)",
+      "plans": []
     }
   ],
   "commands": {
