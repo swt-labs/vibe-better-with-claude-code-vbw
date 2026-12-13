@@ -1,6 +1,15 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261213T173210Z",
+    "kind": "qa",
+    "started_at": "2026-12-13T17:32:10Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 464.83235
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -39650,12 +39659,11 @@
       ],
       "predicted": "standard",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
-        "tree": "da512f241733a509efac77afe28442a31f7b5987af14ee8814380ecc921ceb78",
-        "at": "2026-12-13T17:20:30Z",
-        "note": "15/16 checks",
-        "rounds": 1
+        "tree": "5168c9e515215a20620ecf892dc3e07ce91e1eb64f9de96629319cb4c3424447",
+        "at": "2026-12-13T17:33:03Z",
+        "note": "5/5 checks"
       },
       "outcome": {
         "tier": "standard",
@@ -107248,7 +107256,7 @@
       "req": "R334",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "Test gap: vbw check --main stopped during its main run (not its red-first run) is never tested. plugin/lib/cmd-check.sh check_main_stopped (which keeps the finished checks' full output and proof-reuse entries, plan task 1 and R334.5) runs in no test. tests/check-stop.bats's only --main case holds C4 in the red-first run (the hold exits once src/receipt.txt is printed), so a stop in the main run never happens. Breaking check_main_stopped to return 0 would leave every test green. A regression test should hold a main-session check during the main run of vbw check --main, send TERM, and require exit 143, the finished check's proof-reuse entry and failed output kept, and the held check neither kept as pass nor fail.",
       "phase": "P263",
       "files": [
