@@ -39757,7 +39757,22 @@
           "to": "deep",
           "reason": "Dev blocked P265.1: R331.3's check C794 runs tools/check-case-exec.sh over every tests/*.bats and still fails on 67 protected test files (approve-commands, clean-copy-*, machine-slots, next-step-failure, ...) that make an executable per case; builders may not edit them, D834 plans that one approved pass after this plan. Until then C794 is red on the unbroken code, so vbw mutate refuses R331.3 (and its queued break), task 3's and task 2's breaks, and vbw plan done cannot finish. Done and committed: tasks 1 to 4 (lint, fixture_copy hard links, 17 unprotected files converted; C793 green; R331.1 and R331.2 breaks recorded red). Left: after D834's pass makes C794 green, run vbw mutate P265.1 --run (R331.3 break queued) then vbw plan done P265.1."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "8656504bd10a80f09dabbe69d2f48ae8038a6549f3ad15948b9e2ddeb7cd1970",
+        "at": "2026-12-13T15:58:31Z",
+        "note": "17/17 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 1
+      }
     },
     {
       "id": "P266",
