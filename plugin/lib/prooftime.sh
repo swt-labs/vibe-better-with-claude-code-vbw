@@ -178,7 +178,8 @@ prooftime_end() {
 
 # PROOFTIME_RANK_JQ: the one counting and ranking of "ran again", over an
 # evidence-shaped object ({causes, checks, commands, test_files}): ranked is
-# {ran, total, top: [{r, c}]}. Units are the checks that did not wait, the
+# {ran, total, top: [{r, c}]}. Units are the checks that did not wait and were
+# not skipped (an awaited or left check did not run), the
 # commands that were not skipped and are not of_files, and the test files; those
 # without reused ran again. A unit's reason is its why, or each cause of the
 # whole proof when it has none; at most three, most frequent first, ties in the
@@ -186,7 +187,7 @@ prooftime_end() {
 # shellcheck disable=SC2016 # a jq program
 PROOFTIME_RANK_JQ='def ranked:
   ((.causes // []) ) as $c
-  | ([(.checks // {}) | to_entries[] | select(.value.status != "waiting" and (.value.awaiting | not))]
+  | ([(.checks // {}) | to_entries[] | select(.value.status != "waiting" and .value.status != "skipped")]
      + [(.commands // {}) | to_entries[] | select(.value.status != "skipped" and (.value.of_files | not))]
      + [(.test_files // {}) | to_entries[]]) as $u
   | [$u[] | select(.value.reused | not)] as $ran
