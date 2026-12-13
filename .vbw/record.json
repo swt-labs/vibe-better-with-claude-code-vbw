@@ -129309,6 +129309,17 @@
         "cost": {
           "usd": 1.719172
         }
+      },
+      {
+        "id": "fix-20261213T160035Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-13T16:00:35Z",
+        "ended": "2026-12-13T16:43:58Z",
+        "cost": {
+          "usd": 0.347562
+        }
       }
     ],
     "milestones": {
