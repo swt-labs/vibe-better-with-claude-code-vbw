@@ -76,8 +76,10 @@ cases_calling() {
   local p="$REPO_ROOT/tools/probes/test-file-times.json"
   [ -f "$p" ] || { echo "no recorded measure: tools/probes/test-file-times.json"; false; }
   jq -e '(.bash | startswith("3.2")) and (.system | test("Darwin"))' "$p" > /dev/null || { echo "not measured under macOS /bin/bash 3.2:"; jq -c '{bash, system}' "$p"; false; }
+  # D854: timed in the proof's own unit form (the spec's test-file run, cases one after another), never with --jobs.
+  jq -e '.form == "bats --print-output-on-failure FILE"' "$p" > /dev/null || { echo "not measured in the proof's unit form:"; jq -c '{form, jobs}' "$p"; false; }
   local n
-  for n in proofcopy-keep qa-delivered loop-budget-stop testfiles-forms submodule-history kernel-prove kernel-work testfiles-spec unit-time qa-recheck-converge; do
+  for n in proofcopy-keep proofcopy-slots qa-delivered loop-budget-stop testfiles-forms submodule-history kernel-prove kernel-work testfiles-spec unit-time qa-recheck-converge; do
     jq -e --arg f "tests/$n.bats" '.files[$f] | (.before | type == "number") and (.after | type == "number") and .after <= 120 and .status == "pass"' "$p" > /dev/null \
       || { echo "tests/$n.bats: $(jq -c --arg f "tests/$n.bats" '.files[$f]' "$p")"; false; }
   done
