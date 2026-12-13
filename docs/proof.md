@@ -1531,6 +1531,18 @@ Evidence (`record.evidence`):
 
 Statuses: `pass`, `fail`, `timeout`, `skipped`.
 
+A check a plan awaits (R250), while a plan serving its requirement is not done, is
+held: the evidence reads it `skipped` with `"awaiting": true` and the tail `not run: it
+awaits the plan that builds it`, so the evidence is written and the requirement stays
+unproven. The proof's opening line counts every check it runs and leaves out only the
+held ones.
+
+When the record refuses the evidence, `vbw prove` names the part that failed as a
+dotted path (`evidence.at`; for a result, `evidence.checks.C1` and its status), keeps
+the evidence in `.vbw/runtime/evidence.refused.json`, says where, and writes nothing to
+the record, so a long run can be diagnosed. The next proof whose evidence is accepted
+removes the file.
+
 `tail` holds only the end of the output. When a check or project command fails
 or times out, `vbw prove`, `vbw fix done` and `vbw check` keep its full output in
 a file, so you can read the whole failure without running everything again.
