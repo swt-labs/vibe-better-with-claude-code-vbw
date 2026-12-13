@@ -412,3 +412,8 @@ setup_file() {
   run bash "$REPO_ROOT/tools/check-case-exec.sh" "$f"
   [ "$status" -eq 0 ] || { echo "$output"; false; }
 }
+
+@test "R331 selftest exec: fixture_copy links a fixture's executable into each case, so macOS checks it once" {
+  run bats --filter 'R331 an executable of the fixture' "$REPO_ROOT/tests/fixture-helper.bats"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}
