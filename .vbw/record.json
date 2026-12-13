@@ -107248,7 +107248,7 @@
       "req": "R334",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Test gap: vbw check --main stopped during its main run (not its red-first run) is never tested. plugin/lib/cmd-check.sh check_main_stopped (which keeps the finished checks' full output and proof-reuse entries, plan task 1 and R334.5) runs in no test. tests/check-stop.bats's only --main case holds C4 in the red-first run (the hold exits once src/receipt.txt is printed), so a stop in the main run never happens. Breaking check_main_stopped to return 0 would leave every test green. A regression test should hold a main-session check during the main run of vbw check --main, send TERM, and require exit 143, the finished check's proof-reuse entry and failed output kept, and the held check neither kept as pass nor fail.",
       "phase": "P263",
       "files": [
@@ -129378,6 +129378,17 @@
         "ended": "2026-12-13T17:20:39Z",
         "cost": {
           "usd": 0.693009
+        }
+      },
+      {
+        "id": "fix-20261213T172048Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-13T17:20:48Z",
+        "ended": "2026-12-13T17:24:14Z",
+        "cost": {
+          "usd": 0.371315
         }
       }
     ],
