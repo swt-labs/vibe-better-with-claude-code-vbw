@@ -109525,6 +109525,11 @@
       "id": "T355",
       "text": "vbw apply's empty-filter refusal (R220) judges the --filter pattern alone: a check whose --negative-filter excludes every case the filter selects is accepted and is red with 'Found no tests' at the proof (M66: eight such checks after the duplicates were narrowed). Judge the selection after the negative filter, and give tools/check-suite-dups.sh the same rule",
       "status": "open"
+    },
+    {
+      "id": "T356",
+      "text": "vbw fix done's job starts with HUP ignored (plugin/lib/fixjob.sh, R316) and every check it runs inherits the ignored HUP, which a shell cannot undo: a user's check that tests HUP handling fails under fix done and passes under vbw prove (M66: C777 and C787). Keep the job alive through its starter's end without passing an ignored HUP to the checks (a no-op handler instead of ignore, so exec resets it), and run the R316 sandbox probe (D761) again",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -114714,6 +114719,12 @@
       "text": "Keep tools/probes/test-file-times.json as changed by 64aba55f",
       "why": "D854: the ten slowest files re-timed serially in the proof's unit form; the R331 times check asserts that form",
       "at": "2026-12-13T15:55:11Z"
+    },
+    {
+      "id": "D875",
+      "text": "The R325 and R334 stop tests reset HUP to its default before starting the command, as they reset INT; the fix-done job keeps starting with HUP ignored for now",
+      "why": "F557's re-check failed C777 and C787 only in their HUP cases: the job (fixjob.sh) ignores HUP, checks inherit it, and bash cannot trap a signal ignored at entry. The test side is hermetic now; changing the job's start needs the R316 sandbox probe (D761) run again, so it is todo T356, not this release",
+      "at": "2026-12-13T16:46:24Z"
     }
   ],
   "commands": {
