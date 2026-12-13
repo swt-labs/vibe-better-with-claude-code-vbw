@@ -10708,7 +10708,7 @@
   "milestone": {
     "id": "M66",
     "title": "Faster test suite: no fixed cost twice, alone checks at the end, duplicates gone, every check stoppable (T342, T343, T344, T351)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -11030,6 +11030,11 @@
       "id": "M65",
       "title": "Faster proofs: the slowest units within budget, reuse kept, VBW's own work cut (T305, T242, T219, T194)",
       "at": "2026-12-11T16:10:35Z"
+    },
+    {
+      "id": "M66",
+      "title": "Faster test suite: no fixed cost twice, alone checks at the end, duplicates gone, every check stoppable (T342, T343, T344, T351)",
+      "at": "2026-12-13T17:33:38Z"
     }
   ],
   "requirements": [
@@ -114756,6 +114761,11 @@
       "at": "2026-12-13T17:25:14Z",
       "text": "Contract approved: 320 requirements, 772 checks, 773 plans (f3529bab8e6f)",
       "plans": []
+    },
+    {
+      "id": "D878",
+      "at": "2026-12-13T17:33:38Z",
+      "text": "Shipped M66 Faster test suite: no fixed cost twice, alone checks at the end, duplicates gone, every check stoppable (T342, T343, T344, T351): 5 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -135885,6 +135895,10 @@
             "usd": 1.2,
             "at": "2026-12-12T09:38:51Z"
           }
+        },
+        "total": {
+          "usd": 72.231527,
+          "sessions": 49
         }
       }
     }
