@@ -102593,13 +102593,69 @@
         "P265.1",
         "P265.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tools/measure-test-files.sh FILE...: runs each file alone under macOS /bin/bash 3.2, nothing else running, and writes its seconds and result to tools/probes/test-file-times.json with the system and bash version",
         "Measure the ten slowest files before any change (proofcopy-keep, qa-delivered, loop-budget-stop, testfiles-forms, submodule-history, kernel-prove, kernel-work, testfiles-spec, unit-time, qa-recheck-converge)",
         "In the listed files, move set-up work that cases repeat into stages built once in setup_file, until each runs within 120 s; no case loses its name or an assertion",
         "Measure again and record before and after; a file still over 120 s whose cost sits in a protected file is named in a plan note for the main session"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-13T03:07:17Z",
+          "head": "cd8e34b6198b602731ac84eda3c614ddb85db367",
+          "first": true,
+          "checks": {
+            "C798": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R331",
+            "k": 8
+          },
+          "what": "kernel-prove after set to 121 s",
+          "files": [
+            "tools/probes/test-file-times.json"
+          ],
+          "checks": {
+            "C798": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T03:36:22Z",
+          "head": "fcc4355772f8ad4f8af1b2201be3831756e0e962",
+          "tree": "a58d542b807f6c6025697e9ebc8e83fb782ed088",
+          "contract": "aa9eb548e00188f0a4f3410ae3ab0663e2229f8d83156dabf952e7923ce1e517",
+          "digests": [
+            {
+              "file": "tools/probes/test-file-times.json",
+              "sha256": "b2f33aa52f4541b42e5329d8a8cd85fc0a598c10b75a116356e7d7bce854c8a0"
+            }
+          ]
+        },
+        {
+          "task": 1,
+          "none": "no rule's check reads the script: C798 judges the recorded json only; the script ran for every recorded figure and refuses a non-3.2 shell",
+          "at": "2026-12-13T03:36:29Z"
+        },
+        {
+          "task": 3,
+          "none": "no file needed a change: all ten ran within 120 s as the suite runs them",
+          "at": "2026-12-13T03:36:32Z"
+        },
+        {
+          "task": 2,
+          "none": "a measurement run, nothing to break",
+          "at": "2026-12-13T03:36:34Z"
+        },
+        {
+          "task": 4,
+          "none": "a measurement run, nothing to break",
+          "at": "2026-12-13T03:36:37Z"
+        }
       ]
     }
   ],
@@ -128763,6 +128819,17 @@
         "ended": "2026-12-13T03:06:33Z",
         "cost": {
           "usd": 1.258959
+        }
+      },
+      {
+        "id": "build-20261213T030652Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-13T03:06:52Z",
+        "ended": "2026-12-13T03:37:27Z",
+        "cost": {
+          "usd": 0.772742
         }
       }
     ],
