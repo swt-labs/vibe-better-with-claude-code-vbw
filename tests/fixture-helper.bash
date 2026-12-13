@@ -206,8 +206,10 @@ build that part in setup() instead"
   printf '%s\n%s\n' "$_fx_root" "$_fx_phys" > "$_fx_dir/from"
   printf '%s' "$_fx_cwd" > "$_fx_dir/cwd"
   mv "$_fx_root" "$_fx_dir/root"
-  # Read-only, so a copy's link to an executable can never be written through.
-  find "$_fx_dir/root" -type f -perm -u+x -exec chmod a-w {} +
+  # Read-only, so a copy's link to an executable can never be written through. git's own
+  # folders are left out: some git installs give the files git init copies the execute bit,
+  # and a case writes them in place (.git/info/exclude).
+  find "$_fx_dir/root" -name .git -prune -o -type f -perm -u+x -exec chmod a-w {} +
 }
 
 # fixture_root [NAME]: the fixture's directory (the built TEST_ROOT), read only.
@@ -247,7 +249,7 @@ fixture_copy() {
   # write), and never changes its mode in place.
   while IFS= read -r -d '' _fx_n; do
     rm -f "$TEST_ROOT/$_fx_n" && ln "$_fx_src/$_fx_n" "$TEST_ROOT/$_fx_n" || { echo "fixture_copy: linking $_fx_n failed" >&2; return 1; }
-  done < <(cd "$_fx_src" && find . -type f -perm -u+x -print0)
+  done < <(cd "$_fx_src" && find . -name .git -prune -o -type f -perm -u+x -print0)
   { IFS= read -r _fx_old; IFS= read -r _fx_oldp; } < "$_fx_dir/from"
   _fx_newp=$(cd "$TEST_ROOT" && pwd -P)
   while IFS= read -r -d '' _fx_n && IFS= read -r -d '' _fx_op && IFS= read -r -d '' _fx_x && IFS= read -r -d '' _fx_v; do
