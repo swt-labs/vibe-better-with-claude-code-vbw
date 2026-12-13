@@ -106,7 +106,7 @@ refused() {
 }
 
 @test "R333 remove: into must name another check of the same requirement that stays" {
-  refused '{"checks": [{"id": "C2", "remove": "a duplicate", "into": "C2"}]}' 'C2'
+  refused '{"checks": [{"id": "C2", "remove": "a duplicate", "into": "C2"}]}' 'into names the check itself'
   refused '{"checks": [{"id": "C2", "remove": "a duplicate", "into": "C4"}]}' 'R2'
   refused '{"checks": [{"id": "C2", "remove": "a duplicate", "into": "C1"}, {"id": "C1", "remove": "a duplicate", "into": "C2"}]}' 'C1'
 }
