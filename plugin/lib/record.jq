@@ -18,10 +18,13 @@ def one_of($vals): . as $v | any($vals[]; . == $v);
 def argv: type == "array" and length > 0 and all(.[]; nonempty and (contains("\u0000") | not));
 def int_in($lo; $hi): type == "number" and . == floor and . >= $lo and . <= $hi;
 def sha256: type == "string" and test("^[0-9a-f]{64}$");
-def results: type == "object" and all(.[];
-  type == "object" and (.status | one_of(["pass","fail","timeout","skipped"]))
+def result_ok: type == "object" and (.status | one_of(["pass","fail","timeout","skipped"]))
   and (.exit == null or (.exit | int_in(0; 255))) and (.seconds | type == "number")
-  and (.tail | type == "string"));
+  and (.tail | type == "string");
+def results: type == "object" and all(.[]; result_ok);
+# The failing parts of a results object, each named as a dotted path under $p and, for a unit, its status (R335).
+def result_parts($p): if type != "object" then "\($p) must be an object of results"
+  else to_entries[] | select(.value | result_ok | not) | "\($p).\(.key) is refused (status \(.value | if type == "object" then (.status | tojson) else "none" end))" end;
 # One amendment (R250): what was added, when, and the session's short id (or null).
 def amendment_ok: type == "object" and (keys | sort) == ["at","session","what"]
   and (.what | nonempty) and (.at | iso) and (.session == null or (.session | type) == "string");
@@ -132,7 +135,39 @@ def status_rule($enum): select((.status | one_of($enum)) | not) | "\(.id) has an
 
 def field_rule($allowed): . as $o | keys[] | select(one_of($allowed) | not) | "\($o.id) has an unknown field: \(.)";
 
-if type != "object" then ["record must be a JSON object"] else
+# The evidence object alone (R335): its violations as messages; the record check and a proof about to write its evidence read the same rules.
+def evidence_violations: if type != "object" then "evidence must be null or an object" else
+          ( "evidence needs at, contract, tree, passed, checks, commands and scope (docs/proof.md): " as $m
+            | ( (select(.at | iso | not) | "evidence.at is not an ISO-8601 UTC time"),
+                (select(.contract | sha256 | not) | "evidence.contract is not a sha256"),
+                (select(.tree | (type == "string" and test("^[0-9a-f]{40,64}$")) | not) | "evidence.tree is not a git tree id"),
+                (select(has("head") and (.head | (type == "string" and test("^([0-9a-f]{40,64})?$")) | not)) | "evidence.head is not a commit id"),
+                (select(has("full") and (.full | type == "boolean" | not)) | "evidence.full is not a boolean"),
+                (select(.passed | type == "boolean" | not) | "evidence.passed is not a boolean"),
+                (.checks | result_parts("evidence.checks")),
+                (.commands | result_parts("evidence.commands")),
+                (select(.scope | (type == "array" and all(.[]; type == "string")) | not) | "evidence.scope is not an array of strings") )
+            | $m + . )
+          , ( select(has("own") and ((.own | type == "object" and ((keys - ["copy_slots"]) == ["copies","planning","record","saving","tracking","wall"])
+                    and all(del(.copy_slots)[]; nonneg)
+                    and ((has("copy_slots") | not) or (.copy_slots | type == "object" and keys == ["claimed","made","refresh","refreshed"]
+                      and all(.claimed, .made, .refreshed; type == "number" and . >= 0 and . == floor) and (.refresh | nonneg)))) | not))
+            | "evidence.own must be an object with exactly planning, copies, tracking, saving, record and wall, each a number of at least 0, and optionally copy_slots {claimed, refreshed, made, refresh}, whole numbers and seconds of at least 0 (docs/record.md)" )
+          , ( select(has("undone") and ((.undone | type == "array" and all(.[]; type == "object" and (keys == ["by","commit","plan"])
+                    and (.commit | type == "string" and test("^[0-9a-f]{40}$")) and (.by | type == "string" and test("^[0-9a-f]{40}$"))
+                    and (.plan | type == "string" and test("^P[0-9]+\\.[0-9]+$")))) | not))
+            | "evidence.undone must be an array of {commit, plan, by}: commit and by 40 hex digits, plan a plan id P<n>.<m> (docs/record.md)" )
+          , ( select(has("causes") and ((.causes | type == "array" and all(.[]; type == "string")) | not))
+            | "evidence.causes must be an array of strings (docs/record.md)" )
+          , ( def oid: type == "string" and test("^([0-9a-f]{40}|[0-9a-f]{64})$");
+              select(has("deviations") and ((.deviations | type == "array" and all(.[]; type == "object" and (keys == ["at","by","change","commit","file","plan"])
+                    and (.file | nonempty) and (.plan | type == "string" and test("^P[0-9]+\\.[0-9]+$")) and (.commit | oid) and (.at | iso)
+                    and (.change | one_of(["deleted","changed"])) and (.by | type == "array" and all(.[]; oid)))) | not))
+            | "evidence.deviations must be an array of {file, plan, commit, at, change, by}: plan a plan id P<n>.<m>, commit a commit id, at an ISO-8601 UTC time, change deleted or changed, by an array of commit ids (docs/record.md)" )
+        end;
+
+if ($ARGS.named.evidence_only // false) then [if . == null then empty else evidence_violations end]
+elif type != "object" then ["record must be a JSON object"] else
 . as $r
 | def arr($k): ($r[$k] | if type == "array" then . else [] end);
   (arr("requirements")) as $reqs
@@ -445,32 +480,7 @@ if type != "object" then ["record must be a JSON object"] else
             and ((length == 1 and .[0].name == null and .[0].dir == null and (.[0] | has("filter") or has("rest") or has("join") | not)) | not)
           else false end) | not)
       | "test_files must be {run, files}, or an array of named forms {name, dir, run, files}: run an argv naming {file} exactly once, files a non-empty array of git pathspecs under dir" ),
-    ( $r.evidence
-      | select(. != null)
-      | if type != "object" then "evidence must be null or an object" else
-          ( select(((.at | iso) and (.contract | sha256) and (.tree | type == "string" and test("^[0-9a-f]{40,64}$"))
-                    and ((has("head") | not) or (.head | type == "string" and test("^([0-9a-f]{40,64})?$")))
-                    and ((has("full") | not) or (.full | type == "boolean"))
-                    and (.passed | type == "boolean") and (.checks | results) and (.commands | results)
-                    and (.scope | type == "array" and all(.[]; type == "string"))) | not)
-            | "evidence needs at, contract, tree, passed, checks, commands and scope (docs/proof.md)" )
-          , ( select(has("own") and ((.own | type == "object" and ((keys - ["copy_slots"]) == ["copies","planning","record","saving","tracking","wall"])
-                    and all(del(.copy_slots)[]; nonneg)
-                    and ((has("copy_slots") | not) or (.copy_slots | type == "object" and keys == ["claimed","made","refresh","refreshed"]
-                      and all(.claimed, .made, .refreshed; type == "number" and . >= 0 and . == floor) and (.refresh | nonneg)))) | not))
-            | "evidence.own must be an object with exactly planning, copies, tracking, saving, record and wall, each a number of at least 0, and optionally copy_slots {claimed, refreshed, made, refresh}, whole numbers and seconds of at least 0 (docs/record.md)" )
-          , ( select(has("undone") and ((.undone | type == "array" and all(.[]; type == "object" and (keys == ["by","commit","plan"])
-                    and (.commit | type == "string" and test("^[0-9a-f]{40}$")) and (.by | type == "string" and test("^[0-9a-f]{40}$"))
-                    and (.plan | type == "string" and test("^P[0-9]+\\.[0-9]+$")))) | not))
-            | "evidence.undone must be an array of {commit, plan, by}: commit and by 40 hex digits, plan a plan id P<n>.<m> (docs/record.md)" )
-          , ( select(has("causes") and ((.causes | type == "array" and all(.[]; type == "string")) | not))
-            | "evidence.causes must be an array of strings (docs/record.md)" )
-          , ( def oid: type == "string" and test("^([0-9a-f]{40}|[0-9a-f]{64})$");
-              select(has("deviations") and ((.deviations | type == "array" and all(.[]; type == "object" and (keys == ["at","by","change","commit","file","plan"])
-                    and (.file | nonempty) and (.plan | type == "string" and test("^P[0-9]+\\.[0-9]+$")) and (.commit | oid) and (.at | iso)
-                    and (.change | one_of(["deleted","changed"])) and (.by | type == "array" and all(.[]; oid)))) | not))
-            | "evidence.deviations must be an array of {file, plan, commit, at, change, by}: plan a plan id P<n>.<m>, commit a commit id, at an ISO-8601 UTC time, change deleted or changed, by an array of commit ids (docs/record.md)" )
-        end ),
+    ( $r.evidence | select(. != null) | evidence_violations ),
     ( $r.costs
       | select(. != null)
       | if type != "object" then "costs must be an object of runs and milestones" else

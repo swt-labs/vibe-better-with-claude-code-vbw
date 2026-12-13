@@ -97,7 +97,7 @@ prove_plan_object() {
   # One pipe carries the eleven values, in the order $v reads them (a value that is empty is null).
   printf '%s\n' "$tc" "$held" "$cm" "$tf" "${WHY_CHECKS:-null}" "${WHY_COMMANDS:-null}" "${TF_WHY:-null}" \
     "${REUSE_CHECKS:-null}" "${REUSE_COMMANDS:-null}" "${TF_REUSE:-null}" "$cz" | jq -n '
-    def todo($names; $why; $skip): $names | map({key: ., value: (if $skip | index(.) then {status: "waiting"} else {status: "pass"} + (if $why[.] then {why: $why[.]} else {} end) end)}) | from_entries;
+    def todo($names; $why; $skip): $names | map(. as $n | {key: $n, value: (if $skip | index($n) then {status: "waiting"} else {status: "pass"} + (if $why[$n] then {why: $why[$n]} else {} end) end)}) | from_entries;
     def reused($m): $m | map_values({status: "pass", reused: true});
     [inputs] as $v
     | {checks: (todo($v[0]; $v[4]; $v[1]) + reused($v[7])),

@@ -186,7 +186,7 @@ prooftime_end() {
 # shellcheck disable=SC2016 # a jq program
 PROOFTIME_RANK_JQ='def ranked:
   ((.causes // []) ) as $c
-  | ([(.checks // {}) | to_entries[] | select(.value.status != "waiting")]
+  | ([(.checks // {}) | to_entries[] | select(.value.status != "waiting" and (.value.awaiting | not))]
      + [(.commands // {}) | to_entries[] | select(.value.status != "skipped" and (.value.of_files | not))]
      + [(.test_files // {}) | to_entries[]]) as $u
   | [$u[] | select(.value.reused | not)] as $ran

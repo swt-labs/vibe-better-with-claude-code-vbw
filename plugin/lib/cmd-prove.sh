@@ -136,7 +136,7 @@ cmd_prove() {
   if [ -n "$awaited" ]; then
     vbw_arg awaited "$awaited"$'\n'
     checks=$(printf '%s' "$checks" | jq -c --rawfile a "$VBW_ARGDIR/awaited" '($a | split("\n")) as $ids
-    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
+    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
   fi
   if [ -n "$left" ]; then
     vbw_arg left "$left"$'\n'
@@ -199,6 +199,15 @@ cmd_prove() {
       passed: (all($c[]; .status == "pass") and all($m[]; .status == "pass" or .status == "skipped") and all($t[]; .status == "pass") and ($s | length) == 0)}')
   vbw_scratch_json evf "$ev"
   vbw_scratch_json curf "$(qa_combined "$record")"
+  # The evidence alone is judged before the record write (R335): a refusal names the failing part,
+  # keeps the evidence for diagnosis (a long run is not lost in silence) and writes nothing.
+  local bad
+  bad=$(jq -c --slurpfile interview "$VBW_LIB/interview.json" -f "$VBW_LIB/record.jq" --argjson evidence_only true "$evf" 2> /dev/null | jq -r '.[0] // empty' 2> /dev/null) || bad=
+  if [ -n "$bad" ]; then
+    cp "$evf" "$VBW_RUNTIME/evidence.refused.json" 2> /dev/null || true
+    vbw_die "refused: $bad"$'\n'"The proof's evidence is kept in .vbw/runtime/evidence.refused.json and nothing was written to the record"$'\n'"Next: report it with that file; the next proof whose evidence is accepted removes it"
+  fi
+  rm -f "$VBW_RUNTIME/evidence.refused.json"
   RECORD_DEFER=1 record_update "$VBW_JQ_DEFS$(cat "$VBW_LIB/prove.jq")" --slurpfile ev "$evf" --argjson cap "$VBW_FIX_CAP" --slurpfile cur "$curf" --arg at "$at"
   # The record as this proof leaves it, without the evidence or the schema (D296): the
   # next prove's "nothing committed" cause fires only while this fingerprint still holds
