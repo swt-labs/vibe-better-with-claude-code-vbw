@@ -114288,6 +114288,12 @@
       "at": "2026-12-13T02:52:05Z",
       "text": "Contract approved: 319 requirements, 778 checks, 772 plans (56c6a7dd65be)",
       "plans": []
+    },
+    {
+      "id": "D854",
+      "text": "R331.8 is timed in the proof's own unit form: bats --print-output-on-failure FILE, no --jobs; P265.3's DEVN-02 (timing with bats --jobs 5) is declined",
+      "why": "vbw prove runs each test file through the spec's test-file form, which has no --jobs, and already runs files side by side; a figure with --jobs 5 is a run form the proof never uses. Measured serially, proofcopy-keep 163 s, loop-budget-stop 125 s and kernel-prove 123 s miss 120 s, so R331 is not met and the files need staging work",
+      "at": "2026-12-13T03:37:57Z"
     }
   ],
   "commands": {
