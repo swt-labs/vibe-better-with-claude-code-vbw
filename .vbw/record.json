@@ -39717,7 +39717,22 @@
           "to": "deep",
           "reason": "Dev blocked P264.2: Tasks 1-4 are committed (b1e965e6, 497fa180); C790 is green and breaks of R333.7 to R333.11 all turned it red. C791 and C792 stay red for reasons outside this plan's files, so R333.12 and R333.13 cannot be mutated or proven. C791: VBW's record still has 8 duplicate run groups plus overlapping cases; bash tools/check-suite-dups.sh --patch prints the patch that ends the overlaps and removes the 7 same-requirement duplicates, and the main session must run it with vbw apply --patch (agents may not), after P264.1 ships remove, then retire C560, C665, C666 and resolve three duplicate groups that span two requirements (C52/C373, C369/C430, C369/C431), which the tool names on stderr. C792: tools/check-docs-tests.sh finds 111 plain-wording patterns across about 35 tests/*-docs.bats files; those approved check files are outside this plan, so they need rewriting to facts or a '# fact: why' mark in a plan that owns them."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "b047083183951a25306cf94a4ea66065e4de08856f8fe73db584413a6afac7c8",
+        "at": "2026-12-13T15:59:36Z",
+        "note": "31/31 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "standard",
+        "held": false,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 2
+      }
     },
     {
       "id": "P265",
