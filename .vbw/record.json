@@ -109554,6 +109554,11 @@
       "id": "T356",
       "text": "vbw fix done's job starts with HUP ignored (plugin/lib/fixjob.sh, R316) and every check it runs inherits the ignored HUP, which a shell cannot undo: a user's check that tests HUP handling fails under fix done and passes under vbw prove (M66: C777 and C787). Keep the job alive through its starter's end without passing an ignored HUP to the checks (a no-op handler instead of ignore, so exec resets it), and run the R316 sandbox probe (D761) again",
       "status": "open"
+    },
+    {
+      "id": "T357",
+      "text": "VBW's own proof runs bats under the PATH's bash (bash 5 on the maintainer Mac), so a bash 3.2-only kernel bug reaches CI first (2.1.39: set -e in checks_capture's background subshell broke ( ! f ) under bash 3.2). Make the proof's test file form run under /bin/bash on macOS, or add a bash 3.2 lint for ( ! FUNCTION ) under set -e",
+      "status": "open"
     }
   ],
   "decisions": [
