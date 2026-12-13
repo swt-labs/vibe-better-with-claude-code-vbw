@@ -39659,11 +39659,12 @@
       ],
       "predicted": "standard",
       "qa": {
-        "result": "pass",
+        "result": "fail",
         "tier": "standard",
-        "tree": "6bc032f7e64e941a7713154f2b22387f2c12edb81ea53803a0fb1f0df8a4dd76",
-        "at": "2026-12-13T15:57:35Z",
-        "note": "16/16 checks"
+        "tree": "da512f241733a509efac77afe28442a31f7b5987af14ee8814380ecc921ceb78",
+        "at": "2026-12-13T17:20:30Z",
+        "note": "15/16 checks",
+        "rounds": 1
       },
       "outcome": {
         "tier": "standard",
@@ -107249,6 +107250,18 @@
       "files": [
         "tests/prove-awaited.bats",
         "tests/unit-time.bats"
+      ]
+    },
+    {
+      "id": "F558",
+      "req": "R334",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "Test gap: vbw check --main stopped during its main run (not its red-first run) is never tested. plugin/lib/cmd-check.sh check_main_stopped (which keeps the finished checks' full output and proof-reuse entries, plan task 1 and R334.5) runs in no test. tests/check-stop.bats's only --main case holds C4 in the red-first run (the hold exits once src/receipt.txt is printed), so a stop in the main run never happens. Breaking check_main_stopped to return 0 would leave every test green. A regression test should hold a main-session check during the main run of vbw check --main, send TERM, and require exit 143, the finished check's proof-reuse entry and failed output kept, and the held check neither kept as pass nor fail.",
+      "phase": "P263",
+      "files": [
+        "tests/check-stop.bats"
       ]
     }
   ],
