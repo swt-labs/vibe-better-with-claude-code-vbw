@@ -49,12 +49,13 @@ fifty_beside() {
   cp -Rp "$(fixture_root fifty)/project with space/." "$TEST_ROOT/fifty/"
 }
 
-# standins: counting stand-ins for git, jq, sha256sum and shasum, counted in $COUNT_DIR.
+# standins: counting stand-ins for git, jq, sha256sum and shasum, counted in $COUNT_DIR; a case
+# calls it once per counted run, so a link already there is replaced.
 standins() {
   local tool
   mkdir -p "$TEST_ROOT/standin"
   for tool in "$STANDIN_STUBS"/*; do
-    ln -s "$tool" "$TEST_ROOT/standin/${tool##*/}"
+    ln -sf "$tool" "$TEST_ROOT/standin/${tool##*/}"
   done
   COUNT_DIR="$TEST_ROOT/counts"
   mkdir -p "$COUNT_DIR"
