@@ -101692,7 +101692,7 @@
         "plugin/agents/lead.md"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw apply --patch takes {\"id\", \"remove\": REASON, \"into\"?: CHECK} for a check of any milestone, a shipped one's included: the check leaves the record, a decision names it, its requirement and the reason, and the contract waits for the user's approval again",
@@ -101708,9 +101708,200 @@
           "checks": {
             "C789": "red"
           }
+        },
+        {
+          "at": "2026-12-13T02:53:49Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "first": false,
+          "checks": {
+            "C789": "green"
+          }
+        },
+        {
+          "at": "2026-12-13T02:54:05Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "first": false,
+          "checks": {
+            "C789": "green"
+          }
         }
       ],
-      "note": "C789 test 1 ('R333 remove: a patch removes a shipped check ...') cannot pass: its fixture leaves R3 [auto] in the active milestone M2 with no phase, so vbw next answers 'plan' (next.jq puts plan before approve), never the 'approve' it asserts at tests/apply-check-remove.bats line 79. The removal itself works: the hash changes, the decision is recorded, the other 6 cases pass. Fix needs the check file changed (e.g. plan R3 in the fixture, or assert the contract hash is no longer approved instead of next's action); it is approved and protected, so not mine to edit."
+      "mutations": [
+        {
+          "rule": {
+            "req": "R333",
+            "k": 1
+          },
+          "what": "the removed check stays in the record",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C789": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:56:38Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "9c1859b0168d8e07c8f6f67e888f6a39f0419127cfbe92d55b03a07a8cad613f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 2
+          },
+          "what": "live rules keep naming the removed check",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C789": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:56:41Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "0afb9fc20c06028f04f5cc221051a4e2d58cefb9e4090c314dec5b6b047d9463"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 3
+          },
+          "what": "a live rule naming the check no longer refuses",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C789": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:56:44Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "454de6344f0100d804ae2b27d2820d564256e14e0ea25627d74d92133f44a2ab"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 4
+          },
+          "what": "into the check itself no longer refused (unknown, other-requirement, same-patch cases intact)",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C789": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-13T02:56:49Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "362ff5f30b46b783687b12f31133d05b361cc2e8021e96aab06014a9ce57cab3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 5
+          },
+          "what": "a removal leaving no check is allowed",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C789": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:56:52Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "45a08f205453f321986f953a8a2002589efbcd891f179f4aa79b558ed04651a3"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 6
+          },
+          "what": "docs remove form loses into",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C789": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:56:55Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "4d4b28b736cf3ae7cfac9b5f746793ecca98bdbaee3970e42edde62a2d028fda"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 4
+          },
+          "what": "into the check itself no longer refused (message pinned)",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C789": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:57:55Z",
+          "head": "c644716ecf9b59d070c2b14682b527cd39b0d17c",
+          "tree": "22eb37c2796cf212bdba2b021e53e0538d73872b",
+          "contract": "73af7cbb55a6bb33206455fa335855e3cfe7ae72d667bf083ac00b029ee36a8d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "362ff5f30b46b783687b12f31133d05b361cc2e8021e96aab06014a9ce57cab3"
+            }
+          ],
+          "strengthened": [
+            "tests/apply-check-remove.bats"
+          ],
+          "pending": [
+            "tests/apply-check-remove.bats"
+          ]
+        }
+      ]
     },
     {
       "id": "P264.2",
@@ -101724,7 +101915,7 @@
         "tools/check-docs-tests.sh"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "awaits": [
         "C791",
@@ -101745,6 +101936,16 @@
             "C790": "red",
             "C791": "red",
             "C792": "red"
+          }
+        },
+        {
+          "at": "2026-12-13T02:53:43Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "first": false,
+          "checks": {
+            "C790": "green",
+            "C791": "green",
+            "C792": "green"
           }
         }
       ],
@@ -101868,9 +102069,227 @@
               "sha256": "d747bffcdc3099058a28e677d6f28224c06282567c1ff0aaf4474048727269e3"
             }
           ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 7
+          },
+          "what": "negative filters ignored",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:55:02Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "0c3100233fef1c34eccd9989263c226c8ca88a735b65b106fbfaeb809a0d52d0"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 8
+          },
+          "what": "cases need three checks to be named",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:55:06Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "ca5924731705b33e5ae02af72247a5c4a4bbb1c8d882610c473fa633982b3bdb"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 9
+          },
+          "what": "refuse only from six plain words",
+          "files": [
+            "tools/check-docs-tests.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:55:09Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "tools/check-docs-tests.sh",
+              "sha256": "2b1365f36275577e35a8f070f810909888359256891ae2299aa1cfe3ffdcb974"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 10
+          },
+          "what": "a backticked term is no fact",
+          "files": [
+            "tools/check-docs-tests.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:55:12Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "tools/check-docs-tests.sh",
+              "sha256": "c6284f118a5c31091c28ceb1cba741539f3f7402294c977dae2efaa83c660818"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 11
+          },
+          "what": "refuse from one plain word",
+          "files": [
+            "tools/check-docs-tests.sh"
+          ],
+          "checks": {
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:55:15Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "tools/check-docs-tests.sh",
+              "sha256": "d747bffcdc3099058a28e677d6f28224c06282567c1ff0aaf4474048727269e3"
+            }
+          ]
+        },
+        {
+          "task": 2,
+          "what": "patch owner picks the newest check",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C791": "green",
+            "C790": "green",
+            "C792": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-13T02:55:37Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "tree": "6c5784efdce47c898eac1fc2d5b85eba7ddd3f22",
+          "contract": "56c6a7dd65bef7ae5a9e9990086ed3ee4f6b85859bf5652eb342ce8a75f013f6",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "d27ef7703b8bed93b481b80c1fe829d1463ab6851272422e9ab7b0432ea4f861"
+            }
+          ]
+        },
+        {
+          "task": 2,
+          "what": "patch owner picks the newest check",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C791": "green",
+            "C790": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:56:43Z",
+          "head": "e90e957e42a5aac607e78c3999241fe99d5b8e49",
+          "tree": "da97e52546f29a7985b903e5f2a85f115cd8216d",
+          "contract": "ab8d53c8aad94a62cfb197965c88f863b8b35b4aeb54c0ab1c1773c584d9f92c",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "d27ef7703b8bed93b481b80c1fe829d1463ab6851272422e9ab7b0432ea4f861"
+            }
+          ],
+          "strengthened": [
+            "tests/standards-selftest.bats"
+          ],
+          "pending": [
+            "tests/standards-selftest.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 12
+          },
+          "what": "every selected case counted as shared",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C791": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:57:18Z",
+          "head": "e90e957e42a5aac607e78c3999241fe99d5b8e49",
+          "tree": "da97e52546f29a7985b903e5f2a85f115cd8216d",
+          "contract": "73af7cbb55a6bb33206455fa335855e3cfe7ae72d667bf083ac00b029ee36a8d",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "1ce4172e8a73236790534cf51bf9c14bb5cd40a16c4fe7a8a33d242632d30b60"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R333",
+            "k": 13
+          },
+          "what": "refuse from one plain word",
+          "files": [
+            "tools/check-docs-tests.sh"
+          ],
+          "checks": {
+            "C792": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T02:57:22Z",
+          "head": "e90e957e42a5aac607e78c3999241fe99d5b8e49",
+          "tree": "da97e52546f29a7985b903e5f2a85f115cd8216d",
+          "contract": "73af7cbb55a6bb33206455fa335855e3cfe7ae72d667bf083ac00b029ee36a8d",
+          "digests": [
+            {
+              "file": "tools/check-docs-tests.sh",
+              "sha256": "d747bffcdc3099058a28e677d6f28224c06282567c1ff0aaf4474048727269e3"
+            }
+          ]
         }
-      ],
-      "note": "Tasks 1-4 are committed (b1e965e6, 497fa180); C790 is green and breaks of R333.7 to R333.11 all turned it red. C791 and C792 stay red for reasons outside this plan's files, so R333.12 and R333.13 cannot be mutated or proven. C791: VBW's record still has 8 duplicate run groups plus overlapping cases; bash tools/check-suite-dups.sh --patch prints the patch that ends the overlaps and removes the 7 same-requirement duplicates, and the main session must run it with vbw apply --patch (agents may not), after P264.1 ships remove, then retire C560, C665, C666 and resolve three duplicate groups that span two requirements (C52/C373, C369/C430, C369/C431), which the tool names on stderr. C792: tools/check-docs-tests.sh finds 111 plain-wording patterns across about 35 tests/*-docs.bats files; those approved check files are outside this plan, so they need rewriting to facts or a '# fact: why' mark in a plan that owns them."
+      ]
     },
     {
       "id": "P265.1",
@@ -101902,7 +102321,7 @@
         "tests/fixture-helper.bats"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "awaits": [
         "C794"
@@ -101921,6 +102340,15 @@
           "checks": {
             "C793": "red",
             "C794": "red"
+          }
+        },
+        {
+          "at": "2026-12-13T02:53:47Z",
+          "head": "ded511e55e89e688f7e4ade721f9c4db1f350cbc",
+          "first": false,
+          "checks": {
+            "C793": "green",
+            "C794": "green"
           }
         }
       ],
@@ -101972,9 +102400,82 @@
               "sha256": "1c3ca7a87eba6f633cb305df161cea41ccc2ce5d4990c395204e4c54a0cf0d94"
             }
           ]
+        },
+        {
+          "task": 2,
+          "what": "fixture_copy copies the executable instead of linking it",
+          "files": [
+            "tests/fixture-helper.bash"
+          ],
+          "checks": {
+            "C794": "green",
+            "C793": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-13T03:04:08Z",
+          "head": "c644716ecf9b59d070c2b14682b527cd39b0d17c",
+          "tree": "22eb37c2796cf212bdba2b021e53e0538d73872b",
+          "contract": "73af7cbb55a6bb33206455fa335855e3cfe7ae72d667bf083ac00b029ee36a8d",
+          "digests": [
+            {
+              "file": "tests/fixture-helper.bash",
+              "sha256": "3939db80c1f54a45c97db451a0b8d2114dc4ae3c5be1893bd4e71a8f332dd15d"
+            }
+          ]
+        },
+        {
+          "task": 2,
+          "what": "fixture_copy copies the executable instead of linking it (with the selftest case)",
+          "files": [
+            "tests/fixture-helper.bash"
+          ],
+          "checks": {
+            "C794": "green",
+            "C793": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T03:05:31Z",
+          "head": "219f83b0bc85da309752c032772a386b192955ec",
+          "tree": "326c212af420878504b9ca7cce1727dfef903f5d",
+          "contract": "aa9eb548e00188f0a4f3410ae3ab0663e2229f8d83156dabf952e7923ce1e517",
+          "digests": [
+            {
+              "file": "tests/fixture-helper.bash",
+              "sha256": "3939db80c1f54a45c97db451a0b8d2114dc4ae3c5be1893bd4e71a8f332dd15d"
+            }
+          ],
+          "strengthened": [
+            "tests/standards-selftest.bats"
+          ],
+          "pending": [
+            "tests/standards-selftest.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R331",
+            "k": 3
+          },
+          "what": "a case in update-notice.bats makes an executable",
+          "files": [
+            "tests/update-notice.bats"
+          ],
+          "checks": {
+            "C794": "red"
+          },
+          "result": "red",
+          "at": "2026-12-13T03:06:05Z",
+          "head": "219f83b0bc85da309752c032772a386b192955ec",
+          "tree": "326c212af420878504b9ca7cce1727dfef903f5d",
+          "contract": "aa9eb548e00188f0a4f3410ae3ab0663e2229f8d83156dabf952e7923ce1e517",
+          "digests": [
+            {
+              "file": "tests/update-notice.bats",
+              "sha256": "1150604b43222c57fc421e3b7ce34e50684c5b1737235ffba09804356158316e"
+            }
+          ]
         }
-      ],
-      "note": "R331.3's check C794 runs tools/check-case-exec.sh over every tests/*.bats and still fails on 67 protected test files (approve-commands, clean-copy-*, machine-slots, next-step-failure, ...) that make an executable per case; builders may not edit them, D834 plans that one approved pass after this plan. Until then C794 is red on the unbroken code, so vbw mutate refuses R331.3 (and its queued break), task 3's and task 2's breaks, and vbw plan done cannot finish. Done and committed: tasks 1 to 4 (lint, fixture_copy hard links, 17 unprotected files converted; C793 green; R331.1 and R331.2 breaks recorded red). Left: after D834's pass makes C794 green, run vbw mutate P265.1 --run (R331.3 break queued) then vbw plan done P265.1."
+      ]
     },
     {
       "id": "P265.2",
@@ -128251,6 +128752,17 @@
         "ended": "2026-12-12T11:40:37Z",
         "cost": {
           "usd": 1.451416
+        }
+      },
+      {
+        "id": "build-20261213T025317Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-13T02:53:17Z",
+        "ended": "2026-12-13T03:06:33Z",
+        "cost": {
+          "usd": 1.258959
         }
       }
     ],
