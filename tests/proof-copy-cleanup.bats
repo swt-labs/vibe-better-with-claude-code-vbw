@@ -225,6 +225,15 @@ result() { jq -c '{passed: .evidence.passed, checks: (.evidence.checks | map_val
   whole "proof.$PID_LIVE.Live01"
 }
 
+# The race above, on a macOS runner (2.1.39 CI): the other cleanup removed a folder between
+# this one's cd into it and its pwd -P, and pwd printed "error retrieving current directory"
+# though the caller handles the failure. A path read that hides cd's error hides pwd's too.
+@test "R183: the proof-copy code reads a folder's real path with pwd's error hidden as well as cd's" {
+  local lib=$BATS_TEST_DIRNAME/../plugin/lib
+  run grep -n '2> /dev/null && pwd -P)' "$lib/proofcopy.sh" "$lib/proofreuse.sh" "$lib/reads.sh"
+  [ "$status" -eq 1 ] || { echo "pwd -P left its error open after a silenced cd: $output"; false; }
+}
+
 # The race above, made certain: the other cleanup removes a dead copy's worktree entry
 # between this one's look at the entry and its read of the entry's real path. Under the
 # kernel's set -e that read once ended the whole command with exit 1 and no message (2.1.35,

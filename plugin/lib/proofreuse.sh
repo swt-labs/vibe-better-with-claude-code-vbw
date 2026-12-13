@@ -317,7 +317,7 @@ proofreuse_stale() {
   while IFS= read -r -d '' line; do
     case "$line" in "worktree "*) wt=${line#worktree } ;; *) continue ;; esac
     case "$wt" in */.vbw/runtime/proof.*) continue ;; esac
-    real=$(cd "$wt" 2> /dev/null && pwd -P) || continue
+    real=$(cd "$wt" 2> /dev/null && pwd -P 2> /dev/null) || continue
     [ "$real" = "$here" ] || others+=("$real")
   done < <(git -C "$VBW_ROOT" worktree list --porcelain -z 2> /dev/null \
     || git -C "$VBW_ROOT" worktree list --porcelain 2> /dev/null | tr '\n' '\0')
