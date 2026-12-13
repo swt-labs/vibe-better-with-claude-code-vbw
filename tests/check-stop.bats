@@ -252,6 +252,22 @@ open_fix() {
     || { echo "the stopped red-first run was recorded:"; jq -c '.plans[] | select(.id == "P1.2")' .vbw/record.json; false; }
 }
 
+@test "R334 stop: vbw check --main stopped in its main run ends within seconds with 143, keeps the finished checks' proof-reuse entry and failed output, and keeps the held check as neither pass nor fail" {
+  jq '.checks += [{id:"C5", req:"R4", run:["sh","tests/hold.sh","C5"], files:["tests/hold.sh"], timeout: 60, main: true},
+      {id:"C6", req:"R4", run:["sh","tests/quick.sh"], files:["tests/quick.sh"], main: true},
+      {id:"C7", req:"R4", run:["sh","tests/hold.sh","C7"], files:["tests/hold.sh"], timeout: 60, main: true}]' .vbw/record.json > "$TEST_ROOT/r.json"
+  cp "$TEST_ROOT/r.json" .vbw/record.json
+  vbw_consent_contract
+  git add .vbw/record.json && git commit -q -m "chore(vbw): main checks"
+  RECORD_BEFORE=$(cat .vbw/record.json)
+  FAIL1=1 start_cmd C7 check --main
+  stop TERM 143
+  jq -e '.runs["check:C5"].status == "pass" and ((.runs["check:C7"].status // "none") != "pass") and ((.runs["check:C7"].status // "none") != "fail")' "$STORE" > /dev/null \
+    || { echo "the proof-reuse store does not hold C5's pass alone:"; jq -c '.runs | map_values(.status)' "$STORE" 2> /dev/null; false; }
+  [ -s .vbw/runtime/output/C6.log ] || { echo "the finished, failed C6 kept no output"; ls .vbw/runtime/output 2> /dev/null; false; }
+  ! grep -Eq '^C7 (pass|fail)' "$TEST_ROOT/out" || { echo "the stopped C7 was reported as run:"; cat "$TEST_ROOT/out"; false; }
+}
+
 @test "R334 docs: docs/proof.md's stop section names vbw check and vbw fix done beside vbw prove, and its evidence names tests/check-stop.bats" {
   local sec
   sec=$(awk '/^### Stopping/{on=1; print; next} on && /^##/{exit} on' "$REPO_ROOT/docs/proof.md")
