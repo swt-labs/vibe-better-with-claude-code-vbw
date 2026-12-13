@@ -414,10 +414,12 @@
     "tests/proofreuse-rule.bats",
     "tests/protected-docs.bats",
     "tests/protected-helper.bash",
+    "tests/prove-awaited.bats",
     "tests/prove-clean.bats",
     "tests/prove-kept-output.bats",
     "tests/prove-own-work.bats",
     "tests/prove-parallel.bats",
+    "tests/prove-refused.bats",
     "tests/prove-signal.bats",
     "tests/prove-testfiles.bats",
     "tests/prove-version-bump.bats",
@@ -10787,6 +10789,30 @@
       ],
       "files": [
         "tests/suite-cost.bats"
+      ]
+    },
+    {
+      "id": "C799",
+      "req": "R335",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "tests/prove-awaited.bats"
+      ],
+      "files": [
+        "tests/prove-awaited.bats"
+      ]
+    },
+    {
+      "id": "C800",
+      "req": "R335",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "tests/prove-refused.bats"
+      ],
+      "files": [
+        "tests/prove-refused.bats"
       ]
     }
   ],
@@ -26160,6 +26186,35 @@
           "plan": "P263.2"
         }
       ]
+    },
+    {
+      "id": "R335",
+      "text": "A proof with an awaited check writes its evidence: an awaited check is recorded as skipped with awaiting true, never as waiting, so the record accepts the evidence and the requirement stays unproven until the plan that builds it is done; the proof's opening line counts every check it runs, leaving out only the held ones; a refused evidence write names the part that failed (and for a result, the unit and its status) and keeps the evidence object in .vbw/runtime/evidence.refused.json, removed by the next proof whose evidence is accepted, so a long run can be diagnosed (found in a user project on 2.1.38: an 8.5 h proof refused at the end)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M66",
+      "rules": [
+        {
+          "text": "a proof where a plan awaits a check writes its evidence, the awaited check recorded as skipped with awaiting true and its tail saying it awaits the plan that builds it; the requirement stays unproven",
+          "check": "C799",
+          "plan": "P266.1"
+        },
+        {
+          "text": "the opening line counts every check the proof runs and leaves out only the held ones: three checks, one held, reads run again: 2 of 2 units",
+          "check": "C799",
+          "plan": "P266.1"
+        },
+        {
+          "text": "when the record refuses an evidence object, vbw prove names the failing part (for a result, the unit and its status), keeps the evidence in .vbw/runtime/evidence.refused.json, says where, and writes nothing to the record",
+          "check": "C800",
+          "plan": "P266.1"
+        },
+        {
+          "text": "the next proof whose evidence is accepted removes .vbw/runtime/evidence.refused.json",
+          "check": "C800",
+          "plan": "P266.1"
+        }
+      ]
     }
   ],
   "phases": [
@@ -39747,6 +39802,33 @@
           "reason": "Dev blocked P265.1: R331.3's check C794 runs tools/check-case-exec.sh over every tests/*.bats and still fails on 67 protected test files (approve-commands, clean-copy-*, machine-slots, next-step-failure, ...) that make an executable per case; builders may not edit them, D834 plans that one approved pass after this plan. Until then C794 is red on the unbroken code, so vbw mutate refuses R331.3 (and its queued break), task 3's and task 2's breaks, and vbw plan done cannot finish. Done and committed: tasks 1 to 4 (lint, fixture_copy hard links, 17 unprotected files converted; C793 green; R331.1 and R331.2 breaks recorded red). Left: after D834's pass makes C794 green, run vbw mutate P265.1 --run (R331.3 break queued) then vbw plan done P265.1."
         }
       ]
+    },
+    {
+      "id": "P266",
+      "title": "A proof with an awaited check writes its evidence, and a refused write keeps it",
+      "reqs": [
+        "R335"
+      ],
+      "milestone": "M66",
+      "goal": "vbw prove on a project where a plan awaits a check records its evidence (the awaited check skipped with awaiting true), its opening line counts the checks it runs, and if the record ever refuses the evidence the refusal names the failing part and the evidence is kept for diagnosis.",
+      "criteria": [
+        "With P1.1 awaiting C3 and P2.1 (serving C3's requirement) not done, vbw prove exits as a proof (pass or not proved), writes .evidence, and .evidence.checks.C3 is {status: skipped, awaiting: true, exit: null, seconds: 0, tail: not run: it awaits the plan that builds it}; the requirement stays unproven.",
+        "The opening line of that proof counts every check it runs and leaves out only the held one: with three checks and one held, it reads run again: 2 of 2 units.",
+        "The proof's closing ran-again count leaves out skipped results, awaited and left alike.",
+        "When the record refuses an evidence object, vbw prove names the failing part (checks, commands, scope, tree, contract, at or passed; for a result, the unit id and its status), keeps the evidence object in .vbw/runtime/evidence.refused.json, says where it is, and writes nothing to the record; the next proof whose evidence is accepted removes that file.",
+        "tests/amend.bats R250 awaits cases assert the evidence is written (.evidence != null) and fail on the code before the fix (the main session strengthens them; the plan does not edit that protected file)."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 6 (272749 bytes)",
+        "files: more than 2 in a repository tracking 1379 files",
+        "risk: none",
+        "breaks: none",
+        "guarded: R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R121 (C187, C188), R123 (C190, C191), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489, C490), R216 (C491, C492, C493), R217 (C494, C495), R220 (C500, C501, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R232 (C534), R236 (C537), R238 (C545), R241 (C546, C547, C548, C549, C550), R246 (C566, C567), R247 (C568, C569), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C578, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R261 (C598, C599, C600), R264 (C613, C614, C615, C616), R265 (C605, C606, C607, C608, C609, C610, C611, C612), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R270 (C631, C633), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R286 (C653, C654), R287 (C655, C656, C657), R288 (C667, C668, C669), R291 (C675, C676, C677), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R310 (C707), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R319 (C731, C732, C733, C734, C735), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R327 (C781), R329 (C782), R330 (C784)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
     }
   ],
   "plans": [
@@ -102657,6 +102739,31 @@
           "at": "2026-12-13T03:36:37Z"
         }
       ]
+    },
+    {
+      "id": "P266.1",
+      "phase": "P266",
+      "title": "Awaited checks recorded skipped; the opening line counts run checks; a refused evidence write names its part and keeps the evidence",
+      "reqs": [
+        "R335"
+      ],
+      "files": [
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/prooftime.sh",
+        "plugin/lib/proofsteps.sh",
+        "plugin/lib/record.jq",
+        "plugin/lib/cmd-next.sh",
+        "docs/proof.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Red first: tests/prove-awaited.bats R335 cases on a fixture where P1.1 awaits C3 and P2.1, serving the same requirement, is not done (as tests/amend.bats R250 awaits builds it): vbw prove writes .evidence, C3 is skipped with awaiting true, the opening line reads run again: 2 of 2 units with C3 held; show them red on the current code",
+        "cmd-prove.sh: the awaited pass sets status skipped with awaiting true (as the left pass sets skipped with left true); prooftime.sh's closing ran-again count and cmd-next.sh's reading of an awaited check follow skipped plus awaiting; proofsteps.sh plans a check as waiting only when it is held (compare each name with the held list, never index(.) of the list itself)",
+        "Refused evidence: cmd-prove.sh validates the evidence object alone (the evidence part of record.jq) before the record write; on a violation it moves the evidence file out of the guard to .vbw/runtime/evidence.refused.json, names the failing part (for a result, the unit and its status) and the file, writes nothing; an accepted proof removes the file. record.jq's evidence message names the part that failed. Cases in tests/prove-refused.bats drive a refusal through a stand-in (a result status the validator refuses) and check the kept file, the message and the removal",
+        "docs/proof.md: an awaited check reads skipped (awaiting) in the evidence; a refused evidence write and where its evidence is kept"
+      ]
     }
   ],
   "fixes": [
@@ -114313,6 +114420,18 @@
       "at": "2026-12-13T13:14:22Z",
       "text": "Contract approved: 319 requirements, 778 checks, 772 plans (8598eff93c8a)",
       "plans": []
+    },
+    {
+      "id": "D857",
+      "text": "The awaited-check evidence bug joins M66 and ships in 2.1.39",
+      "why": "Found in a user project on 2.1.38: every vbw prove is refused while a plan awaits a check (since 2.1.25), losing an 8.5 h run's evidence. Folding it into 2.1.39 reaches the user hours sooner than a separate 2.1.40 after it; the stopped proof's finished units are reused",
+      "at": "2026-12-13T13:26:02Z"
+    },
+    {
+      "id": "D858",
+      "text": "R335 root cause and fix shape",
+      "why": "Root cause: plugin/lib/cmd-prove.sh awaited pass (about line 139) adds awaiting:true but keeps status waiting; record.jq results (line 21) allows only pass, fail, timeout, skipped, so the evidence is refused. Fix: set status skipped with awaiting true there, as the left pass does; prooftime.sh (about line 189, the closing ran-again line) must then leave out skipped as unittime.sh does; cmd-next.sh about line 99 reads the awaited status. Second bug: proofsteps.sh about line 100, if $skip | index(.) is always true (index of itself), so every check is planned as waiting and the opening line counts none: use . as $n | any($skip[]; . == $n). tests/amend.bats R250 awaits cases pass with the bug because they never assert .evidence != null: make them assert the evidence is written with the awaited check skipped and awaiting, red first. Refused write: validate the evidence alone before the record write, keep evf at .vbw/runtime/evidence.refused.json and name the failing part; per-field messages in record.jq. Repro script: a 3-check fixture where P1.1 awaits C3 (amend.bats shop)",
+      "at": "2026-12-13T13:26:31Z"
     }
   ],
   "commands": {
