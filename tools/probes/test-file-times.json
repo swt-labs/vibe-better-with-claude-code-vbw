@@ -3,54 +3,55 @@
   "bash": "3.2.57(1)-release",
   "files": {
     "tests/proofcopy-keep.bats": {
-      "before": 163,
+      "before": 63,
       "status": "pass",
       "after": null
     },
     "tests/qa-delivered.bats": {
-      "before": 114,
+      "before": 48,
       "status": "pass",
       "after": null
     },
     "tests/loop-budget-stop.bats": {
-      "before": 125,
+      "before": 63,
       "status": "pass",
       "after": null
     },
     "tests/testfiles-forms.bats": {
-      "before": 36,
+      "before": 20,
       "status": "pass",
       "after": null
     },
     "tests/submodule-history.bats": {
-      "before": 31,
+      "before": 14,
       "status": "pass",
       "after": null
     },
     "tests/kernel-prove.bats": {
-      "before": 123,
+      "before": 63,
       "status": "pass",
       "after": null
     },
     "tests/kernel-work.bats": {
-      "before": 110,
+      "before": 47,
       "status": "pass",
       "after": null
     },
     "tests/testfiles-spec.bats": {
-      "before": 28,
+      "before": 13,
       "status": "pass",
       "after": null
     },
     "tests/unit-time.bats": {
-      "before": 23,
+      "before": 20,
       "status": "pass",
       "after": null
     },
     "tests/qa-recheck-converge.bats": {
-      "before": 76,
+      "before": 43,
       "status": "pass",
       "after": null
     }
-  }
+  },
+  "jobs": 5
 }
