@@ -10,7 +10,8 @@
 # the check itself, a check of another requirement or a check removed in the same patch,
 # and a removal that leaves a requirement no check at all.
 # L1: the kernel on a fixture with a shipped milestone M1 (R1 with C1, its duplicate C2,
-# C3 that tests only the retired rule R1.3; R2 with its one check C4) and an active M2.
+# C3 that tests only the retired rule R1.3; R2 with its one check C4) and an active M2
+# whose R3 is planned (P2.1, its check C5) and approved, so vbw next waits only on approval.
 
 load helper
 load fixture-helper
@@ -24,20 +25,25 @@ remove_project() {
   printf 'true\n' > tests/u.sh
   printf '# Notes\n\n## Requirements\n\n- R1 [auto] Visitors read the first note\n- R2 [auto] Visitors read the second note\n- R3 [auto] Visitors read the third note\n' > .vbw/spec.md
   "$VBW" spec sync > /dev/null
-  jq -nc '{phases: [{id: "P1", title: "Notes", reqs: ["R1", "R2"], goal: "Notes", criteria: ["notes"], tier: "standard"}],
-    plans: [{id: "P1.1", phase: "P1", title: "Notes", reqs: ["R1", "R2"], files: ["src/n1.txt"], after: [], tasks: ["notes"]}],
+  jq -nc '{phases: [{id: "P1", title: "Notes", reqs: ["R1", "R2"], goal: "Notes", criteria: ["notes"], tier: "standard"},
+                    {id: "P2", title: "Third note", reqs: ["R3"], goal: "Third note", criteria: ["third note"], tier: "standard"}],
+    plans: [{id: "P1.1", phase: "P1", title: "Notes", reqs: ["R1", "R2"], files: ["src/n1.txt"], after: [], tasks: ["notes"]},
+            {id: "P2.1", phase: "P2", title: "Third note", reqs: ["R3"], files: ["src/n3.txt"], after: [], tasks: ["third note"]}],
     checks: [{id: "C1", req: "R1", run: ["sh", "tests/t.sh"], files: ["tests/t.sh"]},
              {id: "C2", req: "R1", run: ["sh", "tests/t.sh"], files: ["tests/t.sh"]},
              {id: "C3", req: "R1", run: ["sh", "tests/u.sh"], files: ["tests/u.sh"]},
-             {id: "C4", req: "R2", run: ["sh", "tests/u.sh"], files: ["tests/u.sh"]}],
+             {id: "C4", req: "R2", run: ["sh", "tests/u.sh"], files: ["tests/u.sh"]},
+             {id: "C5", req: "R3", run: ["sh", "tests/t.sh"], files: ["tests/t.sh"]}],
     rules: [{req: "R1", text: "the first note shows", check: "C1"},
             {req: "R1", text: "the first note shows again", check: "C2"},
             {req: "R1", text: "the old note shows", check: "C3"},
-            {req: "R2", text: "the second note shows", check: "C4"}]}' | "$VBW" apply > /dev/null
+            {req: "R2", text: "the second note shows", check: "C4"},
+            {req: "R3", text: "the third note shows", check: "C5"}]}' | "$VBW" apply > /dev/null
   printf '{"rules": [{"rule": "R1.3", "retire": "the old note is gone"}]}' | "$VBW" apply --patch > /dev/null
   jq '.shipped = [{id: "M1", title: "First", at: "2026-10-01T09:00:00Z"}]
     | .milestone = {id: "M2", title: "Second", status: "active"}
     | .requirements |= map(.milestone = (if .id == "R3" then "M2" else "M1" end) | if .milestone == "M1" then .status = "proven" else . end)
+    | .phases |= map(.milestone = (if .id == "P2" then "M2" else "M1" end))
     | (.plans[] | select(.id == "P1.1")).status = "done"' .vbw/record.json > "$TEST_ROOT/r.json"
   cp "$TEST_ROOT/r.json" .vbw/record.json
   git add -A && git commit -q -m "chore(vbw): plan"
@@ -68,9 +74,11 @@ refused() {
 @test "R333 remove: a patch removes a shipped check that tests only a retired rule, records a decision with its reason, and the contract waits for approval" {
   local hash
   hash=$(vbw_contract_hash)
+  run "$VBW" next --json < /dev/null
+  printf '%s' "$output" | jq -e '.action != "approve"' > /dev/null || { echo "approval asked before the removal: $output"; false; }
   patch '{"checks": [{"id": "C3", "remove": "it tests only the retired rule R1.3"}]}'
   [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
-  jq -e '[.checks[].id] == ["C1", "C2", "C4"]' .vbw/record.json || { jq -c '[.checks[].id]' .vbw/record.json; false; }
+  jq -e '[.checks[].id] == ["C1", "C2", "C4", "C5"]' .vbw/record.json || { jq -c '[.checks[].id]' .vbw/record.json; false; }
   jq -e '.decisions[-1].text | test("C3") and test("R1") and test("it tests only the retired rule R1.3")' .vbw/record.json \
     || { jq -c '.decisions[-1]' .vbw/record.json; false; }
   jq -e '.requirements[] | select(.id == "R1") | .rules[2] | .retired == "the old note is gone" and .text == "the old note shows"' .vbw/record.json
@@ -82,7 +90,7 @@ refused() {
 @test "R333 remove: into re-points the live rules that named the removed duplicate to the check that stays" {
   patch '{"checks": [{"id": "C2", "remove": "a duplicate of C1", "into": "C1"}]}'
   [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
-  jq -e '[.checks[].id] == ["C1", "C3", "C4"]' .vbw/record.json
+  jq -e '[.checks[].id] == ["C1", "C3", "C4", "C5"]' .vbw/record.json
   jq -e '[.requirements[] | select(.id == "R1") | .rules[] | .check] == ["C1", "C1", "C3"]' .vbw/record.json \
     || { jq -c '.requirements[] | select(.id == "R1") | .rules' .vbw/record.json; false; }
   jq -e '.decisions[-1].text | test("C2") and test("C1")' .vbw/record.json

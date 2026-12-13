@@ -113719,6 +113719,12 @@
       "text": "M66: the R241 case of tests/record.bats stays, renamed without its R241 label, instead of being deleted with C560",
       "why": "it pins two record validation messages no other test pins (schema 2 when a check is alone; protected must be the sorted list): live behaviour, not dead weight; the test-file unit still runs it",
       "at": "2026-12-12T12:02:25Z"
+    },
+    {
+      "id": "D852",
+      "text": "M66: the R289 and R290 docs cases of tests/guard-session-docs.bats stay, renamed without their retired-rule labels, after C665 and C666 left",
+      "why": "they keep asserting docs/guards.md's record and runtime-folder wording, which the retired rules' note says every proof should assert; the test-file unit runs them",
+      "at": "2026-12-12T12:03:01Z"
     }
   ],
   "commands": {
