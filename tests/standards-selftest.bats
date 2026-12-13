@@ -293,6 +293,25 @@ suite_tree() {
   ! printf "%s\n" "$output" | grep -q "R3: draws" || { echo "a case one check selects is named: $output"; false; }
 }
 
+@test "R333 selftest patch: the patch gives a case to the check its requirement names, else the oldest, and removes a run given twice" {
+  local d
+  d=$(suite_tree '{"checks": [
+    {"id": "C1", "req": "R1", "run": ["bats", "--filter", "R1", "tests/a.bats"]},
+    {"id": "C2", "req": "R2", "run": ["bats", "--filter", "pays", "tests/a.bats"]},
+    {"id": "C3", "req": "R1", "run": ["bats", "--filter", "R1", "tests/a.bats"]},
+    {"id": "C4", "req": "R4", "run": ["bats", "--filter", "plain", "tests/a.bats"]},
+    {"id": "C5", "req": "R5", "run": ["bats", "--filter", "case", "tests/a.bats"]}]}')
+  run bash "$REPO_ROOT/tools/check-suite-dups.sh" --patch "$d"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  # C2 selects two cases R1 names: it gets the negative filter; C1 keeps them.
+  [ "$(printf '%s\n' "$output" | jq -r '.checks[] | select(.id == "C2") | .run | join(" ")')" = 'bats --filter pays --negative-filter ^R1: pays$|^R1: pays twice$ tests/a.bats' ] || { echo "$output"; false; }
+  # C3 runs C1 again: removed into C1.
+  [ "$(printf '%s\n' "$output" | jq -r '.checks[] | select(.id == "C3") | .into')" = C1 ] || { echo "$output"; false; }
+  # C4 and C5 share a case no requirement names: the older C4 keeps it, C5 gets the filter.
+  [ "$(printf '%s\n' "$output" | jq -r '.checks[] | select(.id == "C5") | .run | join(" ")')" = 'bats --filter case --negative-filter ^plain case$ tests/a.bats' ] || { echo "$output"; false; }
+  [ "$(printf '%s\n' "$output" | jq -r '[.checks[] | select(.id == "C1" or .id == "C4")] | length')" = 0 ] || { echo "$output"; false; }
+}
+
 # docs_test LINE...: a docs test file holding the given lines in one case.
 docs_test() {
   local f="$TEST_ROOT/x-docs.bats"
