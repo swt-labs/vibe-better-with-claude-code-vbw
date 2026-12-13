@@ -544,6 +544,7 @@
     "tests/stop-line.bats",
     "tests/suggestions.bats",
     "tests/suite-cost.bats",
+    "tests/suite-lints.bats",
     "tests/test-linux.bats",
     "tests/test-shards.bats",
     "tests/testfiles-docs.bats",
@@ -6555,22 +6556,6 @@
       ]
     },
     {
-      "id": "C490",
-      "req": "R215",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R215",
-        "--negative-filter",
-        "^R211 R215: docs\\/proof\\.md's Rules bullet says vbw apply refuses a check whose rules two plans not yet built own, order or not, and names the race of a shared wave$|^R211 R215: docs\\/workflows\\.md's list of what vbw apply refuses covers any two plans not yet built, order or not, and names the race of a shared wave$",
-        "tests/rules-docs.bats"
-      ],
-      "files": [
-        "tests/rules-docs.bats"
-      ]
-    },
-    {
       "id": "C491",
       "req": "R216",
       "run": [
@@ -6584,22 +6569,6 @@
       ],
       "files": [
         "tests/refusal-next-step.bats"
-      ]
-    },
-    {
-      "id": "C492",
-      "req": "R216",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R216",
-        "--negative-filter",
-        "^R211 R216: full apply refuses a check whose rules name two plans that build one after the other, through after, a chain or a shared file, naming the check and both plans, why, and the next step; the record is unchanged$|^R211 R216: --add and --patch refuse the same, naming their mode$|^R212 R216: every mode refuses a requirement whose live rules name a plan on only some, naming the requirement and the counts, with its next step; the record is unchanged$|^R215 R216: every mode refuses a check whose rules name two plans that build beside each other \\(a shared wave\\), naming the check and both plans, the race, and the next step; the record is unchanged$|^R215 R216: a pair in an earlier and a later wave with no tie between them is refused with the ordered words and the wave reason$|^R215 R216: a pair with one plan blocked is refused like an open pair, with and without a blocked plan the later one waits for$",
-        "tests/apply-refusal-modes.bats"
-      ],
-      "files": [
-        "tests/apply-refusal-modes.bats"
       ]
     },
     {
@@ -6689,22 +6658,6 @@
       ]
     },
     {
-      "id": "C499",
-      "req": "R219",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R219",
-        "--negative-filter",
-        "^R162 R219: every block of the file guard and the Bash guard ends with its next step$",
-        "tests/refusal-next-step.bats"
-      ],
-      "files": [
-        "tests/refusal-next-step.bats"
-      ]
-    },
-    {
       "id": "C500",
       "req": "R220",
       "run": [
@@ -6716,22 +6669,6 @@
       ],
       "files": [
         "tests/apply-refusal-modes.bats"
-      ]
-    },
-    {
-      "id": "C501",
-      "req": "R220",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R220",
-        "--negative-filter",
-        "^R162 R216 R220: every refusal of a full apply ends with its next step$|^R162 R216 R220: every refusal of vbw apply --add ends with its next step$|^R162 R216 R220: every refusal of vbw apply --patch ends with its next step$|^R216 R220: apply_next answers the two-owner \\(ordered and beside\\), mixed-owner and empty-filter messages with their own arms$",
-        "tests/refusal-next-step.bats"
-      ],
-      "files": [
-        "tests/refusal-next-step.bats"
       ]
     },
     {
@@ -6792,22 +6729,6 @@
       ],
       "timeout": 1800,
       "alone": true
-    },
-    {
-      "id": "C506",
-      "req": "R222",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R222",
-        "--negative-filter",
-        "^R151, R222: CI runs the benchmark with the local defaults: no CI-only hook or status line limit, and no stand-in reference$|^R151, R222: docs\\/guards\\.md states the 25 ms limit per hook call as the meaning on a nominal machine, the reference, the ratio and the slow report, the busy-machine report, and no longer 8 ms$|^R151, R222: docs\\/statusline\\.md states the 60 ms limit, the reference and the ratio, and no longer 30 ms$|^R151, R222: the hot-path rule of CLAUDE\\.md states 25 ms per hook call, 60 ms for the status line, the reference and ratio with the slow report, and the busy report$",
-        "tests/bench-limits-docs.bats"
-      ],
-      "files": [
-        "tests/bench-limits-docs.bats"
-      ]
     },
     {
       "id": "C507",
@@ -7791,22 +7712,6 @@
       ]
     },
     {
-      "id": "C578",
-      "req": "R250",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "is refused with today",
-        "--negative-filter",
-        "^R150: under a build run, an agent's Edit, Write or Bash change of a protected file is refused with today's message$",
-        "tests/guard-protected.bats"
-      ],
-      "files": [
-        "tests/guard-protected.bats"
-      ]
-    },
-    {
       "id": "C579",
       "req": "R251",
       "run": [
@@ -8181,38 +8086,6 @@
       ],
       "files": [
         "tests/mutate-queue.bats"
-      ]
-    },
-    {
-      "id": "C607",
-      "req": "R265",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "-f",
-        "R265",
-        "--negative-filter",
-        "^R188 R265: while a break is being checked, the verdict comes from the set-aside bytes and the working copy holds the break the whole time, so another Dev's vbw check of a test that reads that file sees the break$",
-        "tests/mutate-isolation.bats"
-      ],
-      "files": [
-        "tests/mutate-isolation.bats"
-      ]
-    },
-    {
-      "id": "C608",
-      "req": "R265",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "-f",
-        "R265",
-        "--negative-filter",
-        "^R188 R265: plan done refuses while the plan's files differ from their last commit, naming them: a break vbw mutate left in the file included$",
-        "tests/mutate-plan-done.bats"
-      ],
-      "files": [
-        "tests/mutate-plan-done.bats"
       ]
     },
     {
@@ -10673,10 +10546,12 @@
         "--print-output-on-failure",
         "--filter",
         "R333 selftest",
-        "tests/standards-selftest.bats"
+        "tests/standards-selftest.bats",
+        "tests/suite-lints.bats"
       ],
       "files": [
-        "tests/standards-selftest.bats"
+        "tests/standards-selftest.bats",
+        "tests/suite-lints.bats"
       ]
     },
     {
@@ -10715,10 +10590,10 @@
         "--print-output-on-failure",
         "--filter",
         "R331 selftest",
-        "tests/standards-selftest.bats"
+        "tests/suite-lints.bats"
       ],
       "files": [
-        "tests/standards-selftest.bats"
+        "tests/suite-lints.bats"
       ]
     },
     {
@@ -20720,7 +20595,7 @@
         },
         {
           "text": "docs/proof.md's Rules bullet and docs/workflows.md's list of what vbw apply refuses say the refusal covers any two plans not yet built, order or not, and name the race for a shared wave",
-          "check": "C490",
+          "check": "C488",
           "plan": "P174.2"
         }
       ]
@@ -20744,7 +20619,7 @@
         },
         {
           "text": "the R211, R215 and R212 cases of tests/apply-refusal-modes.bats assert the refusal's whole last line word for word ('Next: give each plan's rules a check of their own (a separate test file, or the same file with a case filter as a distinct check), or move the rules to one plan' and 'Next: name a plan on every rule of the requirement, or on none (vbw apply --patch rewords a rule: {\"rule\": \"Rn.k\", \"plan\": \"P1.1\"})'), not only a 'Next: ' prefix",
-          "check": "C492",
+          "check": "C491",
           "plan": "P174.1"
         },
         {
@@ -20856,7 +20731,7 @@
         },
         {
           "text": "the Bash guard's block of a program writing a file it cannot name ends with its next step, as a line of the 'every block of the file guard and the Bash guard ends with its next step' case of tests/refusal-next-step.bats",
-          "check": "C499",
+          "check": "C497",
           "plan": "P177.1"
         },
         {
@@ -20900,7 +20775,7 @@
         },
         {
           "text": "every mode's refusal of an empty filter ends with a Next line of its own, never the fallback arm's, and apply_next fed the message directly answers with the empty-filter arm naming the file",
-          "check": "C501",
+          "check": "C500",
           "plan": "P178.1"
         },
         {
@@ -21001,12 +20876,12 @@
         },
         {
           "text": "CI sets no stand-in reference and no CI-only limit, so the release run's benchmark shard shows the reference line and a slow runner is never a failed shard",
-          "check": "C506",
+          "check": "C505",
           "plan": "P179.3"
         },
         {
           "text": "docs/guards.md's Budget bullet, docs/statusline.md and CLAUDE.md's hot-path rule state the reference, the ratio and the slow report, with the absolute budgets as the meaning on a nominal machine",
-          "check": "C506",
+          "check": "C505",
           "plan": "P179.3"
         }
       ]
@@ -22216,7 +22091,7 @@
         },
         {
           "text": "the guard's refusal of a write to a protected check file states the rule in one line: a protected check file is never edited during a build; the main session changes the check with vbw apply --patch, then the user approves it",
-          "check": "C578",
+          "check": "C577",
           "plan": "P202.3"
         },
         {
@@ -22876,7 +22751,7 @@
         },
         {
           "text": "the checks are judged on the broken bytes through the set-aside copy while the working copy keeps the break; another Dev's vbw check of a test that reads that file meanwhile sees the break, because vbw check runs on the working copy",
-          "check": "C607",
+          "check": "C605",
           "plan": "P213.1"
         },
         {
@@ -22916,7 +22791,7 @@
         },
         {
           "text": "vbw plan done still refuses 'ID has uncommitted changes in: FILES' while a break is left in a plan file",
-          "check": "C608",
+          "check": "C605",
           "plan": "P213.1"
         },
         {
@@ -114671,6 +114546,46 @@
       "plans": [
         "P266.1"
       ]
+    },
+    {
+      "text": "Check C490 of R215 removed: its negative filter leaves no case of tests/rules-docs.bats: both R215 docs cases run under C479 (R211) (its rules now name C488)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D860"
+    },
+    {
+      "text": "Check C492 of R216 removed: its negative filter leaves no case of tests/apply-refusal-modes.bats: every R216 case there runs under C477, C480 or C488 (its rules now name C491)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D861"
+    },
+    {
+      "text": "Check C499 of R219 removed: its negative filter leaves no case of tests/refusal-next-step.bats: the R219 case runs under C249 (R162) (its rules now name C497)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D862"
+    },
+    {
+      "text": "Check C501 of R220 removed: its negative filter leaves no case of tests/refusal-next-step.bats: every R220 case there runs under C249 or C491 (its rules now name C500)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D863"
+    },
+    {
+      "text": "Check C506 of R222 removed: its negative filter leaves no case of tests/bench-limits-docs.bats: every R222 case there runs under C232 (R151) (its rules now name C505)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D864"
+    },
+    {
+      "text": "Check C578 of R250 removed: its negative filter leaves no case of tests/guard-protected.bats: the case runs under C225 (R150) (its rules now name C577)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D865"
+    },
+    {
+      "text": "Check C607 of R265 removed: its negative filter leaves no case of tests/mutate-isolation.bats: the R265 case runs under C351 (R188) (its rules now name C605)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D866"
+    },
+    {
+      "text": "Check C608 of R265 removed: its negative filter leaves no case of tests/mutate-plan-done.bats: the R265 case runs under C352 (R188) (its rules now name C605)",
+      "at": "2026-12-13T15:00:42Z",
+      "id": "D867"
     }
   ],
   "commands": {
