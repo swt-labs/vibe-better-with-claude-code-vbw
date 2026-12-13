@@ -230,6 +230,9 @@ checks_stop_point() {
 # the whole process group (Ctrl+C, a closed terminal) is the command's own shell's to
 # answer, and the run ends by its flag, its results whole. On a machine without perl no
 # unit can be stopped (CHECKS_PERL): a plain VAR=$(COMMAND ...), a signal waiting for its end.
+# COMMAND runs without set -e, as it would inside $(...): a background subshell keeps the
+# option, and under it bash 3.2 ends a ( ! FUNCTION ) subshell with 1 when FUNCTION
+# returns 1, so every copy's read lists were doubted and dropped.
 checks_capture() {
   local cap_var=$1 cap_pid cap_rc=0 cap_out
   shift
@@ -248,6 +251,7 @@ checks_capture() {
   CHECKS_CAP_OUT=$cap_out
   (
     trap '' INT TERM HUP
+    set +e
     "$@"
   ) > "$cap_out" &
   cap_pid=$!
