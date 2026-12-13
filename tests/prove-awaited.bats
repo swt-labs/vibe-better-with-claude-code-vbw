@@ -57,3 +57,10 @@ teardown_file() { fixture_teardown; }
   vbw_run prove
   [[ "$output" == *"run again: 2 of 2 units"* ]] || { echo "$output"; false; }
 }
+
+@test "R335 closing: the ran again count leaves out every skipped check, the awaited one and the one left to the main session: C1 ran, C2 awaits, C3 is left, reads 1 of 1 units" {
+  run env VBW_LIB="$REPO_ROOT/plugin/lib" bash -c '. "$VBW_LIB/core.sh"; . "$VBW_LIB/prooftime.sh"
+    printf "%s" "{\"checks\":{\"C1\":{\"status\":\"pass\"},\"C2\":{\"status\":\"skipped\",\"awaiting\":true},\"C3\":{\"status\":\"skipped\",\"left\":true}}}" | prooftime_lines'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [[ "$output" == *"ran again: 1 of 1 units"* ]] || { echo "$output"; false; }
+}
