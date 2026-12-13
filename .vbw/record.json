@@ -107227,7 +107227,7 @@
       "req": "R335",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Criterion 3 is not met: the proof's closing 'ran again' count (PROOFTIME_RANK_JQ, plugin/lib/prooftime.sh line 189) leaves out only checks with awaiting true, not all skipped results. A check left to the main session (status skipped, left true) is still counted as run: evidence {C1 pass, C2 skipped+awaiting, C3 skipped+left} gives ran 2 of 2, where only C1 ran, so it should read 1 of 1. The opening line already holds both awaited and left checks (cmd-prove.sh lines 52 and 85 feed CHECK_HELD), so the two lines now disagree for a left check. No test pins the closing count for an awaited or a left check (tests/prove-awaited.bats checks only the opening line, and no mutation breaks the closing count), so this gap is also a test gap. Fix: exclude status skipped (not only awaiting) from the checks units in PROOFTIME_RANK_JQ. Regression test: a ranking or closing-line case in which an awaited check and a left check are skipped and must not count in 'ran' or 'total'.",
       "phase": "P266",
       "files": [
@@ -129336,6 +129336,17 @@
         "ended": "2026-12-13T16:43:58Z",
         "cost": {
           "usd": 0.347562
+        }
+      },
+      {
+        "id": "fix-20261213T170259Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M66",
+        "started": "2026-12-13T17:02:59Z",
+        "ended": "2026-12-13T17:04:43Z",
+        "cost": {
+          "usd": 0.059072
         }
       }
     ],
