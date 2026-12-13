@@ -64,7 +64,15 @@ built_project() {
   STORE="$(git rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json"
 }
 
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # A touch that never sets an access time is made once for the file (macOS checks a new
+  # executable on its first run); no_reads links it into a case.
+  NOREADS_STUB="$BATS_FILE_TMPDIR/touch"
+  export NOREADS_STUB
+  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$(command -v touch)" > "$NOREADS_STUB"
+  chmod +x "$NOREADS_STUB"
+}
 setup() {
   fixture_copy built
 }
@@ -94,11 +102,8 @@ run_of() { jq -c --arg k "check:$1" '.runs[$k] // null' "$STORE" 2> /dev/null ||
 # no_reads: a touch on PATH that silently skips every access-time change, so the
 # file system records no reads (the start-of-run probe fails).
 no_reads() {
-  local real
-  real=$(command -v touch)
   mkdir -p "$TEST_ROOT/noreads"
-  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$real" > "$TEST_ROOT/noreads/touch"
-  chmod +x "$TEST_ROOT/noreads/touch"
+  ln -s "$NOREADS_STUB" "$TEST_ROOT/noreads/touch"
 }
 
 @test "R203: a rule whose check read no file of its requirement's plans is accepted: entry {rule, none, at, head} written, one line with the check and its counts, then the reason" {

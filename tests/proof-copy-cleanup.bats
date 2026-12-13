@@ -53,7 +53,7 @@ teardown() {
   for p in ${LIVE[@]+"${LIVE[@]}"}; do kill "$p" 2> /dev/null || true; done
   touch "$MARK/release" 2> /dev/null || true
   if command -v chflags > /dev/null 2>&1; then chflags -R nouchg "$TEST_ROOT" 2> /dev/null || true; fi
-  chmod -R u+rwx "$TEST_ROOT" 2> /dev/null || true
+  chmod -R u+rwX "$TEST_ROOT" 2> /dev/null || true
   wait 2> /dev/null || true
   vbw_teardown
 }

@@ -11,19 +11,27 @@
 
 load helper
 
-setup() {
-  vbw_setup
-  vbw_git_project
-  INST="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw/9.9.9"
-  mkdir -p "$INST/bin"
-  cat > "$INST/bin/vbw" << 'EOF'
+# The installed release's stand-in kernel is made once for the file (macOS checks a new
+# executable on its first run); setup links it into each case's plugin cache.
+setup_file() {
+  KERNEL_STUB="$BATS_FILE_TMPDIR/vbw"
+  export KERNEL_STUB
+  cat > "$KERNEL_STUB" << 'EOF'
 #!/bin/sh
 case "${1:-}" in
   version | --version) echo 9.9.9 ;;
   *) echo "vbw: installed stand-in" >&2; exit 1 ;;
 esac
 EOF
-  chmod +x "$INST/bin/vbw"
+  chmod +x "$KERNEL_STUB"
+}
+
+setup() {
+  vbw_setup
+  vbw_git_project
+  INST="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw/9.9.9"
+  mkdir -p "$INST/bin"
+  ln -s "$KERNEL_STUB" "$INST/bin/vbw"
   mkdir -p "$INST/.claude-plugin"
   printf '{"name": "vbw", "version": "9.9.9"}\n' > "$INST/.claude-plugin/plugin.json"
   TREE_VERSION=$(jq -r .version "$PLUGIN_ROOT/.claude-plugin/plugin.json")

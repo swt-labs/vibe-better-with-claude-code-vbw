@@ -60,6 +60,12 @@ plug_tree() {
 setup_file() {
   fixture_build rust rust_project
   fixture_build plain plain_project
+  # The jq that logs each call to $JQLOG is made once for the file (macOS checks a new
+  # executable on its first run); a case links it in.
+  JQ_STUB="$BATS_FILE_TMPDIR/jq"
+  export JQ_STUB
+  printf '#!/bin/sh\necho jq >> "$JQLOG"\nexec "%s" "$@"\n' "$(command -v jq)" > "$JQ_STUB"
+  chmod +x "$JQ_STUB"
 }
 setup() {
   fixture_copy rust
@@ -133,8 +139,7 @@ role_names() {
   printf '%s' "$output" | jq -e '.action == "build" and (has("packs") | not) and (has("packs_root") | not)' > /dev/null || { echo "$output"; false; }
   plug_tree
   mkdir -p "$TEST_ROOT/shim"
-  printf '#!/bin/sh\necho jq >> "$JQLOG"\nexec "%s" "$@"\n' "$(command -v jq)" > "$TEST_ROOT/shim/jq"
-  chmod +x "$TEST_ROOT/shim/jq"
+  ln -s "$JQ_STUB" "$TEST_ROOT/shim/jq"
   export JQLOG="$TEST_ROOT/jq.log"
   : > "$JQLOG"
   PATH="$TEST_ROOT/shim:$PATH" "$TEST_ROOT/plug/bin/vbw" next --json < /dev/null > /dev/null

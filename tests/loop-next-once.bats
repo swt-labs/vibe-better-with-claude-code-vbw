@@ -28,7 +28,10 @@ setup_file() {
   mkdir -p "$bin"
   printf '#!/bin/sh\ncase "$*" in *"lifecycle decision table"*) echo next >> "${JQLOG:-/dev/null}" ;; esac\nexec "%s" "$@"\n' \
     "$(command -v jq)" > "$bin/jq"
-  chmod +x "$bin/jq"
+  # The jq that ends the approval's own pass over the record (as on a starved machine) is
+  # made here too; one case links it in.
+  printf '#!/bin/sh\ncase "$*" in *"--argjson has "*) exit 137 ;; esac\nexec "%s" "$@"\n' "$(command -v jq)" > "$BATS_FILE_TMPDIR/jq-starved"
+  chmod +x "$bin/jq" "$BATS_FILE_TMPDIR/jq-starved"
   fixture_build planned planned_loop
 }
 setup() {
@@ -78,8 +81,7 @@ no_approval() {
   local bin="$TEST_ROOT/failing"
   mkdir -p "$bin"
   # The approval's own pass over the record is ended, as on a starved machine; every other jq runs.
-  printf '#!/bin/sh\ncase "$*" in *"--argjson has "*) exit 137 ;; esac\nexec "%s" "$@"\n' "$(command -v jq)" > "$bin/jq"
-  chmod +x "$bin/jq"
+  ln -s "$BATS_FILE_TMPDIR/jq-starved" "$bin/jq"
   run env PATH="$bin:$PATH" VBW_SESSION_ID=s1 "$VBW" loop next --json < /dev/null
   no_approval
 }

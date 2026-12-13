@@ -63,6 +63,14 @@ worktrees() {
 setup_file() {
   fixture_build listed shop listed
   fixture_build plain shop plain
+  # The two cp stand-ins of the disk probe case are made once for the file (macOS checks a
+  # new executable on its first run): one clones (drops the flag and copies), one refuses.
+  CP_SHIMS="$BATS_FILE_TMPDIR/cp-shims"
+  export CP_SHIMS
+  mkdir -p "$CP_SHIMS"
+  printf '#!/bin/sh\nshift\nexec /bin/cp "$@"\n' > "$CP_SHIMS/cp-ok"
+  printf '#!/bin/sh\nexit 1\n' > "$CP_SHIMS/cp-no"
+  chmod +x "$CP_SHIMS/cp-ok" "$CP_SHIMS/cp-no"
 }
 setup() {
   fixture_copy listed
@@ -184,9 +192,8 @@ fresh_named() {
   [ "$(VBW_PROOFCOPY_DISK=clone vbw_kernel '. "$VBW_LIB/proofcopy.sh"; proofcopy_disk_kind')" = clone ]
   # The probe really tries a clone: a cp that accepts the clone flag makes it clone, one that refuses makes it plain.
   mkdir -p shim-ok shim-no
-  printf '#!/bin/sh\nshift\nexec /bin/cp "$@"\n' > shim-ok/cp
-  printf '#!/bin/sh\nexit 1\n' > shim-no/cp
-  chmod +x shim-ok/cp shim-no/cp
+  ln -s "$CP_SHIMS/cp-ok" shim-ok/cp
+  ln -s "$CP_SHIMS/cp-no" shim-no/cp
   # shellcheck disable=SC2016 # expanded by vbw_kernel
   [ "$(PATH="$PWD/shim-ok:$PATH" vbw_kernel '. "$VBW_LIB/proofcopy.sh"; proofcopy_disk_kind')" = clone ] || { echo "a cp that clones did not answer clone"; false; }
   # shellcheck disable=SC2016 # expanded by vbw_kernel

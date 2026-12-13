@@ -45,6 +45,20 @@ setup_file() {
     pids+=("$!")
   done
   for p in "${pids[@]}"; do wait "$p"; done
+  # The stand-in tools are made once for the file (macOS checks a new executable on
+  # its first run); fake_repo links them into each case's $STUBS. Two more bats
+  # stand-ins fail a shard's batch (bats-batch-fails) or its timed files (bats-timed-fails).
+  STUB_SRC="$BATS_FILE_TMPDIR/stubs"
+  export STUB_SRC
+  mkdir -p "$STUB_SRC"
+  local t
+  for t in bats shellcheck parallel node; do
+    printf '#!/usr/bin/env bash\n{ printf %%s %s; printf " %%s" "$@"; echo; } >> "$LOG"\n' "$t" > "$STUB_SRC/$t"
+  done
+  printf '#!/usr/bin/env bash\necho 8\n' > "$STUB_SRC/getconf"
+  printf '#!/usr/bin/env bash\ncase " $* " in *" --jobs "*) exit 1 ;; esac\n' > "$STUB_SRC/bats-batch-fails"
+  printf '#!/usr/bin/env bash\ncase " $* " in *" --jobs "*) exit 0 ;; esac\nexit 1\n' > "$STUB_SRC/bats-timed-fails"
+  chmod +x "$STUB_SRC"/*
 }
 
 setup() {
@@ -80,12 +94,9 @@ fake_repo() {
   for f in a b c d e prove-parallel guard-cost bench-hooks big-record-hooks bench-protected proof-stale-links timed-speed timed-cost z; do
     printf '#!/usr/bin/env bats\n@test "%s" { true; }\n' "$f" > "$FAKE/tests/$f.bats"
   done
-  for t in bats shellcheck parallel node; do
-    printf '#!/usr/bin/env bash\n{ printf %%s %s; printf " %%s" "$@"; echo; } >> "$LOG"\n' "$t" > "$STUBS/$t"
-    chmod +x "$STUBS/$t"
+  for t in bats shellcheck parallel node getconf; do
+    ln -s "$STUB_SRC/$t" "$STUBS/$t"
   done
-  printf '#!/usr/bin/env bash\necho 8\n' > "$STUBS/getconf"
-  chmod +x "$STUBS/getconf"
   : > "$LOG"
 }
 
@@ -228,12 +239,12 @@ fake_run() {
   fake_repo
   local which code
   for which in batch timed; do
+    rm -f "$STUBS/bats"
     if [ "$which" = batch ]; then
-      printf '#!/usr/bin/env bash\ncase " $* " in *" --jobs "*) exit 1 ;; esac\n' > "$STUBS/bats"
+      ln -s "$STUB_SRC/bats-batch-fails" "$STUBS/bats"
     else
-      printf '#!/usr/bin/env bash\ncase " $* " in *" --jobs "*) exit 0 ;; esac\nexit 1\n' > "$STUBS/bats"
+      ln -s "$STUB_SRC/bats-timed-fails" "$STUBS/bats"
     fi
-    chmod +x "$STUBS/bats"
     for k in 1 2; do
       code=0
       (cd "$FAKE" && PATH="$STUBS:$PATH" bash tools/test.sh --shard "$k/2" < /dev/null) > /dev/null 2>&1 || code=$?

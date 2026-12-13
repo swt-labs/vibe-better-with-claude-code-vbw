@@ -12,6 +12,27 @@ load helper
 # Hand edits of the record keep the protected list in step with the checks (R150).
 KEEP_PROTECTED='if has("protected") then .protected = ([.checks[]?.files // [] | .[]] | unique) | .schema = ([.schema, 4] | max) else . end'
 
+# The stand-in timeout is made once for the file (macOS checks a new executable on its
+# first run); setup links it into each case.
+setup_file() {
+  TIMEOUT_STUB="$BATS_FILE_TMPDIR/timeout"
+  export TIMEOUT_STUB
+  cat > "$TIMEOUT_STUB" << 'SH'
+#!/bin/sh
+# timeout [--foreground] -k GRACE LIMIT ARGV... (T148: VBW passes --foreground)
+[ "$1" != --foreground ] || shift
+[ "$1" != -k ] || shift 2
+limit=$1
+shift
+if [ "$limit" = 2 ]; then
+  sleep 4
+  exit 137
+fi
+exec "$@"
+SH
+  chmod +x "$TIMEOUT_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -28,20 +49,7 @@ setup() {
   jq "$KEEP_PROTECTED" "$TEST_ROOT/edit.json" > .vbw/record.json
   git add -A && git commit -q -m "chore(vbw): plan"
   "$VBW" approve > /dev/null
-  cat > "$TEST_ROOT/bin/timeout" << 'SH'
-#!/bin/sh
-# timeout [--foreground] -k GRACE LIMIT ARGV... (T148: VBW passes --foreground)
-[ "$1" != --foreground ] || shift
-[ "$1" != -k ] || shift 2
-limit=$1
-shift
-if [ "$limit" = 2 ]; then
-  sleep 4
-  exit 137
-fi
-exec "$@"
-SH
-  chmod +x "$TEST_ROOT/bin/timeout"
+  ln -s "$TIMEOUT_STUB" "$TEST_ROOT/bin/timeout"
   PATH="$TEST_ROOT/bin:$PATH"
   export PATH
 }

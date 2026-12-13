@@ -7,14 +7,13 @@
 
 load helper
 
-setup() {
-  vbw_setup
-  vbw_git_project
-  export GIT_CEILING_DIRECTORIES="$TEST_ROOT"
-  # A stat that answers like GNU coreutils: -c %Y is the time; -f is file
-  # system status, printed and successful whatever follows it.
-  mkdir -p "$TEST_ROOT/gnu"
-  cat > "$TEST_ROOT/gnu/stat" <<'EOS'
+# A stat that answers like GNU coreutils: -c %Y is the time; -f is file
+# system status, printed and successful whatever follows it. It is made once for
+# the file (macOS checks a new executable on its first run); each case links it in.
+setup_file() {
+  GNU_STAT="$BATS_FILE_TMPDIR/stat"
+  export GNU_STAT
+  cat > "$GNU_STAT" <<'EOS'
 #!/bin/sh
 case "$1" in
   -c) shift 2; exec /usr/bin/env perl -e 'print((lstat($_))[9], "\n") for @ARGV' "$@" ;;
@@ -22,7 +21,15 @@ case "$1" in
 esac
 exit 1
 EOS
-  chmod +x "$TEST_ROOT/gnu/stat"
+  chmod +x "$GNU_STAT"
+}
+
+setup() {
+  vbw_setup
+  vbw_git_project
+  export GIT_CEILING_DIRECTORIES="$TEST_ROOT"
+  mkdir -p "$TEST_ROOT/gnu"
+  ln -s "$GNU_STAT" "$TEST_ROOT/gnu/stat"
 }
 
 teardown() { vbw_teardown; }

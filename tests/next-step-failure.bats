@@ -13,7 +13,39 @@ load helper
 load qa-recheck-helper
 load fixture-helper
 
-setup_file() { fixture_build p2 qa_project 2; }
+setup_file() {
+  fixture_build p2 qa_project 2
+  # The shims are made once for the file (macOS checks a new executable on its first
+  # run); a case links in the ones it needs.
+  SHIMS="$BATS_FILE_TMPDIR/shims"
+  export SHIMS
+  mkdir -p "$SHIMS"
+  local p real jq
+  jq=$(command -v jq)
+  # sha256sum and shasum that refuse inside QA's temporary folders (.vbw/runtime/qa.*)
+  # and hash as usual everywhere else.
+  for p in sha256sum shasum; do
+    real=$(command -v "$p") || real=''
+    {
+      printf '#!/bin/sh\ncase "$PWD" in */.vbw/runtime/qa.*) echo "%s: forced failure" >&2; exit 1 ;; esac\n' "$p"
+      if [ -n "$real" ]; then
+        printf 'exec "%s" "$@"\n' "$real"
+      else
+        printf 'exec "%s" -a 256 "$@"\n' "$(command -v shasum)"
+      fi
+    } > "$SHIMS/$p"
+  done
+  # A jq that refuses the one program that holds next.jq.
+  printf '#!/bin/sh\nfor a; do case "$a" in *"def next_prog:"*) echo "jq: forced failure of the answer" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "$jq" > "$SHIMS/jq-answer"
+  # A jq that makes next.jq's program raise its own error, which the program catches.
+  printf '#!/bin/bash\nargs=()\nfor a; do args+=("${a/def next_prog:/def next_prog: error(\\"forced judgment error\\") |}"); done\nexec "%s" "${args[@]}"\n' "$jq" > "$SHIMS/jq-judgment"
+  # Two jqs that refuse any call whose arguments hold a pattern (fail_jq_on).
+  printf '#!/bin/sh\nfor a; do case "$a" in *"%s"*) echo "%s" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "tracked: length" "jq: forced failure of the counts" "$jq" > "$SHIMS/jq-counts"
+  printf '#!/bin/sh\nfor a; do case "$a" in *"%s"*) echo "%s" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' ".lease.session // empty" "jq: forced failure of the holder" "$jq" > "$SHIMS/jq-holder"
+  # A jq that refuses the extraction of QA's listing.
+  printf '#!/bin/sh\nif [ "$1" = -r ] && [ "$2" = ".[]" ]; then echo "jq: forced failure of the listing" >&2; exit 5; fi\nexec "%s" "$@"\n' "$jq" > "$SHIMS/jq-listing"
+  chmod +x "$SHIMS"/*
+}
 setup() {
   fixture_copy p2
   SHIM="$TEST_ROOT/shim"
@@ -25,25 +57,13 @@ teardown_file() { fixture_teardown; }
 # hash_fails: sha256sum and shasum on $SHIM refuse inside QA's temporary folders
 # (.vbw/runtime/qa.*) and hash as usual everywhere else.
 hash_fails() {
-  local p real
-  for p in sha256sum shasum; do
-    real=$(command -v "$p") || real=''
-    {
-      printf '#!/bin/sh\ncase "$PWD" in */.vbw/runtime/qa.*) echo "%s: forced failure" >&2; exit 1 ;; esac\n' "$p"
-      if [ -n "$real" ]; then
-        printf 'exec "%s" "$@"\n' "$real"
-      else
-        printf 'exec "%s" -a 256 "$@"\n' "$(command -v shasum)"
-      fi
-    } > "$SHIM/$p"
-    chmod +x "$SHIM/$p"
-  done
+  ln -s "$SHIMS/sha256sum" "$SHIM/sha256sum"
+  ln -s "$SHIMS/shasum" "$SHIM/shasum"
 }
 
 # answer_fails: jq on $SHIM refuses the one program that holds next.jq.
 answer_fails() {
-  printf '#!/bin/sh\nfor a; do case "$a" in *"def next_prog:"*) echo "jq: forced failure of the answer" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "$(command -v jq)" > "$SHIM/jq"
-  chmod +x "$SHIM/jq"
+  ln -s "$SHIMS/jq-answer" "$SHIM/jq"
 }
 
 # next_fails: vbw next --json with $SHIM first on PATH stops: non-zero, nothing on
@@ -81,10 +101,7 @@ next_fails() {
 
 @test "R310 answer error: an answer the judgment itself refuses (next.jq raises an error) stops vbw next with that reason and no answer" {
   # A jq on $SHIM that makes next.jq's program raise its own error, which the program catches.
-  {
-    printf '#!/bin/bash\nargs=()\nfor a; do args+=("${a/def next_prog:/def next_prog: error(\\"forced judgment error\\") |}"); done\nexec "%s" "${args[@]}"\n' "$(command -v jq)"
-  } > "$SHIM/jq"
-  chmod +x "$SHIM/jq"
+  ln -s "$SHIMS/jq-judgment" "$SHIM/jq"
   next_fails "forced judgment error"
 }
 
@@ -134,22 +151,22 @@ next_fails() {
   [ "$output" = "$(printf 'next_road_input\nstep_road_input')" ] || { echo "$output"; false; }
 }
 
-# fail_jq_on PATTERN REASON: a jq on $SHIM that refuses any call whose arguments hold PATTERN.
+# fail_jq_on VARIANT: the jq of setup_file named VARIANT (counts or holder) on $SHIM, in
+# place of the one there; it refuses any call whose arguments hold that variant's pattern.
 fail_jq_on() {
-  printf '#!/bin/sh\nfor a; do case "$a" in *"%s"*) echo "%s" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "$1" "$2" "$(command -v jq)" > "$SHIM/jq"
-  chmod +x "$SHIM/jq"
+  rm -f "$SHIM/jq"
+  ln -s "$SHIMS/jq-$1" "$SHIM/jq"
 }
 
 @test "R310 steps: a failed tracked-file count or holder lookup stops vbw next with that step's reason" {
-  fail_jq_on "tracked: length" "jq: forced failure of the counts"
+  fail_jq_on counts
   next_fails "jq: forced failure of the counts"
-  fail_jq_on ".lease.session // empty" "jq: forced failure of the holder"
+  fail_jq_on holder
   next_fails "jq: forced failure of the holder"
 }
 
 @test "R310 steps: a failed extraction of QA's listing stops vbw next with that reason, not fingerprints of an empty listing" {
-  printf '#!/bin/sh\nif [ "$1" = -r ] && [ "$2" = ".[]" ]; then echo "jq: forced failure of the listing" >&2; exit 5; fi\nexec "%s" "$@"\n' "$(command -v jq)" > "$SHIM/jq"
-  chmod +x "$SHIM/jq"
+  ln -s "$SHIMS/jq-listing" "$SHIM/jq"
   next_fails "jq: forced failure of the listing"
 }
 

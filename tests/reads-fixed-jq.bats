@@ -11,6 +11,19 @@
 
 load helper
 
+# The counting jq is made once for the file (macOS checks a new executable on its
+# first run); each case links it in. It adds a line to $JQ_COUNT per call.
+setup_file() {
+  COUNT_JQ="$BATS_FILE_TMPDIR/count-jq"
+  export COUNT_JQ
+  cat > "$COUNT_JQ" << SH
+#!/bin/sh
+printf 'x\n' >> "\$JQ_COUNT"
+exec "$(command -v jq)" "\$@"
+SH
+  chmod +x "$COUNT_JQ"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -25,14 +38,8 @@ setup() {
   # A VBW project, as every proof copy is made in one: the copy step reads the record's setup line (R312).
   # Left uncommitted, so the copy and its listings hold only the files committed above.
   "$VBW" init > /dev/null
-  REAL_JQ=$(command -v jq)
   mkdir -p "$TEST_ROOT/standin"
-  cat > "$TEST_ROOT/standin/jq" << SH
-#!/bin/sh
-printf 'x\n' >> "\$JQ_COUNT"
-exec "$REAL_JQ" "\$@"
-SH
-  chmod +x "$TEST_ROOT/standin/jq"
+  ln -s "$COUNT_JQ" "$TEST_ROOT/standin/jq"
   export JQ_COUNT="$TEST_ROOT/jq.count"
   : > "$JQ_COUNT"
   PATH="$TEST_ROOT/standin:$PATH"

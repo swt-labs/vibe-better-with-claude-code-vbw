@@ -22,6 +22,12 @@ load fixture-helper
 setup_file() {
   fixture_build shop reads_project
   fixture_build wiring wiring_project
+  # A touch that never sets an access time is made once for the file (macOS checks a new
+  # executable on its first run); no_reads links it into a case.
+  NOREADS_STUB="$BATS_FILE_TMPDIR/touch"
+  export NOREADS_STUB
+  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$(command -v touch)" > "$NOREADS_STUB"
+  chmod +x "$NOREADS_STUB"
 }
 setup() { fixture_copy shop; }
 teardown() { vbw_teardown; }
@@ -125,11 +131,8 @@ line() { printf '%s\n' "$output" | grep -E "^ +$1 " || true; }
 # no_reads: a stand-in touch that cannot reset access times, as on a file
 # system that records no reads (VBW resets access times with touch -a).
 no_reads() {
-  local real
-  real=$(command -v touch)
   mkdir -p "$TEST_ROOT/noreads"
-  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$real" > "$TEST_ROOT/noreads/touch"
-  chmod +x "$TEST_ROOT/noreads/touch"
+  ln -s "$NOREADS_STUB" "$TEST_ROOT/noreads/touch"
 }
 
 @test "R166: a check whose test reads a project file it does not declare runs again when a commit changes only that file (the case D181 missed)" {

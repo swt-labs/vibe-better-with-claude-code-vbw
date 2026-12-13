@@ -9,6 +9,15 @@ load helper
 load step-helper
 load road-helper
 
+# The logging jq is made once for the file (macOS checks a new executable on its first
+# run); shim_jq links it into a case and names its log in JQ_LOG.
+setup_file() {
+  JQ_STUB="$BATS_FILE_TMPDIR/jq"
+  export JQ_STUB
+  printf '#!/bin/sh\necho "$*" >> "$JQ_LOG"\nexec "%s" "$@"\n' "$(command -v jq)" > "$JQ_STUB"
+  chmod +x "$JQ_STUB"
+}
+
 setup() {
   vbw_setup
   export TZ=Europe/Zurich
@@ -18,10 +27,8 @@ teardown() { vbw_teardown; }
 # shim_jq: a jq on PATH that logs each start to $TEST_ROOT/jq.log.
 shim_jq() {
   mkdir -p "$TEST_ROOT/shim"
-  local real
-  real=$(command -v jq)
-  printf '#!/bin/sh\necho "$*" >> "%s/jq.log"\nexec "%s" "$@"\n' "$TEST_ROOT" "$real" > "$TEST_ROOT/shim/jq"
-  chmod +x "$TEST_ROOT/shim/jq"
+  export JQ_LOG="$TEST_ROOT/jq.log"
+  ln -s "$JQ_STUB" "$TEST_ROOT/shim/jq"
   : > "$TEST_ROOT/jq.log"
 }
 

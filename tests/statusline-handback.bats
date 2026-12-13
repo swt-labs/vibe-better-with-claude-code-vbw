@@ -34,6 +34,15 @@ setup() {
 
 teardown() { vbw_teardown; }
 
+# The counting bash is made once for the file (macOS checks a new executable on its
+# first run): it adds a line to the file calls beside the link it was run through.
+setup_file() {
+  COUNT_BASH="$BATS_FILE_TMPDIR/count-bash"
+  export COUNT_BASH
+  printf '#!/bin/sh\necho x >> "${0%%/*}/calls"\nexec "%s" "$@"\n' "$(command -v bash)" > "$COUNT_BASH"
+  chmod +x "$COUNT_BASH"
+}
+
 # installed off|on: the installed VBW's status line script is a stand-in that
 # reads its input as the real one does (with a timeout), then says VBW is off
 # (no output, exit 3) or prints one VBW line.
@@ -119,11 +128,8 @@ got_input() {
 }
 
 @test "R184: the setting starts one bash, whether VBW is off or on: the installed script runs inside it" {
-  local real
-  real=$(command -v bash)
   mkdir -p "$TEST_ROOT/count"
-  printf '#!/bin/sh\necho x >> "%s/calls"\nexec "%s" "$@"\n' "$TEST_ROOT/count" "$real" > "$TEST_ROOT/count/bash"
-  chmod +x "$TEST_ROOT/count/bash"
+  ln -s "$COUNT_BASH" "$TEST_ROOT/count/bash"
   settings_with "$(mine)"
   vbw_run statusline on
   local cmd mode n

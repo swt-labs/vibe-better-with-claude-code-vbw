@@ -13,13 +13,21 @@
 load helper
 load step-helper
 
+# The 8-core stand-in is made once for the file (macOS checks a new executable on its
+# first run); each case links it in under each name.
+setup_file() {
+  EIGHT_STUB="$BATS_FILE_TMPDIR/eight"
+  export EIGHT_STUB
+  printf '#!/bin/sh\necho 8\n' > "$EIGHT_STUB"
+  chmod +x "$EIGHT_STUB"
+}
+
 setup() {
   vbw_setup
   local bin="$TEST_ROOT/bin" tool
   mkdir -p "$bin"
   for tool in getconf nproc sysctl; do
-    printf '#!/bin/sh\necho 8\n' > "$bin/$tool"
-    chmod +x "$bin/$tool"
+    ln -s "$EIGHT_STUB" "$bin/$tool"
   done
   PATH="$bin:$PATH"
   CONC="$TEST_ROOT/conc"

@@ -6,6 +6,14 @@
 
 load helper
 
+# The stand-in rtk is made once for the file (macOS checks a new executable on its first run).
+setup_file() {
+  RTK_STUB="$BATS_FILE_TMPDIR/rtk"
+  export RTK_STUB
+  printf '#!/bin/sh\necho "rtk 9.9.9"\n' > "$RTK_STUB"
+  chmod +x "$RTK_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -78,8 +86,7 @@ teardown() { vbw_teardown; }
 
 @test "rtk: installed shows its version and path; status equals no argument" {
   mkdir -p "$TEST_ROOT/bin"
-  printf '#!/bin/sh\necho "rtk 9.9.9"\n' > "$TEST_ROOT/bin/rtk"
-  chmod +x "$TEST_ROOT/bin/rtk"
+  ln -s "$RTK_STUB" "$TEST_ROOT/bin/rtk"
   PATH="$TEST_ROOT/bin:$PATH" run "$VBW" rtk
   [ "$status" -eq 0 ]
   [[ "$output" == *"rtk: installed (rtk 9.9.9, $TEST_ROOT/bin/rtk)"* ]]

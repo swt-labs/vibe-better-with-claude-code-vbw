@@ -12,6 +12,19 @@
 
 load helper
 
+# The counting stand-ins of T180 are made once for the file (macOS checks a new executable
+# on its first run); the case links them in.
+setup_file() {
+  local t
+  SHIM_DIR="$BATS_FILE_TMPDIR/shim"
+  export SHIM_DIR
+  mkdir -p "$SHIM_DIR"
+  for t in rm rmdir mkdir chmod mv ln cat touch; do
+    printf '#!/bin/sh\necho %s >> "$TEST_ROOT/procs"\nexec %s "$@"\n' "$t" "$(command -v "$t")" > "$SHIM_DIR/$t"
+    chmod +x "$SHIM_DIR/$t"
+  done
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -92,8 +105,7 @@ teardown() { vbw_teardown; }
   local bin="$TEST_ROOT/shim" t
   mkdir -p "$bin"
   for t in rm rmdir mkdir chmod mv ln cat touch; do
-    printf '#!/bin/sh\necho %s >> "$TEST_ROOT/procs"\nexec %s "$@"\n' "$t" "$(command -v "$t")" > "$bin/$t"
-    chmod +x "$bin/$t"
+    ln -s "$SHIM_DIR/$t" "$bin/$t"
   done
   mkdir -p .vbw/runtime/gate
   # shellcheck disable=SC2016 # expanded by vbw_kernel

@@ -33,7 +33,14 @@ SH
   "$VBW" approve > /dev/null
 }
 
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # The refusing hook is made once for the file (macOS checks a new executable on its first run).
+  HOOK_STUB="$BATS_FILE_TMPDIR/pre-commit"
+  export HOOK_STUB
+  printf '#!/bin/sh\nexit 1\n' > "$HOOK_STUB"
+  chmod +x "$HOOK_STUB"
+}
 setup() {
   fixture_copy built
 }
@@ -176,8 +183,7 @@ SH
 
 @test "R32: check files that are not committed as approved are refused, never run from the working folder" {
   printf 'echo changed\nexit 0\n' > tests/pay.sh
-  printf '#!/bin/sh\nexit 1\n' > .git/hooks/pre-commit
-  chmod +x .git/hooks/pre-commit
+  ln -s "$HOOK_STUB" .git/hooks/pre-commit
   "$VBW" approve > /dev/null 2>&1 || true
   vbw_run prove
   [ "$status" -ne 0 ]

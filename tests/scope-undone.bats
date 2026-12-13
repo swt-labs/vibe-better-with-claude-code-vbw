@@ -40,7 +40,15 @@ built_project() {
   "$VBW" approve > /dev/null
 }
 
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # The counting git of counted_prove is made once for the file (macOS checks a new
+  # executable on its first run): it adds a line to the file gitcount one folder above the link it ran through.
+  COUNT_GIT="$BATS_FILE_TMPDIR/count-git"
+  export COUNT_GIT
+  printf '#!/bin/sh\nprintf "x\\n" >> "${0%%/*}/../gitcount"\nexec "%s" "$@"\n' "$(command -v git)" > "$COUNT_GIT"
+  chmod +x "$COUNT_GIT"
+}
 setup() {
   fixture_copy built
 }
@@ -338,11 +346,8 @@ after_scope_ok() {
 
 # counted_prove DIR: vbw prove in DIR with a counting stand-in git first on PATH; prints how many git processes ran.
 counted_prove() {
-  local real
-  real=$(command -v git)
   mkdir -p "$TEST_ROOT/standin"
-  printf '#!/bin/sh\nprintf "x\\n" >> "%s"\nexec "%s" "$@"\n' "$TEST_ROOT/gitcount" "$real" > "$TEST_ROOT/standin/git"
-  chmod +x "$TEST_ROOT/standin/git"
+  ln -sf "$COUNT_GIT" "$TEST_ROOT/standin/git"
   rm -f "$TEST_ROOT/gitcount"
   (cd "$1" && PATH="$TEST_ROOT/standin:$PATH" "$VBW" prove > "$TEST_ROOT/prove.out" 2>&1 < /dev/null) || { cat "$TEST_ROOT/prove.out"; return 1; }
   wc -l < "$TEST_ROOT/gitcount" | tr -d ' '

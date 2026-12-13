@@ -73,7 +73,7 @@ setup() {
   printf '%s/src\n' "$PROJECT" > .venv/site/pkg.pth
 }
 teardown() {
-  chmod -R u+rwx "$TEST_ROOT" 2> /dev/null || true
+  chmod -R u+rwX "$TEST_ROOT" 2> /dev/null || true
   vbw_teardown
 }
 teardown_file() { fixture_teardown; }

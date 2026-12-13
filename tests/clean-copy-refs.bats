@@ -46,10 +46,18 @@ SH
   "$VBW" approve > /dev/null
 }
 
-setup_file() { fixture_build refs refs_project; }
+setup_file() {
+  fixture_build refs refs_project
+  # The logging git is made once for the file (macOS checks a new executable on its
+  # first run); git_log_on links it into a case.
+  GIT_LOG_STUB="$BATS_FILE_TMPDIR/git"
+  export GIT_LOG_STUB
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$GIT_LOG_STUB"
+  chmod +x "$GIT_LOG_STUB"
+}
 setup() { fixture_copy refs; }
 teardown() {
-  chmod -R u+rwx "$TEST_ROOT" 2> /dev/null || true
+  chmod -R u+rwX "$TEST_ROOT" 2> /dev/null || true
   vbw_teardown
 }
 teardown_file() { fixture_teardown; }
@@ -83,8 +91,7 @@ gitsnap() { (cd .git && find . -path ./vbw -prune -o \( -type f -exec cksum {} +
 # git_log_on: git on PATH writes each call's arguments to $GIT_LOG.
 git_log_on() {
   mkdir -p "$TEST_ROOT/logbin"
-  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$TEST_ROOT/logbin/git"
-  chmod +x "$TEST_ROOT/logbin/git"
+  ln -s "$GIT_LOG_STUB" "$TEST_ROOT/logbin/git"
   export GIT_LOG="$TEST_ROOT/git.log"
 }
 
@@ -262,7 +269,7 @@ git_log_on() {
   for g in .git/worktrees .git/hooks; do mkdir -p "$g" && : > "$g/.sandbox" && chmod 555 "$g"; done
   mkdir .git/config.lock
   NEED_TAG=v1.0 prove_ok
-  chmod 755 .git/worktrees .git/hooks
+  chmod u+w .git/worktrees .git/hooks
   rmdir .git/config.lock
   [ "$(git -C "$(copy_of)" rev-parse loose-tag)" = "$(git rev-parse loose-tag)" ]
 }

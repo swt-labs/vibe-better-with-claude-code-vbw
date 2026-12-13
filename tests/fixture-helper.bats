@@ -26,7 +26,7 @@ marked() {
   unset GONE
   mkdir -p "$TEST_ROOT/bin" sub
   printf '#!/bin/sh\necho stub\n' > "$TEST_ROOT/bin/stub"
-  chmod +x "$TEST_ROOT/bin/stub"
+  chmod +x "$TEST_ROOT/bin/stub" # exec-subject: the fixture executable the R331 case links; this builder runs once, in setup_file
   cd sub || return 1
 }
 

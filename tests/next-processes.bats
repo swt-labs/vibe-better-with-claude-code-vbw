@@ -35,15 +35,24 @@ big_double_fixture() {
 setup_file() {
   fixture_build big big_milestone_fixture
   fixture_build big2 big_double_fixture
+  # The counting stand-ins are made once for the file (macOS checks a new executable on
+  # its first run); each case links them in.
+  SHIM_SRC="$BATS_FILE_TMPDIR/shim"
+  export SHIM_SRC
+  mkdir -p "$SHIM_SRC"
+  local p real
+  for p in jq git awk sha256sum shasum; do
+    real=$(command -v "$p") || continue
+    printf '#!/bin/sh\necho %s >> "$PROC_LOG"\nexec "%s" "$@"\n' "$p" "$real" > "$SHIM_SRC/$p"
+    chmod +x "$SHIM_SRC/$p"
+  done
 }
 setup() {
   mkdir -p "$BATS_TEST_TMPDIR/shim"
   SHIM="$BATS_TEST_TMPDIR/shim"
-  local p real
-  for p in jq git awk sha256sum shasum; do
-    real=$(command -v "$p") || continue
-    printf '#!/bin/sh\necho %s >> "$PROC_LOG"\nexec "%s" "$@"\n' "$p" "$real" > "$SHIM/$p"
-    chmod +x "$SHIM/$p"
+  local p
+  for p in "$SHIM_SRC"/*; do
+    ln -s "$p" "$SHIM/${p##*/}"
   done
 }
 teardown() { vbw_teardown; }

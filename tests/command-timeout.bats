@@ -31,6 +31,24 @@ setup() {
 
 teardown() { vbw_teardown; }
 
+# The logging timeout of logged_limits is made once for the file (macOS checks a new
+# executable on its first run): it logs to the file limits one folder above the link it ran through.
+setup_file() {
+  LIMITS_TIMEOUT="$BATS_FILE_TMPDIR/timeout"
+  export LIMITS_TIMEOUT
+  cat > "$LIMITS_TIMEOUT" << 'SH'
+#!/bin/sh
+# timeout [--foreground] -k GRACE LIMIT ARGV... (T148: VBW passes --foreground)
+[ "$1" != --foreground ] || shift
+[ "$1" != -k ] || shift 2
+limit=$1
+shift
+echo "$limit $*" >> "${0%/*}/../limits"
+exec "$@"
+SH
+  chmod +x "$LIMITS_TIMEOUT"
+}
+
 edit_record() {
   jq "$1" .vbw/record.json > "$TEST_ROOT/edit.json" && jq "$KEEP_PROTECTED" "$TEST_ROOT/edit.json" > .vbw/record.json
 }
@@ -46,17 +64,7 @@ with_test() {
 # every run to $TEST_ROOT/limits, then runs it.
 logged_limits() {
   mkdir -p "$TEST_ROOT/bin"
-  cat > "$TEST_ROOT/bin/timeout" << SH
-#!/bin/sh
-# timeout [--foreground] -k GRACE LIMIT ARGV... (T148: VBW passes --foreground)
-[ "\$1" != --foreground ] || shift
-[ "\$1" != -k ] || shift 2
-limit=\$1
-shift
-echo "\$limit \$*" >> "$TEST_ROOT/limits"
-exec "\$@"
-SH
-  chmod +x "$TEST_ROOT/bin/timeout"
+  ln -sf "$LIMITS_TIMEOUT" "$TEST_ROOT/bin/timeout"
   : > "$TEST_ROOT/limits"
   PATH="$TEST_ROOT/bin:$PATH"
   export PATH

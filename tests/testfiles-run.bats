@@ -13,7 +13,20 @@
 load helper
 load fixture-helper
 
-setup_file() { fixture_build shop testfiles_project; }
+setup_file() {
+  fixture_build shop testfiles_project
+  # The counting jq and hashing tools are made once for the file (macOS checks a new
+  # executable on its first run); counted links them into a case.
+  COUNT_STUBS="$BATS_FILE_TMPDIR/countbin"
+  export COUNT_STUBS
+  mkdir -p "$COUNT_STUBS"
+  local tool real
+  for tool in jq sha256sum shasum; do
+    real=$(command -v "$tool") || continue
+    case "$tool" in jq) printf '#!/bin/sh\necho jq >> "$PROCLOG"\nexec "%s" "$@"\n' "$real" ;; *) printf '#!/bin/sh\necho sha >> "$PROCLOG"\nexec "%s" "$@"\n' "$real" ;; esac > "$COUNT_STUBS/$tool"
+    chmod +x "$COUNT_STUBS/$tool"
+  done
+}
 setup() { fixture_copy shop; }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
@@ -73,13 +86,11 @@ line() { printf '%s\n' "$output" | grep -E "^ +$1 " || true; }
 # counted: jq and the hashing tools first on PATH, each counting its runs in $PROCLOG
 # ("jq" or "sha" per line) before it runs the real one.
 counted() {
-  local bin="$TEST_ROOT/countbin" tool real
+  local bin="$TEST_ROOT/countbin" tool
   PROCLOG="$TEST_ROOT/procs.log"
   mkdir -p "$bin"
-  for tool in jq sha256sum shasum; do
-    real=$(command -v "$tool") || continue
-    case "$tool" in jq) printf '#!/bin/sh\necho jq >> "$PROCLOG"\nexec "%s" "$@"\n' "$real" ;; *) printf '#!/bin/sh\necho sha >> "$PROCLOG"\nexec "%s" "$@"\n' "$real" ;; esac > "$bin/$tool"
-    chmod +x "$bin/$tool"
+  for tool in "$COUNT_STUBS"/*; do
+    ln -s "$tool" "$bin/${tool##*/}"
   done
   PATH="$bin:$PATH"
   export PROCLOG PATH

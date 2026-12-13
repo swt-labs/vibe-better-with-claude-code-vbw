@@ -12,28 +12,38 @@
 load helper
 load machine-helper
 
-setup() {
-  machine_setup
-  SNAP_DIR="$TEST_ROOT/snaps"
-  SNAP_STORE="$CLAUDE_CONFIG_DIR/vbw/slots.json"
-  mkdir -p "$SNAP_DIR" "$TEST_ROOT/standin"
-  export SNAP_DIR SNAP_STORE
+# The stand-in find and touch are made once for the file (macOS checks a new executable
+# on its first run); setup links them into each case.
+setup_file() {
+  STANDIN_STUBS="$BATS_FILE_TMPDIR/standin"
+  export STANDIN_STUBS
+  mkdir -p "$STANDIN_STUBS"
   # A snapshot is the store's text, or an empty file when no store exists.
-  cat > "$TEST_ROOT/standin/find" << 'SH'
+  cat > "$STANDIN_STUBS/find" << 'SH'
 #!/bin/sh
 case " $* " in
   *" -anewer "*) case " $* " in *probe.*) ;; *) f=$(mktemp "$SNAP_DIR/collect.XXXXXX"); cp "$SNAP_STORE" "$f" 2> /dev/null || : > "$f" ;; esac ;;
 esac
 exec /usr/bin/find "$@"
 SH
-  cat > "$TEST_ROOT/standin/touch" << 'SH'
+  cat > "$STANDIN_STUBS/touch" << 'SH'
 #!/bin/sh
 case " $* " in
   *" -h -a -t 200001010000 "*) f=$(mktemp "$SNAP_DIR/reset.XXXXXX"); cp "$SNAP_STORE" "$f" 2> /dev/null || : > "$f" ;;
 esac
 exec /usr/bin/touch "$@"
 SH
-  chmod +x "$TEST_ROOT/standin/find" "$TEST_ROOT/standin/touch"
+  chmod +x "$STANDIN_STUBS/find" "$STANDIN_STUBS/touch"
+}
+
+setup() {
+  machine_setup
+  SNAP_DIR="$TEST_ROOT/snaps"
+  SNAP_STORE="$CLAUDE_CONFIG_DIR/vbw/slots.json"
+  mkdir -p "$SNAP_DIR" "$TEST_ROOT/standin"
+  export SNAP_DIR SNAP_STORE
+  ln -s "$STANDIN_STUBS/find" "$TEST_ROOT/standin/find"
+  ln -s "$STANDIN_STUBS/touch" "$TEST_ROOT/standin/touch"
   PATH="$TEST_ROOT/standin:$PATH"
   export PATH
 }

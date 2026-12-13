@@ -210,7 +210,7 @@ review() { "$VBW" legacy review < /dev/null; }
   healthy
   printf '# Plan\n$(touch %s/pwned-by-plan)\n`touch %s/pwned-by-tick`\n' "$PROJECT" "$PROJECT" > .vbw-planning/phases/01-core/01-03-PLAN.md
   printf '#!/bin/sh\ntouch "%s/pwned-by-script"\n' "$PROJECT" > .vbw-planning/hook.sh
-  chmod +x .vbw-planning/hook.sh
+  chmod +x .vbw-planning/hook.sh # exec-subject: the bait the review must never run; a passing case never runs it, so macOS never checks it
   printf '{"status":"running","command":"touch %s/pwned-by-state"}\n' "$PROJECT" > .vbw-planning/.execution-state.json
   git add -A && git commit -q -m "chore: VBW 1 plan"
   local before after

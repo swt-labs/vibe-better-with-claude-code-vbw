@@ -16,6 +16,15 @@
 
 load helper
 
+# The git that logs its calls (to git.log beside its folder) and fails is made once for
+# the file (macOS checks a new executable on its first run); the case links it in.
+setup_file() {
+  GIT_STUB="$BATS_FILE_TMPDIR/git"
+  export GIT_STUB
+  printf '#!/bin/sh\necho "$*" >> "${0%%/*}/../git.log"\nexit 1\n' > "$GIT_STUB"
+  chmod +x "$GIT_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -166,8 +175,7 @@ shows() {
 
 @test "R185: the status line of a loaded tree runs no git process" {
   mkdir -p "$TEST_ROOT/stubs"
-  printf '#!/bin/sh\necho "$*" >> "%s/git.log"\nexit 1\n' "$TEST_ROOT" > "$TEST_ROOT/stubs/git"
-  chmod +x "$TEST_ROOT/stubs/git"
+  ln -s "$GIT_STUB" "$TEST_ROOT/stubs/git"
   loaded_session s1
   PATH="$TEST_ROOT/stubs:$PATH" render s1
   shows 7.7.7 tree

@@ -26,6 +26,16 @@ six_checks() {
 setup_file() {
   fixture_build base machine_setup
   fixture_build six six_checks
+  # The counting stand-ins of T180 are made once for the file (macOS checks a new
+  # executable on its first run); the case links them in.
+  local t
+  SHIM_DIR="$BATS_FILE_TMPDIR/shim"
+  export SHIM_DIR
+  mkdir -p "$SHIM_DIR"
+  for t in jq mv rm mkdir mktemp cat ln date sleep; do
+    printf '#!/bin/sh\necho %s >> "$TEST_ROOT/procs"\nexec %s "$@"\n' "$t" "$(command -v "$t")" > "$SHIM_DIR/$t"
+    chmod +x "$SHIM_DIR/$t"
+  done
 }
 setup() { fixture_copy base; }
 teardown() { machine_teardown; }
@@ -205,7 +215,7 @@ gone_pid() {
     slots_total
     slots_say 2>&1
     slots_say 2>&1'
-  chmod -R u+rwx "$TEST_ROOT/store"
+  chmod -R u+rwX "$TEST_ROOT/store"
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   [ "$(printf '%s\n' "$output" | grep -c 'computer-wide limit was not in force: cannot write')" = 1 ] || { echo "$output"; false; }
   [[ "$output" == "no slot"* ]] || { echo "$output"; false; }
@@ -229,8 +239,7 @@ gone_pid() {
   mkdir -p "$bin"
   : > "$TEST_ROOT/procs"
   for t in jq mv rm mkdir mktemp cat ln date sleep; do
-    printf '#!/bin/sh\necho %s >> "$TEST_ROOT/procs"\nexec %s "$@"\n' "$t" "$(command -v "$t")" > "$bin/$t"
-    chmod +x "$bin/$t"
+    ln -s "$SHIM_DIR/$t" "$bin/$t"
   done
   # shellcheck disable=SC2016 # expanded by in_store
   # U1 takes the only slot, U2 joins the wait, U1 gives the slot to U2: three steps that leave a store.
@@ -292,7 +301,7 @@ gone_pid() {
   # proof): its next step, the give, drops its entry.
   # shellcheck disable=SC2016 # expanded by in_store
   in_store '( sleep() { chmod 555 "$SLOTS_DIR"; }; slots_hold U1 2> /dev/null && echo "U1 held" || echo "U1 lost" )
-    chmod 755 "$SLOTS_DIR"
+    chmod u+w "$SLOTS_DIR"
     SLOTS_LIMIT=2
     slots_apply "$SLOTS_TAKE" U2 || exit 1
     echo "U2 holds: $SLOTS_RESULT"
@@ -303,10 +312,10 @@ gone_pid() {
     sleep() { chmod 555 "$SLOTS_DIR"; }
     slots_hold vbw:save 2> /dev/null && echo "save held" || echo "save lost"
     unset -f sleep
-    chmod 755 "$SLOTS_DIR"
+    chmod u+w "$SLOTS_DIR"
     slots_release vbw:save
     jq -c "[.held[].id], [.waiting[].id]" "$SLOTS_FILE"'
-  chmod -R u+rwx "$TEST_ROOT/store"
+  chmod -R u+rwX "$TEST_ROOT/store"
   kill "$x"
   wait "$x" 2> /dev/null || true
   [ "$status" -eq 0 ] || { echo "$output"; false; }

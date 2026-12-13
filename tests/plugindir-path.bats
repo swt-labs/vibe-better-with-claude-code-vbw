@@ -19,14 +19,12 @@
 load helper
 load approve-choice-helper
 
-setup() {
-  vbw_setup
-  INST="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw/9.9.9"
-  mkdir -p "$INST/bin"
-  # The installed release: it says its version, and refuses every project
-  # command the way an older kernel refuses a record holding a field it does not
-  # know. Every call is logged.
-  cat > "$INST/bin/vbw" << 'EOF'
+# The installed release's stand-in kernel is made once for the file (macOS checks a new
+# executable on its first run); each case links it into its plugin cache.
+setup_file() {
+  INSTALLED_STUB="$BATS_FILE_TMPDIR/vbw"
+  export INSTALLED_STUB
+  cat > "$INSTALLED_STUB" << 'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >> "$INSTALLED_LOG"
 case "${1:-}" in
@@ -34,7 +32,17 @@ case "${1:-}" in
   *) echo "vbw: .vbw/record.json is not a valid record: unknown key: newer_field" >&2; exit 1 ;;
 esac
 EOF
-  chmod +x "$INST/bin/vbw"
+  chmod +x "$INSTALLED_STUB"
+}
+
+setup() {
+  vbw_setup
+  INST="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw/9.9.9"
+  mkdir -p "$INST/bin"
+  # The installed release: it says its version, and refuses every project
+  # command the way an older kernel refuses a record holding a field it does not
+  # know. Every call is logged.
+  ln -s "$INSTALLED_STUB" "$INST/bin/vbw"
   INSTALLED_LOG="$TEST_ROOT/installed.log"
   : > "$INSTALLED_LOG"
   export INSTALLED_LOG

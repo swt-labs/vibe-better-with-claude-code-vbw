@@ -46,7 +46,35 @@ shop() {
   "$VBW" approve > /dev/null
 }
 
-setup_file() { fixture_build shop shop; }
+setup_file() {
+  fixture_build shop shop
+  # The cp and du stand-ins of fakes are made once for the file (macOS checks a new
+  # executable on its first run); fakes links them into each case.
+  FAKEBIN="$BATS_FILE_TMPDIR/fakebin"
+  export FAKEBIN
+  mkdir -p "$FAKEBIN"
+  cat > "$FAKEBIN/cp" << SH
+#!/bin/sh
+for a in "\$@"; do case "\$a" in -c|--reflink|--reflink=*) [ "\${FAKE_CP:-refuse}" != refuse ] || exit 1 ;; esac; done
+n=\$#; i=0
+while [ \$i -lt \$n ]; do
+  a=\$1; shift
+  case "\$a" in -c|--reflink|--reflink=*) ;; *) set -- "\$@" "\$a" ;; esac
+  i=\$((i + 1))
+done
+exec $(command -v cp) "\$@"
+SH
+  cat > "$FAKEBIN/du" << SH
+#!/bin/sh
+[ -z "\${DU_SLEEP:-}" ] || sleep "\$DU_SLEEP"
+[ -z "\${DU_LOG:-}" ] || printf '%s\n' "\$*" >> "\$DU_LOG"
+p=""; for a in "\$@"; do case "\$a" in -*) ;; *) p=\$a ;; esac; done
+n=\$(basename "\$p")
+kb=""; [ ! -f "\${SIZES:-}" ] || kb=\$(awk -v n="\$n" '\$1 == n {print \$2}' "\$SIZES")
+if [ -n "\$kb" ]; then printf '%s\t%s\n' "\$kb" "\$p"; else exec $(command -v du) "\$@"; fi
+SH
+  chmod +x "$FAKEBIN/cp" "$FAKEBIN/du"
+}
 setup() {
   fixture_copy shop
   fakes
@@ -62,27 +90,8 @@ teardown_file() { fixture_teardown; }
 fakes() {
   local bin="$TEST_ROOT/fakebin"
   mkdir -p "$bin"
-  cat > "$bin/cp" << SH
-#!/bin/sh
-for a in "\$@"; do case "\$a" in -c|--reflink|--reflink=*) [ "\${FAKE_CP:-refuse}" != refuse ] || exit 1 ;; esac; done
-n=\$#; i=0
-while [ \$i -lt \$n ]; do
-  a=\$1; shift
-  case "\$a" in -c|--reflink|--reflink=*) ;; *) set -- "\$@" "\$a" ;; esac
-  i=\$((i + 1))
-done
-exec $(command -v cp) "\$@"
-SH
-  cat > "$bin/du" << SH
-#!/bin/sh
-[ -z "\${DU_SLEEP:-}" ] || sleep "\$DU_SLEEP"
-[ -z "\${DU_LOG:-}" ] || printf '%s\n' "\$*" >> "\$DU_LOG"
-p=""; for a in "\$@"; do case "\$a" in -*) ;; *) p=\$a ;; esac; done
-n=\$(basename "\$p")
-kb=""; [ ! -f "\${SIZES:-}" ] || kb=\$(awk -v n="\$n" '\$1 == n {print \$2}' "\$SIZES")
-if [ -n "\$kb" ]; then printf '%s\t%s\n' "\$kb" "\$p"; else exec $(command -v du) "\$@"; fi
-SH
-  chmod +x "$bin/cp" "$bin/du"
+  ln -s "$FAKEBIN/cp" "$bin/cp"
+  ln -s "$FAKEBIN/du" "$bin/du"
   PATH="$bin:$PATH"
   export PATH
   export SIZES="$TEST_ROOT/sizes" DU_LOG="$TEST_ROOT/du.log"

@@ -28,7 +28,19 @@ built_project() {
   "$VBW" approve > /dev/null
 }
 
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # The logging git and jq are made once for the file (macOS checks a new executable on
+  # its first run); log_calls links them into a case.
+  LOGBIN="$BATS_FILE_TMPDIR/logbin"
+  export LOGBIN
+  mkdir -p "$LOGBIN"
+  local t
+  for t in git jq; do
+    printf '#!/bin/sh\necho %s >> "$TEST_ROOT/calls"\nexec %s "$@"\n' "$t" "$(command -v "$t")" > "$LOGBIN/$t"
+  done
+  chmod +x "$LOGBIN/git" "$LOGBIN/jq"
+}
 setup() {
   fixture_copy built
 }
@@ -119,8 +131,7 @@ log_calls() {
   local t
   mkdir -p "$TEST_ROOT/logbin"
   for t in git jq; do
-    printf '#!/bin/sh\necho %s >> "$TEST_ROOT/calls"\nexec %s "$@"\n' "$t" "$(command -v "$t")" > "$TEST_ROOT/logbin/$t"
-    chmod +x "$TEST_ROOT/logbin/$t"
+    ln -s "$LOGBIN/$t" "$TEST_ROOT/logbin/$t"
   done
 }
 

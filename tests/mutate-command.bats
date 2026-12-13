@@ -249,7 +249,7 @@ with_sub_pay() {
 
 @test "R265: after a mutation check every named file holds byte for byte what it held: content and mode, an untracked file still exists, a symlink is still a link, a deleted file stays deleted" {
   printf 'echo unpaid\n' > src/pay.sh
-  chmod 755 src/pay.sh
+  chmod 755 src/pay.sh # exec-subject: the case tests that a mutation check keeps the file's mode
   "$VBW" mutate P1.1 R1.1 "prints unpaid" src/pay.sh < /dev/null > /dev/null
   [ "$(cat src/pay.sh)" = "echo unpaid" ] || { cat src/pay.sh; false; }
   [ -x src/pay.sh ] || { ls -l src/pay.sh; false; }

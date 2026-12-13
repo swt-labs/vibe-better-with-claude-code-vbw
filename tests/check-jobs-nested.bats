@@ -75,7 +75,7 @@ setup() {
   : > "$CONC/env"
 }
 teardown() {
-  chmod -R u+rwx "$TEST_ROOT" 2> /dev/null || true
+  chmod -R u+rwX "$TEST_ROOT" 2> /dev/null || true
   vbw_teardown
 }
 teardown_file() { fixture_teardown; }
@@ -94,7 +94,7 @@ marked() { VBW_PROOF_UNIT=1 "$VBW" "$@" < /dev/null; }
   rm -rf "$CLAUDE_CONFIG_DIR/vbw"
   chmod 500 "$CLAUDE_CONFIG_DIR"
   vbw_run prove
-  chmod u+rwx "$CLAUDE_CONFIG_DIR"
+  chmod u+rwX "$CLAUDE_CONFIG_DIR"
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   [[ "$output" == *"computer-wide limit was not in force"* ]] || { echo "the store was still on: $output"; false; }
   grep -q '^mark=1 store=unset' "$CONC/env" || { echo "with the store off:"; cat "$CONC/env"; false; }

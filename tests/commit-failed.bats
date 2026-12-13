@@ -29,7 +29,18 @@ built_project() {
   git add -A && git commit -q -m "chore(vbw): plan"
 }
 
-setup_file() { fixture_build built built_project; }
+setup_file() {
+  fixture_build built built_project
+  # The two pre-commit hooks are made once for the file (macOS checks a new executable on
+  # its first run); hook_refuses and hook_passes link one in. Both log each run to $HOOK_LOG;
+  # the refusing one prints $HOOK_MESSAGE and $HOOK_LINES numbered lines on its error output.
+  HOOKS="$BATS_FILE_TMPDIR/hooks"
+  export HOOKS
+  mkdir -p "$HOOKS"
+  printf '#!/bin/sh\necho "ran $*" >> "$HOOK_LOG"\necho "$HOOK_MESSAGE" >&2\ni=0; while [ "$i" -lt "$HOOK_LINES" ]; do i=$((i + 1)); echo "finding line $i" >&2; done\nexit 1\n' > "$HOOKS/refuses"
+  printf '#!/bin/sh\necho "ran $*" >> "$HOOK_LOG"\nexit 0\n' > "$HOOKS/passes"
+  chmod +x "$HOOKS/refuses" "$HOOKS/passes"
+}
 setup() {
   fixture_copy built
   HOOK="$(git rev-parse --git-path hooks)/pre-commit"
@@ -44,10 +55,11 @@ teardown_file() { fixture_teardown; }
 # hook_refuses MESSAGE [LINES]: the project's pre-commit hook prints MESSAGE (and LINES more
 # numbered lines) on its error output and exits 1; each run is logged with its arguments.
 hook_refuses() {
-  printf '#!/bin/sh\necho "ran $*" >> "$HOOK_LOG"\necho "%s" >&2\ni=0; while [ "$i" -lt %d ]; do i=$((i + 1)); echo "finding line $i" >&2; done\nexit 1\n' "$1" "${2:-0}" > "$HOOK"
-  chmod +x "$HOOK"
+  export HOOK_MESSAGE="$1" HOOK_LINES="${2:-0}"
+  rm -f "$HOOK"
+  ln -s "$HOOKS/refuses" "$HOOK"
 }
-hook_passes() { printf '#!/bin/sh\necho "ran $*" >> "$HOOK_LOG"\nexit 0\n' > "$HOOK"; chmod +x "$HOOK"; }
+hook_passes() { rm -f "$HOOK"; ln -s "$HOOKS/passes" "$HOOK"; }
 
 # run_close: a planning run of session s1 opens and closes; its close commits the record.
 run_close() {

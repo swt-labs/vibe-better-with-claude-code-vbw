@@ -12,6 +12,15 @@ load helper
 load protected-helper
 load glance-helper
 
+# The mv that refuses to put anything at .vbw/runtime/glance.json is made once for the
+# file (macOS checks a new executable on its first run); the case links it in.
+setup_file() {
+  MV_STUB="$BATS_FILE_TMPDIR/mv"
+  export MV_STUB
+  printf '#!/bin/sh\nfor a do last=$a; done\ncase "$last" in */glance.json) exit 1 ;; esac\nexec "%s" "$@"\n' "$(command -v mv)" > "$MV_STUB"
+  chmod +x "$MV_STUB"
+}
+
 setup() {
   vbw_setup
   glance_project
@@ -67,12 +76,9 @@ after() {
 }
 
 @test "R150: a failed glance write leaves the record written and the guards reading the record" {
-  local real
-  real=$(command -v mv)
   mkdir -p "$TEST_ROOT/shim"
   # An mv that refuses to put anything at .vbw/runtime/glance.json, and moves every other file.
-  printf '#!/bin/sh\nfor a do last=$a; done\ncase "$last" in */glance.json) exit 1 ;; esac\nexec "%s" "$@"\n' "$real" > "$TEST_ROOT/shim/mv"
-  chmod +x "$TEST_ROOT/shim/mv"
+  ln -s "$MV_STUB" "$TEST_ROOT/shim/mv"
   glance_current
   jq -e '.lease == null' "$GLANCE"
   VBW_SESSION_ID=s1 PATH="$TEST_ROOT/shim:$PATH" "$VBW" run start build P1.1 > /dev/null

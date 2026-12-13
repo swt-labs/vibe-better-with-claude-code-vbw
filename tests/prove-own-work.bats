@@ -33,6 +33,16 @@ load fixture-helper
 setup_file() {
   fixture_build shop shop_project
   fixture_build proved proved_shop
+  # The slow stand-ins of the R202 step cases are made once for the file (macOS checks
+  # a new executable on its first run); a case links in the ones it needs.
+  SLOW_DIR="$BATS_FILE_TMPDIR/slow"
+  export SLOW_DIR
+  mkdir -p "$SLOW_DIR"
+  printf '#!/bin/sh\ncase " $* " in *"trailers:key=VBW-Plan"*) sleep 3 ;; esac\nexec %s "$@"\n' "$(command -v git)" > "$SLOW_DIR/git-scope"
+  printf '#!/bin/sh\n%s "$@" || exit $?\ncase " $* " in *" -A -01 "*|*" -1 second "*) sleep 3 ;; esac\n' "$(command -v touch)" > "$SLOW_DIR/touch"
+  printf '#!/bin/sh\nsleep 1\nexec %s "$@"\n' "$(command -v find)" > "$SLOW_DIR/find"
+  printf '#!/bin/sh\ncase " $* " in *" --separate-git-dir "*) sleep 4 ;; esac\nexec %s "$@"\n' "$(command -v git)" > "$SLOW_DIR/git-copy"
+  chmod +x "$SLOW_DIR/git-scope" "$SLOW_DIR/touch" "$SLOW_DIR/find" "$SLOW_DIR/git-copy"
 }
 setup() { fixture_copy shop; }
 teardown() { vbw_teardown; }
@@ -221,9 +231,8 @@ mixed_change() {
   # A scope listing that takes 3 s and a record write that takes 3 s: both land in their steps, and the
   # wall covers every step but the units' own tracking (the serial steps tile it up to the record step).
   mkdir -p "$TEST_ROOT/slowbin"
-  printf '#!/bin/sh\ncase " $* " in *"trailers:key=VBW-Plan"*) sleep 3 ;; esac\nexec %s "$@"\n' "$(command -v git)" > "$TEST_ROOT/slowbin/git"
-  printf '#!/bin/sh\n%s "$@" || exit $?\ncase " $* " in *" -A -01 "*|*" -1 second "*) sleep 3 ;; esac\n' "$(command -v touch)" > "$TEST_ROOT/slowbin/touch"
-  chmod +x "$TEST_ROOT/slowbin/git" "$TEST_ROOT/slowbin/touch"
+  ln -s "$SLOW_DIR/git-scope" "$TEST_ROOT/slowbin/git"
+  ln -s "$SLOW_DIR/touch" "$TEST_ROOT/slowbin/touch"
   PATH="$TEST_ROOT/slowbin:$PATH" vbw_run prove
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   jq -e '.evidence.own | .planning >= 3 and .record >= 3 and .wall + 0.01 >= (.planning + .copies + .saving + .record)' .vbw/record.json \
@@ -234,8 +243,7 @@ mixed_change() {
   # find is what the collection runs several times and the reset never runs: a find that takes a second
   # puts at least twelve seconds into the step over the five units (four finds each), which the five resets alone (each at most one wait for the next whole second) cannot.
   mkdir -p "$TEST_ROOT/slowbin"
-  printf '#!/bin/sh\nsleep 1\nexec %s "$@"\n' "$(command -v find)" > "$TEST_ROOT/slowbin/find"
-  chmod +x "$TEST_ROOT/slowbin/find"
+  ln -s "$SLOW_DIR/find" "$TEST_ROOT/slowbin/find"
   PATH="$TEST_ROOT/slowbin:$PATH" vbw_run prove
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   [ "$(jq '.evidence.own.tracking >= 12' .vbw/record.json)" = true ] || { jq .evidence.own .vbw/record.json; false; }
@@ -247,9 +255,7 @@ mixed_change() {
   # which prints 0.0.
   "$VBW" config set check_jobs 1 > /dev/null
   mkdir -p "$TEST_ROOT/slowbin"
-  real=$(command -v git)
-  printf '#!/bin/sh\ncase " $* " in *" --separate-git-dir "*) sleep 4 ;; esac\nexec %s "$@"\n' "$real" > "$TEST_ROOT/slowbin/git"
-  chmod +x "$TEST_ROOT/slowbin/git"
+  ln -s "$SLOW_DIR/git-copy" "$TEST_ROOT/slowbin/git"
   edit_record '.fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "a"}]'
   PATH="$TEST_ROOT/slowbin:$PATH" vbw_run fix done F1
   [ "$status" -eq 0 ] || { echo "$output"; false; }

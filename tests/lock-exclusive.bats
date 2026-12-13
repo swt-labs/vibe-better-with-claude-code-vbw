@@ -8,15 +8,22 @@
 
 load helper
 
+# The mkdir shim is made once for the file (macOS checks a new executable on its first
+# run); each case links it in.
+setup_file() {
+  MKDIR_SHIM="$BATS_FILE_TMPDIR/mkdir"
+  export MKDIR_SHIM
+  printf '#!/bin/sh\n# like uutils mkdir: an existing directory is not an error\nexec "%s" -p "$@"\n' "$(command -v mkdir)" > "$MKDIR_SHIM"
+  chmod +x "$MKDIR_SHIM"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
   "$VBW" init > /dev/null
   git add .vbw && git commit -q -m "chore(vbw): init"
-  real=$(command -v mkdir)
   mkdir -p "$TEST_ROOT/shim"
-  printf '#!/bin/sh\n# like uutils mkdir: an existing directory is not an error\nexec "%s" -p "$@"\n' "$real" > "$TEST_ROOT/shim/mkdir"
-  chmod +x "$TEST_ROOT/shim/mkdir"
+  ln -s "$MKDIR_SHIM" "$TEST_ROOT/shim/mkdir"
 }
 
 teardown() { vbw_teardown; }
