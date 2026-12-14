@@ -196,8 +196,12 @@ mutate_queue_run() {
     ruledoc=$(printf '%s' "$record" | jq -c --argjson m "$m" '.requirements[] | select(.id == $m.req) | (.rules // [])[$m.rk - 1] | {req: $m.req, text, check}')
     # shellcheck disable=SC2034 # read by cmd-mutate.sh's mutate_record
     MUTATE_DIGESTS=$(printf '%s' "$m" | jq -L "$VBW_LIB" -c 'include "record-schema"; (.digests // null) | digests_list')
+    # shellcheck disable=SC2034 # read by cmd-mutate.sh's mutate_record
+    MUTATE_NOVERDICT=0 MUTATE_QUEUED=1
     mutate_record "$plan" "$(printf '%s' "$m" | jq -r .target)" "$(printf '%s' "$m" | jq -r .what)" "$head" "$(cat "$e/result.json")" \
       "$(record_read)" "$ruledoc" "" "$(printf '%s' "$m" | jq -c .files)" "$tree" || surv=1
+    # A break without a verdict (R336) stays queued, set aside as it was, for the next run.
+    [ "$MUTATE_NOVERDICT" = 1 ] && { rm -f "$e/result.json"; continue; }
     aside=$e
     rm -rf "$aside"
   done

@@ -492,6 +492,7 @@ mutate_record() {
   verdict=$(mutate_verdict "$(printf '%s' "$results" | jq -c 'keys')" "$results" "$record")
   result=$(printf '%s' "$verdict" | jq -r '.result // ""')
   if [ -z "$result" ]; then
+    # shellcheck disable=SC2034 # read by mutate-queue.sh: a queued break without a verdict stays queued
     MUTATE_NOVERDICT=1
     printf '%s: no verdict, nothing recorded (%s)\n' "$target" "$what"
     printf '%s' "$verdict" | jq -r '.none[]'
