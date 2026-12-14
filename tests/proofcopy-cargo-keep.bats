@@ -234,12 +234,18 @@ has() {
     reads_reset "$c" "$s"; (cd "$c" && sh tools/cargo.sh test warm > /dev/null); reads_collect "$c" "$s" | jq -c .files
     reads_reset "$c" "$s"; (cd "$c" && sh tools/cargo.sh test warm2 > /dev/null); chmod 000 "$c/target/debug/deps/liba.d"
     if l=$(reads_collect "$c" "$s"); then printf "%s\n" "$l" | jq -c .; else echo null; fi
-    chmod 644 "$c/target/debug/deps/liba.d"'
+    chmod 644 "$c/target/debug/deps/liba.d"
+    reads_reset "$c" "$s"; (cd "$c" && sh tools/cargo.sh test warm3 > /dev/null); rm -f "$c"/target/debug/build/b-1/*.d
+    reads_collect "$c" "$s" | jq -c .files'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   has "$(run_line 2)" a=fresh b=fresh bscript=fresh brun=fresh
   printf '%s\n' "${lines[0]}" | jq -e 'index("a/src/lib.txt") and index("b/src/lib.txt") and index("b/build.txt") and index("b/proto/x.txt")' \
     || { echo "warm run's read list: ${lines[0]}"; false; }
   [ "${lines[1]}" = null ] || { echo "a list was vouched for over unreadable dep-info: ${lines[1]}"; false; }
+  # With the build script's dep-info gone no package is named, yet the sources of the crates'
+  # own dep-info (liba.d, libb.d) still are.
+  printf '%s\n' "${lines[2]}" | jq -e 'index("a/src/lib.txt") and index("b/src/lib.txt")' \
+    || { echo "the sources of the crates' dep-info are not named: ${lines[2]}"; false; }
 }
 
 @test "R339 reads: a source Cargo only checked by its date, once changed, makes the check run again at the next proof, never reused" {

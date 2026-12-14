@@ -209,14 +209,14 @@ reads_kept() {
 # file of written.json under a build folder that the copy was not made with (built),
 # then the folders that held only such files, deepest first. written.json forgets
 # them, and every read list no remaining file carries. A run reading build output
-# reads what it made itself, so no read list passes from run to run through it.
+# reads what it made itself, so no read list passes from run to run through it. A kept build
+# folder (STATE/kept) is never walked (reads_prune), so written.json holds no file of it and
+# it stays between units.
 reads_unbuild() {
   local copy=$1 st=$2
-  jq -j --rawfile b "$st/built" --rawfile kp "$st/kept" --arg names "$PROOFCOPY_BUILD_DIRS" '
+  jq -j --rawfile b "$st/built" --arg names "$PROOFCOPY_BUILD_DIRS" '
     ($names | split(" ") | map(select(length > 0) | {key: ., value: true}) | from_entries) as $bn
-    | ($kp | split("\u0000")[:-1]) as $ka | [range(0; $ka | length; 2) | $ka[.] + "/"] as $kd
-    | [.files | keys[] | select(split("/")[:-1] | any(.[]; $bn[.]))
-       | select(. as $f | $kd | any(. as $k | $f | startswith($k)) | not)] as $c
+    | [.files | keys[] | select(split("/")[:-1] | any(.[]; $bn[.]))] as $c
     | if ($c | length) == 0 then empty
       else ($b | split("\u0000") | map(select(length > 0) | sub("^\\./"; "") | {key: ., value: true}) | from_entries) as $made
         | $c[] | select($made[.] | not) | "./" + . + "\u0000" end' "$st/written.json" > "$st/unbuilt" || return 1
