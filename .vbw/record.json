@@ -110257,7 +110257,7 @@
       "req": "R338",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "vbw help is not updated. (1) P270.1 task 3 says 'The usage line and vbw help name --task' and the plan lists plugin/bin/vbw, but no P270 commit touches that file. 'vbw help' (plugin/bin/vbw line 61) and 'vbw help commit' (line 82) still read 'vbw commit PLAN MSG [FILE...]' with no --task, while only the refusal inside cmd-commit.sh names it. (2) 'vbw help mutate' (plugin/bin/vbw line 89) and the command list (line 63) still give 'vbw mutate PLAN taskK --none REASON'. That form is now refused: a task --none takes --by PLAN2 TARGET or --reads, and cmd-mutate.sh's own usage says so. A user following the help is told a command that fails. The usage tests in tests/mutate-task-none.bats only read the error text of cmd-commit.sh, so none sees this. A regression test should check that 'vbw help', 'vbw help commit' and 'vbw help mutate' name --task, --none --by PLAN2 TARGET and --none --reads, and do not give 'taskK --none REASON'.",
       "phase": "P270",
       "files": [
@@ -132781,6 +132781,17 @@
         "ended": "2026-12-14T15:48:50Z",
         "cost": {
           "usd": 1.69128
+        }
+      },
+      {
+        "id": "fix-20261214T154933Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T15:49:33Z",
+        "ended": "2026-12-14T16:34:53Z",
+        "cost": {
+          "usd": 0.442547
         }
       }
     ],
