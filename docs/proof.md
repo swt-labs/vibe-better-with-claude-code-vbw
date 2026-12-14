@@ -1435,6 +1435,12 @@ copies of 9.5 GB each held about 7 GB of disk in all.
 - Every other build folder (`dist`, `build`, `bin`, `out`, `__pycache__` and the rest) is still removed at each refresh and between units, since those tools do not decide what to rebuild.
 - A build folder never comes from your working folder or from another copy. A new copy, and every copy under `vbw prove --full`, starts without one. A check whose build fails stays red, though an earlier build's output is still there.
 
+How large a kept build folder may grow, and how to free it:
+
+- It is emptied before the next run when it has grown past 3 times its fresh build, or when the disk has under 5% free. That run rebuilds once. The command says so in one line: `vbw: emptied the kept build folder target/ of clean copy proof.keep.1 (<why>); its next run rebuilds once`.
+- `vbw doctor` shows each kept copy's size and, beside it, its kept build folder's size.
+- To free the space yourself, remove `.vbw/runtime/proof.keep.*` while no VBW command runs, or run `vbw prove --full`, which makes fresh copies without build folders.
+
 #### What a clean copy is
 
 A clean copy is its own small git repository, not a git worktree. Its files sit
