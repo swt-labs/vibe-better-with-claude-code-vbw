@@ -104442,12 +104442,38 @@
         "P268.2",
         "P267.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "Kept copies section: which build folders a kept copy keeps (target/ beside a Cargo.toml, a build.target-dir inside the project), why (Cargo decides by itself what to rebuild), and that every other build folder (dist, build, bin, out, __pycache__ ...) is still removed and none ever comes from the working folder",
         "How big they may grow and how to free them: emptied past 3 times their fresh build or when the disk has under 5% free, one rebuild after, sizes in vbw doctor, and removing .vbw/runtime/proof.keep.* while no command runs or vbw prove --full",
         "Reuse: a check in a Rust copy is vouched for by the build folder's dep-info, so it runs again when any crate built in that copy changes; a target directory outside the project (CARGO_TARGET_DIR, an absolute build.target-dir) is not kept"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R339",
+            "k": 19
+          },
+          "what": "size limit changed from 3 to 7 times",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C805": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:22:29Z",
+          "head": "6752cc706a44923b163503be0cc1b6a6e816ec13",
+          "tree": "b04ae9e9b3bcf815bdba8b014c780b6f00472b2c",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "3db9be4a013c30dc0f8e0cdb01c659339f7ef654dae23eddb9a290d6cf646b9d"
+            }
+          ]
+        }
       ]
     },
     {
@@ -104808,13 +104834,193 @@
       "after": [
         "P269.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Under a red break's result, vbw mutate and vbw mutate --run print the last lines of each red check's output (the result's tail, each line indented '    | ')",
         "New plugin/lib/mutate-output.sh keeps those lines in a file of their own in the clone's run store (the git common directory's vbw/break-output.json, never the record), keyed by plan and target: a break recorded again replaces its lines, and every write drops breaks the record no longer holds",
         "vbw show plan prints the kept lines under each red break that has them, and one plain line 'output not kept on this clone' for a red break without them (another clone, a break recorded before); it never fails for that",
         "plugin/agents/dev.md: a break changes behaviour while the code still builds; a red that is only a build or compile error proves nothing, so break it again in behaviour (keep the mutation-step sentences other checks pin)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-14T12:21:13Z",
+          "head": "d035a696cb2c93a81c474d26a6442a3fb1fff7bd",
+          "first": true,
+          "checks": {
+            "C810": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R337",
+            "k": 1
+          },
+          "what": "no output lines under the red result",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C810": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:26:17Z",
+          "head": "09dc733ee0ecde8c3b5dbcd4b1f21201f081d4f5",
+          "tree": "cbc58689562fb70e7401d6a8088be445a0ab8722",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "090289749f0a5c4462697a69f3c44652e4d6ac28477d412fdc76d97bf1ab48ed"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R337",
+            "k": 2
+          },
+          "what": "queued run records an empty result",
+          "files": [
+            "plugin/lib/mutate-queue.sh"
+          ],
+          "checks": {
+            "C810": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:26:20Z",
+          "head": "09dc733ee0ecde8c3b5dbcd4b1f21201f081d4f5",
+          "tree": "cbc58689562fb70e7401d6a8088be445a0ab8722",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/mutate-queue.sh",
+              "sha256": "4c537e1a0cb8a4a3e757a88bdf000f3b62af00f1bde3a2a8baa9431b51cc755d"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R337",
+            "k": 3
+          },
+          "what": "kept in the runtime folder, not the run store",
+          "files": [
+            "plugin/lib/mutate-output.sh"
+          ],
+          "checks": {
+            "C810": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:26:23Z",
+          "head": "09dc733ee0ecde8c3b5dbcd4b1f21201f081d4f5",
+          "tree": "cbc58689562fb70e7401d6a8088be445a0ab8722",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/mutate-output.sh",
+              "sha256": "66a4cfabf13ddae0b4b75034a50317121279391491ccf558a8adb89e156a52fd"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R337",
+            "k": 4
+          },
+          "what": "kept lines of breaks the record no longer holds are not dropped",
+          "files": [
+            "plugin/lib/mutate-output.sh"
+          ],
+          "checks": {
+            "C810": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:26:27Z",
+          "head": "09dc733ee0ecde8c3b5dbcd4b1f21201f081d4f5",
+          "tree": "cbc58689562fb70e7401d6a8088be445a0ab8722",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/mutate-output.sh",
+              "sha256": "c34a99168778ce3f4c792e55e8a72f0b565b825823b954c97d76bb54c7c5895b"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R337",
+            "k": 5
+          },
+          "what": "show never prints the kept lines",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C810": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:26:30Z",
+          "head": "09dc733ee0ecde8c3b5dbcd4b1f21201f081d4f5",
+          "tree": "cbc58689562fb70e7401d6a8088be445a0ab8722",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "44a5c021735112136c7daa3f27023b913ef2ffb94565b9d4a5027683e781ae6e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R337",
+            "k": 6
+          },
+          "what": "no plain line when the lines are not kept",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C810": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:26:33Z",
+          "head": "09dc733ee0ecde8c3b5dbcd4b1f21201f081d4f5",
+          "tree": "cbc58689562fb70e7401d6a8088be445a0ab8722",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "f05a300ffa901f4c06fa2edc3744eb8530786720174ac52b542d91630be3e0e4"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R337",
+            "k": 7
+          },
+          "what": "the spec drops the build-error rule",
+          "files": [
+            "plugin/agents/dev.md"
+          ],
+          "checks": {
+            "C810": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:26:36Z",
+          "head": "09dc733ee0ecde8c3b5dbcd4b1f21201f081d4f5",
+          "tree": "cbc58689562fb70e7401d6a8088be445a0ab8722",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/agents/dev.md",
+              "sha256": "91e89a70dc94ef6474a41f881fb31e2e479f3b7ee595e9923a5a89e021e0cdba"
+            }
+          ]
+        }
       ]
     },
     {
@@ -131721,6 +131927,17 @@
         "ended": "2026-12-14T12:19:27Z",
         "cost": {
           "usd": 2.348108
+        }
+      },
+      {
+        "id": "build-20261214T122034Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T12:20:34Z",
+        "ended": "2026-12-14T12:27:19Z",
+        "cost": {
+          "usd": 0.922608
         }
       }
     ],
