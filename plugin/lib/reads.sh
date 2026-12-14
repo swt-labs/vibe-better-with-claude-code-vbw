@@ -173,7 +173,7 @@ reads_subsecond() {
   return 1
 }
 
-# reads_built COPY: the files under a build folder (PROOFCOPY_BUILD_DIRS) in COPY,
+# reads_built COPY [KEPT]: the files under a build folder (PROOFCOPY_BUILD_DIRS) in COPY,
 # "./"-prefixed and NUL-separated, .git left out: called when the copy was just made,
 # it names the build output the copy came with (tracked, or inside an ignored folder
 # brought in whole, such as a virtual environment), which no run made.
@@ -185,7 +185,12 @@ reads_built() {
   done
   [ ${#a[@]} -gt 0 ] || return 0
   # A kept build folder is left between units, so it is none of the build output a reset removes.
-  while IFS= read -r -d '' p; do k+=(-o -path "./$(reads_glob "$p")"); done < <(buildkeep_paths "$1")
+  # With KEPT (buildkeep_dirs COPY, already written) git is not asked a second time (R326).
+  if [ -n "${2:-}" ]; then
+    while IFS= read -r -d '' p && IFS= read -r -d '' n; do k+=(-o -path "./$(reads_glob "$p")"); done < "$2"
+  else
+    while IFS= read -r -d '' p; do k+=(-o -path "./$(reads_glob "$p")"); done < <(buildkeep_paths "$1")
+  fi
   (cd "$1" && find . \( "${k[@]}" \) -prune -o -type f \( ${a[@]+"${a[@]}"} \) -print0)
 }
 
@@ -273,7 +278,7 @@ reads_reset() {
       | ("." , $d[]) + "\u0000"' "$st/tracked" > "$st/dirs" || return 1
     reads_kids "$st/files" > "$st/kids.json" || return 1
     buildkeep_dirs "$copy" > "$st/kept" || return 1
-    reads_built "$copy" > "$st/built" || return 1
+    reads_built "$copy" "$st/kept" > "$st/built" || return 1
     reads_ignored "$copy" "$st" > "$st/iroots" || return 1
     reads_watch "$copy" "$st" || return 1
     : > "$st/ready" || return 1
