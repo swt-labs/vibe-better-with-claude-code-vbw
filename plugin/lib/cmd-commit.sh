@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# vbw commit PLAN MESSAGE [FILE...]: commit the plan's declared files that
+# vbw commit [--task K] PLAN MESSAGE [FILE...]: commit the plan's declared files that
 # changed (or only the named FILEs, each covered by the plan: one commit per
-# task), with VBW-Plan/VBW-Req trailers. Nothing else in the working tree or the index is
+# task), with VBW-Plan/VBW-Req trailers (and VBW-Task: K with --task K, one of the plan's tasks). Nothing else in the working tree or the index is
 # touched: the user's own staged work stays staged. A file inside a submodule is
 # committed in the submodule (one commit per repository; the submodule's pointer in
 # the project is never moved: docs/workflows.md, "Submodules"). vbw commit --fix FIX MESSAGE
@@ -17,7 +17,14 @@ VBW_COMMIT_RE='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\(
 
 cmd_commit() {
   [ "${1:-}" != --fix ] || { shift; cmd_commit_fix "$@"; return; }
-  [ $# -ge 2 ] || vbw_usage_error "usage: vbw commit PLAN MESSAGE [FILE...]"
+  local task=""
+  if [ "${1:-}" = --task ]; then
+    [ $# -ge 2 ] || vbw_usage_error "usage: vbw commit [--task K] PLAN MESSAGE [FILE...]"
+    task="$2"
+    shift 2
+    [[ "$task" =~ ^[1-9][0-9]*$ ]] || vbw_usage_error "--task takes a task number of the plan (1, 2, ...), not '$task'"
+  fi
+  [ $# -ge 2 ] || vbw_usage_error "usage: vbw commit [--task K] PLAN MESSAGE [FILE...]"
   local plan="$1" msg="$2"
   shift 2
   printf '%s' "$msg" | grep -E "$VBW_COMMIT_RE" > /dev/null \
@@ -28,6 +35,11 @@ cmd_commit() {
   printf '%s' "$record" | jq -e --arg p "$plan" 'any(.plans[]; .id == $p)' > /dev/null \
     || vbw_die "unknown plan $plan"
   reqs=$(printf '%s' "$record" | jq -r --arg p "$plan" '.plans[] | select(.id == $p) | .reqs | join(", ")')
+  if [ -n "$task" ]; then
+    printf '%s' "$record" | jq -e --arg p "$plan" --argjson k "$task" '.plans[] | select(.id == $p) | (.tasks // []) | length >= $k' > /dev/null \
+      || vbw_die "plan $plan has no task $task: --task takes one of its task numbers
+Next: run vbw show plan $plan for the task numbers, then vbw commit --task K $plan MESSAGE"
+  fi
 
   local files=() f
   while IFS= read -r -d '' f; do files+=("$f"); done \
@@ -98,7 +110,8 @@ Next: unstage it (git restore --staged $af) or commit it yourself, then run vbw 
   # A commit that fails after another repository committed: what was committed
   # is escalated and named, and the same command again commits the rest.
   local rc=0 trailers="VBW-Plan: $plan
-VBW-Req: $reqs" first=() firstn=()
+VBW-Req: $reqs${task:+
+VBW-Task: $task}" first=() firstn=()
   if [ ${#ADDS_FILES[@]} -gt 0 ]; then
     adds_commit "$msg" "$trailers" ${files[@]+"${files[@]}"} || rc=$?
     first=(${VBW_COMMITTED[@]+"${VBW_COMMITTED[@]}"})
