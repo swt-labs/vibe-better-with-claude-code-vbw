@@ -10935,7 +10935,7 @@
   "milestone": {
     "id": "M67",
     "title": "Break tests fast and honest: waits measured and cut, a timed-out break never counts as caught, every nothing-to-break claim checked (T345, T347, T348, T336)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -11262,6 +11262,11 @@
       "id": "M66",
       "title": "Faster test suite: no fixed cost twice, alone checks at the end, duplicates gone, every check stoppable (T342, T343, T344, T351)",
       "at": "2026-12-13T17:33:38Z"
+    },
+    {
+      "id": "M67",
+      "title": "Break tests fast and honest: waits measured and cut, a timed-out break never counts as caught, every nothing-to-break claim checked (T345, T347, T348, T336)",
+      "at": "2026-12-14T17:47:19Z"
     }
   ],
   "requirements": [
@@ -117890,6 +117895,11 @@
       "text": "Keep the changes to plugin/lib/record.jq made outside any plan",
       "why": "Made by the main session in 3f521e46: it restores the rule that a break from schema 13 on carries its digests (R265), which 7e9a2385 had loosened only to fit a hand-made test break; the test break now carries its digest and the full proof passed",
       "at": "2026-12-14T17:42:23Z"
+    },
+    {
+      "id": "D893",
+      "at": "2026-12-14T17:47:19Z",
+      "text": "Shipped M67 Break tests fast and honest: waits measured and cut, a timed-out break never counts as caught, every nothing-to-break claim checked (T345, T347, T348, T336): 5 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -139516,6 +139526,10 @@
             "usd": 1.2,
             "at": "2026-12-14T10:11:46Z"
           }
+        },
+        "total": {
+          "usd": 44.660145,
+          "sessions": 49
         }
       }
     }
