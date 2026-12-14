@@ -110161,42 +110161,42 @@
       "id": "F559",
       "req": "R149",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C217 fail (exit 1), C221 fail (exit 1)"
     },
     {
       "id": "F560",
       "req": "R162",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C249 fail (exit 1)"
     },
     {
       "id": "F561",
       "req": "R181",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C314 fail (exit 1)"
     },
     {
       "id": "F562",
       "req": "R207",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C461 fail (exit 1)"
     },
     {
       "id": "F563",
       "req": "R265",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C605 fail (exit 1)"
     },
     {
       "id": "F564",
       "req": "R326",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C780 fail (exit 1)"
     }
   ],
@@ -132681,6 +132681,17 @@
         "ended": "2026-12-14T12:56:53Z",
         "cost": {
           "usd": 0.443874
+        }
+      },
+      {
+        "id": "fix-20261214T141835Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T14:18:35Z",
+        "ended": "2026-12-14T14:31:43Z",
+        "cost": {
+          "usd": 0.933583
         }
       }
     ],
