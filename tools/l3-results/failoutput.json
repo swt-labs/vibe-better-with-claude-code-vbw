@@ -1,9 +1,9 @@
 {
   "scenario": "failoutput",
   "fixture": "greet.sh built and proven, its check printing one TAP line per case; a later commit by the user makes the no-name case fail, and the proof opened a fix and kept the check's output before the session; rigor auto; the user types /vbw:vibe",
-  "cost_usd": 0.4023,
+  "cost_usd": 0.58,
   "evidence_level": "L3",
-  "at": "2026-10-24T04:50:33Z",
+  "at": "2026-12-14T17:51:33Z",
   "passed": true,
   "facts": {
     "fix": "F1",
