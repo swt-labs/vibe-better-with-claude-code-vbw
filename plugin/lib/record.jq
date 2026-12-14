@@ -86,6 +86,20 @@ def red_run_ok:
   and (.head | type == "string" and test("^[0-9a-f]{40}([0-9a-f]{24})?$"))
   and (.checks | type == "object" and length > 0 and all(.[]; one_of(["red","green"])));
 
+# A break's runs (R336), on the break itself: {check id: {status, seconds}} for each check it ran.
+# A check that judged (pass, fail) carries the mark its run agrees with (pass green, fail red); a
+# check that gave no verdict (timeout, signal, no result) has a run and no mark.
+def runs_ok:
+  (.checks // {}) as $m
+  | (.runs | type == "object" and length > 0
+      and all(to_entries[]; .key as $id | .value as $r
+        | ($r | type == "object" and (keys | sort) == ["seconds","status"]
+            and (.status | one_of(["fail","no result","pass","signal","timeout"]))
+            and (.seconds | type == "number" and . >= 0))
+        and (if $m | has($id) then (($m[$id] == "green" and $r.status == "pass") or ($m[$id] == "red" and $r.status == "fail"))
+             else ($r.status != "pass" and $r.status != "fail") end)))
+  and (.runs as $runs | $m | keys | all(. as $id | $runs | has($id)));
+
 # One recorded break of a plan (vbw mutate): a rule or a task K with what was broken,
 # the files, each check red or green and the result (a red one may carry pending: the
 # check files waiting for approval that caught it), a task with nothing to break, or a rule
@@ -99,7 +113,7 @@ def mutation_ok($sch):
           and (.rule | rule_ref_ok)
           and (.head | type == "string" and test("^[0-9a-f]{40}$"))
         else (keys | sort) == ["at","none","task"] and (.task | int_in(1; 9999)) end)
-      else (keys - ["rule","task","what","files","checks","result","at","head","tree","contract","strengthened","pending","digests"] == [])
+      else (keys - ["rule","task","what","files","checks","result","at","head","tree","contract","strengthened","pending","digests","runs"] == [])
         and (has("rule") != has("task"))
         and ((has("rule") | not) or (.rule | rule_ref_ok))
         and ((has("task") | not) or (.task | int_in(1; 9999)))
@@ -117,6 +131,7 @@ def mutation_ok($sch):
                and all(.[]; type == "object" and (keys | sort) == ["file","sha256"]
                  and (.file as $f | $m.files | index($f) != null) and (.sha256 | sha256 or . == "absent")))))
         and ((($sch | type == "number" and . >= 13) | not) or has("digests"))
+        and ((has("runs") | not) or runs_ok)
       end);
 
 # Plan ids reachable from $n through "after" edges ($g: id -> [ids]).

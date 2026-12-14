@@ -76,7 +76,10 @@ def schema_features: [
    present: (((.checks | type) == "array" and any(.checks[]; type == "object" and has("main")))
      or ((.plans | type) == "array" and any(.plans[]; type == "object" and .status == "waiting"))
      or ((.requirements | type) == "array" and any(.requirements[]; type == "object" and (.rules | type) == "array"
-       and any(.rules[]; type == "object" and has("main")))))}
+       and any(.rules[]; type == "object" and has("main")))))},
+  {schema: 23, feature: "a break that keeps each check's status and seconds",
+   present: ((.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array"
+     and any(.mutations[]; type == "object" and has("runs"))))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;
