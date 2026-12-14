@@ -223,7 +223,9 @@ gone_pid() {
 
 @test "T141: waits in the run's folder and after it ended are added up and told once" {
   # shellcheck disable=SC2016 # expanded by in_store
-  in_store 'slots_waited $(($(jq -n "now | floor") - 30))
+  # The wait in the run's folder is a span of its own (30 s, ended before the
+  # later one began), as spans that overlap are counted once (R340).
+  in_store 'printf "%s %s\n" $(($(jq -n "now | floor") - 100)) $(($(jq -n "now | floor") - 70)) >> "$CHECK_OUT/waits"
     slots_total
     rm -rf "$CHECK_OUT"
     slots_waited $(($(jq -n "now | floor") - 40))
