@@ -117871,6 +117871,12 @@
       "text": "Keep the changes to plugin/lib/checks.sh, plugin/lib/mutate-output.sh and plugin/workflows/building.js made outside any plan",
       "why": "Made by the main session in 683f2e4b before the proof, to fix three standards the build broke: the launcher must not kill (R325, signals only through checks_signal_group), a captured path is written through vbw_out (R274), the Dev prompt keeps its pinned start (R261); the second full proof passed with them",
       "at": "2026-12-14T15:42:46Z"
+    },
+    {
+      "id": "D891",
+      "at": "2026-12-14T16:39:56Z",
+      "text": "Contract approved: 325 requirements, 788 checks, 787 plans (0ad5cd848cb0)",
+      "plans": []
     }
   ],
   "commands": {
