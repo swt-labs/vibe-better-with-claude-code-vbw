@@ -105729,12 +105729,38 @@
         "P270.4",
         "P269.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/record.md: the plans row gives a task claim as by: {plan, target, at} or judged: {files, head}, keeps the older { task, none, at }, and the Versioning table gains row 24 (`by`, `judged`): twenty rows, VBW_SCHEMA_MAX currently 24",
         "docs/workflows.md: the mutate row and the mutation check section give --none --by and --none --reads, their refusals, vbw commit --task, and the one-time listing of older claims with vbw show unverified",
         "docs/proof.md, the mutation check: a task's claim is checked by a recorded break or by the read lists, and older claims are listed once at the next gate"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R338",
+            "k": 16
+          },
+          "what": "Versioning row 24 changed to 25",
+          "files": [
+            "docs/record.md"
+          ],
+          "checks": {
+            "C815": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:55:35Z",
+          "head": "217abdea9c2c3b08dd7b821be425901629f142f2",
+          "tree": "224c428d5067c62ae5236c775d08716088394ddd",
+          "contract": "df2b841fbe2134322c409ef208afcd106de0948922026cf10e0d32195c23086a",
+          "digests": [
+            {
+              "file": "docs/record.md",
+              "sha256": "44d2962701162c73ad46336c6547b7b2a8502b2da41e950bb3851208f431a833"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -132439,6 +132465,17 @@
         "ended": "2026-12-14T12:53:23Z",
         "cost": {
           "usd": 0.534612
+        }
+      },
+      {
+        "id": "build-20261214T125341Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T12:53:41Z",
+        "ended": "2026-12-14T12:56:53Z",
+        "cost": {
+          "usd": 0.443874
         }
       }
     ],
