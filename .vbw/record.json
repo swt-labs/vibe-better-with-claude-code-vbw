@@ -105573,12 +105573,144 @@
       "after": [
         "P270.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "contract_amendments_block (vbw show contract, --changes and vbw ship share it) adds 'unverified nothing-to-break claims (made before VBW checked them):' with one line per older claim in work not shipped ('  P1.1 task2: REASON') and one line per shipped milestone ('  M12: 14 claims (vbw show unverified M12)')",
         "vbw approve notes the claims it listed as seen (a runtime file beside git-excuses-seen.json), so the next gate lists none of them again",
         "vbw show unverified [MILESTONE] lists every older claim (plan, task, reason), of one milestone when named; the vbw show usage line names it"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-14T12:49:35Z",
+          "head": "f89d7831d0f8c0921a78884ecd6e37fa3b30476e",
+          "first": true,
+          "checks": {
+            "C814": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R338",
+            "k": 13
+          },
+          "what": "task line says t instead of task",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C814": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:51:46Z",
+          "head": "4c948d21f86c8e866ed6af486916ceeec1e3524c",
+          "tree": "c20ea4fbdbe466fbf8011fe715293dfcfc61a18b",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "12a219abed5159f2aab89a59d03711a77eb7144084828f7bae4eb30b6d52c901"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 14
+          },
+          "what": "milestone line drops the command name",
+          "files": [
+            "plugin/lib/contract.sh"
+          ],
+          "checks": {
+            "C814": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:51:49Z",
+          "head": "4c948d21f86c8e866ed6af486916ceeec1e3524c",
+          "tree": "c20ea4fbdbe466fbf8011fe715293dfcfc61a18b",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/contract.sh",
+              "sha256": "8297c8e4b0d5e2662b5abb55ef6884a7cb03b11f5a49041e36a572bd87728552"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 15
+          },
+          "what": "approve records no claims as seen",
+          "files": [
+            "plugin/lib/cmd-approve.sh"
+          ],
+          "checks": {
+            "C814": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:51:53Z",
+          "head": "4c948d21f86c8e866ed6af486916ceeec1e3524c",
+          "tree": "c20ea4fbdbe466fbf8011fe715293dfcfc61a18b",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-approve.sh",
+              "sha256": "4c9769be2664e9a3475277b98a02852dea11951a7415eb8b47a1b279dc847ed6"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "show unverified ignores the milestone",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C814": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-14T12:52:13Z",
+          "head": "4c948d21f86c8e866ed6af486916ceeec1e3524c",
+          "tree": "c20ea4fbdbe466fbf8011fe715293dfcfc61a18b",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "a2a915a5e48a75b1ad754d6990811ff05e255be080eea42e67c67f543862cc72"
+            }
+          ]
+        },
+        {
+          "task": 3,
+          "what": "show unverified ignores the milestone",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C814": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:52:44Z",
+          "head": "fe55eb876585edbac6e872367c7189b5bb99def7",
+          "tree": "595925497879a980e3f65ba1863c7ea61a3c4564",
+          "contract": "df2b841fbe2134322c409ef208afcd106de0948922026cf10e0d32195c23086a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "a2a915a5e48a75b1ad754d6990811ff05e255be080eea42e67c67f543862cc72"
+            }
+          ],
+          "strengthened": [
+            "tests/mutate-task-none.bats"
+          ],
+          "pending": [
+            "tests/mutate-task-none.bats"
+          ]
+        }
       ]
     },
     {
@@ -132296,6 +132428,17 @@
         "ended": "2026-12-14T12:48:51Z",
         "cost": {
           "usd": 2.181253
+        }
+      },
+      {
+        "id": "build-20261214T124909Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T12:49:09Z",
+        "ended": "2026-12-14T12:53:23Z",
+        "cost": {
+          "usd": 0.534612
         }
       }
     ],
