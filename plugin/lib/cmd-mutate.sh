@@ -5,7 +5,9 @@
 #   vbw mutate PLAN Rn.k --queue WHAT FILE...         the same, queued to run side by side (mutate-queue.sh)
 #   vbw mutate PLAN --run                             every queued break of PLAN, side by side
 #   vbw mutate PLAN taskK [--check ID]... WHAT FILE...   task K of the plan
-#   vbw mutate PLAN taskK --none REASON               nothing to break in task K
+#   vbw mutate PLAN taskK --none --by PLAN2 TARGET    nothing to break in task K: PLAN2's break of TARGET caught it (R338)
+#   vbw mutate PLAN taskK --none --reads              nothing to break in task K: no check reads a file its commits changed (R338)
+#   vbw mutate PLAN Rn.k --none REASON                the rule's check reads nothing the plans build (R203)
 # The broken bytes are copied to a set-aside folder in .vbw/runtime and the
 # working copy is never touched (R265): the Dev edits the break out. The target's
 # checks run in a proof copy of HEAD, unbroken and then with the set-aside bytes.
@@ -20,6 +22,8 @@
 . "$VBW_LIB/cmd-commit.sh"
 # shellcheck source=proofcopy.sh
 . "$VBW_LIB/proofcopy.sh"
+# shellcheck source=history.sh
+. "$VBW_LIB/history.sh"
 # shellcheck source=proofreuse.sh
 . "$VBW_LIB/proofreuse.sh"
 # shellcheck source=mutate-queue.sh
@@ -30,8 +34,11 @@
 # mutate_usage: the forms, as the message of a refusal that names the next step.
 mutate_usage() {
   vbw_die "$1
-usage: vbw mutate PLAN Rn.k [--queue] WHAT FILE... | PLAN --run | PLAN taskK [--check ID]... WHAT FILE... | PLAN taskK --none REASON | PLAN Rn.k --none REASON"
+usage: vbw mutate PLAN Rn.k [--queue] WHAT FILE... | PLAN --run | PLAN taskK [--check ID]... WHAT FILE... | PLAN taskK --none --by PLAN2 TARGET | PLAN taskK --none --reads | PLAN Rn.k --none REASON"
 }
+
+# MUTATE_TASK_NONE: the two ways a task's nothing-to-break claim is made (R338), as the message of a refusal.
+MUTATE_TASK_NONE="a task's --none takes evidence VBW checks, never a reason alone: --by PLAN2 TARGET (a break of PLAN2's rule Rn.k or taskK that was recorded red) or --reads (no check of the plan's requirements reads a file the task's commits changed)"
 
 # mutate_put ASIDE COPY FILE...: COPY (a proof copy of HEAD) gets the broken bytes of
 # each FILE from the set-aside folder ASIDE, or loses it where the break deleted it.
@@ -121,16 +128,14 @@ mutate_clean() {
   vbw_stamp_newer "$copy" "$@"
 }
 
-# mutate_rule_none PLAN REQ K RULEDOC CHECK RECORD REASON: vbw mutate PLAN Rn.k --none REASON
-# (R203). The rule's check is judged by its last recorded run in the clone's run
-# store, used only while current (proofreuse_current, a failed run too). With no
-# run, or a stale one, the check runs once in a clean copy of the committed code
-# with read tracking on and that run is stored as vbw prove would store it. The
-# command never judges a list it did not record and never derives one from file names.
-mutate_rule_none() {
-  local plan="$1" req="$2" rk="$3" ruledoc="$4" check="$5" record="$6" reason="$7"
-  local head tree fp noreads res verdict ranmsg=''
-  head=$(git rev-parse HEAD 2> /dev/null) || vbw_die "the project has no commit yet"
+# mutate_ensure_run RECORD CHECK: CHECK's last recorded run in the clone's run store, used only
+# while current (proofreuse_current, a failed run too). With no run, or a stale one, the check runs
+# once in a clean copy of the committed code with read tracking on, said before it starts (R295),
+# and that run is stored as vbw prove would store it. Sets PROOFREUSE_STORE (the store after it) and
+# MUTATE_RAN (1 when it ran). Called directly, never in $(...).
+mutate_ensure_run() {
+  local record="$1" check="$2" tree fp noreads res
+  MUTATE_RAN=0
   checks_begin "$record"
   PROOFREUSE_STORE=$(proofreuse_store_read)
   tree=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
@@ -146,10 +151,24 @@ mutate_rule_none() {
     proofcopy_release
     res=$(printf '%s' "$res" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
     proofreuse_save "$record" "$res" '{}' "$tree" "$(vbw_now)"
-    ranmsg="ran $check once to record its read list"
+    MUTATE_RAN=1
     PROOFREUSE_STORE=$(proofreuse_store_read)
   fi
   checks_end
+}
+
+# mutate_rule_none PLAN REQ K RULEDOC CHECK RECORD REASON: vbw mutate PLAN Rn.k --none REASON
+# (R203). The rule's check is judged by its last recorded run in the clone's run
+# store, used only while current (proofreuse_current, a failed run too). With no
+# run, or a stale one, the check runs once in a clean copy of the committed code
+# with read tracking on and that run is stored as vbw prove would store it. The
+# command never judges a list it did not record and never derives one from file names.
+mutate_rule_none() {
+  local plan="$1" req="$2" rk="$3" ruledoc="$4" check="$5" record="$6" reason="$7"
+  local head verdict ranmsg=''
+  head=$(git rev-parse HEAD 2> /dev/null) || vbw_die "the project has no commit yet"
+  mutate_ensure_run "$record" "$check"
+  [ "$MUTATE_RAN" = 0 ] || ranmsg="ran $check once to record its read list"
   # The judgement: the run's read list against the files of every plan of the requirement, done or not.
   verdict=$(printf '%s' "$record" | jq -c --arg q "$req" --arg k "$req.$rk" --arg id "$check" --slurpfile st <(printf '%s' "$PROOFREUSE_STORE") '
     def fcov($f): . as $x | $x == $f or $x == "*" or (($x | endswith("/")) and ($f | startswith($x)));
@@ -194,6 +213,109 @@ mutate_rule_none() {
   else
     printf '%s\n%s\n' "$(printf '%s' "$verdict" | jq -r .ok)" "$reason"
   fi
+}
+
+# mutate_task_by PLAN K PLAN2 TARGET RECORD: vbw mutate PLAN taskK --none --by PLAN2 TARGET (R338).
+# Accepted only for a break of PLAN2's TARGET (a rule Rn.k or a taskN) that the record holds as
+# red, judged by a check whose own code failed (its run, kept since R336), a check of a
+# requirement PLAN serves, at the current contract. The entry names that break. Otherwise
+# refused, naming what was looked for and what was found.
+mutate_task_by() {
+  local plan="$1" tk="$2" bplan="$3" btarget="$4" record="$5" c verdict
+  local bkind=task bq='' bk
+  printf '%s' "$record" | jq -e --arg p "$bplan" 'any(.plans[]; .id == $p)' > /dev/null || vbw_die "unknown plan $bplan: vbw show roadmap lists the plans"
+  if [[ "$btarget" =~ ^R([0-9]+)\.([0-9]+)$ ]]; then
+    bkind=rule bq="R${BASH_REMATCH[1]}" bk=$((10#${BASH_REMATCH[2]}))
+  elif [[ "$btarget" =~ ^task([0-9]+)$ ]]; then
+    bk=$((10#${BASH_REMATCH[1]}))
+  else
+    mutate_usage "$btarget is neither a rule (R1.2) nor a task (task1)"
+  fi
+  c=$(contract_hash "$record") || c=''
+  verdict=$(printf '%s' "$record" | jq -c --arg p "$plan" --arg bp "$bplan" --arg bt "$btarget" --arg kind "$bkind" --arg q "$bq" --argjson k "$bk" --arg c "$c" '
+    . as $r
+    | ([.plans[] | select(.id == $p)][0].reqs) as $mine
+    | ([.plans[] | select(.id == $bp)][0].mutations // []
+       | map(select(if $kind == "rule" then (.rule.req == $q and .rule.k == $k) else (has("rule") | not) and .task == $k end))) as $all
+    | ($all | map(select(has("none") | not))) as $real
+    | ($real | map(select(.result == "red"))) as $red
+    | ($red | map(. as $m | $m + {j: [($m.runs // {}) | to_entries[] | select(.value.status == "fail" and (($m.checks // {})[.key] == "red")) | .key]})) as $judged
+    | ($judged | map(select(.j | length > 0))) as $failed
+    | ($failed | map(select(any(.j[]; . as $i | any($r.checks[]; .id == $i and ((.req) as $x | $mine | index($x) != null)))))) as $served
+    | ($served | map(select(.contract == $c))) as $cur
+    | (if $kind == "rule" then "requirement \($q) (\($p) serves \($mine | join(", ")))" else "a requirement \($p) serves (\($mine | join(", ")))" end) as $want
+    | if ($cur | length) > 0 then {ok: ($cur | last | .at)}
+      else {refuse: ("looked for a break of \($bp) \($bt) recorded red by a check of \($want), at the current contract (\($c[0:12])); found "
+        + (if ($all | length) == 0 then "no break of it"
+           elif ($real | length) == 0 then "only a --none claim, which is no break"
+           elif ($red | length) == 0 then "a survivor (no check noticed the break)"
+           elif ($failed | length) == 0 then
+             (if any($red[]; has("runs") | not) then "a break recorded before VBW kept each check'"'"'s run, so no check is shown to have judged it"
+              else "a break whose checks did not fail by their own code (a timeout or a signal)" end)
+           elif ($served | length) == 0 then "a break judged only by checks of \([$failed[].j[] | . as $i | $r.checks[] | select(.id == $i) | .req] | unique | join(", ")), which \($p) does not serve"
+           else "a break recorded at an older contract" end))} end') \
+    || vbw_die "cannot judge the break of $bplan $btarget"
+  if [ "$(printf '%s' "$verdict" | jq 'has("refuse")')" = true ]; then
+    vbw_die "task$tk of $plan: --by $bplan $btarget refused: $(printf '%s' "$verdict" | jq -r .refuse)
+Next: make that break (vbw mutate $bplan $btarget WHAT FILE...) and let it go red, or use --reads when no check reads what task $tk changed"
+  fi
+  local at
+  at=$(printf '%s' "$verdict" | jq -r .ok)
+  record_update '(.plans[] | select(.id == $p)).mutations += [{task: $k, none: $why, by: {plan: $bp, target: $bt, at: $bat}, at: $at}]' \
+    --arg p "$plan" --argjson k "$tk" --arg why "caught by $bplan $btarget (recorded $at)" --arg bp "$bplan" --arg bt "$btarget" --arg bat "$at" --arg at "$(vbw_now)"
+  printf 'task%s recorded: nothing to break: caught by %s %s (recorded %s)\n' "$tk" "$bplan" "$btarget" "$at"
+}
+
+# mutate_task_reads PLAN K RECORD: vbw mutate PLAN taskK --none --reads (R338). The files changed by
+# the commits marked VBW-Plan: PLAN and VBW-Task: K (vbw commit --task K) are judged against the
+# recorded read lists of every check of the requirements PLAN serves (the one run, with its notice,
+# when a check has no current run). Accepted only when no check reads one of them; the entry keeps
+# the files and the commit. A mark missing, or a list that cannot vouch (none, or the project read
+# through git), refuses naming --by; so does a requirement only main-session checks test under a
+# run lease (R324).
+mutate_task_reads() {
+  local plan="$1" tk="$2" record="$3" head ids id leased=0 HISTORY_ARGS=() commits=() h f files=() filesj verdict
+  head=$(git rev-parse HEAD 2> /dev/null) || vbw_die "the project has no commit yet"
+  mutate_leased "$record" && leased=1
+  if [ "$leased" = 1 ]; then
+    id=$(printf '%s' "$record" | jq -r --arg p "$plan" '. as $r | [.plans[] | select(.id == $p).reqs[] | select(. as $q
+      | any($r.checks[]; .req == $q) and all($r.checks[] | select(.req == $q); .main == true))] | join(", ")')
+    [ -z "$id" ] || vbw_die "$id of $plan is tested only by main-session checks, which an agent never runs, so their read lists cannot be judged here: use --by PLAN2 TARGET (a break of another plan), or leave it to the main session"
+  fi
+  ids=$(printf '%s' "$record" | jq -r --arg p "$plan" --argjson l "$leased" '(.plans[] | select(.id == $p).reqs) as $q
+    | .checks[] | select(([.req] | inside($q)) and ($l == 0 or .main != true)) | .id')
+  [ -n "$ids" ] || vbw_die "no check tests the requirements $plan serves, so no read list can vouch for task $tk: use --by PLAN2 TARGET"
+  history_args
+  while IFS= read -r h; do [ -z "$h" ] || commits+=("$h"); done < <(git log --format=%H --all-match --grep="^VBW-Plan: ${plan//./[.]}\$" --grep="^VBW-Task: $tk\$" "${HISTORY_ARGS[@]}" 2> /dev/null)
+  [ ${#commits[@]} -gt 0 ] || vbw_die "no commit is marked for task $tk of $plan (vbw commit --task $tk $plan MESSAGE FILE... marks one), so no changed file can be judged: use --by PLAN2 TARGET, or commit the task's work with its mark"
+  for h in "${commits[@]}"; do
+    while IFS= read -r -d '' f; do files+=("$f"); done < <(git diff-tree -r --root --no-commit-id --name-only --no-renames -z "$h")
+  done
+  [ ${#files[@]} -gt 0 ] || vbw_die "the commits marked for task $tk of $plan changed no file: use --by PLAN2 TARGET"
+  filesj=$(printf '%s\n' "${files[@]}" | jq -R . | jq -sc 'unique')
+  for id in $ids; do mutate_ensure_run "$record" "$id"; done
+  verdict=$(printf '%s' "$ids" | jq -R . | jq -sc --arg p "$plan" --arg k "$tk" --argjson files "$filesj" --slurpfile st <(printf '%s' "$PROOFREUSE_STORE") '
+    def fcov($f): . as $x | $x == $f or $x == "*" or (($x | endswith("/")) and ($f | startswith($x)));
+    def dir($f): if ($f | test("/")) then ($f | sub("/[^/]*$"; "")) else "." end;
+    . as $ids
+    | [$ids[] | . as $id | $st[0].runs["check:" + $id] as $e
+       | if $e == null then {id: $id, cant: "has no recorded run"}
+         elif ($e.reads | type) != "array" then {id: $id, cant: "has no read list: the file system recorded none"}
+         elif $e.git == true then {id: $id, cant: "reads the project through git, so no read list can vouch for it"}
+         else {id: $id, hit: ([$files[] | . as $f | select(any($e.reads[]; fcov($f)) or any(($e.dirs // [])[] | (if type == "object" then .path else . end); . == dir($f) or . == "*")) | $f])} end] as $j
+    | if any($j[]; has("cant")) then
+        {refuse: ("no read list can vouch for it: " + ([$j[] | select(has("cant")) | "\(.id) \(.cant)"] | join("; "))
+          + "\nNext: use --by PLAN2 TARGET, a break of another plan that caught what task \($k) did")}
+      elif any($j[]; (.hit | length) > 0) then
+        {refuse: ("a check reads a file task \($k) changed: " + ([$j[] | select((.hit | length) > 0) | "\(.id) reads \(.hit | join(", "))"] | join("; "))
+          + "\nNext: break the task'"'"'s code (vbw mutate \($p) task\($k) WHAT FILE...), or use --by PLAN2 TARGET")}
+      else {ok: true} end') || vbw_die "cannot judge the read lists"
+  if [ "$(printf '%s' "$verdict" | jq 'has("refuse")')" = true ]; then
+    vbw_die "task$tk of $plan: --reads refused: $(printf '%s' "$verdict" | jq -r .refuse)"
+  fi
+  record_update '(.plans[] | select(.id == $p)).mutations += [{task: $k, none: ("no check reads " + ($f | join(", "))), judged: {files: $f, head: $h}, at: $at}]' \
+    --arg p "$plan" --argjson k "$tk" --argjson f "$filesj" --arg h "$head" --arg at "$(vbw_now)"
+  printf 'task%s recorded: nothing to break: no check reads %s (judged at %s)\n' "$tk" "$(printf '%s' "$filesj" | jq -r 'join(", ")')" "${head:0:12}"
 }
 
 # mutate_waits_sum: the seconds on the clock during which at least one of the run's units has waited for a slot so far (the spans joined, R340).
@@ -247,7 +369,7 @@ cmd_mutate() {
     return
   fi
   [ $# -ge 3 ] || mutate_usage "vbw mutate needs a plan, a rule or task, and what to break"
-  local mainq=0 plan="$1" target="$2" kind req="" rk="" tk="" none="" nonef=0 what="" f ids i owed owns=1 ways queue=0
+  local mainq=0 plan="$1" target="$2" kind req="" rk="" tk="" none="" nonef=0 what="" f ids i owed owns=1 ways queue=0 byplan="" bytarget=""
   shift 2
   if [[ "$target" =~ ^R([0-9]+)\.([0-9]+)$ ]]; then
     kind=rule req="R${BASH_REMATCH[1]}" rk=$((10#${BASH_REMATCH[2]}))
@@ -260,7 +382,16 @@ cmd_mutate() {
   while [ $# -gt 0 ]; do
     case "$1" in
       --check) [ $# -ge 2 ] || mutate_usage "--check needs a check id"; want+=("$2"); shift 2 ;;
-      --none) [ $# -ge 2 ] || mutate_usage "--none needs a reason"; nonef=1 none="$2"; shift 2 ;;
+      --none)
+        if [ "$kind" = task ]; then
+          case "${2:-}" in
+            --by) [ $# -ge 4 ] || mutate_usage "--by needs a plan and a target (a rule Rn.k or a taskK of that plan)"; nonef=1 byplan="$3" bytarget="$4"; shift 4 ;;
+            --reads) nonef=1; shift 2 ;;
+            *) mutate_usage "$MUTATE_TASK_NONE" ;;
+          esac
+        else
+          [ $# -ge 2 ] || mutate_usage "--none needs a reason"; nonef=1 none="$2"; shift 2
+        fi ;;
       --queue) queue=1; shift ;;
       *) break ;;
     esac
@@ -269,12 +400,12 @@ cmd_mutate() {
     || vbw_die "--queue is for a rule break (vbw mutate $plan Rn.k --queue WHAT FILE...): a task break and --none run at once"
   if [ "$nonef" = 1 ]; then
     if [ "$kind" = task ]; then
-      [ -n "$none" ] || vbw_die "--none needs a reason: say why task $tk has no behaviour a test could notice"
+      [ ${#want[@]} -eq 0 ] || vbw_die "--check is for a break; a task --none is judged from the record"
     else
       [ ${#want[@]} -eq 0 ] || vbw_die "--check is for a task; a rule runs its own check"
       [ -n "$none" ] || vbw_die "--none needs a reason: say why no code the plans build could change what the check of $target judges (a check that reads the project through git needs it most: no read list can vouch for it)"
     fi
-    [ $# -eq 0 ] || mutate_usage "--none takes a reason and nothing else"
+    [ $# -eq 0 ] || mutate_usage "--none takes $([ "$kind" = task ] && echo "--by PLAN2 TARGET or --reads" || echo "a reason") and nothing else"
   else
     [ "$kind" = task ] || [ ${#want[@]} -eq 0 ] || vbw_die "--check is for a task; a rule runs its own check"
     [ $# -ge 2 ] && [ -n "$1" ] || mutate_usage "name what you broke, then the files that hold the break"
@@ -316,9 +447,7 @@ cmd_mutate() {
     return
   fi
   if [ "$nonef" = 1 ]; then
-    record_update '(.plans[] | select(.id == $p)).mutations += [{task: $k, none: $why, at: $at}]' \
-      --arg p "$plan" --argjson k "$tk" --arg why "$none" --arg at "$(vbw_now)"
-    printf '%s recorded: nothing to break (%s)\n' "$target" "$none"
+    if [ -n "$byplan" ]; then mutate_task_by "$plan" "$tk" "$byplan" "$bytarget" "$record"; else mutate_task_reads "$plan" "$tk" "$record"; fi
     return 0
   fi
   # The checks to run.
@@ -346,11 +475,11 @@ cmd_mutate() {
     local mids
     mids=$(printf '%s' "$record" | jq -c --argjson ids "$ids" '. as $r | [$ids[] | select(. as $i | any($r.checks[]; .id == $i and .main == true) | not)]')
     if [ "$mids" != "$ids" ]; then
-      [ "$mids" != '[]' ] || vbw_die "the checks of $target are all main-session checks, which an agent never runs: the main session runs them; record vbw mutate $plan $target --none \"REASON\" when the task has nothing a break could show"
+      [ "$mids" != '[]' ] || vbw_die "the checks of $target are all main-session checks, which an agent never runs: the main session runs them; vbw mutate $plan $target --none --by PLAN2 TARGET records a break of another plan that caught it"
       ids=$mids
     fi
   fi
-  [ "$ids" != '[]' ] || vbw_die "$plan has no check to run for $target: add one with the plan's Lead, or mark the task --none"
+  [ "$ids" != '[]' ] || vbw_die "$plan has no check to run for $target: add one with the plan's Lead, or record vbw mutate $plan $target --none --reads when no check reads what the task changed"
   local idl=() cfiles=() broke=()
   while IFS= read -r i; do idl+=("$i"); done < <(printf '%s' "$ids" | jq -r '.[]')
   for f in "${files[@]}"; do
@@ -413,7 +542,7 @@ cmd_mutate() {
         proofcopy_remove
         checks_end
         if [ "$kind" = task ]; then
-          ways="ways out: make it pass and commit, then break again; or narrow the run with --check ID; or, when a later plan completes the requirement, record vbw mutate $plan task$tk --none \"REASON naming the completing plan\""
+          ways="ways out: make it pass and commit, then break again; or narrow the run with --check ID; or, when a later plan completes the requirement, record vbw mutate $plan task$tk --none --by PLAN2 TARGET with that plan's break"
           [ "$owns" = 1 ] || ways="$plan owns no rule: the Lead names a plan on each rule, and until then every check of its requirements runs.
 $ways"
           vbw_die "checks do not pass on the unbroken code, so a break proves nothing: $bad
