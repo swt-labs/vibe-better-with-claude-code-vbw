@@ -8,12 +8,14 @@
 #                                         task K of the plan; runs the checks of
 #                                         the plan's requirements (only the named
 #                                         ones with --check)
-#   vbw mutate PLAN taskK --none REASON  task K has no testable behaviour
+#   vbw mutate PLAN taskK --none --by PLAN TARGET | --reads
+#                                         task K has nothing to break, with the
+#                                         evidence VBW checks (R338, tests/mutate-task-none.bats)
 #
 # FILE... are the plan's files that hold the break. VBW runs the checks on the
 # unbroken code and on the break, records the result under the plan
 # (.plans[].mutations[]: rule {req, text} or task K, what, checks {ID: red |
-# green}, result red | survivor; none REASON for a task with nothing to break),
+# green}, result red | survivor; a task's nothing-to-break claim, R338),
 # and leaves the named files exactly as the Dev gave them (R265: the kernel never
 # touches the working copy; the Dev edits the break out). A break no check
 # notices is a survivor: named with its rule, exit non-zero. Refusals write
@@ -342,22 +344,6 @@ with_sub_pay() {
   printf 'echo unpaid\n' > src/pay.sh
   run "$VBW" mutate P1.1 task1 --check C2 "prints unpaid" src/pay.sh < /dev/null
   refused "$sum"
-}
-
-@test "R188: a task marked as having no testable behaviour is recorded with its reason, and nothing runs" {
-  run "$VBW" mutate P1.1 task2 --none "only renames a variable" < /dev/null
-  [ "$status" -eq 0 ] || { echo "$output"; false; }
-  breaks P1.1 | jq -e 'length == 1 and .[0].task == 2 and .[0].none == "only renames a variable" and (.[0] | has("checks") | not)' \
-    || { breaks P1.1; false; }
-  # A rule always has behaviour to break, and a reason cannot be empty.
-  local sum
-  sum=$(record_sum)
-  run "$VBW" mutate P1.1 R1.1 --none "nothing to test" < /dev/null
-  refused "$sum"
-  [[ "$output" == *"a rule"* ]] || { echo "$output"; false; }
-  run "$VBW" mutate P1.1 task1 --none "" < /dev/null
-  refused "$sum"
-  [[ "$output" == *"needs a reason"* ]] || { echo "$output"; false; }
 }
 
 @test "R188: an unknown plan, rule or task, or a rule of a requirement the plan does not serve, is refused, nothing written" {

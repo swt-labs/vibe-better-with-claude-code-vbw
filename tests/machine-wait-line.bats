@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # R181 (docs/proof.md): a run of vbw prove, vbw fix done or vbw check whose
 # units waited for a computer-wide slot ends its output with one line naming
-# the total time they waited and the limit:
+# the time they waited, counted once on the clock (R340), and the limit:
 #   waited N s for other VBW runs on this computer (limit L of C cores)
 # (under a minute the time is in seconds; with an unreadable core count the
 # parenthesis reads "(limit 1, as this computer's core count could not be
@@ -138,29 +138,84 @@ waited_ok() {
   seen_store
 }
 
-# say WAITS: the lines slots_say prints when the units' waits files hold WAITS (one per line).
+# say WAITS [SHELL]: the lines slots_say prints when the units' waits file holds WAITS, one wait
+# per line: the second it began and the second it ended (R340). With SHELL ("SINCE NOW") the
+# run's folder has ended first, and the command's own shell then notes a wait from SINCE while
+# the clock (date) reads NOW: no real time passes.
 say() {
   local out="$TEST_ROOT/say-out"
   mkdir -p "$out"
   printf '%s' "$1" > "$out/waits"
-  bash -c 'VBW_LIB="$1/lib"; . "$VBW_LIB/core.sh"; . "$VBW_LIB/slots.sh"; SLOTS_LIMIT=1; CHECK_OUT=$2; slots_total; slots_say' _ "$PLUGIN_ROOT" "$out"
+  bash -c 'VBW_LIB="$1/lib"; . "$VBW_LIB/core.sh"; . "$VBW_LIB/slots.sh"; SLOTS_LIMIT=1; CHECK_OUT=$2; slots_total
+    if [ -n "$3" ]; then
+      CHECK_OUT=
+      NOW=${3#* }
+      date() { printf "%s\n" "$NOW"; }
+      slots_waited "${3%% *}"
+    fi
+    slots_say' _ "$PLUGIN_ROOT" "$out" "${2:-}"
 }
 
 @test "R181: the waited line names seconds under a minute and whole minutes from 60 s up" {
   cores 2
-  [ "$(say $'59\n')" = "waited 59 s for other VBW runs on this computer (limit 1 of 2 cores)" ]
-  [ "$(say $'60\n')" = "waited 1 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
-  [ "$(say $'240\n')" = "waited 4 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
-  [ "$(say $'0\n')" = "" ]
+  [ "$(say $'100 159\n')" = "waited 59 s for other VBW runs on this computer (limit 1 of 2 cores)" ]
+  [ "$(say $'100 160\n')" = "waited 1 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
+  [ "$(say $'100 340\n')" = "waited 4 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
+  [ "$(say $'100 100\n')" = "" ]
   cores none
-  [ "$(say $'59\n')" = "waited 59 s for other VBW runs on this computer (limit 1, as this computer's core count could not be read)" ]
-  [ "$(say $'240\n')" = "waited 4 min for other VBW runs on this computer (limit 1, as this computer's core count could not be read)" ]
+  [ "$(say $'100 159\n')" = "waited 59 s for other VBW runs on this computer (limit 1, as this computer's core count could not be read)" ]
+  [ "$(say $'100 340\n')" = "waited 4 min for other VBW runs on this computer (limit 1, as this computer's core count could not be read)" ]
 }
 
-@test "R181: the waits of several units are added, not the longest taken" {
+# R340 (T345 data: 'waited 157 min' in a 131 min run): the waits line counts time on the clock
+# once, the time during which at least one unit of the command waited, so a run never reports
+# more waiting than it lasted. Each wait is kept as its start and end, and the spans are joined.
+@test "R340: two units that wait for a slot over the same 60 s give a waits line of 1 min, the overlap, not 2 min" {
   cores 2
-  [ "$(say $'3\n4\n')" = "waited 7 s for other VBW runs on this computer (limit 1 of 2 cores)" ]
-  [ "$(say $'30\n31\n')" = "waited 1 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
+  [ "$(say $'1000 1060\n1000 1060\n')" = "waited 1 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
+}
+
+@test "R340: waits at different times, with no overlap, are added" {
+  cores 2
+  [ "$(say $'100 130\n200 220\n')" = "waited 50 s for other VBW runs on this computer (limit 1 of 2 cores)" ]
+}
+
+@test "R340: waits that partly overlap give the length of the joined span" {
+  cores 2
+  [ "$(say $'100 120\n110 140\n')" = "waited 40 s for other VBW runs on this computer (limit 1 of 2 cores)" ]
+  [ "$(say $'0 60\n30 90\n')" = "waited 1 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
+  [ "$(say $'0 60\n30 90\n100 159\n')" = "waited 2 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
+}
+
+@test "R340: one waiting unit gives the figure it gave before: its own wait" {
+  cores 2
+  [ "$(say $'500 545\n')" = "waited 45 s for other VBW runs on this computer (limit 1 of 2 cores)" ]
+}
+
+@test "R340: a wait the command's own shell notes after its run folder has ended is joined with the units' waits, never simply added" {
+  cores 2
+  # The units waited 100-130 and the shell then 120-150: 50 s on the clock, not 30 + 30.
+  [ "$(say $'100 130\n' '120 150')" = "waited 50 s for other VBW runs on this computer (limit 1 of 2 cores)" ]
+  # A shell wait wholly inside the units' wait adds nothing.
+  [ "$(say $'100 160\n' '110 150')" = "waited 1 min for other VBW runs on this computer (limit 1 of 2 cores)" ]
+}
+
+@test "R340 mutate: the waits step of vbw mutate's time line counts two units waiting over the same 60 s once, and the steps still add up to the wall" {
+  local out="$TEST_ROOT/mutate-out"
+  mkdir -p "$out"
+  printf '1000 1060\n1000 1060\n' > "$out/waits"
+  # The clock reads 1000 when the timer opens and 1120 when the break's step is counted.
+  run env VBW_LIB="$PLUGIN_ROOT/lib" VBW_RUNTIME="$PROJECT/.vbw/runtime" bash -c '
+    . "$VBW_LIB/core.sh"; . "$VBW_LIB/prooftime.sh"; . "$VBW_LIB/cmd-mutate.sh"
+    T=1000.000
+    prooftime_clock() { printf "%s\n" "$T"; }
+    mutate_time_begin
+    CHECK_OUT=$1
+    T=1120.000
+    mutate_tstep "break R1.1"
+    mutate_time_say' _ "$out" 2> /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$(printf '%s\n' "$output" | sed -n 2p)" = "  steps of 120.0 s: copies 0.0, unbroken 0.0, break R1.1 60.0, waits 60.0, saving 0.0" ] || { echo "$output"; false; }
 }
 
 # shape FILE FILTER: the sorted set of key paths (array positions as *) of FILTER applied to the JSON in FILE.

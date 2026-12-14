@@ -287,8 +287,10 @@
     "tests/mutate-rule-none.bats",
     "tests/mutate-show.bats",
     "tests/mutate-strengthen.bats",
+    "tests/mutate-task-none.bats",
     "tests/mutate-time-docs.bats",
     "tests/mutate-time.bats",
+    "tests/mutate-verdict.bats",
     "tests/mutation-docs.bats",
     "tests/mutation-qa.bats",
     "tests/mutation-runs.bats",
@@ -410,6 +412,7 @@
     "tests/proof-speed-timed.bats",
     "tests/proof-stale-links.bats",
     "tests/proof-stop.bats",
+    "tests/proofcopy-cargo-keep.bats",
     "tests/proofcopy-keep.bats",
     "tests/proofreuse-rule.bats",
     "tests/protected-docs.bats",
@@ -4363,18 +4366,18 @@
     {
       "id": "C317",
       "req": "R181",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--negative-filter",
-        "^R288: vbw check whose unit waits for a slot says once, when the wait starts, what it waits for and since when in local time$|^R288: a run that never waits prints no waiting line$|^R299: vbw plan done whose check waited for a slot ends with the waited line, after its done line$",
-        "tests/machine-wait-line.bats"
-      ],
       "files": [
         "tests/machine-wait-line.bats",
         "tests/machine-helper.bash"
       ],
-      "timeout": 900
+      "timeout": 900,
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--negative-filter",
+        "^R288: vbw check whose unit waits for a slot says once, when the wait starts, what it waits for and since when in local time$|^R288: a run that never waits prints no waiting line$|^R299: vbw plan done whose check waited for a slot ends with the waited line, after its done line$|^R340",
+        "tests/machine-wait-line.bats"
+      ]
     },
     {
       "id": "C318",
@@ -7578,7 +7581,7 @@
         "bats",
         "--print-output-on-failure",
         "--negative-filter",
-        "^R258 schema 12: a break naming its rule by place and a reworded requirement are schema 12, the table's top, which VBW_SCHEMA_MAX follows$|^R265 schema 13: a break that carries digests is schema 13, a table row of its own naming the digests$|^R264 schema 14: a rule's --none entry marked git is schema 14, a table row of its own; a none entry without the mark stays 12$|^R258 schema 12: the validator accepts a break's rule as \\{req, k\\} \\(k 1 to 9999\\) and as the older \\{req, text\\}, and refuses every other shape; reworded can only be true$|^R258 schema 12: a record whose breaks name their rules by text stays readable, and its first write converts each to the place of the rule with that text; a break matching no rule is kept as it is$|^R286 schema: a break whose digests are a list, or a plan's red-first runs, is schema 15; the older object stays 13$|^R315 schema: a record holding the spec's workspace-wide files \\(project\\.workspace_files\\) is schema 17; the validator refuses a malformed list; a VBW that reads up to 16 asks to be updated, never calling it corrupt, and leaves the record unchanged$|^R317 schema: a record holding a fix that names its files is schema 18; the validator refuses a malformed list; a VBW that reads up to 17 asks to be updated, never calling it corrupt; a schema-17 record with fixes loads as it is$|^R319 schema: a record holding settings\\.skills or a plan that names skills is schema 19; the validator accepts each only as a non-empty list of distinct skill names; a VBW that reads up to 18 asks to be updated, never calling it corrupt$|^R323 schema: a plan's add-only files or a lease's are schema 20, a table row of its own; the validator accepts a non-empty list of distinct project paths; a VBW that reads up to 19 asks to be updated, never calling it corrupt$|^R324 schema task: a plan blocked on a named task is schema 21, a row of its own; the validator accepts a task number of the plan's own list on a blocked plan only; a VBW that reads up to 20 asks to be updated$|^R324 schema main: a main-session check, a waiting plan or a rule with main-session trials is schema 22, a row of its own; the validator pins their shapes; a VBW that reads up to 21 asks to be updated$|^R286 schema: the validator refuses a break whose digests name a file twice, add a key, or name a file the break did not, and accepts the list and the older object$|^R286 schema: a VBW that reads up to schema 14 refuses this VBW's schema-15 record with the R272 line, never calling it corrupt, and leaves it unchanged$|^R286 layout: Gitleaks' generic-api-key pattern finds the old layout's path-and-digest lines, and nothing in the record this VBW writes from the same data$|^R286 convert: a schema 13 or 14 record's object digests become the list on its first write, every digest keeping its value and its file, nothing else changed$|^R286 readers: vbw mutate, vbw show, vbw next and vbw status answer an old record and its converted one the same$|^R286 readers: a break queued by VBW 2\\.1\\.28 \\(digests an object in its entry\\) runs and is recorded with the list$",
+        "^R258 schema 12: a break naming its rule by place and a reworded requirement are schema 12, the table's top, which VBW_SCHEMA_MAX follows$|^R265 schema 13: a break that carries digests is schema 13, a table row of its own naming the digests$|^R264 schema 14: a rule's --none entry marked git is schema 14, a table row of its own; a none entry without the mark stays 12$|^R258 schema 12: the validator accepts a break's rule as \\{req, k\\} \\(k 1 to 9999\\) and as the older \\{req, text\\}, and refuses every other shape; reworded can only be true$|^R258 schema 12: a record whose breaks name their rules by text stays readable, and its first write converts each to the place of the rule with that text; a break matching no rule is kept as it is$|^R286 schema: a break whose digests are a list, or a plan's red-first runs, is schema 15; the older object stays 13$|^R315 schema: a record holding the spec's workspace-wide files \\(project\\.workspace_files\\) is schema 17; the validator refuses a malformed list; a VBW that reads up to 16 asks to be updated, never calling it corrupt, and leaves the record unchanged$|^R317 schema: a record holding a fix that names its files is schema 18; the validator refuses a malformed list; a VBW that reads up to 17 asks to be updated, never calling it corrupt; a schema-17 record with fixes loads as it is$|^R319 schema: a record holding settings\\.skills or a plan that names skills is schema 19; the validator accepts each only as a non-empty list of distinct skill names; a VBW that reads up to 18 asks to be updated, never calling it corrupt$|^R323 schema: a plan's add-only files or a lease's are schema 20, a table row of its own; the validator accepts a non-empty list of distinct project paths; a VBW that reads up to 19 asks to be updated, never calling it corrupt$|^R324 schema task: a plan blocked on a named task is schema 21, a row of its own; the validator accepts a task number of the plan's own list on a blocked plan only; a VBW that reads up to 20 asks to be updated$|^R324 schema main: a main-session check, a waiting plan or a rule with main-session trials is schema 22, a row of its own; the validator pins their shapes; a VBW that reads up to 21 asks to be updated$|^R286 schema: the validator refuses a break whose digests name a file twice, add a key, or name a file the break did not, and accepts the list and the older object$|^R286 schema: a VBW that reads up to schema 14 refuses this VBW's schema-15 record with the R272 line, never calling it corrupt, and leaves it unchanged$|^R286 layout: Gitleaks' generic-api-key pattern finds the old layout's path-and-digest lines, and nothing in the record this VBW writes from the same data$|^R286 convert: a schema 13 or 14 record's object digests become the list on its first write, every digest keeping its value and its file, nothing else changed$|^R286 readers: vbw mutate, vbw show, vbw next and vbw status answer an old record and its converted one the same$|^R286 readers: a break queued by VBW 2\\.1\\.28 \\(digests an object in its entry\\) runs and is recorded with the list$|^R336 schema|^R338 schema",
         "tests/record-schema.bats"
       ],
       "files": [
@@ -7592,7 +7595,7 @@
         "bats",
         "--print-output-on-failure",
         "--negative-filter",
-        "^R258 docs: docs\\/record\\.md's plans row and Versioning describe the break by place, its one-time conversion and the moving places of a full apply; docs\\/proof\\.md says a break follows its rule's place$|^R265 docs: docs\\/record\\.md's Versioning table has a row 13 for a break's digests, and the plans row describes the digests$|^R264 docs: docs\\/record\\.md's Versioning table has a row 14 for a none entry marked git$|^R286 docs: docs\\/record\\.md's plans row gives the digests as a list of \\{file, sha256\\} kept off the path's line for secret scanners, the Versioning table has row 15, and an older VBW must update$|^R287 docs: docs\\/next\\.md describes the step a failed record commit stops at, the hook's message, the three ways on, and that VBW never skips the project's hooks$",
+        "^R258 docs: docs\\/record\\.md's plans row and Versioning describe the break by place, its one-time conversion and the moving places of a full apply; docs\\/proof\\.md says a break follows its rule's place$|^R265 docs: docs\\/record\\.md's Versioning table has a row 13 for a break's digests, and the plans row describes the digests$|^R264 docs: docs\\/record\\.md's Versioning table has a row 14 for a none entry marked git$|^R286 docs: docs\\/record\\.md's plans row gives the digests as a list of \\{file, sha256\\} kept off the path's line for secret scanners, the Versioning table has row 15, and an older VBW must update$|^R287 docs: docs\\/next\\.md describes the step a failed record commit stops at, the hook's message, the three ways on, and that VBW never skips the project's hooks$|^R336 docs|^R338 docs",
         "tests/record-schema-docs.bats"
       ],
       "files": [
@@ -10688,6 +10691,230 @@
       ],
       "files": [
         "tests/prove-refused.bats"
+      ]
+    },
+    {
+      "id": "C801",
+      "req": "R340",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R340",
+        "tests/machine-wait-line.bats"
+      ],
+      "files": [
+        "tests/machine-wait-line.bats"
+      ]
+    },
+    {
+      "id": "C802",
+      "req": "R339",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R339 (keep|build|reads):",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C803",
+      "req": "R339",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R339 (size|doctor):",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C804",
+      "req": "R339",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R339 measured:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C805",
+      "req": "R339",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R339 docs:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C806",
+      "req": "R336",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R336 runner:",
+        "tests/mutate-verdict.bats"
+      ],
+      "files": [
+        "tests/mutate-verdict.bats"
+      ]
+    },
+    {
+      "id": "C807",
+      "req": "R336",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R336 (timeout|signal|own exit|several|verdict|queue):",
+        "tests/mutate-verdict.bats"
+      ],
+      "files": [
+        "tests/mutate-verdict.bats"
+      ]
+    },
+    {
+      "id": "C808",
+      "req": "R336",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R336 schema:",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C809",
+      "req": "R336",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R336 docs:",
+        "tests/record-schema-docs.bats"
+      ],
+      "files": [
+        "tests/record-schema-docs.bats"
+      ]
+    },
+    {
+      "id": "C810",
+      "req": "R337",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R337",
+        "tests/mutate-verdict.bats"
+      ],
+      "files": [
+        "tests/mutate-verdict.bats"
+      ]
+    },
+    {
+      "id": "C811",
+      "req": "R338",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R338 commit:",
+        "tests/mutate-task-none.bats"
+      ],
+      "files": [
+        "tests/mutate-task-none.bats"
+      ]
+    },
+    {
+      "id": "C812",
+      "req": "R338",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R338(:| (by|reads|lease|queue):)",
+        "tests/mutate-task-none.bats"
+      ],
+      "files": [
+        "tests/mutate-task-none.bats"
+      ]
+    },
+    {
+      "id": "C813",
+      "req": "R338",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R338 schema:",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C814",
+      "req": "R338",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R338 gate:",
+        "tests/mutate-task-none.bats"
+      ],
+      "files": [
+        "tests/mutate-task-none.bats"
+      ]
+    },
+    {
+      "id": "C815",
+      "req": "R338",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R338 docs:",
+        "tests/record-schema-docs.bats"
+      ],
+      "files": [
+        "tests/record-schema-docs.bats"
+      ]
+    },
+    {
+      "id": "C816",
+      "req": "R338",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R338 spec:",
+        "tests/mutate-task-none.bats"
+      ],
+      "files": [
+        "tests/mutate-task-none.bats"
       ]
     }
   ],
@@ -17601,7 +17828,8 @@
         },
         {
           "text": "a task with no testable behaviour is recorded with its written reason and nothing runs; a rule cannot be, and an empty reason is refused",
-          "check": "C350"
+          "check": "C350",
+          "retired": "R338 (T336): a task's --none now takes evidence VBW checks (--by a judged red break, or --reads); a reason alone is refused, and the empty-reason case went with it"
         },
         {
           "text": "an unknown plan, rule or task, or a rule of a requirement the plan does not serve, is refused, writing nothing",
@@ -17640,7 +17868,7 @@
           "check": "C352"
         },
         {
-          "text": "at deep, plan done also refuses until every task has a red break or a written reason it has no testable behaviour, listing the tasks missing one",
+          "text": "at deep, plan done also refuses until every task has a red break or a nothing-to-break (--none) entry, listing the tasks missing one",
           "check": "C352"
         },
         {
@@ -26102,7 +26330,68 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M67",
-      "rules": []
+      "rules": [
+        {
+          "text": "the runner tells a check ended by a signal VBW did not send from one that exits 128+N by its own code: the result names the signal, and a check's own exit 137 names none",
+          "check": "C806",
+          "plan": "P269.1"
+        },
+        {
+          "text": "a check of a break that times out gives no verdict: nothing is recorded, the output names the check and 'timed out after N s' with its limit, a Next: line asks for the break again, and the exit is non-zero",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "a check ended by a signal it did not choose as its own exit code gives no verdict, naming the signal",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "a check that ended without a result (its runner was lost, or it never ran) gives no verdict, saying 'no result'",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "a check that fails by its own exit code, 137 included, still catches the break: recorded red",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "with several checks, one that judged and failed catches the break though another gave no verdict; none failed and one without a verdict records nothing and exits non-zero; only every check passing is a survivor",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "a timeout no longer ends the break's checks early as if the break were caught",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "vbw mutate PLAN --run records the breaks with a verdict, names one without, keeps it queued so the next --run runs it again, and exits non-zero",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "a break given again after it had no verdict is not refused as the same broken bytes",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "every recorded break keeps each check's status (pass, fail, timeout, signal, no result) and seconds beside its red or green mark",
+          "check": "C807",
+          "plan": "P269.2"
+        },
+        {
+          "text": "a break's runs are schema 23, a row of its own: the validator pins their shape, a break recorded before keeps validating, and a VBW that reads up to 22 asks to be updated",
+          "check": "C808",
+          "plan": "P269.2"
+        },
+        {
+          "text": "docs/record.md describes a break's runs ({status, seconds} and the five statuses) and has the Versioning row 23",
+          "check": "C809",
+          "plan": "P269.4"
+        }
+      ]
     },
     {
       "id": "R337",
@@ -26110,7 +26399,43 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M67",
-      "rules": []
+      "rules": [
+        {
+          "text": "a break recorded red prints the last lines of each red check's output under its result in vbw mutate",
+          "check": "C810",
+          "plan": "P269.3"
+        },
+        {
+          "text": "vbw mutate PLAN --run prints them under each red break the same way",
+          "check": "C810",
+          "plan": "P269.3"
+        },
+        {
+          "text": "the lines are kept in a file of their own in the clone's run store (the git common directory's vbw/ folder), never in .vbw/record.json",
+          "check": "C810",
+          "plan": "P269.3"
+        },
+        {
+          "text": "the file holds lines only for breaks the record still holds, and a break recorded again replaces its lines",
+          "check": "C810",
+          "plan": "P269.3"
+        },
+        {
+          "text": "vbw show plan prints the kept lines beside each red break",
+          "check": "C810",
+          "plan": "P269.3"
+        },
+        {
+          "text": "when the lines are not kept on this clone, vbw show says so plainly and does not fail",
+          "check": "C810",
+          "plan": "P269.3"
+        },
+        {
+          "text": "the Dev's spec says a break changes behaviour while the code still builds, and a red that is only a build or compile error proves nothing and is broken again in behaviour",
+          "check": "C810",
+          "plan": "P269.3"
+        }
+      ]
     },
     {
       "id": "R338",
@@ -26118,15 +26443,241 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M67",
-      "rules": []
+      "rules": [
+        {
+          "text": "vbw commit --task K writes a VBW-Task: K trailer beside VBW-Plan and VBW-Req; a task number the plan does not have is refused and nothing is committed",
+          "check": "C811",
+          "plan": "P270.1"
+        },
+        {
+          "text": "the Dev's and the Docs agent's specs and the build workflow mark every task commit with its task number, and the Dev's spec gives --none --by and --none --reads, never a reason alone",
+          "check": "C816",
+          "plan": "P270.2"
+        },
+        {
+          "text": "a task --none with a reason alone, or with nothing, is refused naming both ways (--by and --reads); nothing is recorded",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "--none --by PLAN2 TARGET is accepted only for a break of PLAN2 TARGET recorded red by a check that judged it, a check of a requirement the plan serves, at the current contract; the entry names that break",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "--by is refused, naming the plan, target, requirement and contract it looked for and what it found: no break, a survivor, another --none, a break recorded before VBW kept each check's run, an older contract, a requirement the plan does not serve",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "--none --reads accepts only when no check of the plan's requirements reads a file the commits marked for the task changed, running a check once with the usual notice when it has no current run; the entry keeps the files and the commit",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "--reads is refused naming the checks and the files they read when a check reads a changed file",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "--reads is refused naming --by when no commit is marked for the task, or when a check's read list cannot vouch (none, or it reads the project through git)",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "under a run lease, a requirement tested only by main-session checks refuses --reads, naming --by and the main session (R324 kept)",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "--queue is refused with every task --none form",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "vbw show plan prints each claim's evidence: the break it names, or the files judged",
+          "check": "C812",
+          "plan": "P270.3"
+        },
+        {
+          "text": "a task claim carrying by or judged is schema 24, a row of its own: the validator pins both shapes, an older claim {task, none, at} stays valid, and a VBW that reads up to 23 asks to be updated",
+          "check": "C813",
+          "plan": "P270.3"
+        },
+        {
+          "text": "older task --none claims are listed once at the next gate (vbw show contract, the block vbw ship shares), one line each in work not yet shipped",
+          "check": "C814",
+          "plan": "P270.4"
+        },
+        {
+          "text": "claims in shipped milestones get one line per milestone with their count and the command that lists them (vbw show unverified MILESTONE), which lists each one",
+          "check": "C814",
+          "plan": "P270.4"
+        },
+        {
+          "text": "after the next approval the older claims are not listed again",
+          "check": "C814",
+          "plan": "P270.4"
+        },
+        {
+          "text": "docs/record.md gives a task claim's by and judged shapes, keeps the older one, and has the Versioning row 24",
+          "check": "C815",
+          "plan": "P270.5"
+        }
+      ]
     },
     {
       "id": "R339",
-      "text": "Break tests and proofs build only what changed: a kept clean copy keeps its own build folder between runs for a build tool that decides by itself what to rebuild when the check runs (Cargo's target first), so a check in a kept copy rebuilds only the changed crates instead of the whole workspace; every other build folder is still removed at each refresh, a build folder never comes from the working folder or another copy (R73), and a check whose build fails still fails; measured on a Rust workspace, the second run of a workspace check in a kept copy takes a fraction of the first; docs/proof.md says which folders are kept and why (T345, from a user project on Rust: break tests spent 3580 of 3600 s waiting behind other jobs' whole-workspace checks, each rebuilding from nothing because git clean -ffdx removed target/ at every refresh)",
+      "text": "Break tests and proofs build only what changed: a kept clean copy keeps its own build folder between runs for a build tool that decides by itself what to rebuild when the check runs (Cargo's target first), so a check in a kept copy rebuilds only the changed crates instead of the whole workspace; every other build folder is still removed at each refresh, a build folder never comes from the working folder or another copy (R73), and a check whose build fails still fails; measured on a Rust workspace, the second run of a workspace check in a kept copy takes a fraction of the first; docs/proof.md says which folders are kept and why (T345, from a user project on Rust: per-crate cargo test checks took 0.3-2.7 s warm and 93-130 s in a fresh or refreshed copy, because git clean -ffdx removed target/ at every refresh, so four break jobs at once mostly waited for each other's cold compiles)",
       "proof": "auto",
       "status": "open",
       "milestone": "M67",
-      "rules": []
+      "rules": [
+        {
+          "text": "a Cargo project's target/ beside its Cargo.toml stays in its kept copy when the next command claims it (the refresh)",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "it stays between the units of one command in the same copy",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a target directory set inside the project by .cargo/config.toml (build.target-dir) is kept the same way",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a folder named target in a project without Cargo.toml (Maven-style) is still removed at each refresh and between units",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "every other build folder (dist, build, __pycache__ and the rest of the list) is still removed at each refresh and between units",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a build folder never comes from the working folder (its target/ or a configured target directory) or another copy (R73)",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a new copy, and every copy under vbw prove --full, starts without a build folder",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a break written into a kept copy is red, and the check is green again once the break is removed, rebuilding only the changed crate",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a check whose build fails in a kept copy stays red, though an earlier build's output is still there",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a warm run's read list names every source inside the copy that the kept folder's dep-info files name, though Cargo only checked them by date",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a warm run's read list names every tracked file of a package whose build script the kept folder holds",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a source Cargo only checked by date, once changed, makes the check run again at the next proof, never reused",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "when VBW cannot read the kept folder's dep-info, the unit's read list is null and the check runs again",
+          "check": "C802",
+          "plan": "P268.1"
+        },
+        {
+          "text": "a kept build folder grown past 3 times its fresh build is emptied before the next run, which rebuilds once",
+          "check": "C803",
+          "plan": "P268.2"
+        },
+        {
+          "text": "a kept build folder on a disk with under 5% free is emptied before the run",
+          "check": "C803",
+          "plan": "P268.2"
+        },
+        {
+          "text": "the command that empties a kept build folder says so in one line naming the folder and why",
+          "check": "C803",
+          "plan": "P268.2"
+        },
+        {
+          "text": "vbw doctor shows each kept copy's size and, beside it, its kept build folder's size",
+          "check": "C803",
+          "plan": "P268.2"
+        },
+        {
+          "text": "measured with real cargo on a generated Rust workspace (tools/probe-cargo-warm.sh, figures in tools/probes/cargo-warm.json): the warm run of a workspace cargo test in a kept copy takes at most a third of the cold run, recorded with the machine, cargo's version and the evidence level",
+          "check": "C804",
+          "plan": "P268.3"
+        },
+        {
+          "text": "docs/proof.md's Kept copies section says which build folders are kept and why (Cargo decides what to rebuild), that the others are removed, the 3-times limit, where vbw doctor shows the sizes and how to free them",
+          "check": "C805",
+          "plan": "P268.4"
+        }
+      ]
+    },
+    {
+      "id": "R340",
+      "text": "VBW's wait figures count time on the clock once: when several units of one command wait at the same time, the waits line (waited N min for other VBW runs) and the waits step of the time line count the time during which at least one unit waited, never the sum of each unit's wait, so a run never reports more waiting than it lasted; tests hold two units waiting together and require the figure to be the overlap's length, not twice it (T345 data: 'waited 157 min' in a 131 min run, 'waits 7270.9 of 7876.5 s')",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M67",
+      "rules": [
+        {
+          "text": "two units that wait for a slot over the same 60 s give a waits line of 1 min, the overlap, not 2 min",
+          "check": "C801",
+          "plan": "P267.1"
+        },
+        {
+          "text": "waits at different times, with no overlap, are added",
+          "check": "C801",
+          "plan": "P267.1"
+        },
+        {
+          "text": "waits that partly overlap give the length of the joined span (0-60 s and 30-90 s give 90 s)",
+          "check": "C801",
+          "plan": "P267.1"
+        },
+        {
+          "text": "a command with one waiting unit reports the same figure as before",
+          "check": "C801",
+          "plan": "P267.1"
+        },
+        {
+          "text": "a wait the command's own shell notes after its run folder has ended is joined with the units' waits by the same rule, never simply added",
+          "check": "C801",
+          "plan": "P267.1"
+        },
+        {
+          "text": "the waits step of vbw mutate's time line uses the same joined count: waits is never larger than the wall time and the steps still add up to it",
+          "check": "C801",
+          "plan": "P267.1"
+        },
+        {
+          "text": "every command that prints the waited line (vbw check, prove, fix done, plan done, mutate, mutate --run) counts through the same join (slots_total and slots_say)",
+          "check": "C801",
+          "plan": "P267.1"
+        },
+        {
+          "text": "the waited line keeps its wording: 'waited N s|min for other VBW runs on this computer (limit ...)'",
+          "check": "C801",
+          "plan": "P267.1"
+        }
+      ]
     }
   ],
   "phases": [
@@ -39858,6 +40409,142 @@
         "qa_findings": 1,
         "escalations": 0
       }
+    },
+    {
+      "id": "P267",
+      "title": "Wait figures count clock time once",
+      "reqs": [
+        "R340"
+      ],
+      "milestone": "M67",
+      "goal": "When VBW says how long a command waited for other VBW runs, the figure is the clock time during which at least one of its units was waiting, so it can never be longer than the run itself.",
+      "criteria": [
+        "Two units of one command that wait for a slot over the same 60 seconds give a waits line of 1 min (the overlap), not 2 min; the test fixes the clock instead of sleeping",
+        "Two units that wait at different times with no overlap give the sum of both waits",
+        "Two units whose waits partly overlap give the length of the joined time span (for example 0-60 s and 30-90 s give 90 s)",
+        "A command with one waiting unit reports the same figure as before",
+        "The waits step of vbw mutate's time line ('steps of N s: ... waits X') uses the same joined count; the steps still add up to the run's wall time, and waits is never larger than the wall time",
+        "Every command that prints the 'waited N for other VBW runs' line (vbw check, vbw prove, vbw fix, vbw plan, vbw mutate and vbw mutate PLAN --run) uses the same joined count",
+        "A wait noted by the command's own shell after its run folder has ended is joined with the units' waits by the same rule, never simply added",
+        "The wording of the waits line is unchanged, and waits still reach no evidence, record or stored run",
+        "Tests in the area's existing test file hold two units waiting together and require the overlap's length, not twice it"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 4 (270159 bytes)",
+        "files: more than 2 in a repository tracking 1382 files",
+        "risk: none",
+        "breaks: R181, R183, R188, R203, R207, R232, R258, R264, R265, R286, R287, R288, R295, R299, R315, R317, R323, R324, R325, R333",
+        "guarded: R12 (C11), R13 (C12), R14 (C13), R25 (C24), R28 (C25), R31 (C27), R32 (C28), R39 (C36), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R219 (C497, C498), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R230 (C530, C531), R236 (C537), R238 (C545), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R292 (C670, C671, C672), R293 (C682), R294 (C683), R297 (C687), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P268",
+      "title": "Rust builds stay warm in kept clean copies",
+      "reqs": [
+        "R339"
+      ],
+      "milestone": "M67",
+      "goal": "A check that runs in a kept clean copy of a Rust (Cargo) project rebuilds only the crates that changed, instead of the whole workspace, without ever letting a result be reused or passed on stale build output.",
+      "criteria": [
+        "A kept copy keeps its own Cargo build folder when the next command claims it (the refresh), and between units of the same command in the same copy (the step that removes earlier build output today)",
+        "VBW treats a folder as Cargo's build folder only when the project has a Cargo.toml for it: the default target/ beside the workspace's Cargo.toml, or a target directory configured inside the project (.cargo/config.toml build.target-dir); a folder named target in a project without Cargo.toml (Maven, sbt) is still removed at each refresh",
+        "Every other build folder (dist, build, bin, out, __pycache__ and the rest of the list) is still removed at each refresh and between units, as today",
+        "A kept build folder belongs to its copy alone: it never comes from the working folder or another copy (R73), and a newly made copy, or every copy under vbw prove --full, starts without one",
+        "A source file changed since the copy's last run is rebuilt: a break written into a kept copy is seen by the check (red), and the same check is green again once the break is removed",
+        "A check whose build fails in a kept copy still fails; output left from an earlier successful build never makes it pass",
+        "Reuse stays safe: a check run in a copy with a kept build folder has a read list that still names every source its build depends on, including sources Cargo only checked by date without opening; changing such a source makes that check run again at the next proof, never reused. When VBW cannot vouch for the list, the list is empty (null) and the check runs again",
+        "Size limit (D883, no setting): VBW empties a kept build folder before a run once it has grown well past the size of a fresh build of that copy, or when free disk space runs low; the next run in that copy rebuilds once, and the command's output says it emptied the folder and why",
+        "vbw doctor shows each kept copy's size including its kept build folder, and docs/proof.md says which build folders are kept, why (Cargo decides what to rebuild by itself), how big they may grow and how to free them",
+        "Measured with real cargo on a Rust workspace: the second run of a workspace cargo test in a kept copy takes a fraction of the first run's time; the figures, machine and evidence level are recorded as a decision",
+        "Tests cover: Cargo project keeps target/, Maven-style target/ without Cargo.toml removed, other build folders removed, failing build stays red, changed source rebuilt, reuse refused after a date-checked source changes, size limit empties the folder"
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 7 (232228 bytes)",
+        "files: more than 2 in a repository tracking 1382 files",
+        "risk: none",
+        "breaks: R181, R183, R188, R203, R232, R258, R264, R274, R287, R288, R295, R299, R315, R317, R324, R325",
+        "guarded: R12 (C11), R31 (C27), R32 (C28), R33 (C29), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R182 (C322, C323, C324, C325), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R218 (C496), R220 (C500, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R238 (C545), R246 (C566, C567), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R285 (C662, C663, C664), R292 (C670, C671, C672), R294 (C683), R298 (C688), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R326 (C780), R328 (C783), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P269",
+      "title": "A break counts as caught only when a check judged it, and its output is shown",
+      "reqs": [
+        "R336",
+        "R337"
+      ],
+      "milestone": "M67",
+      "goal": "vbw mutate records a break as caught only when a check actually judged it and failed, and when it is caught the reader sees the end of each failing check's output, kept outside the record.",
+      "criteria": [
+        "When a check of a break times out, vbw mutate records neither caught nor survivor for that break, names the check and says 'timed out after N s' with the limit, exits non-zero and asks for the break again with a Next: line",
+        "When a check of a break is ended by a signal it did not choose as its own exit code, the same happens, naming the signal",
+        "When a check ends without a result (its runner was lost or it never ran), the same happens, saying 'no result'",
+        "A check that fails by its own exit code still catches the break, which is recorded red as today",
+        "With several checks on one break: if any check judged it and failed, the break is caught even if another check gave no verdict; if none failed and at least one gave no verdict, nothing is recorded and the command exits non-zero; only when every check passed is it a survivor",
+        "A timeout no longer stops the break's checks early as if the break were caught",
+        "The queued path (vbw mutate PLAN --run) follows the same rules: breaks with a verdict are recorded, a break without one is named, stays queued so the next --run runs it again, and the command exits non-zero",
+        "Running a break again after it gave no verdict is not refused as 'the same broken bytes as an earlier break'",
+        "The record keeps, for every check of every recorded break, its status (pass, fail, timeout, signal, no result) and its seconds beside its red or green mark; the record's schema number is raised, breaks recorded before keep validating, and docs/record.md and tests/record-schema.bats describe and pin the new shape",
+        "When a break is recorded red, vbw mutate (both the direct and the --run path) prints the last lines of each red check's output under the result",
+        "Those lines are kept in their own file in the clone's run-store folder (the git common directory's vbw/ folder), never in .vbw/record.json; the file holds lines only for breaks the record still holds, and a break recorded again replaces its lines",
+        "vbw show prints the kept lines beside each red break; when the lines are not kept on this clone (another clone, a break recorded before this change) it says so plainly and does not fail",
+        "The Dev's spec (plugin/agents/dev.md) says a break must change behaviour while the code still builds, and that a red caused only by a build or compile error proves nothing and must be broken again in behaviour; VBW itself does not try to tell build errors from test failures (D880)",
+        "Tests cover a timed-out check, a signalled check, a lost check, a mixed timed-out plus failing pair, the --run path, the kept lines shown by vbw mutate and vbw show, and old records still validating"
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 12 (501237 bytes)",
+        "files: more than 2 in a repository tracking 1382 files",
+        "risk: none",
+        "breaks: R181, R183, R188, R203, R207, R232, R247, R248, R258, R264, R265, R286, R287, R288, R295, R299, R315, R317, R319, R323, R324, R325, R333",
+        "guarded: R1 (C1), R2 (C2), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R219 (C497, C498), R220 (C500, C502, C503), R221 (C504), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R230 (C530, C531), R236 (C537), R238 (C545), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R292 (C670, C671, C672), R293 (C682), R294 (C683), R297 (C687), R298 (C688), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R326 (C780), R327 (C781), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P270",
+      "title": "Every 'nothing to break' claim for a task is checked",
+      "reqs": [
+        "R338"
+      ],
+      "milestone": "M67",
+      "goal": "vbw mutate PLAN taskK --none is accepted only with evidence VBW checks itself, and older unchecked claims are counted openly once at the next gate.",
+      "criteria": [
+        "vbw mutate PLAN taskK --none with a reason alone is refused, and the refusal names both accepted ways (--by and the read-list way)",
+        "--by PLAN2 TARGET (a rule Rn.k or a taskK of PLAN2) is accepted only when the record holds a break of PLAN2 TARGET recorded red by a check that judged it, for a requirement the plan also serves, at the current contract; the --none record then names that break",
+        "--by is refused, naming the plan, target, requirement and contract it looked for and what it found instead (no break, a survivor, another --none, an older contract), when no such break exists; an --by pointing at another --none record is refused",
+        "vbw commit can mark which task a commit is for (a task trailer in the commit message), and the Dev's spec and the build workflow pass the task number on every task commit",
+        "The read-list way: VBW takes the files changed by the commits marked for that task, reads the last recorded read lists of every check of the plan's requirements (running a check once in a clean copy, with the usual notice, when it has no current run, as the rule --none already does), and accepts only when no check reads any of those files; the record keeps which files were judged and at which commit",
+        "The read-list way is refused, naming the checks and the files they read, when any check reads a changed file; it is refused naming --by when no commit is marked for the task, or when a check's read list cannot vouch (no list, or the check reads the project through git)",
+        "Under a run lease, a requirement tested only by a main-session check refuses the read-list way and names --by or the main session (R324 kept)",
+        "--queue stays refused for every task --none form",
+        "Task --none records made before this change stay in the record untouched and still validate; at the next gate they are listed once as unverified (D884): claims in work not yet shipped get one line each, claims in shipped milestones get one line per milestone with a count and the command that lists them; the next gate after that does not list them again",
+        "The record's schema, docs/record.md and the schema pins move with the new --none shapes, and vbw show prints the evidence of each --none record (the break named, or the files judged)",
+        "Tests cover: reason alone refused, --by found and accepted, --by missing/survivor/older-contract refused, read-list accepted, read-list refused with the files named, unmarked task refused, leased main-session check refused, older records listed once at the gate"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 14 (496511 bytes)",
+        "files: more than 2 in a repository tracking 1382 files",
+        "risk: none",
+        "breaks: R181, R183, R188, R203, R207, R232, R247, R248, R258, R264, R265, R286, R287, R288, R295, R315, R317, R319, R323, R324, R325, R333",
+        "guarded: R1 (C1), R2 (C2), R10 (C9), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R218 (C496), R219 (C497, C498), R220 (C500, C502, C503), R221 (C504), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R230 (C530, C531), R236 (C537), R238 (C545), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R292 (C670, C671, C672), R293 (C682), R294 (C683), R297 (C687), R298 (C688), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R326 (C780), R327 (C781), R329 (C782), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -102902,6 +103589,335 @@
           ]
         }
       ]
+    },
+    {
+      "id": "P267.1",
+      "phase": "P267",
+      "title": "Count each moment of waiting only once",
+      "reqs": [
+        "R340"
+      ],
+      "files": [
+        "plugin/lib/slots.sh",
+        "plugin/lib/cmd-mutate.sh",
+        "docs/proof.md",
+        "docs/workflows.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Keep each wait as a time span: slots_waited SINCE notes 'SINCE END' (whole seconds, the clock still read with date +%s) as one line of the run's waits file, or, once the run's folder is gone, in a list kept by the command's own shell",
+        "Join the spans in one place: a slots.sh function that prints the seconds covered by at least one span (sorted, overlaps merged); slots_total and slots_say count through it, so the 'waited N for other VBW runs' line of vbw check, prove, fix done, plan done, mutate and mutate --run counts clock time once, with its wording unchanged",
+        "vbw mutate's time line: mutate_waits_sum reads the joined seconds through that function, so the waits step can never be larger than the wall time and the steps still add up to it",
+        "Docs: docs/proof.md (the computer-wide limit) and docs/workflows.md (the mutate time line) say the waited figure is the time on the clock during which at least one unit waited"
+      ]
+    },
+    {
+      "id": "P268.1",
+      "phase": "P268",
+      "title": "Keep Cargo's build folder in a kept copy, with complete read lists",
+      "reqs": [
+        "R339"
+      ],
+      "files": [
+        "plugin/lib/buildkeep.sh",
+        "plugin/lib/proofcopy.sh",
+        "plugin/lib/reads.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "New plugin/lib/buildkeep.sh finds a copy's Cargo build folders: the target/ beside each tracked Cargo.toml, and the build.target-dir of .cargo/config.toml (or .cargo/config) when it is a relative path inside the project; a project without Cargo.toml has none, and a target directory outside the project is never kept",
+        "Keep them: proofcopy_refresh's git clean spares them, proofcopy_paths never copies them (or any build folder) in from the working folder, and reads_built/reads_unbuild leave them between units; every other build folder still goes, and a new copy or vbw prove --full starts without one",
+        "Complete read lists: reads_collect adds every source inside the copy that the kept folder's rustc dep-info files (*.d, makefile form, paths relative to the Cargo.toml's folder, escaped spaces) name, plus every tracked file of a package whose build script's dep-info (build/*/build_script_build-*.d) the folder holds; leave the kept folder out of the ignored-folder write tracking, which the dep-info replaces",
+        "When VBW cannot vouch, no list: an unreadable or unparsable dep-info file, a relative path leading out of the copy, or a rerun-if-changed path in a build/*/output leading out of its package makes reads_collect fail, so the unit's read list is null and the check runs again"
+      ]
+    },
+    {
+      "id": "P268.2",
+      "phase": "P268",
+      "title": "Keep kept build folders from filling the disk, and show their size",
+      "reqs": [
+        "R339"
+      ],
+      "files": [
+        "plugin/lib/buildkeep.sh",
+        "plugin/lib/proofcopy.sh",
+        "plugin/lib/cmd-doctor.sh"
+      ],
+      "after": [
+        "P268.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Remember a kept copy's fresh build size: when its build folder was built up from empty, its size (du -sk) is kept in the slot when the copy is handed back",
+        "Empty it before a run, no setting (D883): at the claim, a build folder over 3 times its fresh size, or on a disk with under 5% free (df on the copy; VBW_PROOFCOPY_DISK_KB=\"TOTAL FREE\" is a test-only reading), is emptied and its fresh size forgotten, so the next run rebuilds once",
+        "Say so in one line: 'vbw: emptied the kept build folder target/ of clean copy proof.keep.N (SIZE, over 3 times its fresh build of SIZE); its next run rebuilds once', or '(the disk has N% free)' for the disk case",
+        "vbw doctor lists each kept copy as 'proof.keep.N SIZE (build folder target/ SIZE)' when it holds a kept build folder, as today otherwise"
+      ]
+    },
+    {
+      "id": "P268.3",
+      "phase": "P268",
+      "title": "Measure warm Rust builds with real cargo",
+      "reqs": [
+        "R339"
+      ],
+      "files": [
+        "tools/probe-cargo-warm.sh",
+        "tools/probes/cargo-warm.json"
+      ],
+      "after": [
+        "P268.1",
+        "P267.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tools/probe-cargo-warm.sh builds, in a scratch folder inside this repository, a generated Rust workspace (at least 4 path crates, no crates.io dependencies, enough code for a cold build of 10 s or more), a VBW project on plugin/bin/vbw with one check, cargo test --workspace, approved, and its own Claude config folder",
+        "It runs vbw prove cold (a new copy), changes one crate's source and commits, runs vbw prove again in the kept copy, takes each run's check seconds from the evidence, and writes tools/probes/cargo-warm.json {cold_s, warm_s, crates, cargo, machine, evidence, at}, paths written as <checkout> and ~",
+        "Run it on this Mac, commit the figures, and record them with the machine and evidence level (L2: a script of ours, no Claude Code session) as a decision with vbw decide"
+      ]
+    },
+    {
+      "id": "P268.4",
+      "phase": "P268",
+      "title": "Explain kept build folders in the proof guide",
+      "reqs": [
+        "R339"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [
+        "P268.2",
+        "P267.1"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "Kept copies section: which build folders a kept copy keeps (target/ beside a Cargo.toml, a build.target-dir inside the project), why (Cargo decides by itself what to rebuild), and that every other build folder (dist, build, bin, out, __pycache__ ...) is still removed and none ever comes from the working folder",
+        "How big they may grow and how to free them: emptied past 3 times their fresh build or when the disk has under 5% free, one rebuild after, sizes in vbw doctor, and removing .vbw/runtime/proof.keep.* while no command runs or vbw prove --full",
+        "Reuse: a check in a Rust copy is vouched for by the build folder's dep-info, so it runs again when any crate built in that copy changes; a target directory outside the project (CARGO_TARGET_DIR, an absolute build.target-dir) is not kept"
+      ]
+    },
+    {
+      "id": "P269.1",
+      "phase": "P269",
+      "title": "Tell a check killed by a signal from one that failed on its own",
+      "reqs": [
+        "R336"
+      ],
+      "files": [
+        "plugin/lib/checks.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "checks_exec learns how the command ended: on both the timeout and the perl path, stoppable or not, the launcher waits for the command and notes when it was killed by a signal, apart from an exit code it chose itself (its own exit 137 stays an exit)",
+        "checks_result adds signal: NAME (KILL, TERM ...) to a failed result ended by a signal VBW did not send; a run that lasted its limit stays status timeout, and every status and exit code stays as today, so vbw prove, check and fix done print the same",
+        "Keep stopping (R325: checks_signal_group and the group file), the unit's time and the timeout working with the new launcher; run the stop, timeout and machine-limit test files under /bin/bash"
+      ]
+    },
+    {
+      "id": "P269.2",
+      "phase": "P269",
+      "title": "Record a break only when a check judged it",
+      "reqs": [
+        "R336"
+      ],
+      "files": [
+        "plugin/lib/cmd-mutate.sh",
+        "plugin/lib/mutate-queue.sh",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.jq",
+        "plugin/lib/record.sh"
+      ],
+      "after": [
+        "P269.1",
+        "P267.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "mutate_verdict IDS RESULTS (cmd-mutate.sh) prints one JSON line {result, runs, none}: each check's status is timeout, else signal (a fail carrying signal), else no result (a skipped or missing run), else pass or fail; result is red when a check failed by its own code, survivor when every check passed, null otherwise; none holds one line per check without a verdict: 'C1 timed out after N s', 'C1 was ended by signal NAME', 'C1 gave no result'",
+        "Direct path: a check without a verdict no longer ends the break's checks; with no verdict nothing is recorded, the lines and a Next: line asking for the break again are printed and the exit is non-zero, so the same break given again is never refused as the same bytes",
+        "Queued path (vbw mutate PLAN --run): each break with a verdict is recorded as today; a break without one is named with its lines, stays queued so the next --run runs it again, and the command exits non-zero",
+        "Every recorded break keeps runs {ID: {status, seconds}} for each check it ran; only checks that judged are marked red or green",
+        "Schema 23 (record-schema.jq row 'a break that keeps each check's status and seconds', VBW_SCHEMA_MAX 23): record.jq's break key list gains \"runs\" and the validator adds exactly the lists [\"seconds\",\"status\"] and [\"fail\",\"no result\",\"pass\",\"signal\",\"timeout\"] (no other string list: tests/standards.bats pins the shape), checking each run's shape, that a marked check's run agrees with its mark and that a run without a mark has no verdict; breaks without runs stay valid"
+      ]
+    },
+    {
+      "id": "P269.3",
+      "phase": "P269",
+      "title": "Show the end of the output that caught a break",
+      "reqs": [
+        "R337"
+      ],
+      "files": [
+        "plugin/lib/cmd-mutate.sh",
+        "plugin/lib/mutate-queue.sh",
+        "plugin/lib/mutate-output.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/agents/dev.md"
+      ],
+      "after": [
+        "P269.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Under a red break's result, vbw mutate and vbw mutate --run print the last lines of each red check's output (the result's tail, each line indented '    | ')",
+        "New plugin/lib/mutate-output.sh keeps those lines in a file of their own in the clone's run store (the git common directory's vbw/break-output.json, never the record), keyed by plan and target: a break recorded again replaces its lines, and every write drops breaks the record no longer holds",
+        "vbw show plan prints the kept lines under each red break that has them, and one plain line 'output not kept on this clone' for a red break without them (another clone, a break recorded before); it never fails for that",
+        "plugin/agents/dev.md: a break changes behaviour while the code still builds; a red that is only a build or compile error proves nothing, so break it again in behaviour (keep the mutation-step sentences other checks pin)"
+      ]
+    },
+    {
+      "id": "P269.4",
+      "phase": "P269",
+      "title": "Explain break verdicts and kept output",
+      "reqs": [
+        "R336",
+        "R337"
+      ],
+      "files": [
+        "docs/record.md",
+        "docs/proof.md",
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P269.3",
+        "P268.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/record.md: the plans row describes a break's runs {status, seconds} with the statuses `pass`, `fail`, `timeout`, `signal` and `no result`, only judged checks marked; the Versioning table gains row 23 (`runs`) and VBW_SCHEMA_MAX moves to 23",
+        "docs/proof.md, the mutation check: a break is caught only by a check that judged it; what a timeout, a signal or no result does (nothing recorded, the reason, a Next: line, --run keeps the break queued); the last lines printed under a red break and kept in the run store, shown by vbw show",
+        "docs/workflows.md, the mutation check: the same rules and messages in the mutate row and section, with an example of the no-verdict lines"
+      ]
+    },
+    {
+      "id": "P270.1",
+      "phase": "P270",
+      "title": "Let vbw commit name the task a commit is for",
+      "reqs": [
+        "R338"
+      ],
+      "files": [
+        "plugin/lib/cmd-commit.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw commit --task K PLAN MESSAGE [FILE...]: K must be one of PLAN's task numbers, else the commit is refused and nothing is committed",
+        "The commit carries a VBW-Task: K line beside VBW-Plan and VBW-Req, on every path vbw commit takes (a submodule commit and an add-only file included)",
+        "The usage line and vbw help name --task"
+      ]
+    },
+    {
+      "id": "P270.2",
+      "phase": "P270",
+      "title": "Tell builders to mark each task commit and to give evidence for nothing to break",
+      "reqs": [
+        "R338"
+      ],
+      "files": [
+        "plugin/agents/dev.md",
+        "plugin/agents/docs.md",
+        "plugin/workflows/building.js"
+      ],
+      "after": [
+        "P269.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "dev.md and docs.md: every task commit is vbw commit --task K PLAN MESSAGE FILE...",
+        "dev.md and docs.md, the mutation step: a task with nothing to break is recorded with --none --by PLAN TARGET (a break that already caught its behaviour) or --none --reads (VBW shows no check reads its files), never with a reason; keep the sentences other checks pin",
+        "building.js: the build prompt tells each builder to mark every task commit with its task number (vbw commit --task K)"
+      ]
+    },
+    {
+      "id": "P270.3",
+      "phase": "P270",
+      "title": "Accept 'nothing to break' only with evidence VBW checks",
+      "reqs": [
+        "R338"
+      ],
+      "files": [
+        "plugin/lib/cmd-mutate.sh",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.jq",
+        "plugin/lib/record.sh",
+        "plugin/lib/cmd-show.sh"
+      ],
+      "after": [
+        "P270.1",
+        "P269.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "A task's --none takes --by PLAN TARGET or --reads and nothing else: a reason alone, or nothing, is refused naming both ways; --queue is refused with each; the usage line names them (the rule form --none REASON is unchanged)",
+        "--by: accept only a break of PLAN TARGET whose runs show a check failed by its own code, that check's requirement one the plan serves, at the current contract; record {task, none: 'caught by PLAN TARGET (recorded AT)', by: {plan, target, at}, at}; else refuse naming the plan, target, requirement and contract looked for and what was found (no break, a survivor, another --none, a break recorded before VBW kept each check's run, an older contract)",
+        "--reads: the files changed by the commits whose trailers are VBW-Plan: PLAN and VBW-Task: K, against the current runs of every check of the plan's requirements (run once in a clean copy, with the R295 notice, when not current, as mutate_rule_none does); accept when none reads a changed file, recording {task, none, judged: {files, head}, at}; refuse naming the checks and files, or naming --by with no marked commit, a null list or a check that reads through git; under a run lease, a requirement tested only by main-session checks refuses naming --by and the main session",
+        "Schema 24 (record-schema.jq row 'a task's nothing-to-break claim with its evidence', VBW_SCHEMA_MAX 24): the validator adds exactly the lists [\"at\",\"by\",\"none\",\"task\"], [\"at\",\"plan\",\"target\"], [\"at\",\"judged\",\"none\",\"task\"] and [\"files\",\"head\"] (the shape tests/standards.bats pins), and the older {task, none, at} stays valid",
+        "vbw show plan prints each claim's evidence: 'taskK: nothing to break: caught by P1.2 R1.2' or 'taskK: nothing to break: no check reads src/log.sh (judged at COMMIT)'; older claims show their reason as today"
+      ]
+    },
+    {
+      "id": "P270.4",
+      "phase": "P270",
+      "title": "List older unchecked claims once at the next approval",
+      "reqs": [
+        "R338"
+      ],
+      "files": [
+        "plugin/lib/contract.sh",
+        "plugin/lib/cmd-approve.sh",
+        "plugin/lib/cmd-show.sh"
+      ],
+      "after": [
+        "P270.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "contract_amendments_block (vbw show contract, --changes and vbw ship share it) adds 'unverified nothing-to-break claims (made before VBW checked them):' with one line per older claim in work not shipped ('  P1.1 task2: REASON') and one line per shipped milestone ('  M12: 14 claims (vbw show unverified M12)')",
+        "vbw approve notes the claims it listed as seen (a runtime file beside git-excuses-seen.json), so the next gate lists none of them again",
+        "vbw show unverified [MILESTONE] lists every older claim (plan, task, reason), of one milestone when named; the vbw show usage line names it"
+      ]
+    },
+    {
+      "id": "P270.5",
+      "phase": "P270",
+      "title": "Explain checked 'nothing to break' claims",
+      "reqs": [
+        "R338"
+      ],
+      "files": [
+        "docs/record.md",
+        "docs/workflows.md",
+        "docs/proof.md"
+      ],
+      "after": [
+        "P270.4",
+        "P269.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/record.md: the plans row gives a task claim as by: {plan, target, at} or judged: {files, head}, keeps the older { task, none, at }, and the Versioning table gains row 24 (`by`, `judged`): twenty rows, VBW_SCHEMA_MAX currently 24",
+        "docs/workflows.md: the mutate row and the mutation check section give --none --by and --none --reads, their refusals, vbw commit --task, and the one-time listing of older claims with vbw show unverified",
+        "docs/proof.md, the mutation check: a task's claim is checked by a recorded break or by the read lists, and older claims are listed once at the next gate"
+      ]
     }
   ],
   "fixes": [
@@ -114832,6 +115848,18 @@
       "text": "T345 data from the user project corrects D881's second half: the four checks its breaks ran are not marked alone; each is a per-crate cargo test that takes 0.3-2.7 s warm but 93-130 s in a fresh or refreshed copy, and 15-83 s per break pair. The waits are slots held by those cold compiles from 4 concurrent mutate jobs on a machine at load 30-38. Also, the wait totals add up each unit's waits, so two units waiting at once count twice: 'waited 157 min' in a 131 min run, and 'waits 3580 of 3600 s'. R339 (warm kept copies) stays the main fix. The wait report counting wall time once is added as its own requirement after this planning run",
       "why": "Measured data beats my reading: the cold-compile cause holds, the alone-serialization cause does not, and an over-counted wait total misled both the user and me",
       "at": "2026-12-14T10:20:58Z"
+    },
+    {
+      "id": "D883",
+      "text": "Kept build folders (R339): automatic limit, no setting. VBW empties a kept copy's build folder once it has grown well past a fresh build's size, or when the disk runs low; the next run in that copy rebuilds once",
+      "why": "Disk stays bounded with nothing to configure; one cold rebuild now and then is far cheaper than every run cold. A setting would need a default anyway, and a wrong value brings back full rebuilds. Decided by the maintainer under the owner's standing rule: technical questions are mine",
+      "at": "2026-12-14T10:22:49Z"
+    },
+    {
+      "id": "D884",
+      "text": "Unverified older task --none claims (R338) at the next gate: claims in work not yet shipped get one line each; claims in shipped milestones get one line per milestone, with a count and the command that lists them",
+      "why": "The user can still act on current claims before shipping; shipped ones are honestly counted without burying the gate (VBW's own record holds 195). Decided by the maintainer under the standing rule",
+      "at": "2026-12-14T10:22:52Z"
     }
   ],
   "commands": {
@@ -129492,6 +130520,17 @@
         "ended": "2026-12-14T10:22:12Z",
         "cost": {
           "usd": 2.234489
+        }
+      },
+      {
+        "id": "plan-20261214T102335Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T10:23:35Z",
+        "ended": "2026-12-14T11:17:23Z",
+        "cost": {
+          "usd": 17.844961
         }
       }
     ],
