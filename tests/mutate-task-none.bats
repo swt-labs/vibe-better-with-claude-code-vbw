@@ -271,6 +271,10 @@ task_commit() {
   run "$VBW" show unverified M90 < /dev/null
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s\n' "$output" | grep -qE 'P90\.1.*task1.*old one' && printf '%s\n' "$output" | grep -qE 'P90\.1.*task3.*old three' || { echo "$output"; false; }
+  ! printf '%s\n' "$output" | grep -q 'only writes a log line' || { echo "another milestone's claim was listed: $output"; false; }
+  run "$VBW" show unverified < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -q 'only writes a log line' && printf '%s\n' "$output" | grep -q 'old one' || { echo "$output"; false; }
   "$VBW" approve > /dev/null
   run "$VBW" show contract < /dev/null
   [ "$status" -eq 0 ] || { echo "$output"; false; }
