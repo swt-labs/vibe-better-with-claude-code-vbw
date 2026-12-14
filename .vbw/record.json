@@ -117739,6 +117739,12 @@
       "text": "R339.18 measured: a 5-crate path Rust workspace, cargo test --workspace in a kept copy: cold 14.0 s, warm 2.4 s (about 5.8 times faster), cargo 1.94.1, Darwin 25.5.0 arm64 10 cores, L2 (tools/probe-cargo-warm.sh drove vbw prove and real cargo, no Claude Code session), figures in tools/probes/cargo-warm.json",
       "why": "P268.3 task 3; evidence level L2, one run on one machine",
       "at": "2026-12-14T12:07:37Z"
+    },
+    {
+      "id": "D888",
+      "at": "2026-12-14T13:06:53Z",
+      "text": "Contract approved: 325 requirements, 788 checks, 787 plans (dd63b6eba09c)",
+      "plans": []
     }
   ],
   "commands": {

@@ -244,7 +244,7 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [[ "$output" == *"P1.1 mutations must be recorded breaks (vbw mutate)"* ]] || { echo "$output"; false; }
   run validate <(jq '.plans[0].mutations[0].contract = "not-a-hash"' .vbw/record.json)
   [[ "$output" == *"P1.1 mutations must be recorded breaks (vbw mutate)"* ]] || { echo "$output"; false; }
-  run validate <(jq '.schema = 8 | .plans[0].mutations[0] |= (del(.tree, .contract, .digests) | .rule = {req: "R1", text: "paying prints paid"})' .vbw/record.json)
+  run validate <(jq '.schema = 8 | .plans[0].mutations[0] |= (del(.tree, .contract, .digests, .runs) | .rule = {req: "R1", text: "paying prints paid"})' .vbw/record.json)
   [[ "$output" == *"schema 8 is only for a record with a recorded break that carries tree or contract"* ]] || { echo "$output"; false; }
 }
 
@@ -367,7 +367,8 @@ leaks() {
 @test "R315 schema: a record holding the spec's workspace-wide files (project.workspace_files) is schema 17; the validator refuses a malformed list; a VBW that reads up to 16 asks to be updated, never calling it corrupt, and leaves the record unchanged" {
   [ "$(schema_of '{project: {name: "shop", workspace_files: ["Cargo.lock"]}}')" = 17 ]
   [ "$(schema_of '{project: {name: "shop"}, test_files: [{name: null, dir: null, run: ["bats", "{file}"], files: ["t/*.bats"], filter: ["-f"]}]}')" = 16 ]
-  edit '.project.workspace_files = ["web/package-lock.json", "Cargo.lock"]'
+  # The fixture's break keeps its checks' runs (schema 23, R336): taken off, so the record is the key's own schema.
+  edit 'del(.plans[].mutations[]?.runs) | .project.workspace_files = ["web/package-lock.json", "Cargo.lock"]'
   "$VBW" decide "the shop lists its workspace-wide files" > /dev/null
   jq -e '.schema == 17' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 17"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
@@ -394,7 +395,8 @@ leaks() {
   [ "$(schema_of '{fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n", files: ["lib/road.sh"]}]}')" = 18 ]
   [ "$(schema_of '{fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}], project: {name: "shop", workspace_files: ["Cargo.lock"]}}')" = 17 ]
   # A schema-17 record whose fixes name no files loads, is valid and keeps its schema.
-  edit '.project.workspace_files = ["Cargo.lock"] | .fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}]'
+  # The fixture's break keeps its checks' runs (schema 23, R336): taken off, so the record is the keys' own schema.
+  edit 'del(.plans[].mutations[]?.runs) | .project.workspace_files = ["Cargo.lock"] | .fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}]'
   "$VBW" decide "a fix with no files" > /dev/null
   jq -e '.schema == 17' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 17"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
@@ -426,7 +428,8 @@ leaks() {
   [ "$(schema_of '{plans: [{id: "P1.1", skills: ["tdd"]}]}')" = 19 ]
   [ "$(schema_of '{settings: {skills: ["tdd"]}, fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n", files: ["lib/road.sh"]}]}')" = 19 ]
   [ "$(schema_of '{settings: {mcp: [{server: "github", read_only: true}]}, plans: [{id: "P1.1"}]}')" = 7 ]
-  edit '.settings.skills = ["tdd", "style-guide", "a1"] | .plans[0].skills = ["tdd"]'
+  # The fixture's break keeps its checks' runs (schema 23, R336): taken off, so the record is the keys' own schema.
+  edit 'del(.plans[].mutations[]?.runs) | .settings.skills = ["tdd", "style-guide", "a1"] | .plans[0].skills = ["tdd"]'
   "$VBW" decide "the agents get the granted skills" > /dev/null
   jq -e '.schema == 19' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 19"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
