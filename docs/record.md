@@ -162,7 +162,7 @@ one asks to be updated instead of calling the record corrupt. One table gives it
 | a plan's `blocked_task` (the task a blocked plan names) | 21 |
 | a main-session check (`checks[].main`), a plan with status `waiting` (recorded built, its main-session checks still to run) or a rule marked for main-session trials (`requirements[].rules[].main`, only `true`) | 22 |
 | a recorded break's `runs` (`plans[].mutations[].runs`: each check's status and seconds) | 23 |
-| a task claim's evidence (`plans[].mutations[].by` or `judged` on a `{task, none}` entry) | 24 |
+| a task claim's evidence (`by` or `judged` on a `{task, none}` entry of `plans[].mutations[]`) | 24 |
 
 A new key or allowed value of the record needs a schema bump (a key list or enum in `record.jq`, an interview value): a new table row, with `VBW_SCHEMA_MAX` and this page moved with it. `tools/check-record-shape.sh` enforces it against the digest pinned in `tests/standards.bats`. "Added within schema N: a record without it stays valid, so the schema stays N" is not used for new keys from this change on; the rows above that describe past additions keep their history.
 
