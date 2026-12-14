@@ -115860,6 +115860,27 @@
       "text": "Unverified older task --none claims (R338) at the next gate: claims in work not yet shipped get one line each; claims in shipped milestones get one line per milestone, with a count and the command that lists them",
       "why": "The user can still act on current claims before shipping; shipped ones are honestly counted without burying the gate (VBW's own record holds 195). Decided by the maintainer under the standing rule",
       "at": "2026-12-14T10:22:52Z"
+    },
+    {
+      "id": "D885",
+      "at": "2026-12-14T11:18:46Z",
+      "text": "Contract approved: 325 requirements, 788 checks, 787 plans (4aff5a58f453)",
+      "plans": [
+        "P267.1",
+        "P268.1",
+        "P268.2",
+        "P268.3",
+        "P268.4",
+        "P269.1",
+        "P269.2",
+        "P269.3",
+        "P269.4",
+        "P270.1",
+        "P270.2",
+        "P270.3",
+        "P270.4",
+        "P270.5"
+      ]
     }
   ],
   "commands": {
