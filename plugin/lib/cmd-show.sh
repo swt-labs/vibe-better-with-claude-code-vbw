@@ -7,7 +7,7 @@
 cmd_show() {
   local view="${1:-}" record cf
   [ $# -gt 0 ] && shift
-  case "$view" in roadmap|phase|req|plan|fix|contract|evidence|decisions|requirements|rigor|qa|costs) ;; *) vbw_usage_error "usage: vbw show roadmap | phase ID | req ID | plan ID [--json] | fix ID [--json] | contract [--changes] | evidence | decisions [--since-approval [PLAN|FIX...]] | requirements | rigor | qa | costs [--json | --ceiling USD]" ;; esac
+  case "$view" in roadmap|phase|req|plan|fix|contract|unverified|evidence|decisions|requirements|rigor|qa|costs) ;; *) vbw_usage_error "usage: vbw show roadmap | phase ID | req ID | plan ID [--json] | fix ID [--json] | contract [--changes] | unverified [MILESTONE] | evidence | decisions [--since-approval [PLAN|FIX...]] | requirements | rigor | qa | costs [--json | --ceiling USD]" ;; esac
   vbw_require_project
   if [ "$view" = costs ]; then
     show_costs "$@"
@@ -77,6 +77,10 @@ cmd_show() {
     plan|fix)
       [ $# -ge 1 ] && [ $# -le 2 ] && { [ $# -eq 1 ] || [ "$2" = --json ]; } || vbw_usage_error "usage: vbw show $view ID [--json]"
       show_work "$record" "$view" "$1" "${2:-}"
+      ;;
+    unverified)
+      [ $# -le 1 ] || vbw_usage_error "usage: vbw show unverified [MILESTONE]"
+      contract_unverified_claims "$record" "${1:-}" | jq -r '"\(.plan) task\(.task) (\(.milestone)): \(.none)"'
       ;;
     contract)
       if [ "${1:-}" = --changes ]; then
