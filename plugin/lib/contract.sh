@@ -306,6 +306,39 @@ contract_amendments_block() {
       | {key: "\($p)|\(.rule.req).\(.rule.k)|\(.at)", line: "  \($p): \(.rule.req).\(.rule.k) \($c) (\(.none))"}
       | select(. as $x | ($seen // []) | index($x.key) | not)]
     | if length > 0 then "git-read excuses since the last approval:", (.[] | .line) else empty end'
+  local useen=null
+  [ -f "${VBW_RUNTIME:-}/unverified-seen.json" ] && useen=$(cat "$VBW_RUNTIME/unverified-seen.json")
+  printf '%s' "$1" | jq -r --argjson seen "${useen:-null}" "$UNVERIFIED_JQ"'unverified_claims($seen) as $u
+    | ([$u[] | select(.shipped | not)]) as $open
+    | ([$u[] | select(.shipped)] | group_by(.milestone)) as $ship
+    | if ($open | length) + ($ship | length) > 0 then
+        "unverified nothing-to-break claims (made before VBW checked them):",
+        ($open[] | "  \(.plan) task\(.task): \(.none)"),
+        ($ship[] | "  \(.[0].milestone): \(length) claims (vbw show unverified \(.[0].milestone))")
+      else empty end'
+}
+
+# UNVERIFIED_JQ: unverified_claims($seen) lists every older task --none claim (one without by or
+# judged evidence, R338) as {key, plan, task, none, milestone, shipped}, leaving out the keys
+# in $seen (what an approval noted as listed).
+UNVERIFIED_JQ='def unverified_claims($seen): . as $r
+  | [$r.plans[] | . as $pl | ([$r.phases[] | select(.id == $pl.phase) | .milestone][0] // "") as $m
+    | (.mutations // [])[] | select(.task != null and .none != null and (has("by") | not) and (has("judged") | not))
+    | {key: "\($pl.id)|\(.task)|\(.at)", plan: $pl.id, task: .task, none: .none, milestone: $m,
+       shipped: ([$r.shipped[]? | .id] | index($m) != null)}
+    | select(. as $x | ($seen // []) | index($x.key) | not)];
+'
+
+# contract_unverified_claims RECORD_JSON [MILESTONE]: every older claim as JSON lines, of one
+# milestone when named (vbw show unverified).
+contract_unverified_claims() {
+  printf '%s' "$1" | jq -c --arg m "${2:-}" "$UNVERIFIED_JQ"'unverified_claims(null)[] | select($m == "" or .milestone == $m)'
+}
+
+# contract_unverified_keys RECORD_JSON: the keys of every older claim, what an approval notes
+# as listed (R338).
+contract_unverified_keys() {
+  printf '%s' "$1" | jq -c "$UNVERIFIED_JQ"'[unverified_claims(null)[] | .key]'
 }
 
 # contract_git_excuses RECORD_JSON: the keys of every git-read excuse recorded (plan|rule|time),
