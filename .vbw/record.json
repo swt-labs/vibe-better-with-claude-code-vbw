@@ -109559,6 +109559,11 @@
       "id": "T357",
       "text": "VBW's own proof runs bats under the PATH's bash (bash 5 on the maintainer Mac), so a bash 3.2-only kernel bug reaches CI first (2.1.39: set -e in checks_capture's background subshell broke ( ! f ) under bash 3.2). Make the proof's test file form run under /bin/bash on macOS, or add a bash 3.2 lint for ( ! FUNCTION ) under set -e",
       "status": "open"
+    },
+    {
+      "id": "T358",
+      "text": "Timed cases near their limit on CI (2.1.39 PR, 2026-12-13): on GitHub's macOS runner the same code went over and then passed. R329 replan took 1906 then 1780 ms against a scaled budget of 1785 then 1440. R328 took 114 ms extra against 109. The jq reference read near nominal (ratio 0.96-1.19), while this Mac measures 1206 ms and 16 ms. The reference does not track fork- and file-walk-heavy work on the runner. Measure these cases' CI spread over several runs, then judge them against a reference of their own kind or set budgets from the measured spread, so a pass or fail reflects the code and not the runner",
+      "status": "open"
     }
   ],
   "decisions": [
