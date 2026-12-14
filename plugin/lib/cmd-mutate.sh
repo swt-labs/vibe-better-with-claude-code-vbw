@@ -427,7 +427,8 @@ $ways"
     results=$(printf '%s' "$results" | jq -c --argjson o "$one" '. + $o')
     mutate_clean "$copy" "${broke[@]}"
     mutate_tstep copies
-    printf '%s' "$one" | jq -e 'all(.[]; .status == "pass")' > /dev/null || break
+    # Only a check that failed by its own code catches the break; one without a verdict (R336) leaves the rest to run.
+    [ "$(mutate_verdict "[\"$c\"]" "$one" | jq -r '.result // ""')" != red ] || break
   done
   proofcopy_release
   mutate_tstep copies
@@ -486,10 +487,22 @@ mutate_record() {
   [ -z "$ruledoc" ] || ruledoc=$(printf '%s' "$ruledoc" | jq -c --argjson k "$((10#${target##*.}))" '. + {k: $k}')
   sfiles=$(printf '%s' "$record" | jq -c --arg p "$plan" "$VBW_JQ_DEFS"'strengthen_files($p)')
   # What was recorded for this target before: a survivor, if the last one was.
-  local prior='' strong='[]' marks result entry pending='[]' survived=0
-  marks=$(printf '%s' "$results" | jq -c 'map_values(if .status == "pass" then "green" else "red" end)')
-  result=red
-  printf '%s' "$marks" | jq -e 'all(.[]; . == "green")' > /dev/null && result=survivor
+  local prior='' strong='[]' marks result entry pending='[]' survived=0 verdict
+  # Only a check that judged is marked; one without a verdict (R336) records nothing for the break.
+  verdict=$(mutate_verdict "$(printf '%s' "$results" | jq -c 'keys')" "$results" "$record")
+  result=$(printf '%s' "$verdict" | jq -r '.result // ""')
+  if [ -z "$result" ]; then
+    MUTATE_NOVERDICT=1
+    printf '%s: no verdict, nothing recorded (%s)\n' "$target" "$what"
+    printf '%s' "$verdict" | jq -r '.none[]'
+    if [ "${MUTATE_QUEUED:-0}" = 1 ]; then
+      printf 'Next: vbw mutate %s --run runs it again (the break stays queued)\n' "$plan"
+    else
+      printf 'Next: run vbw mutate %s %s again, the break still in the file (nothing was recorded, so it runs again)\n' "$plan" "$target"
+    fi
+    return 1
+  fi
+  marks=$(printf '%s' "$verdict" | jq -c '.runs | with_entries(select(.value.status == "pass" or .value.status == "fail")) | map_values(if .status == "pass" then "green" else "red" end)')
   if [ "$result" = red ]; then
     prior=$(printf '%s' "$record" | jq -r --arg p "$plan" --argjson rule "${ruledoc:-null}" --argjson k "${tk:-0}" '.plans[] | select(.id == $p)
       | [(.mutations // [])[] | select(has("result") and (if $rule != null then .rule == {req: $rule.req, k: $rule.k} else .task == $k end))] | last
