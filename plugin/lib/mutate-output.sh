@@ -11,7 +11,7 @@
 mutate_output_file() {
   local common
   common=$(vbw_git_common) || return 1
-  printf '%s/vbw/break-output.json\n' "$common"
+  vbw_out '%s/vbw/break-output.json\n' "$common"
 }
 
 # mutate_output_read: the kept lines as one JSON object, {} when none are kept or the file is unreadable.

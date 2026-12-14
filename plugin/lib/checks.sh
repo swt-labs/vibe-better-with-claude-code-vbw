@@ -322,8 +322,12 @@ checks_stop_run() {
 # for it, and tells how it ended: a command killed by a signal gets the signal's name
 # written to the file named first (an exit code of its own, 137 included, writes
 # nothing); the launcher exits with the code a shell would read (128+N for a signal).
-# TERM, INT and HUP reach the command through it.
-CHECKS_LAUNCH_PERL='use Config; my $f = shift @ARGV; my $pid = fork; if (!defined $pid) { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } if (!$pid) { exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } } $SIG{$_} = sub { kill $_[0], $pid } for qw(TERM INT HUP); my $w; do { $w = waitpid($pid, 0) } while ($w < 0 && $!{EINTR}); my $s = $?; if ($s & 127) { my $n = $s & 127; my @names = split " ", $Config{sig_name}; if (open(my $o, ">", $f)) { print $o $names[$n]; close $o } exit 128 + $n } exit $s >> 8'
+# TERM, INT and HUP reach the command as a member of the launcher's process group (a
+# stop's group signal, the terminal's Ctrl-C), never from the launcher, which ignores
+# them and stays to tell how the command ended: VBW signals only through
+# checks_signal_group (R325). The command is forked before the launcher ignores them,
+# so it keeps the defaults it was given.
+CHECKS_LAUNCH_PERL='use Config; my $f = shift @ARGV; my $pid = fork; if (!defined $pid) { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } if (!$pid) { exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } } $SIG{$_} = "IGNORE" for qw(TERM INT HUP); my $w; do { $w = waitpid($pid, 0) } while ($w < 0 && $!{EINTR}); my $s = $?; if ($s & 127) { my $n = $s & 127; my @names = split " ", $Config{sig_name}; if (open(my $o, ">", $f)) { print $o $names[$n]; close $o } exit 128 + $n } exit $s >> 8'
 
 # checks_exec TIMEOUT OUTFILE ARGV...: run ARGV from the project root, output to
 # OUTFILE, stopped at TIMEOUT seconds. Sets CHECK_CODE and CHECK_SECONDS, the
