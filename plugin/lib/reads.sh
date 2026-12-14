@@ -58,6 +58,13 @@
 # (one never did: no read list from then on), written.json ({lists: run id -> read list, files: path -> [run id]}) and
 # runid (the last run id given).
 
+# shellcheck source=buildkeep.sh
+. "$VBW_LIB/buildkeep.sh"
+
+# The kept build folders (buildkeep.sh, R339) are left out of every walk and of the write
+# tracking around a unit: STATE/kept ("DIR\0BASE\0" each, made at the copy's first reset) names
+# them, and the dep-info files Cargo writes in them take the tracking's place (reads_depinfo).
+
 # The old date, for touch -t (local time): a set-back time is a day before the
 # yardstick file (READS_OLD_DAY) that "read since" is compared with.
 READS_OLD=200001010000
@@ -171,13 +178,31 @@ reads_subsecond() {
 # it names the build output the copy came with (tracked, or inside an ignored folder
 # brought in whole, such as a virtual environment), which no run made.
 reads_built() {
-  local n a=()
+  local n a=() k=(-path ./.git) p
   for n in $PROOFCOPY_BUILD_DIRS; do
     [ ${#a[@]} -eq 0 ] || a+=(-o)
     a+=(-path "*/$n/*")
   done
   [ ${#a[@]} -gt 0 ] || return 0
-  (cd "$1" && find . -path ./.git -prune -o -type f \( ${a[@]+"${a[@]}"} \) -print0)
+  # A kept build folder is left between units, so it is none of the build output a reset removes.
+  while IFS= read -r -d '' p; do k+=(-o -path "./$(reads_glob "$p")"); done < <(buildkeep_paths "$1")
+  (cd "$1" && find . \( "${k[@]}" \) -prune -o -type f \( ${a[@]+"${a[@]}"} \) -print0)
+}
+
+# reads_glob TEXT: TEXT with the characters of a find -path pattern escaped.
+reads_glob() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\*/\\*}
+  s=${s//\?/\\?}
+  s=${s//\[/\\[}
+  printf '%s' "$s"
+}
+
+# reads_kept STATE: the kept build folders of STATE/kept, "DIR\0" each (none without the file).
+reads_kept() {
+  [ -f "$1/kept" ] || return 0
+  jq -Rsj '(split("\u0000")[:-1]) as $a | range(0; $a | length; 2) | $a[.] + "\u0000"' < "$1/kept"
 }
 
 # reads_unbuild COPY STATE: remove from COPY the build output earlier runs wrote: each
@@ -187,9 +212,11 @@ reads_built() {
 # reads what it made itself, so no read list passes from run to run through it.
 reads_unbuild() {
   local copy=$1 st=$2
-  jq -j --rawfile b "$st/built" --arg names "$PROOFCOPY_BUILD_DIRS" '
+  jq -j --rawfile b "$st/built" --rawfile kp "$st/kept" --arg names "$PROOFCOPY_BUILD_DIRS" '
     ($names | split(" ") | map(select(length > 0) | {key: ., value: true}) | from_entries) as $bn
-    | [.files | keys[] | select(split("/")[:-1] | any(.[]; $bn[.]))] as $c
+    | ($kp | split("\u0000")[:-1]) as $ka | [range(0; $ka | length; 2) | $ka[.] + "/"] as $kd
+    | [.files | keys[] | select(split("/")[:-1] | any(.[]; $bn[.]))
+       | select(. as $f | $kd | any(. as $k | $f | startswith($k)) | not)] as $c
     | if ($c | length) == 0 then empty
       else ($b | split("\u0000") | map(select(length > 0) | sub("^\\./"; "") | {key: ., value: true}) | from_entries) as $made
         | $c[] | select($made[.] | not) | "./" + . + "\u0000" end' "$st/written.json" > "$st/unbuilt" || return 1
@@ -245,8 +272,9 @@ reads_reset() {
       | ([$f[] | split("/") | . as $p | range(1; length) | $p[:.] | join("/")] | unique | map("./" + .)) as $d
       | ("." , $d[]) + "\u0000"' "$st/tracked" > "$st/dirs" || return 1
     reads_kids "$st/files" > "$st/kids.json" || return 1
+    buildkeep_dirs "$copy" > "$st/kept" || return 1
     reads_built "$copy" > "$st/built" || return 1
-    reads_ignored "$copy" > "$st/iroots" || return 1
+    reads_ignored "$copy" "$st" > "$st/iroots" || return 1
     reads_watch "$copy" "$st" || return 1
     : > "$st/ready" || return 1
   fi
@@ -282,9 +310,12 @@ reads_reset() {
 # into it. A checked-out submodule's (vbw_subs) are listed by its own repository.
 reads_ignored() {
   local p
-  git -C "$1" ls-files -z --others --ignored --exclude-standard --directory | jq -Rj '
-    split("\u0000")[] | select(endswith("/")) | rtrimstr("/")
+  # The kept build folders (STATE/kept) are none of them: their dep-info replaces the tracking.
+  git -C "$1" ls-files -z --others --ignored --exclude-standard --directory | jq -Rj --rawfile kp "$2/kept" '
+    ($kp | split("\u0000")[:-1]) as $ka | [range(0; $ka | length; 2) | $ka[.]] as $kd
+    | split("\u0000")[] | select(endswith("/")) | rtrimstr("/")
     | select(. != ".git" and . != ".vbw" and (startswith(".git/") or startswith(".vbw/") | not))
+    | select(. as $f | $kd | index($f) | not)
     | "./" + . + "\u0000"' || return 1
   while IFS= read -r -d '' p; do
     [ -e "$1/$p/.git" ] || continue
@@ -356,6 +387,8 @@ reads_names() {
 reads_prune() {
   local r a=()
   while IFS= read -r -d '' r; do a+=(-o -path "$r"); done < "$1/iprune" || return 1
+  # The kept build folders are never walked, whatever the ignored folders' names take.
+  while IFS= read -r -d '' r; do a+=(-o -path "./$(reads_glob "$r")"); done < <(reads_kept "$1")
   READS_PRUNE=(-path ./.git)
   # Only a folder is compared with them: most of what is walked is files.
   [ ${#a[@]} -eq 0 ] || READS_PRUNE+=(-o -type d '(' "${a[@]:1}" ')')
@@ -496,6 +529,64 @@ reads_start_only() {
   [ "$n" -gt 0 ]
 }
 
+# reads_depinfo COPY STATE: what the kept build folders (STATE/kept) vouch for, as a JSON array
+# of the tracked files of COPY. Cargo decides what to rebuild by file dates and opens an
+# unchanged source never, so a run's own reads miss it; rustc's dep-info does name it. Named:
+#   - every source inside the copy that a dep-info file (*.d, makefile form: "TARGET: SOURCE...",
+#     a space in a name escaped with a backslash) of the folder names, a relative one from the
+#     folder of the Cargo.toml that named the build folder;
+#   - every tracked file of the package (the folder of the nearest tracked Cargo.toml) of a
+#     source named by a build script's dep-info (build/*/build_script_build-*.d): the script may
+#     read any file of it.
+# Fails, so that no read list is vouched for, when a dep-info file or a build script's output
+# cannot be read or parsed, a relative source leads out of the copy, or a rerun-if-changed path
+# of a build script's output (build/*/output) leads out of its package.
+reads_depinfo() {
+  local copy=$1 st=$2 d b root all='[]'
+  root=$(cd "$copy" 2> /dev/null && pwd -P 2> /dev/null) || return 1
+  [ -f "$st/kept" ] || { printf '[]\n'; return 0; }
+  while IFS= read -r -d '' d && IFS= read -r -d '' b; do
+    [ -d "$copy/$d" ] || continue
+    (cd "$copy" && find "$d" -type f -name '*.d' -print0) > "$st/dep.l" || return 1
+    # shellcheck disable=SC2016 # the inner shell's own words
+    (cd "$copy" && xargs -0 -r sh -c 'for f; do printf "@@D %s\n" "$f"; cat "$f" || exit 1; printf "\n"; done' sh) < "$st/dep.l" > "$st/dep.d" 2> /dev/null || return 1
+    (cd "$copy" && find "$d" -type f -name output -path '*/build/*/output' -print0) > "$st/dep.l" || return 1
+    # shellcheck disable=SC2016 # the inner shell's own words
+    (cd "$copy" && xargs -0 -r sh -c 'for f; do printf "@@O %s\n" "$f"; cat "$f" || exit 1; printf "\n"; done' sh) < "$st/dep.l" > "$st/dep.o" 2> /dev/null || return 1
+    all=$(printf '%s\n' "$all" | jq -c --rawfile dd "$st/dep.d" --rawfile oo "$st/dep.o" --slurpfile k "$st/kids.json" --arg base "$b" --arg c1 "$copy" --arg c2 "$root" '
+      def norm($b): ($b + "/" + .) | split("/")
+        | reduce .[] as $s ([]; if $s == "" or $s == "." then .
+            elif $s == ".." then (if length == 0 then error("a path leads out of the copy") else .[:-1] end)
+            else . + [$s] end) | join("/");
+      def inside($b): if startswith("/")
+        then (if startswith($c1 + "/") then .[($c1 | length) + 1:] elif startswith($c2 + "/") then .[($c2 | length) + 1:] else empty end | norm(""))
+        else norm($b) end;
+      def toks: gsub("\\\\ "; "\u0001") | gsub("\\$\\$"; "$") | gsub("\\\\#"; "#")
+        | [splits("[ \t]+")] | map(select(length > 0) | gsub("\u0001"; " "));
+      $k[0].files as $tracked | ($tracked | keys) as $all
+      | ($all | map(select(. == "Cargo.toml" or endswith("/Cargo.toml")) | sub("/?Cargo\\.toml$"; "") | {key: ., value: true}) | from_entries) as $cg
+      | def pkg: (split("/")[:-1]) as $p | ([range($p | length; -1; -1) | $p[:.] | join("/") | select($cg[.])] | first // "");
+      ($dd | split("@@D ")[1:] | map(
+          (index("\n")) as $nl | {f: .[:$nl], t: .[$nl + 1:]}
+          | .rel = [.t | gsub("\\\\\n"; " ") | split("\n")[] | gsub("^[ \t]+|[ \t]+$"; "") | select(length > 0 and (startswith("#") | not))
+              | if test("^.*?:([ \t]|$)") then sub("^.*?:(?=[ \t]|$)"; "") | toks | .[] else error("unparsable dep-info") end
+              | inside($base) | select(length > 0)])) as $ch
+      | ([$ch[] | select(.f | test("/build/[^/]+/build_script_build-[^/]*\\.d$"))
+          | {n: (.f | split("/")[-2] | sub("-[^-]*$"; "")), p: ([.rel[] | select($tracked[.]) | pkg] | unique)}]) as $bs
+      | ($bs | group_by(.n) | map({key: .[0].n, value: (map(.p[]) | unique)}) | from_entries) as $pk
+      | ([$bs[].p[]] | unique) as $pkgs
+      | ($oo | split("@@O ")[1:] | map((index("\n")) as $nl | {f: .[:$nl], t: .[$nl + 1:]})
+          | map(select($pk[.f | split("/")[-2] | sub("-[^-]*$"; "")] != null)
+            | ($pk[.f | split("/")[-2] | sub("-[^-]*$"; "")]) as $pds
+            | .t | split("\n")[] | capture("^cargo::?rerun-if-changed=(?<x>.+)$") | .x as $x
+            | if any($pds[]; . as $pd | ($x | if startswith("/") then inside("") else norm($pd) end) as $r | $pd == "" or $r == $pd or ($r | startswith($pd + "/")))
+              then 0 else error("a rerun-if-changed path leads out of its package") end) | length) as $chk
+      | . + ([$ch[] | .rel[] | select($tracked[.])]
+          + [$all[] | select(. as $f | $pkgs | any(. as $p | $p == "" or ($f | startswith($p + "/"))))]) | unique' 2> /dev/null) || return 1
+  done < "$st/kept"
+  printf '%s\n' "$all"
+}
+
 # reads_collect COPY STATE [PROGRAM]: after a run; prints its read list, or fails and
 # prints none when it cannot be known whole, as one JSON object {files, dirs: [{path, fp}], git}. The folder holding PROGRAM (the unit's
 # first word, when it is a file inside COPY) is left out of the run's own listings
@@ -513,13 +604,16 @@ reads_start_only() {
 # the files it wrote with a single copy of this list (written.json: lists by run id,
 # files by path).
 reads_collect() {
-  local copy=$1 st=$2 git=false line n=0 id skip=
+  local copy=$1 st=$2 git=false line n=0 id skip='' depok=0
   local -a names
   skip=$(reads_program_dir "$copy" "${3:-}") || skip=
   line=$(find "$copy/.git" -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null) || return 1
   [ -n "$line" ] || line=$(reads_subgits "$copy" | xargs -0 -r -I{} find {} -maxdepth 0 -anewer "$st/ref" -print 2> /dev/null) || return 1
   [ -z "$line" ] || git=true
   reads_prune "$st" || return 1
+  # What the kept build folders vouch for; when they cannot, this unit has no list, though the
+  # state below stays whole for the units after it.
+  reads_depinfo "$copy" "$st" > "$st/dep.json" || { depok=1; printf '[]\n' > "$st/dep.json"; }
   reads_walk "$copy" "$st/moved" -anewer "$st/ref" || return 1
   # The files written inside ignored folders, by this run or before it: those the run opened moved too.
   reads_ignored_new "$copy" "$st" || return 1
@@ -546,12 +640,12 @@ reads_collect() {
     # One call; each line is "<hash>  <file>" with either sha256sum or shasum.
     (cd "$st/fp" && { if command -v sha256sum > /dev/null 2>&1; then sha256sum "${names[@]}"; else shasum -a 256 "${names[@]}"; fi; }) > "$st/hashes" || return 1
   fi
-  jq -nc --rawfile moved "$st/moved" --slurpfile k "$st/kids.json" --rawfile l "$st/listings" --rawfile h "$st/hashes" --slurpfile w "$st/written.json" --argjson g "$git" '
+  jq -nc --rawfile moved "$st/moved" --slurpfile k "$st/kids.json" --rawfile l "$st/listings" --rawfile h "$st/hashes" --slurpfile w "$st/written.json" --slurpfile dp "$st/dep.json" --argjson g "$git" '
     def strip: sub("^\\./"; "");
     ($moved | split("\u0000") | map(select(length > 0) | strip)) as $m
     | ($h | split("\n") | map(select(length > 0) | split("  ")[0])) as $fps
     | ($l | split("\n") | map(select(length > 0) | fromjson)) as $ls
-    | {files: [$m[] | select($k[0].files[.])], dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: $g} as $own
+    | {files: ([$m[] | select($k[0].files[.])] + $dp[0]), dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: $g} as $own
     | ([$m[] as $p | ($w[0].files[$p] // [])[]] | unique) as $ids
     | reduce $ids[] as $id ($own; ($w[0].lists[$id]) as $l
         | {files: (.files + $l.files), dirs: (.dirs + $l.dirs), git: (.git or $l.git)})
@@ -571,6 +665,7 @@ reads_collect() {
   rm -f "$st/open" || return 1
   # A unit before this one was never collected, and this one may have read what it wrote.
   [ ! -e "$st/lost" ] || return 1
+  [ "$depok" -eq 0 ] || return 1
   # The files the unit's kernel read for its own bookkeeping (R279, VBW_KERNEL_READS,
   # logged by absolute path), relative to the copy, beside the unit's own reads.
   jq -c --rawfile k "$st/kernel-reads" --arg c1 "$copy" --arg c2 "$(cd "$copy" && pwd -P)" '
