@@ -40503,7 +40503,22 @@
         "guarded: R12 (C11), R31 (C27), R32 (C28), R33 (C29), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R182 (C322, C323, C324, C325), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R218 (C496), R220 (C500, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R238 (C545), R246 (C566, C567), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R285 (C662, C663, C664), R292 (C670, C671, C672), R294 (C683), R298 (C688), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R326 (C780), R328 (C783), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "qa": {
+        "result": "pass",
+        "tier": "standard",
+        "tree": "483895f901194c0a5eb62a03d3a21c7e864c67cc5a236d5a5c897a54571a03e4",
+        "at": "2026-12-14T15:48:07Z",
+        "note": "18/18 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 0
+      }
     },
     {
       "id": "P269",
@@ -110237,6 +110252,19 @@
       "attempts": 0,
       "status": "closed",
       "note": "C780 fail (exit 1)"
+    },
+    {
+      "id": "F565",
+      "req": "R338",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "vbw help is not updated. (1) P270.1 task 3 says 'The usage line and vbw help name --task' and the plan lists plugin/bin/vbw, but no P270 commit touches that file. 'vbw help' (plugin/bin/vbw line 61) and 'vbw help commit' (line 82) still read 'vbw commit PLAN MSG [FILE...]' with no --task, while only the refusal inside cmd-commit.sh names it. (2) 'vbw help mutate' (plugin/bin/vbw line 89) and the command list (line 63) still give 'vbw mutate PLAN taskK --none REASON'. That form is now refused: a task --none takes --by PLAN2 TARGET or --reads, and cmd-mutate.sh's own usage says so. A user following the help is told a command that fails. The usage tests in tests/mutate-task-none.bats only read the error text of cmd-commit.sh, so none sees this. A regression test should check that 'vbw help', 'vbw help commit' and 'vbw help mutate' name --task, --none --by PLAN2 TARGET and --none --reads, and do not give 'taskK --none REASON'.",
+      "phase": "P270",
+      "files": [
+        "plugin/bin/vbw",
+        "tests/mutate-task-none.bats"
+      ]
     }
   ],
   "todos": [
