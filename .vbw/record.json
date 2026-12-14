@@ -1,6 +1,15 @@
 {
   "schema": 18,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261214T174311Z",
+    "kind": "qa",
+    "started_at": "2026-12-14T17:43:11Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 520.313272
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -40611,12 +40620,19 @@
         }
       ],
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
-        "tree": "4b3630a21eb3375d5ea48e7fa3d0ccd9f46b3437e7f91623d5aa34c5dbc7bef8",
-        "at": "2026-12-14T15:48:15Z",
-        "note": "31/32 checks",
-        "rounds": 1
+        "tree": "4cf048ccecb36a49aa88cb812bb413e8d086711a14ecf15ad902e1f2060e5367",
+        "at": "2026-12-14T17:45:29Z",
+        "note": "6/6 checks (re-check round 2)"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 2
       }
     }
   ],
@@ -110257,7 +110273,7 @@
       "req": "R338",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "vbw help is not updated. (1) P270.1 task 3 says 'The usage line and vbw help name --task' and the plan lists plugin/bin/vbw, but no P270 commit touches that file. 'vbw help' (plugin/bin/vbw line 61) and 'vbw help commit' (line 82) still read 'vbw commit PLAN MSG [FILE...]' with no --task, while only the refusal inside cmd-commit.sh names it. (2) 'vbw help mutate' (plugin/bin/vbw line 89) and the command list (line 63) still give 'vbw mutate PLAN taskK --none REASON'. That form is now refused: a task --none takes --by PLAN2 TARGET or --reads, and cmd-mutate.sh's own usage says so. A user following the help is told a command that fails. The usage tests in tests/mutate-task-none.bats only read the error text of cmd-commit.sh, so none sees this. A regression test should check that 'vbw help', 'vbw help commit' and 'vbw help mutate' name --task, --none --by PLAN2 TARGET and --none --reads, and do not give 'taskK --none REASON'.",
       "phase": "P270",
       "files": [
@@ -117877,6 +117893,12 @@
       "at": "2026-12-14T16:39:56Z",
       "text": "Contract approved: 325 requirements, 788 checks, 787 plans (0ad5cd848cb0)",
       "plans": []
+    },
+    {
+      "id": "D892",
+      "text": "Keep the changes to plugin/lib/record.jq made outside any plan",
+      "why": "Made by the main session in 3f521e46: it restores the rule that a break from schema 13 on carries its digests (R265), which 7e9a2385 had loosened only to fit a hand-made test break; the test break now carries its digest and the full proof passed",
+      "at": "2026-12-14T17:42:23Z"
     }
   ],
   "commands": {
