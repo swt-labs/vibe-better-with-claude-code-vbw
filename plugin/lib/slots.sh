@@ -45,7 +45,7 @@ SLOTS_MARK=
 SLOTS_UNIT=
 SLOTS_SUB=
 SLOTS_RESULT=
-SLOTS_WAITED=0
+SLOTS_SPANS=
 SLOTS_LOST=
 SLOTS_LEFT=
 
@@ -367,47 +367,62 @@ slots_take() {
   SLOTS_MARK="VBW_SLOT_STORE=$SLOTS_FILE"
 }
 
-# slots_waited SINCE: note how long a unit waited for its slot (SINCE: the
-# second it first found none, empty when it found one at once): whole seconds,
-# at least 1, one line in the run's waits file. The wait is told to the user
-# only (slots_say): it never reaches evidence, the record or the stored runs.
+# slots_waited SINCE: note a wait of a unit for its slot (SINCE: the second it
+# first found none, empty when it found one at once) as a time span "SINCE END"
+# in whole seconds (the clock read with date +%s), at least 1 s long: one line
+# in the run's waits file, or, once the run's folder has ended, in SLOTS_SPANS,
+# the list of the command's own shell. The wait is told to the user only
+# (slots_say): it never reaches evidence, the record or the stored runs.
 slots_waited() {
-  local n
+  local end
   [ -n "$1" ] || return 0
-  n=$(($(date +%s) - $1))
-  [ "$n" -ge 1 ] || n=1
+  end=$(date +%s)
+  [ "$end" -gt "$1" ] || end=$(($1 + 1))
   if [ -d "${CHECK_OUT:-}" ]; then
-    printf '%s\n' "$n" >> "$CHECK_OUT/waits" 2> /dev/null || true
+    printf '%s %s\n' "$1" "$end" >> "$CHECK_OUT/waits" 2> /dev/null || true
   else
     # The run's folder has ended: only the command's own shell is running.
-    SLOTS_WAITED=$((SLOTS_WAITED + n))
+    SLOTS_SPANS="$SLOTS_SPANS$1 $end
+"
   fi
 }
 
-# slots_total: add what the units of the run waited, and the loss one of them
-# told, to the command's totals (SLOTS_WAITED, SLOTS_LOST), taken before
+# slots_joined: read spans ("START END" per line) on standard input and print
+# the seconds covered by at least one of them: sorted by start, overlaps merged,
+# so a moment on the clock counts once (R340).
+slots_joined() {
+  sort -n | awk 'NF >= 2 {
+    if (!open) { s = $1; e = $2; open = 1 }
+    else if ($1 <= e) { if ($2 > e) e = $2 }
+    else { n += e - s; s = $1; e = $2 }
+  } END { if (open) n += e - s; print n + 0 }'
+}
+
+# slots_total: add the spans the units of the run waited, and the loss one of
+# them told, to the command's totals (SLOTS_SPANS, SLOTS_LOST), taken before
 # checks_end removes the run's folder. What the command's own shell found is
-# already in the totals.
+# already in the list.
 slots_total() {
-  local n
   if [ -z "$SLOTS_LOST" ] && [ -f "$CHECK_OUT/lost" ]; then SLOTS_LOST=$(head -n 1 "$CHECK_OUT/lost"); fi
   if [ -f "$CHECK_OUT/waits" ]; then
-    n=$(awk '{ n += $1 } END { print n + 0 }' "$CHECK_OUT/waits")
-    SLOTS_WAITED=$((SLOTS_WAITED + n))
+    SLOTS_SPANS="$SLOTS_SPANS$(cat "$CHECK_OUT/waits")
+"
   fi
 }
 
 # slots_say: the last line of a command whose units waited, nothing otherwise;
 # each thing is told once.
 slots_say() {
-  local cores t
+  local cores t waited
   if [ -n "$SLOTS_LOST" ]; then
     printf "vbw: the computer-wide limit was not in force: %s; this run was limited by check_jobs (%s) alone from then on\n" "$SLOTS_LOST" "$(vbw_check_jobs || printf 1)" >&2
     SLOTS_LOST=
   fi
-  [ "${SLOTS_WAITED:-0}" -gt 0 ] || return 0
-  if [ "$SLOTS_WAITED" -ge 60 ]; then t="$((SLOTS_WAITED / 60)) min"; else t="$SLOTS_WAITED s"; fi
-  SLOTS_WAITED=0
+  [ -n "$SLOTS_SPANS" ] || return 0
+  waited=$(printf '%s' "$SLOTS_SPANS" | slots_joined)
+  SLOTS_SPANS=
+  [ "$waited" -gt 0 ] || return 0
+  if [ "$waited" -ge 60 ]; then t="$((waited / 60)) min"; else t="$waited s"; fi
   if cores=$(vbw_cores); then
     printf "waited %s for other VBW runs on this computer (limit %s of %s cores)\n" "$t" "$SLOTS_LIMIT" "$cores"
   else

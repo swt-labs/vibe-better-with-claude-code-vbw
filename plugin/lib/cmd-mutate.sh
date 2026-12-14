@@ -194,10 +194,10 @@ mutate_rule_none() {
   fi
 }
 
-# mutate_waits_sum: the seconds the run's units have waited for a slot so far.
+# mutate_waits_sum: the seconds on the clock during which at least one of the run's units has waited for a slot so far (the spans joined, R340).
 mutate_waits_sum() {
   [ -f "${CHECK_OUT:-}/waits" ] || { printf '0\n'; return 0; }
-  awk '{ n += $1 } END { print n + 0 }' "$CHECK_OUT/waits"
+  slots_joined < "$CHECK_OUT/waits"
 }
 
 # mutate_tstep STEP: count the time since the last mark into STEP, less the slot
