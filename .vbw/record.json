@@ -1,5 +1,5 @@
 {
-  "schema": 21,
+  "schema": 18,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -104453,26 +104453,11 @@
         "R338"
       ],
       "files": [
-        "plugin/lib/cmd-commit.sh"
+        "plugin/lib/cmd-commit.sh",
+        "plugin/bin/vbw"
       ],
       "after": [],
-      "status": "blocked",
-      "role": "dev",
-      "tasks": [
-        "vbw commit --task K PLAN MESSAGE [FILE...]: K must be one of PLAN's task numbers, else the commit is refused and nothing is committed",
-        "The commit carries a VBW-Task: K line beside VBW-Plan and VBW-Req, on every path vbw commit takes (a submodule commit and an add-only file included)",
-        "The usage line and vbw help name --task"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-14T11:19:38Z",
-          "head": "2fbb09bd01c6d9272150ec2ebbaf86731e434d7e",
-          "first": true,
-          "checks": {
-            "C811": "red"
-          }
-        }
-      ],
+      "status": "planned",
       "mutations": [
         {
           "rule": {
@@ -104547,8 +104532,22 @@
           ]
         }
       ],
-      "note": "The usage errors in cmd-commit.sh name --task. The vbw help entry is in plugin/bin/vbw, outside the plan's files, so the plan is blocked for a replan.",
-      "blocked_task": 3
+      "red_runs": [
+        {
+          "at": "2026-12-14T11:19:38Z",
+          "head": "2fbb09bd01c6d9272150ec2ebbaf86731e434d7e",
+          "first": true,
+          "checks": {
+            "C811": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "vbw commit --task K PLAN MESSAGE [FILE...]: K must be one of PLAN's task numbers, else the commit is refused and nothing is committed",
+        "The commit carries a VBW-Task: K line beside VBW-Plan and VBW-Req, on every path vbw commit takes (a submodule commit and an add-only file included)",
+        "The usage line and vbw help name --task"
+      ]
     },
     {
       "id": "P270.2",
@@ -116609,6 +116608,14 @@
         "P270.3",
         "P270.4",
         "P270.5"
+      ]
+    },
+    {
+      "id": "D886",
+      "at": "2026-12-14T12:01:38Z",
+      "text": "Contract approved: 325 requirements, 788 checks, 787 plans (45b6b10c07a7)",
+      "plans": [
+        "P270.1"
       ]
     }
   ],
