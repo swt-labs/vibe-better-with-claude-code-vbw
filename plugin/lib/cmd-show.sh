@@ -15,6 +15,8 @@ cmd_show() {
   fi
   # shellcheck source=cmd-next.sh
   . "$VBW_LIB/cmd-next.sh"
+  # shellcheck source=mutate-output.sh
+  . "$VBW_LIB/mutate-output.sh"
   record=$(record_read)
   case "$view" in
     roadmap)
@@ -603,7 +605,7 @@ show_work() {
     printf '%s\n' "$json"
     return 0
   fi
-  printf '%s' "$json" | jq -r "$SHOW_JQ_DEFS"'
+  printf '%s' "$json" | jq -r --slurpfile ko <(mutate_output_read) "$SHOW_JQ_DEFS"'
     def check_lines: .checks[] | "  \(.id) (\(.req)) " + check_line
       + (if .last then " — last: \(.last.status)" else "" end)
       + (if .own == false then " [\(.plans | map(. + "\u0027s") | join(" and ")): red until it is built, not this plan\u0027s to pass]" else "" end);
@@ -612,7 +614,7 @@ show_work() {
          else "    failing tests: none recognised in the output; read the full output file" end)
       else "    full output not kept: run vbw prove again" end;
     if .plan then
-      .rules as $rules |
+      .rules as $rules | .plan.id as $pid |
       "\(.plan.id) \(.plan.title) [\(.plan.status)]\(if .plan.blocked_task then " on task \(.plan.blocked_task)\(if ((.plan.tasks // [])[.plan.blocked_task - 1] // "") != "" then " (" + .plan.tasks[.plan.blocked_task - 1] + ")" else "" end)" else "" end)\(if .plan.note then ": " + .plan.note else "" end)",
       "files: \(.plan.files | join(", "))",
       (if (.plan.adds // []) | length > 0 then "adds to \(.plan.adds | join(", "))" else empty end),
@@ -636,7 +638,12 @@ show_work() {
                  then "survives the approved check; caught by the pending one" else "caught by a check file waiting for approval" end): \(.pending | join(", ")) (\(.what))"
              else "  \(tname): \(.what): \(.result)"
                + (if .strengthened then " (strengthened: \(.strengthened | join(", ")))" else "" end) end),
-             (.checks | to_entries[] | "    \(.key): \(.value)") end) else empty end)
+             (.checks | to_entries[] | "    \(.key): \(.value)"),
+             (if $e.result == "red" and ([$ms[$i + 1:][] | select(if $e.rule then .rule == $e.rule else .task == $e.task end)] | length) == 0
+              then ($ko[0]["\($pid)/\(tname)"] // null) as $kept
+                | if $kept == null then "    output not kept on this clone"
+                  else ($kept | to_entries[] | "    \(.key) output:", (.value | split("\n")[] | "      | " + .)) end
+              else empty end) end) else empty end)
     else
       "\(.fix.id) [\(.fix.status), attempts \(.fix.attempts)]: \(.fix.note)",
       (if .requirement then "requirement: \(.requirement.id) \(.requirement.text)" else empty end),
