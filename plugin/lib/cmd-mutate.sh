@@ -24,6 +24,8 @@
 . "$VBW_LIB/proofreuse.sh"
 # shellcheck source=mutate-queue.sh
 . "$VBW_LIB/mutate-queue.sh"
+# shellcheck source=mutate-output.sh
+. "$VBW_LIB/mutate-output.sh"
 
 # mutate_usage: the forms, as the message of a refusal that names the next step.
 mutate_usage() {
@@ -539,6 +541,10 @@ mutate_record() {
     | if $e.result == "survivor" and .lease.kind == "build" and (.plans[] | select(.id == $p).status) == "building"
       then .lease.editable = (((.lease.editable // []) + strengthen_files($p)) | unique) else . end' --arg p "$plan" --argjson e "$entry"
   mutate_tstep saving
+  # The output of the red checks: kept for vbw show, printed under the result below (R337).
+  local redout='{}'
+  [ "$result" != red ] || redout=$(printf '%s' "$results" | jq -c --argjson m "$marks" 'with_entries(select($m[.key] == "red" and ((.value.tail // "") | length) > 0)) | map_values(.tail)')
+  mutate_output_keep "$plan" "$target" "$redout"
   if [ "$result" = survivor ]; then
     [ -z "$ruledoc" ] || what=$(printf '%s' "$ruledoc" | jq -r .text)
     printf 'survivor: %s (%s): %s still pass\n' "$target" "$what" \
@@ -554,10 +560,12 @@ mutate_record() {
       printf '%s red: %s\ncaught by a check file waiting for approval: %s\n' "$target" "$what" "$pl"
     fi
     printf '%s' "$marks" | jq -r 'to_entries[] | "\(.key) \(.value)"'
+    mutate_output_lines "$results"
     printf 'the pending file still needs the one approval before the proof\n'
     return 0
   fi
   printf '%s red: %s\n' "$target" "$what"
   printf '%s' "$marks" | jq -r 'to_entries[] | "\(.key) \(.value)"'
+  mutate_output_lines "$results"
   [ "$strong" = '[]' ] || printf 'strengthened: %s\n' "$(printf '%s' "$strong" | jq -r 'join(", ")')"
 }
