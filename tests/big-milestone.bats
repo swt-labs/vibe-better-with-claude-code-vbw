@@ -12,7 +12,15 @@ load helper
 load big-milestone-helper
 load fixture-helper
 
-setup_file() { fixture_build big big_milestone_fixture; }
+setup_file() {
+  fixture_build big big_milestone_fixture
+  # The logging git is made once for the file (macOS checks a new executable on its
+  # first run); a case links it in.
+  GIT_LOG_STUB="$BATS_FILE_TMPDIR/git"
+  export GIT_LOG_STUB
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$GIT_LOG_STUB"
+  chmod +x "$GIT_LOG_STUB"
+}
 setup() {
   fixture_copy big
   EXPECTED="$BATS_TEST_DIRNAME/big-milestone-expected"
@@ -35,8 +43,7 @@ same() { diff -u "$EXPECTED/$1" - || { echo "$1 differs from what the program sa
 
 @test "R268 identity: the digests of the 79 phases read the repository's tree once" {
   mkdir -p "$TEST_ROOT/shim"
-  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$TEST_ROOT/shim/git"
-  chmod +x "$TEST_ROOT/shim/git"
+  ln -s "$GIT_LOG_STUB" "$TEST_ROOT/shim/git"
   export GIT_LOG="$TEST_ROOT/git.log"
   : > "$GIT_LOG"
   PATH="$TEST_ROOT/shim:$PATH" run vbw_kernel '. "$VBW_LIB/qa-inputs.sh"; qa_digests "$(cat "$VBW_RECORD")" > /dev/null'

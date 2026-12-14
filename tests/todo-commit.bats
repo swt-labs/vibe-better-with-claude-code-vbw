@@ -18,7 +18,15 @@ todo_project() {
   git add .vbw && git commit -q -m "chore(vbw): init"
 }
 
-setup_file() { fixture_build todo todo_project; }
+setup_file() {
+  fixture_build todo todo_project
+  # The refusing hook is made once for the file (macOS checks a new executable on its
+  # first run); the case links it in.
+  HOOK_STUB="$BATS_FILE_TMPDIR/pre-commit"
+  export HOOK_STUB
+  printf '#!/bin/sh\necho "refused by the project hook: lint failed" >&2\nexit 1\n' > "$HOOK_STUB"
+  chmod +x "$HOOK_STUB"
+}
 setup() { fixture_copy todo; }
 
 teardown() { vbw_teardown; }
@@ -128,8 +136,7 @@ commits() { git rev-list --count HEAD; }
   local hook
   hook="$(git rev-parse --git-path hooks)/pre-commit"
   mkdir -p "$(dirname "$hook")"
-  printf '#!/bin/sh\necho "refused by the project hook: lint failed" >&2\nexit 1\n' > "$hook"
-  chmod +x "$hook"
+  ln -s "$HOOK_STUB" "$hook"
   local n
   n=$(commits)
   vbw_run todo add "Gift cards"

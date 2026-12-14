@@ -6,7 +6,15 @@ load helper
 load fixture-helper
 
 # The initialised shop (one auto, one human requirement), built once per file.
-setup_file() { fixture_build shop shop_project; }
+setup_file() {
+  fixture_build shop shop_project
+  # The missing Claude Code (exit 127) is made once for the file (macOS checks a new
+  # executable on its first run); the case links it in.
+  NO_CLAUDE="$BATS_FILE_TMPDIR/claude"
+  export NO_CLAUDE
+  printf '#!/bin/sh\nexit 127\n' > "$NO_CLAUDE"
+  chmod +x "$NO_CLAUDE"
+}
 setup() { fixture_copy shop; }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
@@ -400,8 +408,7 @@ T2 CSV export" ]
 
 @test "doctor works where Claude Code is not installed (CI machines)" {
   mkdir -p "$TEST_ROOT/bin"
-  printf '#!/bin/sh\nexit 127\n' > "$TEST_ROOT/bin/claude"
-  chmod +x "$TEST_ROOT/bin/claude"
+  ln -s "$NO_CLAUDE" "$TEST_ROOT/bin/claude"
   PATH="$TEST_ROOT/bin:$PATH" vbw_run doctor
   [[ "$output" == *"! Claude Code version unknown"* ]]
   [[ "$output" == *"✓ the plan of record is valid"* ]]

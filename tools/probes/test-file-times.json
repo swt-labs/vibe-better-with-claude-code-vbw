@@ -1,0 +1,63 @@
+{
+  "system": "Darwin 25.5.0",
+  "bash": "3.2.57(1)-release",
+  "files": {
+    "tests/proofcopy-keep.bats": {
+      "before": 159,
+      "status": "pass",
+      "after": 91
+    },
+    "tests/qa-delivered.bats": {
+      "before": 92,
+      "status": "pass",
+      "after": 105
+    },
+    "tests/loop-budget-stop.bats": {
+      "before": 112,
+      "status": "pass",
+      "after": 85
+    },
+    "tests/testfiles-forms.bats": {
+      "before": 34,
+      "status": "pass",
+      "after": 31
+    },
+    "tests/submodule-history.bats": {
+      "before": 29,
+      "status": "pass",
+      "after": 26
+    },
+    "tests/kernel-prove.bats": {
+      "before": 110,
+      "status": "pass",
+      "after": 116
+    },
+    "tests/kernel-work.bats": {
+      "before": 108,
+      "status": "pass",
+      "after": 94
+    },
+    "tests/testfiles-spec.bats": {
+      "before": 30,
+      "status": "pass",
+      "after": 31
+    },
+    "tests/unit-time.bats": {
+      "before": 22,
+      "status": "pass",
+      "after": 28
+    },
+    "tests/qa-recheck-converge.bats": {
+      "before": 64,
+      "status": "pass",
+      "after": 64
+    },
+    "tests/proofcopy-slots.bats": {
+      "before": 159,
+      "after": 95,
+      "status": "pass",
+      "split_from": "tests/proofcopy-keep.bats"
+    }
+  },
+  "form": "bats --print-output-on-failure FILE"
+}

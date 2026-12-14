@@ -11,6 +11,15 @@
 
 load helper
 
+# The counting jq is made once for the file (macOS checks a new executable on its first
+# run); jq_calls_of_render links it into a case and names its log in JQ_CALLS.
+setup_file() {
+  JQ_STUB="$BATS_FILE_TMPDIR/jq"
+  export JQ_STUB
+  printf '#!/bin/sh\necho x >> "$JQ_CALLS"\nexec "%s" "$@"\n' "$(command -v jq)" > "$JQ_STUB"
+  chmod +x "$JQ_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -188,13 +197,10 @@ snapshot() { find "$PROJECT" -type f -exec cksum {} + | sort; }
 
 # jq_calls_of_render: how many jq processes one render starts (a counting jq in front on PATH).
 jq_calls_of_render() {
-  local real
-  real=$(command -v jq)
   mkdir -p "$TEST_ROOT/count"
-  printf '#!/bin/sh\necho x >> "%s/calls"\nexec "%s" "$@"\n' "$TEST_ROOT/count" "$real" > "$TEST_ROOT/count/jq"
-  chmod +x "$TEST_ROOT/count/jq"
+  ln -s "$JQ_STUB" "$TEST_ROOT/count/jq"
   rm -f "$TEST_ROOT/count/calls"
-  cc_json | PATH="$TEST_ROOT/count:$PATH" NO_COLOR=1 bash "$SL" > "$TEST_ROOT/count/out" || true
+  cc_json | JQ_CALLS="$TEST_ROOT/count/calls" PATH="$TEST_ROOT/count:$PATH" NO_COLOR=1 bash "$SL" > "$TEST_ROOT/count/out" || true
   if [ -f "$TEST_ROOT/count/calls" ]; then wc -l < "$TEST_ROOT/count/calls" | tr -d ' '; else echo 0; fi
 }
 

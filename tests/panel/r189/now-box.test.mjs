@@ -254,13 +254,17 @@ test('the Now tab does not say again under the box that no workflow runs; it sti
   const idle = await session()
   assert.match(await nowBox(idle), /Nothing is running/)
   assert.doesNotMatch((await paneLines(idle)).join('\n'), /No VBW workflow runs/)
-  // R227: the 'your turn' row says only what the panel knows: VBW is not waiting on the user.
-  assert.match((await paneLines(idle)).join('\n'), /VBW is not waiting on you\./)
-  assert.doesNotMatch((await paneLines(idle)).join('\n'), /Nothing is needed from you/)
   const need = await session(record(), next({ action: 'approve', gate: true }))
   assert.doesNotMatch((await paneLines(need)).join('\n'), /No VBW workflow runs/)
   const held = await session(record({ lease: lease('build', T0 - 300 * S), plans: PLANS }), next({ action: 'run' }))
   assert.match((await paneLines(held)).join('\n'), /No VBW workflow runs in this session right now/)
+})
+
+// R227: the 'your turn' row says only what the panel knows: VBW is not waiting on the user.
+test("R227: the Now panel's empty-state 'your turn' row reads 'VBW is not waiting on you.', and the old sentence is gone", async () => {
+  const idle = await session()
+  assert.match((await paneLines(idle)).join('\n'), /VBW is not waiting on you\./)
+  assert.doesNotMatch((await paneLines(idle)).join('\n'), /Nothing is needed from you/)
 })
 
 test('without the kernel\'s note the step line says when it started, and does not repeat the state\'s word', async () => {

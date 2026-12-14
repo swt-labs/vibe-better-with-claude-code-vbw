@@ -4,6 +4,18 @@
 
 load helper
 
+# The holding hook and the holding git are made once for the file (macOS checks a new
+# executable on its first run); a case links one in and names its mark in HELD_MARK.
+setup_file() {
+  HOOK_STUB="$BATS_FILE_TMPDIR/pre-commit"
+  GIT_STUB="$BATS_FILE_TMPDIR/bin/git"
+  export HOOK_STUB GIT_STUB
+  mkdir -p "$BATS_FILE_TMPDIR/bin"
+  printf '#!/bin/sh\ntouch "$HELD_MARK"\nsleep 3\n' > "$HOOK_STUB"
+  printf '#!/bin/sh\nif [ "$1" = add ]; then touch "$HELD_MARK"; sleep 3; fi\nexec "%s" "$@"\n' "$(command -v git)" > "$GIT_STUB"
+  chmod +x "$HOOK_STUB" "$GIT_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -41,8 +53,8 @@ commit_setup() {
     .vbw/record.json > "$TEST_ROOT/r.json" && cp "$TEST_ROOT/r.json" .vbw/record.json
   git add .vbw/record.json && git commit -q -m "chore(vbw): plan"
   printf 'pay\n' > pay.txt
-  printf '#!/bin/sh\ntouch "%s/held"\nsleep 3\n' "$TEST_ROOT" > .git/hooks/pre-commit
-  chmod +x .git/hooks/pre-commit
+  export HELD_MARK="$TEST_ROOT/held"
+  ln -s "$HOOK_STUB" .git/hooks/pre-commit
 }
 
 # wait_for FILE PID: until FILE exists; fails when PID ends first. No wall-clock
@@ -60,10 +72,8 @@ wait_for() {
 
 @test "R2: an interrupted code fingerprint (prove, next) leaves no index file" {
   mkdir -p "$TEST_ROOT/bin"
-  local real
-  real=$(command -v git)
-  printf '#!/bin/sh\nif [ "$1" = add ]; then touch "%s/held"; sleep 3; fi\nexec "%s" "$@"\n' "$TEST_ROOT" "$real" > "$TEST_ROOT/bin/git"
-  chmod +x "$TEST_ROOT/bin/git"
+  export HELD_MARK="$TEST_ROOT/held"
+  ln -s "$GIT_STUB" "$TEST_ROOT/bin/git"
   cat > "$TEST_ROOT/tree.sh" <<EOS
 VBW_LIB="$PLUGIN_ROOT/lib"
 for l in core record consent contract; do . "\$VBW_LIB/\$l.sh"; done

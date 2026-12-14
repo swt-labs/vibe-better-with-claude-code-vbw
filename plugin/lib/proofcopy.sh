@@ -232,19 +232,19 @@ proofcopy_own() {
   local real here top gd line wt alt n
   [ -f "$1/.git" ] && [ ! -L "$1/.git" ] || return 1
   case "$1" in "$VBW_ROOT"/*) ;; *) return 1 ;; esac
-  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P) || return 1
-  here=$(cd -P "$1" 2> /dev/null && pwd -P) || return 1
+  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P 2> /dev/null) || return 1
+  here=$(cd -P "$1" 2> /dev/null && pwd -P 2> /dev/null) || return 1
   [ "$here" = "$real${1#"$VBW_ROOT"}" ] || return 1
   line=; read -r line < "$1/.git" || :
   line=${line#gitdir: }
   case "$line" in '' | /*) return 1 ;; esac
-  gd=$(cd -P "$1/$line" 2> /dev/null && pwd -P) || return 1
+  gd=$(cd -P "$1/$line" 2> /dev/null && pwd -P 2> /dev/null) || return 1
   case "$here" in "$(dirname "$gd")"/tree | "$(dirname "$gd")"/tree/*) ;; *) return 1 ;; esac
   [ "$(proofcopy_git -C "$1" rev-parse --absolute-git-dir 2> /dev/null)" = "$gd" ] || return 1
   top=$(proofcopy_git -C "$1" rev-parse --show-toplevel 2> /dev/null) || return 1
-  [ "$(cd -P "$top" 2> /dev/null && pwd -P)" = "$here" ] || return 1
+  [ "$(cd -P "$top" 2> /dev/null && pwd -P 2> /dev/null)" = "$here" ] || return 1
   wt=$(proofcopy_git config --file "$gd/config" core.worktree 2> /dev/null) || return 1
-  [ "$(cd -P "$wt" 2> /dev/null && pwd -P)" = "$here" ] || return 1
+  [ "$(cd -P "$wt" 2> /dev/null && pwd -P 2> /dev/null)" = "$here" ] || return 1
   alt=; n=0
   while IFS= read -r line; do
     n=$((n + 1))
@@ -252,7 +252,7 @@ proofcopy_own() {
   done < "$gd/objects/info/alternates" 2> /dev/null
   [ "$n" -eq 1 ] || return 1
   case "$alt" in /*) ;; *) alt="$gd/objects/$alt" ;; esac
-  [ "$(cd -P "$alt" 2> /dev/null && pwd -P)" = "$(proofcopy_repo_objects "$2")" ]
+  [ "$(cd -P "$alt" 2> /dev/null && pwd -P 2> /dev/null)" = "$(proofcopy_repo_objects "$2")" ]
 }
 
 # proofcopy_repo_objects REPO: REPO's objects folder, absolute and physical
@@ -260,7 +260,7 @@ proofcopy_own() {
 proofcopy_repo_objects() {
   local c
   c=$(proofcopy_git -C "$1" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || return 1
-  (cd -P "$c/objects" 2> /dev/null && pwd -P)
+  (cd -P "$c/objects" 2> /dev/null && pwd -P 2> /dev/null)
 }
 
 # proofcopy_refs REPO COPY: COPY carries REPO's tags and branches (local and
@@ -753,13 +753,13 @@ proofcopy_repo() {
 proofcopy_worktrees() {
   local real l p d b
   PROOFCOPY_WT=(.claude/worktrees)
-  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P) || return 0
+  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P 2> /dev/null) || return 0
   while IFS= read -r l; do
     case "$l" in 'worktree '*) p=${l#worktree } ;; *) continue ;; esac
     if [ -d "$p" ]; then
-      p=$(cd -P "$p" 2> /dev/null && pwd -P) || continue
+      p=$(cd -P "$p" 2> /dev/null && pwd -P 2> /dev/null) || continue
     else
-      d=$(cd -P "$(dirname "$p")" 2> /dev/null && pwd -P) || continue
+      d=$(cd -P "$(dirname "$p")" 2> /dev/null && pwd -P 2> /dev/null) || continue
       b=${p##*/}
       p="$d/$b"
     fi
@@ -853,15 +853,15 @@ proofcopy_note_open() {
 # nothing when there is none. Never fails.
 proofcopy_warn_stale() {
   local real l t n d r fix='re-run the project install command'
-  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P) || return 0
+  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P 2> /dev/null) || return 0
   [ ! -f "$VBW_ROOT/pnpm-lock.yaml" ] && [ ! -f "$VBW_ROOT/pnpm-workspace.yaml" ] || fix='delete node_modules and run pnpm install'
   while IFS= read -r -d '' l; do
     t=$(readlink "$l") || continue
-    case "$t" in /*) ;; *) t="$(cd -P "$(dirname "$l")" 2> /dev/null && pwd -P)/$t" ;; esac
+    case "$t" in /*) ;; *) t="$(cd -P "$(dirname "$l")" 2> /dev/null && pwd -P 2> /dev/null)/$t" ;; esac
     # Fold . and .. away, then resolve the deepest folder that still exists.
     n=$(printf '%s' "$t" | awk -F/ '{for (i = 1; i <= NF; i++) if ($i == "..") { if (k) k-- } else if ($i != "" && $i != ".") p[++k] = $i; for (i = 1; i <= k; i++) printf "/%s", p[i]}')
     d=$n; while [ ! -d "$d" ] && [ "$d" != / ]; do d=$(dirname "$d"); done
-    r=$(cd -P "$d" 2> /dev/null && pwd -P)${n#"$d"}
+    r=$(cd -P "$d" 2> /dev/null && pwd -P 2> /dev/null)${n#"$d"}
     case "$n:$r" in "$VBW_ROOT/.vbw/runtime/proof."* | "$real/.vbw/runtime/proof."* | *":$real/.vbw/runtime/proof."*)
       vbw_out 'vbw: %s -> %s points into a proof copy of an earlier run; %s\n' "${l#./}" "$t" "$fix" >&2 ;;
     esac
@@ -936,7 +936,7 @@ proofcopy_tidy() {
 # proofcopy_tidy_repo REPO: proofcopy_tidy for one repository.
 proofcopy_tidy_repo() {
   local real common g l w n
-  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P) || return 0
+  real=$(cd -P "$VBW_ROOT" 2> /dev/null && pwd -P 2> /dev/null) || return 0
   common=$(proofcopy_git -C "$1" rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || return 0
   for g in "$common"/worktrees/*/; do
     g=${g%/}
@@ -945,7 +945,7 @@ proofcopy_tidy_repo() {
     case "$l" in "$real"/.vbw/runtime/proof.*/.git | "$VBW_ROOT"/.vbw/runtime/proof.*/.git) ;; *) continue ;; esac
     # Still its worktree: the folder's .git file names this entry.
     w=; [ ! -f "$l" ] || read -r w < "$l" || :
-    n=$(cd -P "$g" 2> /dev/null && pwd -P) || continue # another cleanup removed the entry meanwhile
+    n=$(cd -P "$g" 2> /dev/null && pwd -P 2> /dev/null) || continue # another cleanup removed the entry meanwhile
     [ "${w#gitdir: }" != "$g" ] && [ "${w#gitdir: }" != "$n" ] || continue
     rm -rf "$g" > /dev/null 2>&1 || true
   done

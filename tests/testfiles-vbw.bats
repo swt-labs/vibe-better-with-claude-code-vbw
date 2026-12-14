@@ -9,6 +9,19 @@
 
 load helper
 
+# The logging shellcheck and bats of the --lint case are made once for the file (macOS
+# checks a new executable on its first run); each appends its call to $STUB_LOG.
+setup_file() {
+  local t
+  STUB_DIR="$BATS_FILE_TMPDIR/stubs"
+  export STUB_DIR
+  mkdir -p "$STUB_DIR"
+  for t in shellcheck bats; do
+    printf '#!/usr/bin/env bash\n{ printf %%s %s; printf " %%s" "$@"; echo; } >> "$STUB_LOG"\n' "$t" > "$STUB_DIR/$t"
+  done
+  chmod +x "$STUB_DIR"/*
+}
+
 SPEC="$REPO_ROOT/.vbw/spec.md"
 
 # section NAME: the lines of one ## section of VBW's spec.
@@ -39,9 +52,9 @@ section() {
   local stubs="$BATS_TEST_TMPDIR/stubs" log="$BATS_TEST_TMPDIR/calls.log" t
   mkdir -p "$stubs"
   for t in shellcheck bats; do
-    printf '#!/usr/bin/env bash\n{ printf %%s %s; printf " %%s" "$@"; echo; } >> "%s"\n' "$t" "$log" > "$stubs/$t"
+    ln -s "$STUB_DIR/$t" "$stubs/$t"
   done
-  chmod +x "$stubs"/*
+  export STUB_LOG="$log"
   cd "$REPO_ROOT"
   PATH="$stubs:$PATH" run bash tools/test.sh --lint < /dev/null
   [ "$status" -eq 0 ] || { echo "$output"; false; }

@@ -15,6 +15,15 @@
 
 load helper
 
+# The stat that counts its calls (to $STAT_LOG) is made once for the file (macOS checks a
+# new executable on its first run); the case links it in.
+setup_file() {
+  COUNTING_STAT="$BATS_FILE_TMPDIR/stat"
+  export COUNTING_STAT
+  printf '#!/bin/sh\necho call >> "$STAT_LOG"\nexec "%s" "$@"\n' "$(command -v stat)" > "$COUNTING_STAT"
+  chmod +x "$COUNTING_STAT"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -114,16 +123,14 @@ future_stamp() {
 @test "R197: the copy's newest time is read in one pass, not one stat per file, and an unreadable folder does not stop it" {
   # A stat that counts its calls. Today's big trees (node_modules) hold 100,000
   # files: one stat process per file took about 10 minutes per sweep.
-  local real
-  real=$(command -v stat)
   mkdir -p "$TEST_ROOT/tree/many" "$TEST_ROOT/tree/locked" "$TEST_ROOT/counting"
   for i in $(seq 1 300); do : > "$TEST_ROOT/tree/many/f$i"; done
   touch -t 203001010000 "$TEST_ROOT/tree/many/f7"
-  printf '#!/bin/sh\necho call >> "%s/stat.log"\nexec "%s" "$@"\n' "$TEST_ROOT" "$real" > "$TEST_ROOT/counting/stat"
-  chmod +x "$TEST_ROOT/counting/stat"
+  ln -s "$COUNTING_STAT" "$TEST_ROOT/counting/stat"
+  export STAT_LOG="$TEST_ROOT/stat.log"
   chmod 000 "$TEST_ROOT/tree/locked"
   PATH="$TEST_ROOT/counting:$PATH" run bash -c 'set -euo pipefail; . "$1/lib/core.sh"; vbw_stamp_newer "$2" many/f1; echo stamped' _ "$PLUGIN_ROOT" "$TEST_ROOT/tree"
-  chmod 755 "$TEST_ROOT/tree/locked"
+  chmod u+rwX "$TEST_ROOT/tree/locked"
   [ "$status" -eq 0 ] && [ "$output" = stamped ] || { echo "$output"; false; }
   [ "$TEST_ROOT/tree/many/f1" -nt "$TEST_ROOT/tree/many/f7" ]
   [ "$(wc -l < "$TEST_ROOT/stat.log")" -le 4 ] || { echo "stat calls: $(wc -l < "$TEST_ROOT/stat.log")"; false; }

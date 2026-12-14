@@ -25,6 +25,15 @@ teardown() { vbw_teardown; }
 
 burn() { printf "perl -e '1 while (times)[0] + (times)[1] < %s / 1000'" "$1"; }
 
+# The slow jq (40 ms of CPU before each call) is made once for the file (macOS checks a
+# new executable on its first run); the case links it in.
+setup_file() {
+  SLOW_JQ="$BATS_FILE_TMPDIR/jq"
+  export SLOW_JQ
+  printf '#!/bin/sh\n%s\n"%s" "$@"\n' "$(burn 40)" "$(command -v jq)" > "$SLOW_JQ"
+  chmod +x "$SLOW_JQ"
+}
+
 # The limit is set on the bench's own line (60 ms, the status line's, unless a test gives another), as
 # tests/bench-limits.bats does: these tests check the limit logic with wide margins, not this machine's speed.
 # The cases asserted on: the hand-back, and the plain and large-record status lines (VBW_BENCH_ONLY joins selectors with '|').
@@ -119,11 +128,8 @@ line() {
 }
 
 @test "R184: on a machine too busy to measure, the hand-back is not judged either" {
-  local real
-  real=$(command -v jq)
   mkdir -p "$TEST_ROOT/slow"
-  printf '#!/bin/sh\n%s\n"%s" "$@"\n' "$(burn 40)" "$real" > "$TEST_ROOT/slow/jq"
-  chmod +x "$TEST_ROOT/slow/jq"
+  ln -s "$SLOW_JQ" "$TEST_ROOT/slow/jq"
   bench VBW_BENCH_ONLY="$OFF" PATH="$TEST_ROOT/slow:$PATH"
   [ "$status" -eq 0 ] || {
     printf '%s\n' "$output"

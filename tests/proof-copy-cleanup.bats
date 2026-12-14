@@ -53,7 +53,7 @@ teardown() {
   for p in ${LIVE[@]+"${LIVE[@]}"}; do kill "$p" 2> /dev/null || true; done
   touch "$MARK/release" 2> /dev/null || true
   if command -v chflags > /dev/null 2>&1; then chflags -R nouchg "$TEST_ROOT" 2> /dev/null || true; fi
-  chmod -R u+rwx "$TEST_ROOT" 2> /dev/null || true
+  chmod -R u+rwX "$TEST_ROOT" 2> /dev/null || true
   wait 2> /dev/null || true
   vbw_teardown
 }
@@ -223,6 +223,15 @@ result() { jq -c '{passed: .evidence.passed, checks: (.evidence.checks | map_val
   if grep -iE 'error|fatal|cannot|no such|rm:|proof\.' "$TEST_ROOT/a.err" "$TEST_ROOT/b.err"; then false; fi
   while IFS= read -r i; do gone "$i"; done < "$TEST_ROOT/dead"
   whole "proof.$PID_LIVE.Live01"
+}
+
+# The race above, on a macOS runner (2.1.39 CI): the other cleanup removed a folder between
+# this one's cd into it and its pwd -P, and pwd printed "error retrieving current directory"
+# though the caller handles the failure. A path read that hides cd's error hides pwd's too.
+@test "R183: the proof-copy code reads a folder's real path with pwd's error hidden as well as cd's" {
+  local lib=$BATS_TEST_DIRNAME/../plugin/lib
+  run grep -n '2> /dev/null && pwd -P)' "$lib/proofcopy.sh" "$lib/proofreuse.sh" "$lib/reads.sh"
+  [ "$status" -eq 1 ] || { echo "pwd -P left its error open after a silenced cd: $output"; false; }
 }
 
 # The race above, made certain: the other cleanup removes a dead copy's worktree entry

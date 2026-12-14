@@ -16,7 +16,7 @@ DOC="$REPO_ROOT/docs/proof.md"
 }
 
 @test "R181: docs/proof.md shows the lines a run prints about the limit" {
-  grep -qF 'the computer-wide limit was not in force' "$DOC"
+  grep -qF 'the computer-wide limit was not in force' "$DOC" # fact: the line a run prints when the limit is off (slots.sh)
   grep -qF 'for other VBW runs on this computer' "$DOC"
   grep -qF 'machine limit:' "$DOC"
 }

@@ -34,16 +34,16 @@ load helper
 }
 
 @test "R179 (F192): docs/loop.md names the three kinds of commit a park leaves in place, and says they are named" {
-  grep -q 'left in place and named' "$REPO_ROOT/docs/loop.md"
+  grep -q 'left in place[^.]*named' "$REPO_ROOT/docs/loop.md"
   grep -q 'staged or edited' "$REPO_ROOT/docs/loop.md"
   grep -q 'code and a `.vbw/` file together' "$REPO_ROOT/docs/loop.md"
-  grep -q 'does not revert cleanly' "$REPO_ROOT/docs/loop.md"
+  grep -q 'not revert cleanly' "$REPO_ROOT/docs/loop.md"
 }
 
 @test "T156: docs/loop.md says the budget is set from the plan's road, once, with a floor, and the basis names which was used" {
   local f="$REPO_ROOT/docs/loop.md"
   tr '\n' ' ' < "$f" | grep -Eq 'From the plan\..*twice the time so far plus +that road, at least 30 minutes.*set once' || { echo "docs/loop.md lacks the plan rule"; false; }
-  tr '\n' ' ' < "$f" | grep -Eq 'The basis says which of the three below was used' || { echo "docs/loop.md lacks the basis"; false; }
+  tr '\n' ' ' < "$f" | grep -Eq 'basis says[^.]*three' || { echo "docs/loop.md lacks the basis"; false; }
   grep -qF 'planned: true' "$REPO_ROOT/docs/record.md" || grep -qF '`planned: true`' "$REPO_ROOT/docs/record.md" || { echo "docs/record.md lacks planned"; false; }
 }
 

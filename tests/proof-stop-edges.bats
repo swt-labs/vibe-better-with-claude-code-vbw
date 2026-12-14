@@ -88,6 +88,14 @@ SH
 setup_file() {
   fixture_build edges edges_project
   fixture_build files edges_project files
+  # The two timeout programs of the cases are made once for the file (macOS checks a new
+  # executable on its first run); a case links one in.
+  TIMEOUT_PASS="$BATS_FILE_TMPDIR/timeout-pass"
+  TIMEOUT_FAIL="$BATS_FILE_TMPDIR/timeout-fail"
+  export TIMEOUT_PASS TIMEOUT_FAIL
+  printf '#!/bin/sh\n[ "$1" != --foreground ] || shift\n[ "$1" != -k ] || shift 2\nshift\nexec "$@"\n' > "$TIMEOUT_PASS"
+  printf '#!/bin/sh\nexit 1\n' > "$TIMEOUT_FAIL"
+  chmod +x "$TIMEOUT_PASS" "$TIMEOUT_FAIL"
 }
 setup() { edges_start edges; }
 # edges_start NAME: a copy of the fixture NAME, its sibling program and what the store holds before the test.
@@ -315,8 +323,7 @@ unchanged() {
   bump noperl
   local d="$TEST_ROOT/noperl" p dirs=()
   mkdir -p "$d"
-  printf '#!/bin/sh\n[ "$1" != --foreground ] || shift\n[ "$1" != -k ] || shift 2\nshift\nexec "$@"\n' > "$d/timeout"
-  chmod +x "$d/timeout"
+  ln -s "$TIMEOUT_PASS" "$d/timeout"
   IFS=: read -r -a dirs <<< "$PATH"
   for p in "${dirs[@]}"; do
     [ ! -d "$p" ] || ln -s "$p"/* "$d/" 2> /dev/null || true
@@ -334,8 +341,7 @@ unchanged() {
   bump tty
   export TTY=1
   mkdir -p "$TEST_ROOT/bin"
-  printf '#!/bin/sh\nexit 1\n' > "$TEST_ROOT/bin/timeout"
-  chmod +x "$TEST_ROOT/bin/timeout"
+  ln -s "$TIMEOUT_FAIL" "$TEST_ROOT/bin/timeout"
   PATH="$TEST_ROOT/bin:$PATH"
   "$VBW" config set check_jobs 1 > /dev/null
   if [ "$(uname)" = Darwin ]; then

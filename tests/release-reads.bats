@@ -8,6 +8,17 @@
 
 load helper
 
+# The bats and getconf stand-ins are made once for the file (macOS checks a new executable
+# on its first run); a case links them into its folder.
+setup_file() {
+  BATS_STUB="$BATS_FILE_TMPDIR/bats"
+  GETCONF_STUB="$BATS_FILE_TMPDIR/getconf"
+  export BATS_STUB GETCONF_STUB
+  printf '#!/usr/bin/env bash\n{ printf %%s bats; printf " %%s" "$@"; echo; } >> "$LOG"\n' > "$BATS_STUB"
+  printf '#!/usr/bin/env bash\necho 8\n' > "$GETCONF_STUB"
+  chmod +x "$BATS_STUB" "$GETCONF_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -27,9 +38,8 @@ setup() {
   for b in bench-hooks bench-panel; do
     printf '#!/usr/bin/env bash\necho %s >> "$LOG"\n' "$b" > "tools/$b.sh"
   done
-  printf '#!/usr/bin/env bash\n{ printf %%s bats; printf " %%s" "$@"; echo; } >> "$LOG"\n' > "$TEST_ROOT/bats"
-  printf '#!/usr/bin/env bash\necho 8\n' > "$TEST_ROOT/getconf"
-  chmod +x "$TEST_ROOT/bats" "$TEST_ROOT/getconf"
+  ln -s "$BATS_STUB" "$TEST_ROOT/bats"
+  ln -s "$GETCONF_STUB" "$TEST_ROOT/getconf"
   git add -A && git commit -q -m "chore: files"
   printf '%s' '{"phases": [{"id": "P1", "title": "Checkout", "reqs": ["R1"], "tier": "standard"}],
     "plans": [{"id": "P1.1", "phase": "P1", "title": "Pay", "reqs": ["R1"], "files": ["src/pay.txt"]}],

@@ -55,7 +55,7 @@ violations_after() {
   [ "$output" = "[]" ]
 }
 
-@test "R241: rejects a schema that does not match the record: older records follow their fields, format 4 carries protected" {
+@test "rejects a schema that does not match the record: older records follow their fields, format 4 carries protected" {
   run violations_after '.schema = 2'
   [[ "$output" == *"schema must be 2 when a check is alone, else 1"* ]]
   run violations_after 'del(.schema)'

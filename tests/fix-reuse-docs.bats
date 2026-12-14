@@ -5,8 +5,8 @@
 load helper
 
 @test "docs/proof.md shows the reused line of vbw fix done" {
-  grep -q 'unchanged since its pass' "$REPO_ROOT/docs/proof.md"
-  ! grep -qiE 'vbw prove.*(still runs|runs) every check, except|does not use this cache' "$REPO_ROOT/docs/proof.md"
+  grep -q 'unchanged since its pass' "$REPO_ROOT/docs/proof.md" # fact: the reused line vbw fix done prints (cmd-fix.sh)
+  ! grep -qiE 'vbw prove.*(still runs|runs) every check[^.]*except|not use[^.]*this cache' "$REPO_ROOT/docs/proof.md"
 }
 
 @test "docs/proof.md names runs.json as the store of passes, and the passes cache is gone from proof.md and record.md" {

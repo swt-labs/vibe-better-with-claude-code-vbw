@@ -7,49 +7,68 @@ load helper
 BENCH="$BATS_TEST_DIRNAME/../tools/baseline/bench.sh"
 SOLUTION="$BATS_TEST_DIRNAME/../tools/baseline/cases/fix-oneshot/solution.sh"
 
-setup() {
-  vbw_setup
-  STUB="$PROJECT/stub"
-  mkdir -p "$STUB/screens"
+# The stubs are made once for the file (macOS checks a new executable on its first run)
+# and read their per-test folder from BENCH_STUB_DIR.
+setup_file() {
+  STUBS="$BATS_FILE_TMPDIR/stubs"
+  export STUBS
+  mkdir -p "$STUBS/bin"
   # Stub claude: applies the known solution (BENCH_STUB_FIX=1) and prints the JSON result.
-  cat > "$STUB/claude" <<EOF
+  cat > "$STUBS/claude" <<EOF
 #!/usr/bin/env bash
 if [ -n "\${BENCH_STUB_LIMIT:-}" ]; then echo "You've hit your usage limit"; exit 1; fi
 if [ -n "\${BENCH_STUB_FIX:-}" ]; then bash "$SOLUTION"; fi
 echo '{"total_cost_usd":0.25,"usage":{"input_tokens":10,"output_tokens":20,"cache_creation_input_tokens":30,"cache_read_input_tokens":40}}'
 EOF
+  # Stub claude that records its arguments.
+  cat > "$STUBS/claude-args" <<'EOF'
+#!/usr/bin/env bash
+printf "%s\n" "$@" > "$BENCH_STUB_DIR/args"
+echo "{\"total_cost_usd\":0.25,\"usage\":{}}"
+EOF
   # Stub l3: logs every call; "wait" prints the next screen file (the last repeats);
   # "start" records the directory; "type /cost" makes the next wait print a cost line.
-  cat > "$STUB/l3.sh" <<EOF
+  cat > "$STUBS/l3.sh" <<EOF
 #!/usr/bin/env bash
 cmd=\$1; shift
-echo "\$cmd \$*" >> "$STUB/calls"
+echo "\$cmd \$*" >> "\$BENCH_STUB_DIR/calls"
 case "\$cmd" in
-  start) echo "\$2" > "$STUB/ws" ;;
-  type) [ "\$2" != "/cost" ] || touch "$STUB/cost"
+  start) echo "\$2" > "\$BENCH_STUB_DIR/ws" ;;
+  type) [ "\$2" != "/cost" ] || touch "\$BENCH_STUB_DIR/cost"
     # The session sets VBW up when asked (BENCH_STUB_VBW=1).
-    [ -z "\${BENCH_STUB_VBW:-}" ] || mkdir -p "\$(cat "$STUB/ws")/.vbw" ;;
+    [ -z "\${BENCH_STUB_VBW:-}" ] || mkdir -p "\$(cat "\$BENCH_STUB_DIR/ws")/.vbw" ;;
   wait)
-    if [ -e "$STUB/cost" ]; then echo "Total cost:            \\\$1.50"; exit 0; fi
-    n=\$(cat "$STUB/n" 2>/dev/null || echo 1)
-    f="$STUB/screens/\$n"; [ -e "\$f" ] || { n=\$((n - 1)); f="$STUB/screens/\$n"; }
-    cat "\$f"; echo \$((n + 1)) > "$STUB/n"
-    if [ -n "\${BENCH_STUB_FIX:-}" ]; then (cd "\$(cat "$STUB/ws")" && bash "$SOLUTION"); fi ;;
+    if [ -e "\$BENCH_STUB_DIR/cost" ]; then echo "Total cost:            \\\$1.50"; exit 0; fi
+    n=\$(cat "\$BENCH_STUB_DIR/n" 2>/dev/null || echo 1)
+    f="\$BENCH_STUB_DIR/screens/\$n"; [ -e "\$f" ] || { n=\$((n - 1)); f="\$BENCH_STUB_DIR/screens/\$n"; }
+    cat "\$f"; echo \$((n + 1)) > "\$BENCH_STUB_DIR/n"
+    if [ -n "\${BENCH_STUB_FIX:-}" ]; then (cd "\$(cat "\$BENCH_STUB_DIR/ws")" && bash "$SOLUTION"); fi ;;
 esac
 exit 0
 EOF
-  # Stub next: VBW's next action in the workspace, one line of $STUB/actions per
+  # Stub l3 that cannot start a session.
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$STUBS/l3-fails.sh"
+  # Stub next: VBW's next action in the workspace, one line of $BENCH_STUB_DIR/actions per
   # call (the last repeats).
-  cat > "$STUB/next" <<EOF
+  cat > "$STUBS/next" <<'EOF'
 #!/usr/bin/env bash
-n=\$(cat "$STUB/an" 2>/dev/null || echo 1)
-a=\$(sed -n "\${n}p" "$STUB/actions"); [ -n "\$a" ] || a=\$(tail -1 "$STUB/actions")
-echo \$((n + 1)) > "$STUB/an"
-echo "\$a"
+n=$(cat "$BENCH_STUB_DIR/an" 2>/dev/null || echo 1)
+a=$(sed -n "${n}p" "$BENCH_STUB_DIR/actions"); [ -n "$a" ] || a=$(tail -1 "$BENCH_STUB_DIR/actions")
+echo $((n + 1)) > "$BENCH_STUB_DIR/an"
+echo "$a"
 EOF
+  # Stub tmux (tools/l3.sh start): logs its arguments.
+  printf '#!/usr/bin/env bash\necho "$*" >> "$BENCH_STUB_DIR/tmux"\n[ "$1" != capture-pane ] || echo welcome\nexit 0\n' > "$STUBS/bin/tmux"
+  chmod +x "$STUBS/claude" "$STUBS/claude-args" "$STUBS/l3.sh" "$STUBS/l3-fails.sh" "$STUBS/next" "$STUBS/bin/tmux"
+}
+
+setup() {
+  vbw_setup
+  STUB="$PROJECT/stub"
+  mkdir -p "$STUB/screens"
   printf 'ship\n' > "$STUB/actions"
-  chmod +x "$STUB/claude" "$STUB/l3.sh" "$STUB/next"
-  export BENCH_CLAUDE="$STUB/claude" BENCH_L3="$STUB/l3.sh" BENCH_NEXT="$STUB/next"
+  export BENCH_STUB_DIR="$STUB"
+  export BENCH_CLAUDE="$STUBS/claude" BENCH_L3="$STUBS/l3.sh" BENCH_NEXT="$STUBS/next"
   export BENCH_RUNS_DIR="$PROJECT/runs" BENCH_SCRATCH="$PROJECT/scratch"
   export BENCH_CONFIG_DIR="$PROJECT/config"
 }
@@ -191,7 +210,7 @@ vbw2_transcript() {
 }
 
 @test "a session that cannot start writes no record (harness fault, exit 70)" {
-  printf '#!/usr/bin/env bash\nexit 1\n' > "$STUB/l3.sh"
+  export BENCH_L3="$STUBS/l3-fails.sh"
   run bash "$BENCH" vbw2 sonnet-5.5 fix-oneshot 1
   [ "$status" -eq 70 ]
   [ ! -e "$PROJECT/runs/vbw2-sonnet-5.5-fix-oneshot-1.json" ]
@@ -281,10 +300,7 @@ vbw2_transcript() {
 # l3_start [ARG...]: tools/l3.sh start with a stub tmux that logs its arguments
 # (L1; no session runs).
 l3_start() {
-  mkdir -p "$STUB/bin"
-  printf '#!/usr/bin/env bash\necho "$*" >> "%s/tmux"\n[ "$1" != capture-pane ] || echo welcome\nexit 0\n' "$STUB" > "$STUB/bin/tmux"
-  chmod +x "$STUB/bin/tmux"
-  PATH="$STUB/bin:$PATH" run bash "$BATS_TEST_DIRNAME/../tools/l3.sh" start t "$PROJECT" sonnet "$@"
+  PATH="$STUBS/bin:$PATH" run bash "$BATS_TEST_DIRNAME/../tools/l3.sh" start t "$PROJECT" sonnet "$@"
   [ "$status" -eq 0 ]
 }
 
@@ -308,7 +324,7 @@ l3_start() {
 }
 
 @test "the headless plain arm also excludes the VBW repository's instruction files" {
-  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" > "%s/args"\necho "{\\"total_cost_usd\\":0.25,\\"usage\\":{}}"\n' "$STUB" > "$STUB/claude"
+  export BENCH_CLAUDE="$STUBS/claude-args"
   run bash "$BENCH" plain sonnet-5.5 fix-oneshot 1
   [ "$status" -eq 0 ]
   root="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"

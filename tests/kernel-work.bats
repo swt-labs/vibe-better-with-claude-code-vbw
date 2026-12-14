@@ -6,9 +6,19 @@ load helper
 load fixture-helper
 
 # The shop project every test works on, built once per file (PLAN is a plain
-# variable the builder sets; the copy restores it).
-setup_file() { fixture_build shop shop_project; }
-setup() { fixture_copy shop; }
+# variable the builder sets; the copy restores it), and the stages built on it:
+# its plan applied (applied), then approved (approved), or proved all green
+# (green), each built on a copy of the stage before it. Each case opens from one
+# with fixture_copy as its first line.
+applied_stage() { fixture_copy shop; apply_plan; }
+approved_stage() { fixture_copy applied; "$VBW" approve > /dev/null; }
+green_stage() { fixture_copy applied; prove_all_green; }
+setup_file() {
+  fixture_build shop shop_project
+  fixture_build applied applied_stage
+  fixture_build approved approved_stage
+  fixture_build green green_stage
+}
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
 
@@ -37,6 +47,7 @@ edit_record() {
 # --- apply -------------------------------------------------------------------
 
 @test "apply writes phases, plans and checks with kernel statuses" {
+  fixture_copy shop
   run bash -c 'printf "%s" "$1" | "$2" apply' _ "$PLAN" "$VBW"
   [ "$status" -eq 0 ]
   [[ "$output" == *"applied 1 phases, 2 plans, 2 checks"* ]]
@@ -47,6 +58,7 @@ edit_record() {
 }
 
 @test "apply is loud about unknown fields and invalid plans, and changes nothing" {
+  fixture_copy shop
   cp .vbw/record.json "$TEST_ROOT/before.json"
   run bash -c 'printf "%s" "$1" | "$2" apply' _ "$(printf '%s' "$PLAN" | jq '.plans[0].file = "x"')" "$VBW"
   [ "$status" -eq 1 ]
@@ -62,7 +74,7 @@ edit_record() {
 }
 
 @test "re-planning mid-milestone keeps started plans exactly as they are" {
-  apply_plan
+  fixture_copy applied
   edit_record '.plans[0].status = "done"'
   # A changed started plan is refused.
   run bash -c 'printf "%s" "$1" | "$2" apply' _ "$(printf '%s' "$PLAN" | jq '.plans[0].files += ["src/extra.txt"]')" "$VBW"
@@ -75,7 +87,7 @@ edit_record() {
 }
 
 @test "apply is refused while a build run is open" {
-  apply_plan
+  fixture_copy applied
   "$VBW" run start build P1.1 > /dev/null
   run bash -c 'printf "%s" "$1" | "$2" apply' _ "$PLAN" "$VBW"
   [ "$status" -eq 1 ]
@@ -83,7 +95,7 @@ edit_record() {
 }
 
 @test "a new milestone keeps the shipped one's phases, plans and checks; its checks keep guarding" {
-  apply_plan
+  fixture_copy applied
   edit_record '.plans[].status = "done" | .milestone.status = "shipped"
     | .shipped = [{id: "M1", title: "First milestone", at: "2026-10-01T09:00:00Z"}]'
   vbw_run milestone start "Exports"
@@ -105,12 +117,14 @@ edit_record() {
 }
 
 @test "a milestone that has not shipped cannot be followed by another" {
+  fixture_copy shop
   vbw_run milestone start "Too early"
   [ "$status" -eq 1 ]
   [[ "$output" == *"M1 is not shipped yet"* ]]
 }
 
 @test "the current milestone can be renamed until it ships" {
+  fixture_copy shop
   vbw_run milestone rename "Checkout"
   [ "$status" -eq 0 ]
   jq -e '.milestone == {id: "M1", title: "Checkout", status: "active"}' .vbw/record.json
@@ -123,7 +137,7 @@ edit_record() {
 # --- run lease ---------------------------------------------------------------
 
 @test "a build run leases exactly its plans' files and marks them building" {
-  apply_plan
+  fixture_copy applied
   vbw_run run start build P1.1
   [ "$status" -eq 0 ]
   jq -e '.lease.kind == "build" and .lease.files == ["src/pay.txt"] and (.lease.run | startswith("build-"))' .vbw/record.json
@@ -131,7 +145,7 @@ edit_record() {
 }
 
 @test "a build run refuses plans that are not ready, unknown, or a second active run" {
-  apply_plan
+  fixture_copy applied
   vbw_run run start build P1.2
   [ "$status" -eq 1 ]
   [[ "$output" == *"P1.2 waits for P1.1"* ]]
@@ -144,7 +158,7 @@ edit_record() {
 }
 
 @test "run end clears the lease and returns interrupted plans to the next wave" {
-  apply_plan
+  fixture_copy applied
   "$VBW" run start build P1.1 > /dev/null
   vbw_run run end
   [ "$status" -eq 0 ]
@@ -152,14 +166,14 @@ edit_record() {
 }
 
 @test "a lease older than 24 hours never locks the project" {
-  apply_plan
+  fixture_copy applied
   edit_record '.lease = {run: "build-old", kind: "build", started_at: "2020-01-01T00:00:00Z", files: ["x"]}'
   vbw_run run start build P1.1
   [ "$status" -eq 0 ]
 }
 
 @test "a fix run leases the files of the plans serving its requirement; a command fix leases any file" {
-  apply_plan
+  fixture_copy applied
   edit_record '.fixes = [{id: "F1", req: "R2", attempts: 0, status: "open", note: "C2 fail"}]'
   "$VBW" run start fix F1 > /dev/null
   jq -e '.lease.kind == "fix" and .lease.files == ["src/receipt.txt"]' .vbw/record.json
@@ -172,8 +186,7 @@ edit_record() {
 # --- plan and fix outcomes ---------------------------------------------------
 
 @test "plan done is verified: the checks of requirements it completes must pass" {
-  apply_plan
-  "$VBW" approve > /dev/null
+  fixture_copy approved
   printf 'unpaid\n' > src/pay.txt
   "$VBW" commit P1.1 "feat(pay): pay" > /dev/null
   vbw_run plan done P1.1
@@ -183,6 +196,7 @@ edit_record() {
 }
 
 @test "a plan that does not complete its requirement is not held to its checks" {
+  fixture_copy shop
   PLAN=$(printf '%s' "$PLAN" | jq '.plans[1].reqs = ["R1", "R2"]')
   apply_plan
   "$VBW" approve > /dev/null
@@ -195,8 +209,7 @@ edit_record() {
 }
 
 @test "plan done is verified: it needs a commit and no uncommitted changes" {
-  apply_plan
-  "$VBW" approve > /dev/null
+  fixture_copy approved
   vbw_run plan done P1.1
   [ "$status" -eq 1 ]
   [[ "$output" == *"P1.1 has no commit yet"* ]]
@@ -213,7 +226,7 @@ edit_record() {
 }
 
 @test "plan block records the reason and gates; reset returns it to the plan" {
-  apply_plan
+  fixture_copy applied
   vbw_run plan block P1.1 "the payment API key is missing"
   [ "$status" -eq 0 ]
   jq -e '.plans[0].status == "blocked" and .plans[0].note == "the payment API key is missing"' .vbw/record.json
@@ -225,7 +238,7 @@ edit_record() {
 }
 
 @test "fix done moves an open fix to fixed, and nothing else" {
-  apply_plan
+  fixture_copy applied
   edit_record '.fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "C1 fail"}]'
   vbw_run fix done F1
   [ "$status" -eq 0 ]
@@ -236,6 +249,7 @@ edit_record() {
 }
 
 @test "fix done is verified: no uncommitted changes, and finished work its files serve still passes" {
+  fixture_copy shop
   # R1 and R2 share src/pay.txt; both are built. A fix for R2 that breaks R1 is refused.
   PLAN=$(printf '%s' "$PLAN" | jq '.plans[1].files = ["src/receipt.txt", "src/pay.txt"] | .plans[1].after = []')
   apply_plan
@@ -262,7 +276,7 @@ edit_record() {
 # --- check -------------------------------------------------------------------
 
 @test "check runs approved checks, reports, and writes nothing but an expected red run (R292)" {
-  apply_plan
+  fixture_copy applied
   vbw_run check C1
   [ "$status" -eq 1 ]
   [[ "$output" == *"not approved"* ]]
@@ -288,7 +302,7 @@ edit_record() {
 # --- show plan / fix ---------------------------------------------------------
 
 @test "show plan gives a builder its plan, requirements, checks and commands" {
-  apply_plan
+  fixture_copy applied
   vbw_run show plan P1.2 --json
   [ "$status" -eq 0 ]
   echo "$output" | jq -e '.plan.id == "P1.2" and .plan.files == ["src/receipt.txt"]
@@ -303,7 +317,7 @@ edit_record() {
 }
 
 @test "show fix gives a builder the failure and the files it may touch" {
-  apply_plan
+  fixture_copy applied
   edit_record '.plans[].status = "done"'
   "$VBW" approve > /dev/null
   "$VBW" prove > /dev/null || true
@@ -331,8 +345,7 @@ prove_all_green() {
 }
 
 @test "evidence is stale when code changes after the proof" {
-  apply_plan
-  prove_all_green
+  fixture_copy green
   vbw_run next --json
   echo "$output" | jq -e '.action == "qa"'
   printf 'more\n' >> src/pay.txt
@@ -341,15 +354,14 @@ prove_all_green() {
 }
 
 @test "committing proved work or the record never makes evidence stale" {
-  apply_plan
-  prove_all_green
+  fixture_copy green
   git commit -q --allow-empty -m "chore: after the proof"
   vbw_run next --json
   echo "$output" | jq -e '.action == "qa"'
 }
 
 @test "files a check creates do not make its own evidence stale" {
-  apply_plan
+  fixture_copy applied
   edit_record '.checks[0].run = ["sh", "-c", "date > report.txt && grep -qx paid src/pay.txt"]'
   prove_all_green
   vbw_run next --json
@@ -357,6 +369,7 @@ prove_all_green() {
 }
 
 @test "computing the fingerprint leaves the user's index untouched" {
+  fixture_copy shop
   printf 'staged\n' > staged.txt
   git add staged.txt
   printf 'unstaged\n' > other.txt
@@ -370,6 +383,7 @@ prove_all_green() {
 # --- VBW commits its own files ------------------------------------------------
 
 @test "a run's end commits the spec, the record and the check files, and nothing else" {
+  fixture_copy shop
   printf 'mine\n' > user-staged.txt && git add user-staged.txt
   printf 'draft\n' > user-unstaged.txt
   "$VBW" run start plan > /dev/null
@@ -385,7 +399,7 @@ prove_all_green() {
 }
 
 @test "approval commits the record once; a run end commits the run it records (R173), and nothing else" {
-  apply_plan
+  fixture_copy applied
   "$VBW" run start plan > /dev/null && "$VBW" run end > /dev/null
   local before
   before=$(git rev-parse HEAD)
@@ -398,6 +412,7 @@ prove_all_green() {
 }
 
 @test "VBW never edits or commits the user's .gitignore" {
+  fixture_copy shop
   printf 'node_modules/\n' > .gitignore && git add .gitignore && git commit -q -m "chore(repo): ignore"
   "$VBW" init > /dev/null
   [ "$(cat .gitignore)" = "node_modules/" ]
@@ -408,6 +423,7 @@ prove_all_green() {
 }
 
 @test "the codebase map is committed with VBW's own files" {
+  fixture_copy shop
   printf '## Stack and commands\n- npm test\n' > .vbw/map.md
   "$VBW" run start plan > /dev/null && "$VBW" run end > /dev/null
   git show --name-only --format= HEAD | grep -qx .vbw/map.md
@@ -416,6 +432,7 @@ prove_all_green() {
 # #731: a map run ends with its map (vbw run end --map, the map on stdin), so the
 # run's record commit holds the map it produced and no VBW file is left changed.
 @test "#731: a map run ends with its map: the map is in the run's record commit and .vbw/ is clean" {
+  fixture_copy shop
   printf '## Stack and commands\n- old\n' > .vbw/map.md
   "$VBW" run start map > /dev/null
   run bash -c 'printf "## Stack and commands\n- npm test\n" | "$1" run end --map' _ "$VBW"
@@ -431,6 +448,7 @@ prove_all_green() {
 }
 
 @test "#731: run end --map refuses an empty map, another kind of run and no run, and writes nothing" {
+  fixture_copy shop
   printf 'old map\n' > .vbw/map.md
   "$VBW" run start map > /dev/null
   run bash -c '"$1" run end --map < /dev/null' _ "$VBW"
@@ -454,6 +472,7 @@ prove_all_green() {
 }
 
 @test "#731: run end --map refuses another session's map run and leaves the map as it was" {
+  fixture_copy shop
   printf 'old map\n' > .vbw/map.md
   VBW_SESSION_ID=sessA "$VBW" run start map > /dev/null
   run bash -c 'printf "new\n" | VBW_SESSION_ID=sessB "$1" run end --map' _ "$VBW"
@@ -464,7 +483,7 @@ prove_all_green() {
 }
 
 @test "after an approval, show contract --changes lists only what changed since" {
-  apply_plan
+  fixture_copy applied
   vbw_run show contract --changes
   [[ "$output" == *"no earlier approval in this clone"* ]]
   "$VBW" approve > /dev/null
@@ -490,8 +509,7 @@ prove_all_green() {
 }
 
 @test "a kept VBW 1 folder changing never makes the evidence stale" {
-  apply_plan
-  "$VBW" approve > /dev/null
+  fixture_copy approved
   printf 'paid\n' > src/pay.txt && "$VBW" commit P1.1 "feat(pay): pay" > /dev/null
   "$VBW" plan done P1.1 > /dev/null
   mkdir -p .vbw-planning && printf 'x\n' > .vbw-planning/.cost-ledger.json
@@ -502,6 +520,7 @@ prove_all_green() {
 }
 
 @test "the fingerprint works when .gitignore ignores the VBW folders, tracked or not (#695)" {
+  fixture_copy shop
   mkdir -p .vbw-planning && printf 'x\n' > .vbw-planning/STATE.md
   git add -f .vbw-planning && git commit -q -m "chore(test): VBW 1 state"
   printf '.vbw-planning/\n.vbw/\n' > .gitignore
@@ -512,6 +531,7 @@ prove_all_green() {
 }
 
 @test "accepting a requirement closes a fix still open from its earlier rejection" {
+  fixture_copy shop
   printf '# Shop\n\n## Requirements\n\n- R1 [auto] A customer can pay\n- R2 [human] It feels trustworthy\n' > .vbw/spec.md
   "$VBW" spec sync > /dev/null
   "$VBW" req reject R2 "too plain" > /dev/null
@@ -522,6 +542,7 @@ prove_all_green() {
 }
 
 @test "apply keeps the Architect's phase goals and criteria and the Lead's tasks and roles" {
+  fixture_copy shop
   PLAN=$(printf '%s' "$PLAN" | jq '.phases[0] += {goal: "A customer can check out", criteria: ["paying shows a receipt"]}
     | .plans[0] += {tasks: ["card form", "submit handler"], role: "dev"}
     | .plans[1] += {role: "docs"}')
@@ -532,7 +553,7 @@ prove_all_green() {
 }
 
 @test "QA and mapping runs hold a lease that lets their agents write nothing" {
-  apply_plan
+  fixture_copy applied
   vbw_run run start qa
   [ "$status" -eq 0 ]
   jq -e '.lease.kind == "qa" and .lease.files == []' .vbw/record.json

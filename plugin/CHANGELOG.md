@@ -1,5 +1,51 @@
 # Changelog
 
+## [2.1.39] - 2026-12-13
+
+A fix for proofs that were refused at the very end, and steadier long runs:
+checks that must run alone now wait until the end of a proof, and `vbw check`
+and `vbw fix done` can be stopped like `vbw prove`.
+
+### Fixed
+
+- **A proof is no longer refused at the end when a plan waits for another
+  plan's check.** Since 2.1.25, a plan can wait for a check another plan
+  builds (its `awaits` list). While that check was held back, `vbw prove` ran
+  every other check and then refused to record the result ("evidence needs at,
+  contract, tree, ..."), so the whole run was lost. The held check is now
+  recorded as skipped and awaiting, the result is written, and the requirement
+  stays unproven until the plan that builds it is done. Found in a user project,
+  where an 8.5-hour proof was refused this way.
+  - The checks that finished in such a run were saved all along: after you
+    update, run `vbw prove` (not `--full`) and it reuses their passes.
+- **The proof's opening line counts its checks again** when one is held back.
+  It read "0 of 0 units" for the checks before.
+- **A refused proof says exactly what was refused.** The message names the
+  failing part (for example `evidence.checks.C3` and its status), and the
+  proof's result is kept in `.vbw/runtime/evidence.refused.json` so nothing is
+  lost in silence. The next accepted proof removes that file.
+
+### Faster
+
+- **Checks that must run alone no longer stall a proof in its middle.**
+  `vbw prove`, `vbw check` and `vbw fix done` run every shared check first, as
+  many at once as your machine allows, and the checks marked to run alone one
+  at a time after them. Before, an alone check could wait over 20 minutes while
+  free places stood empty.
+
+### Added
+
+- **Stop `vbw check` and `vbw fix done` whenever you like,** as `vbw prove`
+  since 2.1.38: Ctrl+C or a closed terminal ends them within a few seconds, and
+  the checks that had finished keep their results.
+- **A planner can remove a check from the plan** (`vbw apply --patch` with
+  `{"id": "C3", "remove": "why"}`), with the reason recorded and your approval
+  asked again.
+
+### For you to do
+
+- Update, then restart Claude Code.
+
 ## [2.1.38] - 2026-12-11
 
 Faster proofs. VBW's own work around your checks is cut sharply, most of all in

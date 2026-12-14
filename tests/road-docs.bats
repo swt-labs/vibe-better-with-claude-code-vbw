@@ -62,8 +62,8 @@ has() { printf '%s\n' "$1" | grep -qE -- "$2" || { echo "missing: $2"; return 1;
   has "$s" 'counting no fix rounds'
   has "$s" 'no milestone end time yet'
   has "$s" 'the rest follows once the work is planned|once the work is planned'
-  ! printf '%s\n' "$s" | grep -q 'min left in the milestone' || { echo "the old milestone sentence is still described"; false; }
-  ! printf '%s\n' "$s" | grep -q 'no estimate yet: there are not enough' || { echo "the old no-basis sentence is still described"; false; }
+  ! printf '%s\n' "$s" | grep -q 'min left[^.]*the milestone' || { echo "the old milestone sentence is still described"; false; }
+  ! printf '%s\n' "$s" | grep -q 'no estimate yet[^.]*not enough' || { echo "the old no-basis sentence is still described"; false; }
 }
 
 @test "R191: docs/panel.md says the history is this project's only, never shared across projects (D433)" {
@@ -79,7 +79,7 @@ has() { printf '%s\n' "$1" | grep -qE -- "$2" || { echo "missing: $2"; return 1;
     grep -qF "\"$f\"" "$NEXT" || grep -qF "\`$f\`" "$NEXT" || { echo "docs/next.md does not name road.$f"; false; }
   done
   grep -qF 'road.say' "$NEXT" || { echo "docs/next.md does not name road.say"; false; }
-  grep -qiF 'no milestone end time yet' "$NEXT" || { echo "docs/next.md does not show the no-basis sentence"; false; }
+  grep -qiF 'no milestone end time yet' "$NEXT" || { echo "docs/next.md does not show the no-basis sentence"; false; } # fact: the no-basis sentence vbw next prints (road.jq)
   tr '\n' ' ' < "$NEXT" | tr -s ' ' | grep -qE 'outcome\.fix_rounds. over the latest 10 finished phases of the tier' || { echo "docs/next.md does not give the rounds window"; false; }
   grep -qF 'Milestone end: about' "$NEXT" || { echo "docs/next.md shows no road sentence"; false; }
 }
@@ -92,7 +92,7 @@ has() { printf '%s\n' "$1" | grep -qE -- "$2" || { echo "missing: $2"; return 1;
 }
 
 @test "R191: docs/rigor.md says outcome.fix_rounds feeds the usual fix rounds of the milestone's end" {
-  tr '\n' ' ' < "$RIGOR" | tr -s ' ' | grep -qiE 'fix_rounds.{0,150}.{0,150}(milestone.s end|milestone end|usual fix rounds|end of the milestone)' \
+  tr '\n' ' ' < "$RIGOR" | tr -s ' ' | grep -qiE 'fix_rounds.{0,150}.{0,150}(milestone.s end|milestone end|usual fix rounds|end of (the )?milestone)' \
     || { echo "docs/rigor.md does not connect fix_rounds to the milestone's end"; false; }
   tr '\n' ' ' < "$RIGOR" | tr -s ' ' | grep -qiE 'fix_rounds. also feeds the milestone.s end' \
     || { echo "docs/rigor.md does not say fix_rounds feeds the milestone's end"; false; }
@@ -101,6 +101,6 @@ has() { printf '%s\n' "$1" | grep -qE -- "$2" || { echo "missing: $2"; return 1;
 }
 
 @test "R191: the README names the milestone's end where it describes the panel" {
-  tr '\n' ' ' < "$README" | tr -s ' ' | grep -qiE "(mission control|panel).{0,200}.{0,200}(milestone.s end|milestone end|when the milestone should end|end of the milestone)" \
+  tr '\n' ' ' < "$README" | tr -s ' ' | grep -qiE "(mission control|panel).{0,200}.{0,200}(milestone.s end|milestone end|milestone should end|end of (the )?milestone)" \
     || { echo "README.md does not name the milestone's end with the panel"; false; }
 }

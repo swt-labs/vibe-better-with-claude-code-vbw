@@ -24,6 +24,15 @@ load helper
 TOOL="$REPO_ROOT/tools/measure-proof-speed.sh"
 
 setup() { vbw_setup; }
+
+# The recording sleep is made once for the file (macOS checks a new executable on its
+# first run): it adds each wait to the file sleeps one folder above the link it ran through.
+setup_file() {
+  SLEEP_STUB="$BATS_FILE_TMPDIR/sleep"
+  export SLEEP_STUB
+  printf '#!/bin/sh\nprintf "%%s\\n" "$1" >> "${0%%/*}/../sleeps"\nexec "%s" "$@"\n' "$(command -v sleep)" > "$SLEEP_STUB"
+  chmod +x "$SLEEP_STUB"
+}
 teardown() { vbw_teardown; }
 
 # field NAME: the value of the "NAME: value" line of the last output.
@@ -103,8 +112,7 @@ units() {
   # can miss them (the figure came out 0 on a fast Linux runner). A sleep shim ahead on the PATH
   # records every wait the tool asks for.
   mkdir -p "$TEST_ROOT/shim"
-  printf '#!/bin/sh\nprintf "%%s\\n" "$1" >> "%s/sleeps"\nexec "%s" "$@"\n' "$TEST_ROOT" "$(command -v sleep)" > "$TEST_ROOT/shim/sleep"
-  chmod +x "$TEST_ROOT/shim/sleep"
+  ln -s "$SLEEP_STUB" "$TEST_ROOT/shim/sleep"
   PATH="$TEST_ROOT/shim:$PATH" VBW_MEASURE_DIR="$TEST_ROOT/measure" run bash "$TOOL" --files 60 --folders 12 --units 4 < /dev/null
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   [ -s "$TEST_ROOT/sleeps" ] || { echo "the sampler never waited"; false; }

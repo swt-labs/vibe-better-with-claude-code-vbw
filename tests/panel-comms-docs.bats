@@ -58,7 +58,7 @@ has() { flat "$1" | grep -qE -- "$2" || { echo "$1 lacks: $2"; return 1; }; }
 }
 
 @test "R189: docs/panel.md never draws a figure for every agent, nor a done, failed or quiet figure on Comms" {
-  run grep -niE 'each agent in comms' "$DOC"
+  run grep -niE 'each agent in comms' "$DOC" # fact: the retired figure-per-agent wording must stay gone
   [ "$status" -ne 0 ] || { echo "$output"; false; }
   run grep -niE 'posed by[^|]*(done|failed|quiet)' "$DOC"
   [ "$status" -ne 0 ] || { echo "$output"; false; }

@@ -15,6 +15,26 @@ bats_require_minimum_version 1.5.0
 
 load helper
 
+# The stand-in jqs of fake_jq, one per version the cases ask for, are made once for the
+# file (macOS checks a new executable on its first run); fake_jq links one in. Each logs
+# a --version call to the versions file beside its folder ($TEST_ROOT/versions).
+setup_file() {
+  FAKE_JQS="$BATS_FILE_TMPDIR/jqs"
+  export FAKE_JQS
+  mkdir -p "$FAKE_JQS"
+  local real v
+  real=$(command -v jq)
+  for v in 1.6 1.7.0 1.7.1 1.8.1 none; do
+    {
+      printf '#!/bin/sh\n'
+      printf 'case "$1" in --version) echo x >> "${0%%/*}/../versions"; '
+      if [ "$v" = none ]; then printf 'exit 127 ;; esac\n'; else printf 'echo "jq-%s"; exit 0 ;; esac\n' "$v"; fi
+      printf 'exec "%s" "$@"\n' "$real"
+    } > "$FAKE_JQS/$v"
+  done
+  chmod +x "$FAKE_JQS"/*
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -29,16 +49,10 @@ BACKPORTS='apt install -t bookworm-backports jq'
 # logging each such call to $TEST_ROOT/versions, and runs the real jq for anything else.
 # With VERSION "none" it answers nothing to --version (a jq that is not there).
 fake_jq() {
-  local real
-  real=$(command -v jq)
+  [ -e "$FAKE_JQS/$1" ] || { echo "fake_jq: no stand-in jq for $1"; return 1; }
   mkdir -p "$TEST_ROOT/fake"
-  {
-    printf '#!/bin/sh\n'
-    printf 'case "$1" in --version) echo x >> "%s/versions"; ' "$TEST_ROOT"
-    if [ "$1" = none ]; then printf 'exit 127 ;; esac\n'; else printf 'echo "jq-%s"; exit 0 ;; esac\n' "$1"; fi
-    printf 'exec "%s" "$@"\n' "$real"
-  } > "$TEST_ROOT/fake/jq"
-  chmod +x "$TEST_ROOT/fake/jq"
+  rm -f "$TEST_ROOT/fake/jq"
+  ln -s "$FAKE_JQS/$1" "$TEST_ROOT/fake/jq"
   FAKE_PATH="$TEST_ROOT/fake:$PATH"
 }
 

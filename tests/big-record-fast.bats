@@ -15,33 +15,17 @@ load helper
 load big-record-helper
 load fixture-helper
 
-setup_file() { fixture_build twins twin_fixture; }
-setup() {
-  twin_copy twins
-  DIGEST="$BIG/.vbw/runtime/validated.json"
-}
-teardown() {
-  chmod -R u+w "$TEST_ROOT" 2> /dev/null || true
-  vbw_teardown
-}
-teardown_file() { fixture_teardown; }
-
-# A jq on PATH that logs each call before running the real one. Every call goes
-# to calls.log. A call that reads a record-sized input (1 MB or more: the large
-# twin's record is over 2 MB; nothing else in the project comes near) goes to
-# big.log, a call that runs the validator (an argument naming record.jq) to
-# validator.log. An input is sized without being read twice: a file argument by
-# its size; a file argument that is a pipe (a process substitution) is drained
-# into a file of the test, which the real jq then reads in its place; stdin is
-# drained the same way only when jq would read it (no -n and no input file named,
-# or - named), since a jq given a file never touches the stdin it inherits.
-shim() {
+setup_file() {
+  fixture_build twins twin_fixture
+  # The logging jq of shim is made once for the file (macOS checks a new executable on its
+  # first run); it logs into the folder above the link it ran through (the test's TEST_ROOT).
   local real
   real=$(command -v jq)
-  mkdir -p "$TEST_ROOT/shim" "$TEST_ROOT/shim-in"
-  cat > "$TEST_ROOT/shim/jq" << SH
+  JQ_SHIM="$BATS_FILE_TMPDIR/jq"
+  export JQ_SHIM
+  cat > "$JQ_SHIM" << SH
 #!/bin/bash
-real='$real'; log='$TEST_ROOT'; big=0; noinput=0; prog=0; files=0; stdin=0; args=()
+real='$real'; log=\${0%/*}/..; big=0; noinput=0; prog=0; files=0; stdin=0; args=()
 ORIG=("\$@")
 while [ \$# -gt 0 ]; do
   a=\$1; shift
@@ -76,7 +60,30 @@ fi
 [ "\$big" = 0 ] || printf '%s\n' "\$line" >> "\$log/big.log"
 exec "\$real" "\${args[@]}"
 SH
-  chmod +x "$TEST_ROOT/shim/jq"
+  chmod +x "$JQ_SHIM"
+}
+setup() {
+  twin_copy twins
+  DIGEST="$BIG/.vbw/runtime/validated.json"
+}
+teardown() {
+  chmod -R u+w "$TEST_ROOT" 2> /dev/null || true
+  vbw_teardown
+}
+teardown_file() { fixture_teardown; }
+
+# A jq on PATH that logs each call before running the real one. Every call goes
+# to calls.log. A call that reads a record-sized input (1 MB or more: the large
+# twin's record is over 2 MB; nothing else in the project comes near) goes to
+# big.log, a call that runs the validator (an argument naming record.jq) to
+# validator.log. An input is sized without being read twice: a file argument by
+# its size; a file argument that is a pipe (a process substitution) is drained
+# into a file of the test, which the real jq then reads in its place; stdin is
+# drained the same way only when jq would read it (no -n and no input file named,
+# or - named), since a jq given a file never touches the stdin it inherits.
+shim() {
+  mkdir -p "$TEST_ROOT/shim" "$TEST_ROOT/shim-in"
+  ln -sf "$JQ_SHIM" "$TEST_ROOT/shim/jq"
 }
 
 # counted CMD...: run vbw CMD in the large twin through the counting jq, with

@@ -99,9 +99,11 @@ bump() {
 # start_proof JOBS: vbw prove in the background with check_jobs JOBS, its checks held.
 # INT is put back to its default first: a terminal's Ctrl+C reaches a foreground
 # command that does not ignore it, while bats starts background jobs with INT ignored.
+# HUP too: a run started with HUP ignored (vbw fix done's job) passes that on, and a
+# shell cannot catch a signal ignored when it started.
 start_proof() {
   "$VBW" config set check_jobs "$1" > /dev/null
-  HOLD=1 perl -e '$SIG{INT} = "DEFAULT"; exec { $ARGV[0] } @ARGV' "$VBW" prove > "$TEST_ROOT/out" 2>&1 < /dev/null &
+  HOLD=1 perl -e '$SIG{INT} = $SIG{HUP} = "DEFAULT"; exec { $ARGV[0] } @ARGV' "$VBW" prove > "$TEST_ROOT/out" 2>&1 < /dev/null &
   PROOF=$!
 }
 

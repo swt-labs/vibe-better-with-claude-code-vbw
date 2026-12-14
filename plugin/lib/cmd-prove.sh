@@ -108,13 +108,11 @@ cmd_prove() {
     # (checks_capture), so this shell can answer TERM, INT and HUP while it waits.
     # shellcheck disable=SC2034 # read by checks_stop_run
     CHECKS_STOP_HOOK=prove_stopped CHECKS_STOP_WHAT="the proof"
-    PROVE_PHASE=checks
-    [ ${#TODO_CHECKS[@]} -eq 0 ] || checks_capture checks checks_run_all "$record" "${TODO_CHECKS[@]}"
-    PROVE_PHASE=commands
-    checks_capture commands prove_commands "$record" "$TODO_COMMANDS"
-    PROVE_PHASE=files
-    [ ${#TF_TODO[@]} -eq 0 ] || checks_capture files testfiles_run "$record"
-    PROVE_PHASE=
+    # The checks, the test files and the commands are one pool: every shared unit first, as
+    # wide as the slot limit allows, the alone ones after the last of them (R332).
+    local pool
+    checks_capture pool prove_pool "$record"
+    prove_split "$pool"
     prooftime_mark
     proofsteps_units "$checks" "$commands" "$files"
     checks_keep "$checks" "$commands" "$files"
@@ -138,7 +136,7 @@ cmd_prove() {
   if [ -n "$awaited" ]; then
     vbw_arg awaited "$awaited"$'\n'
     checks=$(printf '%s' "$checks" | jq -c --rawfile a "$VBW_ARGDIR/awaited" '($a | split("\n")) as $ids
-    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
+    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
   fi
   if [ -n "$left" ]; then
     vbw_arg left "$left"$'\n'
@@ -201,6 +199,15 @@ cmd_prove() {
       passed: (all($c[]; .status == "pass") and all($m[]; .status == "pass" or .status == "skipped") and all($t[]; .status == "pass") and ($s | length) == 0)}')
   vbw_scratch_json evf "$ev"
   vbw_scratch_json curf "$(qa_combined "$record")"
+  # The evidence alone is judged before the record write (R335): a refusal names the failing part,
+  # keeps the evidence for diagnosis (a long run is not lost in silence) and writes nothing.
+  local bad
+  bad=$(jq -c --slurpfile interview "$VBW_LIB/interview.json" -f "$VBW_LIB/record.jq" --argjson evidence_only true "$evf" 2> /dev/null | jq -r '.[0] // empty' 2> /dev/null) || bad=
+  if [ -n "$bad" ]; then
+    cp "$evf" "$VBW_RUNTIME/evidence.refused.json" 2> /dev/null || true
+    vbw_die "refused: $bad"$'\n'"The proof's evidence is kept in .vbw/runtime/evidence.refused.json and nothing was written to the record"$'\n'"Next: report it with that file; the next proof whose evidence is accepted removes it"
+  fi
+  rm -f "$VBW_RUNTIME/evidence.refused.json"
   RECORD_DEFER=1 record_update "$VBW_JQ_DEFS$(cat "$VBW_LIB/prove.jq")" --slurpfile ev "$evf" --argjson cap "$VBW_FIX_CAP" --slurpfile cur "$curf" --arg at "$at"
   # The record as this proof leaves it, without the evidence or the schema (D296): the
   # next prove's "nothing committed" cause fires only while this fingerprint still holds
@@ -244,9 +251,20 @@ prove_save() {
   [ "$f" = '{}' ] || testfiles_save "$record" "$f" "$head" "$at"
 }
 
+# prove_split POOL: the results of the pool (prove_pool's {checks, commands, files}) into
+# the proof's three sets of results: checks, commands, files (cmd_prove's own variables).
+prove_split() {
+  local k
+  checks='{}' commands='{}' files='{}'
+  printf '%s' "$1" | jq -e 'type == "object"' > /dev/null 2>&1 || return 0
+  for k in checks commands files; do
+    printf -v "$k" '%s' "$(printf '%s' "$1" | jq -c --arg k "$k" '.[$k] // {}')"
+  done
+}
+
 # prove_stopped SIGNAL: the proof was told to stop (checks_stop_run) after its first unit
 # started and before its results were saved. The results of the units that finished
-# (CHECKS_PARTIAL, those of the phase PROVE_PHASE, after the earlier phases' own) are saved,
+# (CHECKS_PARTIAL, the pool's, every kind of unit in it) are saved,
 # so the next proof reuses them and runs the stopped check and those never started. Nothing
 # is recorded as a proof result, and a unit that was stopped has no result here at all. The
 # proof's copies go with the rest of what the guard holds (an interrupted proof keeps none,
@@ -254,39 +272,54 @@ prove_save() {
 prove_stopped() {
   local part
   part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
-  # Without a run in the background (between two phases) the phases' results are all there.
-  if [ -n "$part" ]; then
-    case "$PROVE_PHASE" in
-      checks) checks=$part ;;
-      commands) commands=$part ;;
-      files) files=$part ;;
-    esac
-  fi
+  # Without a run in the background (between the run and its save) the results are all there.
+  [ -z "$part" ] || prove_split "$part"
   checks_keep "$checks" "$commands" "$files"
   prove_save
   proofsteps_end 2> /dev/null || true
 }
 
-# Project commands: run only those whose exact argv the user approved, each as
-# a unit of its own (alone: one at a time, in a slot copy), after the checks.
-prove_commands() {
-  local name argv a units='[]' skipped='{}' limit res
+# prove_command_units RECORD NAMES: the approved project commands, each a unit of its own
+# (alone: one at a time, in a slot copy), in PCU_UNITS (a JSON array); the commands not
+# approved in PCU_SKIPPED ({name: result}). NAMES: JSON array of the command names to run.
+prove_command_units() {
+  local name argv a limit
+  PCU_UNITS='[]' PCU_SKIPPED='{}'
   limit=$(printf '%s' "$1" | jq -r --argjson d "$VBW_COMMAND_TIMEOUT" '.settings.command_timeout // $d')
-  # $2: JSON array of the command names to run.
   while IFS= read -r -d '' name; do
     argv=()
     while IFS= read -r -d '' a; do argv+=("$a"); done \
       < <(printf '%s' "$1" | jq -j --arg n "$name" '.commands[$n][] + "\u0000"')
     if consent_has command "$(vbw_sha256_argv "${argv[@]}")"; then
-      units=$(printf '%s' "$units" | jq -c --arg n "cmd-$name" --argjson t "$limit" \
+      PCU_UNITS=$(printf '%s' "$PCU_UNITS" | jq -c --arg n "cmd-$name" --argjson t "$limit" \
         --slurpfile a <(printf '%s\0' "${argv[@]}" | jq -Rsc 'split("\u0000")[:-1]') \
         '. + [{name: $n, out: "\($n).out", argv: $a[0], timeout: $t, exit: 0, output: "", alone: true}]')
     else
-      skipped=$(printf '%s' "$skipped" | jq -c --arg n "$name" '. + {($n): {status: "skipped", exit: null, seconds: 0, tail: "not approved"}}')
+      PCU_SKIPPED=$(printf '%s' "$PCU_SKIPPED" | jq -c --arg n "$name" '. + {($n): {status: "skipped", exit: null, seconds: 0, tail: "not approved"}}')
     fi
   done < <(printf '%s' "$1" | jq -j --argjson t "$2" '.commands | keys[] | select(. as $k | $t | index($k)) | . + "\u0000"')
+}
+
+# prove_pool RECORD: one run of every unit of the proof: the checks, the test files and
+# the approved commands in one runner call, so the shared units run first, as wide as the
+# slot limit allows, and the alone ones (the alone checks and the commands) one at a time
+# after them. Prints {checks, commands, files}, each {name: result} in its own order.
+prove_pool() {
+  local CHECKS_PLAN='' cu='[]' units res
+  # shellcheck disable=SC2034 # TF_IDS is read by testfiles_results, in this scope
+  local PCU_UNITS PCU_SKIPPED TF_UNITS TF_IDS
+  if [ ${#TODO_CHECKS[@]} -gt 0 ]; then
+    checks_plan "$1" "${TODO_CHECKS[@]}"
+    cu=$(printf '%s' "$CHECKS_PLAN" | jq -c '.units')
+  fi
+  testfiles_units "$1"
+  prove_command_units "$1" "$TODO_COMMANDS"
+  units=$(jq -sc 'add' <(printf '%s' "$cu") <(printf '%s' "$TF_UNITS") <(printf '%s' "$PCU_UNITS"))
   res=$(checks_run_units "$units")
-  printf '%s' "$res" | jq -c --slurpfile s <(printf '%s' "$skipped") 'with_entries(.key |= ltrimstr("cmd-")) + $s[0]'
+  jq -nc --slurpfile s <(printf '%s' "$PCU_SKIPPED") --slurpfile r <(printf '%s' "$res") \
+    --slurpfile c <(if [ ${#TODO_CHECKS[@]} -gt 0 ]; then checks_plan_results "$res"; else printf '{}'; fi) \
+    --slurpfile f <(testfiles_results "$res") \
+    '{checks: $c[0], files: $f[0], commands: ($r[0] | with_entries(select(.key | startswith("cmd-"))) | with_entries(.key |= ltrimstr("cmd-")) + $s[0])}'
 }
 
 # prove_unit_names RECORD: the names of the units this proof runs (check:ID,

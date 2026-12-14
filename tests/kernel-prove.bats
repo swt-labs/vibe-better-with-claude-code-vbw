@@ -9,24 +9,86 @@ load fixture-helper
 # Hand edits of the record keep the protected list in step with the checks (R150), as the approved check files do.
 KEEP_PROTECTED='if has("protected") then .protected = ([.checks[]?.files // [] | .[]] | unique) | .schema = ([.schema, 4] | max) else . end'
 
-# The planned shop, the same shop approved, and approved with P1.1 built (build_pay),
-# each built once per file and copied for every test.
+# Stages, each built once per file and copied by the test that opens on it: the
+# planned shop; the shop approved, then built (P1.1, build_pay), then proved
+# (with and without --full); and the shop with a test's own checks or commands
+# approved. Every stage after the first starts from a copy of the planned shop,
+# and they are built side by side.
 setup_file() {
   fixture_build shop shop_project
-  fixture_build approved approved_shop
-  fixture_build built built_shop
+  stages_parallel approved:approved_shop built:built_shop proved:proved_shop provedfull:provedfull_shop \
+    argv:argv_shop redfirst:redfirst_shop exitout:exitout_shop hang:hang_shop missing:missing_shop \
+    commands:commands_shop
 }
-setup() { fixture_copy shop; }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
 
+# stages_parallel NAME:BUILDER...: fixture_build each, side by side; fails when any fails.
+stages_parallel() {
+  local s pids='' p bad=0
+  for s in "$@"; do
+    ( fixture_build "${s%%:*}" "${s#*:}" ) &
+    pids="$pids $!"
+  done
+  for p in $pids; do wait "$p" || bad=1; done
+  [ "$bad" -eq 0 ]
+}
+
 approved_shop() {
-  shop_project
+  fixture_copy shop
   "$VBW" approve > /dev/null
 }
 
 built_shop() {
   approved_shop
+  build_pay
+}
+
+proved_shop() {
+  built_shop
+  "$VBW" prove > /dev/null
+}
+
+provedfull_shop() {
+  built_shop
+  "$VBW" prove --full > /dev/null
+}
+
+argv_shop() {
+  fixture_copy shop
+  edit_record '.checks[0].run = ["echo", "$(touch pwned); touch pwned2"] | .checks[0].output = "touch pwned2"'
+  "$VBW" approve > /dev/null
+}
+
+redfirst_shop() {
+  fixture_copy shop
+  edit_record '.checks += [{id:"C2", req:"R1", run:["true"]}]'
+  "$VBW" approve > /dev/null
+}
+
+exitout_shop() {
+  fixture_copy shop
+  edit_record '.checks = [{id:"C1", req:"R1", run:["sh","-c","echo 3 passed; exit 4"], exit: 4, output: "[0-9]+ passed"},
+                          {id:"C2", req:"R1", run:["sh","-c","echo 0 failed"], output: "[0-9]+ passed"}]'
+  "$VBW" approve > /dev/null
+}
+
+hang_shop() {
+  fixture_copy shop
+  edit_record '.checks[0] = {id:"C1", req:"R1", run:["sleep","30"], timeout: 1} | .plans[0].status = "done"'
+  "$VBW" approve > /dev/null
+}
+
+missing_shop() {
+  fixture_copy shop
+  edit_record '.checks[0].run = ["vbw-no-such-program"]'
+  "$VBW" approve > /dev/null
+}
+
+commands_shop() {
+  fixture_copy shop
+  edit_record '.commands = {lint: ["sh","-c","echo lint ok"], test: ["sh","-c","echo 2 failing; exit 1"]}'
+  "$VBW" approve > /dev/null
   build_pay
 }
 
@@ -58,6 +120,7 @@ build_pay() {
 # --- approve ---------------------------------------------------------------
 
 @test "approve records consent in the git directory and logs a decision" {
+  fixture_copy shop
   vbw_run approve
   [ "$status" -eq 0 ]
   [[ "$output" == *"approved contract"* ]]
@@ -77,6 +140,7 @@ build_pay() {
 }
 
 @test "approve refuses an incomplete contract and says why" {
+  fixture_copy shop
   edit_record '.checks = []'
   rm tests/pay.sh
   printf '\n- R3 [auto] Refunds\n' >> .vbw/spec.md
@@ -93,6 +157,7 @@ build_pay() {
 }
 
 @test "approve consents to the project commands by exact argv" {
+  fixture_copy shop
   edit_record '.commands = {test: ["sh", "-c", "exit 0"]}'
   vbw_run approve
   [ "$status" -eq 0 ]
@@ -103,6 +168,7 @@ build_pay() {
 # --- the M2 exit gate --------------------------------------------------------
 
 @test "hostile repository: a fresh clone runs nothing until its user approves" {
+  fixture_copy shop
   # The attacker's repository ships checks and commands that leave a marker,
   # plus a consent file inside the working tree.
   edit_record '.checks[0].run = ["sh", "-c", "touch \"$HOME/pwned-check\""]
@@ -133,8 +199,7 @@ build_pay() {
 }
 
 @test "argv is executed directly, never through a shell" {
-  edit_record '.checks[0].run = ["echo", "$(touch pwned); touch pwned2"] | .checks[0].output = "touch pwned2"'
-  "$VBW" approve > /dev/null
+  fixture_copy argv
   vbw_run prove
   [[ "$output" == *"C1 pass"* ]]
   [ ! -e pwned ] && [ ! -e pwned2 ]
@@ -164,8 +229,7 @@ build_pay() {
 }
 
 @test "red-first: checks fail before building; a vacuous check is flagged" {
-  edit_record '.checks += [{id:"C2", req:"R1", run:["true"]}]'
-  "$VBW" approve > /dev/null
+  fixture_copy redfirst
   vbw_run check --expect-red C1
   [ "$status" -eq 0 ]
   [[ "$output" == *"C1 red (fail), as expected"* ]]
@@ -223,9 +287,7 @@ build_pay() {
 }
 
 @test "expected exit status and output are both enforced" {
-  edit_record '.checks = [{id:"C1", req:"R1", run:["sh","-c","echo 3 passed; exit 4"], exit: 4, output: "[0-9]+ passed"},
-                          {id:"C2", req:"R1", run:["sh","-c","echo 0 failed"], output: "[0-9]+ passed"}]'
-  "$VBW" approve > /dev/null
+  fixture_copy exitout
   vbw_run prove
   [ "$status" -eq 1 ]
   jq -e '.evidence.checks.C1.status == "pass" and .evidence.checks.C2.status == "fail"' .vbw/record.json
@@ -233,25 +295,21 @@ build_pay() {
 }
 
 @test "a check that hangs is stopped at its timeout" {
-  edit_record '.checks[0] = {id:"C1", req:"R1", run:["sleep","30"], timeout: 1} | .plans[0].status = "done"'
-  "$VBW" approve > /dev/null
+  fixture_copy hang
   vbw_run prove
   [ "$status" -eq 1 ]
   jq -e '.evidence.checks.C1.status == "timeout" and .fixes[0].note == "C1 timeout"' .vbw/record.json
 }
 
 @test "a missing program is a failure, not a crash" {
-  edit_record '.checks[0].run = ["vbw-no-such-program"]'
-  "$VBW" approve > /dev/null
+  fixture_copy missing
   vbw_run prove
   [ "$status" -eq 1 ]
   jq -e '.evidence.checks.C1.status == "fail" and .evidence.checks.C1.exit == 127' .vbw/record.json
 }
 
 @test "approved project commands run; a failing one becomes a fix" {
-  edit_record '.commands = {lint: ["sh","-c","echo lint ok"], test: ["sh","-c","echo 2 failing; exit 1"]}'
-  "$VBW" approve > /dev/null
-  build_pay
+  fixture_copy commands
   vbw_run prove
   [ "$status" -eq 1 ]
   jq -e '.evidence.commands.lint.status == "pass" and .evidence.commands.test.status == "fail"' .vbw/record.json
@@ -272,6 +330,7 @@ build_pay() {
 }
 
 @test "show contract renders what is approved, and whether it is" {
+  fixture_copy shop
   vbw_run show contract
   [[ "$output" == *"(NOT APPROVED)"* ]]
   [[ "$output" == *"R1 [auto] A customer can pay"* ]]
@@ -294,8 +353,7 @@ build_pay() {
 }
 
 @test "a hanging check is stopped even when the environment ignores the stop signals" {
-  edit_record '.checks[0] = {id:"C1", req:"R1", run:["sleep","30"], timeout: 1} | .plans[0].status = "done"'
-  "$VBW" approve > /dev/null
+  fixture_copy hang
   # CI runners can start processes with SIGALRM/SIGTERM ignored; that is inherited.
   run bash -c 'trap "" ALRM TERM; exec "$1" prove' _ "$VBW"
   [ "$status" -eq 1 ]
@@ -315,8 +373,7 @@ build_pay() {
 # --- prove proves the committed code (R32), and freshness knows it -------
 
 @test "an edit proved while uncommitted, then committed, needs a new proof" {
-  fixture_copy built
-  "$VBW" prove --full > /dev/null
+  fixture_copy provedfull
   printf 'paid\n# later edit\n' > src/pay.txt
   "$VBW" prove --full > /dev/null
   vbw_run next --json
@@ -327,8 +384,7 @@ build_pay() {
 }
 
 @test "committing VBW's own record after a proof keeps the proof fresh" {
-  fixture_copy built
-  "$VBW" prove > /dev/null
+  fixture_copy proved
   "$VBW" decide "keep it" > /dev/null
   vbw_run next --json
   [ "$(printf '%s' "$output" | jq -r '.action')" != prove ]

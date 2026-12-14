@@ -8,6 +8,15 @@ load helper
 # The SessionStart command exactly as hooks.json gives it (JSON-escaped quotes).
 HOOK_CMD='bash "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh"'
 
+# The stand-in kernel is made once for the file (macOS checks a new executable on its first
+# run); it marks the file named by MARK, which a case exports.
+setup_file() {
+  KERNEL_STUB="$BATS_FILE_TMPDIR/vbw"
+  export KERNEL_STUB
+  printf '#!/usr/bin/env bash\n: > "$MARK"\necho "stand-in kernel ran: $*" >&2\nexit 1\n' > "$KERNEL_STUB"
+  chmod +x "$KERNEL_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -17,13 +26,7 @@ setup() {
   export STUB MARK NOJQ
   mkdir -p "$STUB/hooks" "$STUB/bin" "$NOJQ"
   cp "$PLUGIN_ROOT/hooks/hooks.json" "$PLUGIN_ROOT/hooks/session-start.sh" "$STUB/hooks/"
-  cat > "$STUB/bin/vbw" << EOF
-#!/usr/bin/env bash
-: > "$MARK"
-echo "stand-in kernel ran: \$*" >&2
-exit 1
-EOF
-  chmod +x "$STUB/bin/vbw"
+  ln -s "$KERNEL_STUB" "$STUB/bin/vbw"
   local t p
   for t in bash sh git awk head rm rmdir; do
     p=$(command -v "$t") || {

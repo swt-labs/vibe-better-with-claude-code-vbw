@@ -9,10 +9,12 @@
 
 load helper
 
-setup() {
-  vbw_setup
-  mkdir -p "$TEST_ROOT/bin"
-  cat > "$TEST_ROOT/bin/docker" <<'SH'
+# The docker stand-in is made once for the file (macOS checks a new executable on its
+# first run); each case links it in.
+setup_file() {
+  DOCKER_STUB="$BATS_FILE_TMPDIR/docker"
+  export DOCKER_STUB
+  cat > "$DOCKER_STUB" <<'SH'
 #!/bin/sh
 # A docker that records: the Dockerfile of a build, the arguments of a run; it runs nothing.
 log="$FAKE_DOCKER_LOG"
@@ -22,7 +24,13 @@ case "$1" in
   *) printf '%s\n' "$@" >> "$log.other" ;;
 esac
 SH
-  chmod +x "$TEST_ROOT/bin/docker"
+  chmod +x "$DOCKER_STUB"
+}
+
+setup() {
+  vbw_setup
+  mkdir -p "$TEST_ROOT/bin"
+  ln -s "$DOCKER_STUB" "$TEST_ROOT/bin/docker"
   export FAKE_DOCKER_LOG="$TEST_ROOT/docker"
   SCRIPT="$REPO_ROOT/tools/test-linux.sh"
 }

@@ -453,8 +453,8 @@ reads_program_dir() {
   esac
   case "$f" in /*) ;; *) f=$copy/$f ;; esac
   [ -f "$f" ] || return 1
-  d=$(cd "${f%/*}" 2> /dev/null && pwd -P) || return 1
-  root=$(cd "$copy" 2> /dev/null && pwd -P) || return 1
+  d=$(cd "${f%/*}" 2> /dev/null && pwd -P 2> /dev/null) || return 1
+  root=$(cd "$copy" 2> /dev/null && pwd -P 2> /dev/null) || return 1
   case "$d" in
     "$root") rel=. ;;
     "$root"/*) rel=${d#"$root"/} ;;

@@ -69,6 +69,15 @@ proof_project() {
 setup_file() {
   fixture_build lists lists_project
   fixture_build proof proof_project
+  # The find that fails on request is made once for the file (macOS checks a new
+  # executable on its first run); failing_find links it into a case and sets what it does.
+  FIND_STUB="$BATS_FILE_TMPDIR/find"
+  export FIND_STUB
+  {
+    printf '#!/bin/sh\nset -f\nhas() { w=$1; shift; for a in "$@"; do [ "$a" != "$w" ] || return 0; done; return 1; }\n'
+    printf 'for w in $FIND_STUB_WORDS; do has "$w" "$@" || exec %s "$@"; done\nexit $FIND_STUB_RC\n' "$(command -v find)"
+  } > "$FIND_STUB"
+  chmod +x "$FIND_STUB"
 }
 setup() { vbw_setup; }
 teardown() { vbw_teardown; }
@@ -93,12 +102,9 @@ failing_find() {
   local rc=$1
   shift
   mkdir -p "$TEST_ROOT/stub"
-  {
-    printf '#!/bin/sh\nhas() { w=$1; shift; for a in "$@"; do [ "$a" != "$w" ] || return 0; done; return 1; }\n'
-    printf 'has %s "$@" && ' "$@"
-    printf 'exit %s\nexec %s "$@"\n' "$rc" "$(command -v find)"
-  } > "$TEST_ROOT/stub/find"
-  chmod +x "$TEST_ROOT/stub/find"
+  ln -s "$FIND_STUB" "$TEST_ROOT/stub/find"
+  FIND_STUB_RC=$rc FIND_STUB_WORDS="$*"
+  export FIND_STUB_RC FIND_STUB_WORDS
 }
 
 @test "R328 safe: with more ignored files than one command line holds, the read list is whole" {

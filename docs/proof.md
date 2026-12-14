@@ -186,7 +186,9 @@ freed. Checks that run alone are unchanged.
 
 The results are the same as running the checks one after another: the
 evidence lists them in the checks' own order, whatever order they finish in.
-Checks marked `alone` (below) still run by themselves. A proof of many checks
+Checks marked `alone` (below) run after all the shared checks, one at a
+time, however they are listed; the results still come in the checks' own
+order. A proof of many checks
 takes about as long as its slowest checks, not the sum of all of them. The next
 check starts as soon as a running one gives its slot back, while that one
 still writes its result. Reading what the checks need to start and gathering
@@ -314,9 +316,17 @@ A check with `"alone": true` never runs at the same time as another VBW check
 in the same project, even when several fixes or builds run checks in parallel.
 Other checks keep running in parallel with each other.
 
+In one run (`vbw prove`, `vbw check`, `vbw fix done`), the shared checks run
+first, as many at once as the slot limit allows. The alone checks run after
+the last shared one has finished, one at a time, whatever order the checks are
+listed in. An alone check listed first still runs last, so it never holds up
+the run while free slots stand empty. In `vbw prove` the shared checks and the
+shared test files are one pool; the proof's own commands and its alone checks
+start after it.
+
 Every running check registers in `.vbw/runtime/gate`. An alone check starts
-when nothing else is running. A shared check starts when no alone check is
-running or waiting, so a waiting alone check is not starved. The registration
+when nothing else is running, including a check of another command that holds
+the gate. The registration
 is released when the check ends, times out or is interrupted, and a
 registration left by a dead process is taken over.
 
@@ -1192,7 +1202,8 @@ failed bench (`failed: hook bench`, `failed: panel bench`).
 ### Stopping a proof
 
 Press Ctrl+C, send `TERM`, or close the terminal (`HUP`), and `vbw prove`
-stops within a few seconds. It does not wait for the running check to end or
+stops within a few seconds. `vbw check` and `vbw fix done` stop the same way
+(`TERM` exits 143, `INT` 130, `HUP` 129). It does not wait for the running check to end or
 time out (300 s by default). This needs `perl`, which macOS and nearly every
 Linux have; without it the proof waits for its running checks, then stops.
 
@@ -1211,10 +1222,19 @@ Linux have; without it the proof waits for its running checks, then stops.
 - **Never a pass.** A stopped check is not recorded as passed, the record gets
   no proof result, and the proof exits non-zero with a message that it was
   stopped.
+- **`vbw check` and `vbw fix done`.** Each ends the checks it started and
+  exits within a few seconds. What finished stays where it is kept today: the
+  full output of a check that failed before the stop, and the runs of
+  `vbw fix done` in `runs.json`. A stopped check counts as neither passed nor
+  failed, and a check that never started stays unstarted. `vbw check --main`
+  stopped in a red-first run records no red-first row for the stopped check and
+  leaves the plan waiting. A stopped `vbw fix done` closes no finding, and the
+  record stays valid (untouched or committed). Slots, gate places and the
+  record lock are given back, so the next `vbw check` starts at once.
 - **Cleaned up.** The proof gives back its proof copy, gate places,
   machine-wide slots and the record lock.
 
-Evidence: L1, `tests/proof-stop.bats` (R325).
+Evidence: L1, `tests/proof-stop.bats` (R325) and `tests/check-stop.bats` (R334).
 
 ### Full and partial proofs: `vbw prove --full`
 
@@ -1510,6 +1530,18 @@ Evidence (`record.evidence`):
 ```
 
 Statuses: `pass`, `fail`, `timeout`, `skipped`.
+
+A check a plan awaits (R250), while a plan serving its requirement is not done, is
+held: the evidence reads it `skipped` with `"awaiting": true` and the tail `not run: it
+awaits the plan that builds it`, so the evidence is written and the requirement stays
+unproven. The proof's opening line counts every check it runs and leaves out only the
+held ones.
+
+When the record refuses the evidence, `vbw prove` names the part that failed as a
+dotted path (`evidence.at`; for a result, `evidence.checks.C1` and its status), keeps
+the evidence in `.vbw/runtime/evidence.refused.json`, says where, and writes nothing to
+the record, so a long run can be diagnosed. The next proof whose evidence is accepted
+removes the file.
 
 `tail` holds only the end of the output. When a check or project command fails
 or times out, `vbw prove`, `vbw fix done` and `vbw check` keep its full output in

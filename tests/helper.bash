@@ -22,8 +22,8 @@ vbw_setup() {
   TEST_ROOT="$(mktemp -d)"
   export TEST_ROOT
   # Leave the repository first: a git command run from inside it, even one that
-  # reads nothing of the project (git config --global), still finds and opens the
-  # repository, and a proof then counts the test as reading the project through git.
+  # reads nothing of the project, still finds and opens the repository, and a
+  # proof then counts the test as reading the project through git.
   cd "$TEST_ROOT" || return 1
   export HOME="$TEST_ROOT/home"
   export CLAUDE_CONFIG_DIR="$HOME/.claude"
@@ -32,14 +32,12 @@ vbw_setup() {
   export GIT_CONFIG_GLOBAL="$TEST_ROOT/gitconfig"
   export LC_ALL=C
   mkdir -p "$HOME" "$CLAUDE_CONFIG_DIR" "$CLAUDE_PLUGIN_DATA"
-  git config --global user.email "test@example.com"
-  git config --global user.name "VBW Test"
-  git config --global init.defaultBranch main
-  # No background git work. One macOS CI teardown failed with "Directory not empty" on
-  # .git/objects; its cause is not proven, and a detached gc or maintenance after a commit
-  # is the candidate this removes.
-  git config --global gc.auto 0
-  git config --global maintenance.auto false
+  # The test identity and settings, in one write of the global config git reads
+  # (GIT_CONFIG_GLOBAL): no git process per setting. No background git work (gc.auto,
+  # maintenance.auto): one macOS CI teardown failed with "Directory not empty" on
+  # .git/objects; its cause is not proven, and a detached gc or maintenance after a
+  # commit is the candidate this removes.
+  printf '[user]\n\temail = test@example.com\n\tname = VBW Test\n[init]\n\tdefaultBranch = main\n[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n' > "$GIT_CONFIG_GLOBAL"
   PROJECT="$TEST_ROOT/project with space"
   export PROJECT
   mkdir -p "$PROJECT"

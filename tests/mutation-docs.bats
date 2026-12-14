@@ -35,6 +35,6 @@ row() { grep -E "^\| \`$1\` \|" "$DOCS/rigor.md" | grep -iE 'rule|nothing'; }
   row standard | grep -qi 'each rule' || { echo "standard: $(row standard)"; false; }
   ! row standard | grep -qi 'task' || false
   row deep | grep -qi 'each rule' || { echo "deep: $(row deep)"; false; }
-  row deep | grep -qi "a task whose behaviour no rule's check covers" || { echo "deep: $(row deep)"; false; }
+  row deep | grep -qi "task whose[^.]*no rule[^.]*covers" || { echo "deep: $(row deep)"; false; }
   ! row deep | grep -qiE 'each task|edge case' || { echo "deep: $(row deep)"; false; }
 }

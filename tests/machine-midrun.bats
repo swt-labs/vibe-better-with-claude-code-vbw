@@ -68,7 +68,7 @@ teardown_file() { fixture_teardown; }
       esac
       [ "$status" -eq 0 ] || { echo "$mode $kind: $output"; show; false; }
       [ "$(printf '%s\n' "$output" | grep -c 'computer-wide limit was not in force')" = 1 ] || { echo "$mode $kind: not one limit line:"; echo "$output"; false; }
-      chmod -R u+rwx "$CLAUDE_CONFIG_DIR" 2> /dev/null || true
+      chmod -R u+rwX "$CLAUDE_CONFIG_DIR" 2> /dev/null || true
       cd "$TEST_ROOT" && rm -rf "$PROJECT" "$CLAUDE_CONFIG_DIR/vbw" && mkdir -p "$PROJECT" && cd "$PROJECT"
       : > "$LOG"
     done
@@ -96,7 +96,7 @@ teardown_file() { fixture_teardown; }
       [ "$status" -eq 0 ] || { echo "$mode $kind: $output $stderr"; show; false; }
       [ "$(printf '%s\n' "$stderr" | grep -cxF "$want")" = 1 ] || { echo "$mode $kind: wanted on stderr: $want"; echo "stderr: $stderr"; false; }
       ! printf '%s\n' "$output" | grep -q 'computer-wide limit was not in force' || { echo "$mode $kind: line on stdout"; false; }
-      chmod -R u+rwx "$CLAUDE_CONFIG_DIR" 2> /dev/null || true
+      chmod -R u+rwX "$CLAUDE_CONFIG_DIR" 2> /dev/null || true
       cd "$TEST_ROOT" && rm -rf "$PROJECT" "$CLAUDE_CONFIG_DIR/vbw" && mkdir -p "$PROJECT" && cd "$PROJECT"
       : > "$LOG"
     done

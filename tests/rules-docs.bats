@@ -28,14 +28,14 @@ refusal_list() {
 }
 
 @test "R211 R215: docs/proof.md's Rules bullet says vbw apply refuses a check whose rules two plans not yet built own, order or not, and names the race of a shared wave" {
-  section proof.md '^## Rules' | grep -qi 'one after the other' || { echo "docs/proof.md, Rules: no sentence about plans that build one after the other"; false; }
+  section proof.md '^## Rules' | grep -qiE 'one after the other[^.]*`after`' || { echo "docs/proof.md, Rules: no sentence about plans that build one after the other"; false; }
   section proof.md '^## Rules' | grep -qi 'unbroken' || { echo "docs/proof.md, Rules: the reason (red on unbroken code) is missing"; false; }
   section proof.md '^## Rules' | grep -qi 'order or not' || { echo "docs/proof.md, Rules: the refusal is not said to cover any order"; false; }
   section proof.md '^## Rules' | grep -qi 'race' || { echo "docs/proof.md, Rules: the race of a shared wave is not named"; false; }
 }
 
 @test "R211 R215: docs/workflows.md's list of what vbw apply refuses covers any two plans not yet built, order or not, and names the race of a shared wave" {
-  refusal_list | grep -qi 'one after the other' || { echo "the refusal list has no bullet for two plans building one after the other:"; refusal_list; false; }
+  refusal_list | grep -qi 'one after the other' || { echo "the refusal list has no bullet for two plans building one after the other:"; refusal_list; false; } # fact: the refused order, plans built in sequence
   refusal_list | grep -qi 'order or not' || { echo "the refusal list does not say order or not:"; refusal_list; false; }
   refusal_list | grep -qi 'race' || { echo "the refusal list does not name the race of a shared wave:"; refusal_list; false; }
 }
@@ -86,9 +86,9 @@ kernel_next() {
 @test "R220: docs/workflows.md's list of what vbw apply refuses names the empty-filter refusal (the check, the file, the reason), and docs/proof.md says a case filter must match a case in the file at apply time" {
   refusal_list | grep -qi 'case filter' || { echo "the refusal list has no bullet for a case filter:"; refusal_list; false; }
   refusal_list | grep -Eqi 'no case name|matches no case' || { echo "the refusal list does not say the filter matches no case name:"; refusal_list; false; }
-  refusal_list | grep -qi 'never because none exist' || { echo "the refusal list does not give the reason (red because its cases fail, never because none exist):"; refusal_list; false; }
+  refusal_list | grep -qiE 'cases fail[^.]*none exist' || { echo "the refusal list does not give the reason (red because its cases fail, never because none exist):"; refusal_list; false; }
   section proof.md '^## Checks' | grep -i 'case filter' | grep -qi 'apply' || { echo "docs/proof.md, Checks: no sentence says a case filter must match a case in the file at apply time"; false; }
-  section proof.md '^## Checks' | grep -i 'case filter' | grep -Eqi 'match(es)? (a|at least one) case' || { echo "docs/proof.md, Checks: the case filter is not said to match a case in the file"; false; }
+  section proof.md '^## Checks' | grep -i 'case filter' | grep -Eqi 'match(es)? (a|at least one) case[^.]*`vbw apply`' || { echo "docs/proof.md, Checks: the case filter is not said to match a case in the file"; false; }
 }
 
 @test "R220: the refusal table's empty-filter row carries the kernel's Next text" {
@@ -111,7 +111,7 @@ kernel_next() {
   section proof.md '^## Rules' | grep -qiE 'Lead' && section proof.md '^## Rules' | grep -qiE 'review' || { echo "docs/proof.md, Rules: the Lead's review at the next plan step is missing"; false; }
   section proof.md '^## Rules' | grep -qiE 'human' || { echo "docs/proof.md, Rules: the proof change to human is missing"; false; }
   section proof.md '^## Rules' | grep -qiE 'retire' || { echo "docs/proof.md, Rules: the explicit retire is missing"; false; }
-  ! section proof.md '^## Rules' | grep -qi 'resets its rules to pending' || { echo "docs/proof.md, Rules: still says a changed text resets the rules"; false; }
+  ! section proof.md '^## Rules' | grep -qi 'resets its rules to pending' || { echo "docs/proof.md, Rules: still says a changed text resets the rules"; false; } # fact: the retired reset rule's wording must stay gone
   local row
   row=$(grep -E '^\| `requirements\[\]` \|' "$DOCS/record.md")
   printf '%s\n' "$row" | grep -qF '`reworded`' || { echo "the requirements row does not name reworded"; false; }

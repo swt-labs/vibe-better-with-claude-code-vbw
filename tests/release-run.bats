@@ -15,6 +15,30 @@ load helper
 
 CI="$REPO_ROOT/.github/workflows/ci.yml"
 
+# The stand-in tools are made once for the file (macOS checks a new executable on its
+# first run); fake_repo links them into each case's $STUBS. bats-fails is a bats whose
+# every call fails.
+setup_file() {
+  STUB_SRC="$BATS_FILE_TMPDIR/stubs"
+  export STUB_SRC
+  mkdir -p "$STUB_SRC"
+  local t
+  for t in shellcheck parallel node; do
+    printf '#!/usr/bin/env bash\n{ printf %%s %s; printf " %%s" "$@"; echo; } >> "$LOG"\n' "$t" > "$STUB_SRC/$t"
+  done
+  cat > "$STUB_SRC/bats" << 'SH'
+#!/usr/bin/env bash
+{ printf %s bats; printf " %s" "$@"; echo; } >> "$LOG"
+case " $* " in
+  *" --jobs "*) [ "${FAIL:-}" != batch ] ;;
+  *) [ "${FAIL:-}" != timed ] ;;
+esac
+SH
+  printf '#!/usr/bin/env bash\necho 8\n' > "$STUB_SRC/getconf"
+  printf '#!/usr/bin/env bash\n{ printf %%s bats; printf " %%s" "$@"; echo; } >> "$LOG"\nexit 1\n' > "$STUB_SRC/bats-fails"
+  chmod +x "$STUB_SRC"/*
+}
+
 setup() { vbw_setup; }
 teardown() { vbw_teardown; }
 
@@ -38,19 +62,9 @@ fake_repo() {
     printf '#!/usr/bin/env bats\n@test "%s" { true; }\n' "$f" > "$FAKE/tests/$f.bats"
   done
   printf '{"schema": 4, "protected": [], "checks": []}\n' > "$FAKE/.vbw/record.json"
-  for t in shellcheck parallel node; do
-    printf '#!/usr/bin/env bash\n{ printf %%s %s; printf " %%s" "$@"; echo; } >> "$LOG"\n' "$t" > "$STUBS/$t"
+  for t in shellcheck parallel node bats getconf; do
+    ln -s "$STUB_SRC/$t" "$STUBS/$t"
   done
-  cat > "$STUBS/bats" << 'SH'
-#!/usr/bin/env bash
-{ printf %s bats; printf " %s" "$@"; echo; } >> "$LOG"
-case " $* " in
-  *" --jobs "*) [ "${FAIL:-}" != batch ] ;;
-  *) [ "${FAIL:-}" != timed ] ;;
-esac
-SH
-  printf '#!/usr/bin/env bash\necho 8\n' > "$STUBS/getconf"
-  chmod +x "$STUBS"/*
   : > "$LOG"
 }
 
@@ -396,8 +410,8 @@ names_failed() {
 
 @test "R303: a failed benchmark and a failed batch: the run fails and still names the benchmark" {
   fake_repo
-  printf '#!/usr/bin/env bash\n{ printf %%s bats; printf " %%s" "$@"; echo; } >> "$LOG"\nexit 1\n' > "$STUBS/bats"
-  chmod +x "$STUBS/bats"
+  rm -f "$STUBS/bats"
+  ln -s "$STUB_SRC/bats-fails" "$STUBS/bats"
   FAIL=bench-hooks fake_run --shard 1/1
   grep -qx 'bench-panel' "$LOG" && bats_calls | grep -q 'tests/a.bats' || {
     echo "the run stopped at the benchmark:"

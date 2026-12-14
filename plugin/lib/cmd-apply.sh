@@ -32,6 +32,10 @@
 # requirement's rule can be reached, a shipped milestone's too. A retired rule stays
 # in its place with "retired": REASON, so no other address moves; it is owed no
 # mutation break and judged by nothing, and every later apply keeps it where it is.
+# A patch's check may be {id, remove: REASON, into?: CHECK} (R333): the check, of any milestone, leaves the
+# record and a decision names it, its requirement and the reason. With into (a check of the same requirement
+# that stays) the live rules that named it name that check; a live rule still naming it without into, a bad
+# into, an unknown check, an empty reason or a requirement left with no check is refused, the record unchanged.
 # vbw apply --add < DOC: new phases with their plans, checks and rules (R116),
 # appended to the milestone; a phase id it already has, a requirement any
 # phase covers (in any milestone) or that belongs to another milestone, or a
@@ -132,6 +136,7 @@ apply_next() {
     "no .vbw/spec.md"*) echo "restore .vbw/spec.md (git checkout -- .vbw/spec.md), then send the document again" ;;
     "apply needs a JSON object"*) echo "pipe one JSON object into vbw apply: {\"phases\": [], \"plans\": [], \"checks\": []}" ;;
     "apply needs phases"*) echo "give phases, plans and checks as arrays, and rules as [{req, text, check, plan?}] if present (main is true or absent)" ;;
+    "removing "*) echo "send the removal as {\"checks\": [{\"id\": \"Cn\", \"remove\": \"why\", \"into\": \"Cm\"}]}: into names a check of the same requirement that stays, and a live rule that names the removed check needs it (or retire the rule first); a requirement keeps at least one check" ;;
     "a rule address ("*) echo "send the reword or retire as a patch of its own: vbw apply --patch with {\"rules\": [{\"rule\": \"Rn.k\", ...}]}" ;;
     "a rule address takes"*) echo "give {\"rule\": \"Rn.k\", \"text\": \"the new words\"} (check and plan may change too) to reword a rule, or {\"rule\": \"Rn.k\", \"retire\": \"why\"} to retire it" ;;
     *" has no rule "*) echo "name a rule by its place among its requirement's rules: vbw show req Rn lists them as Rn.k" ;;
@@ -376,7 +381,7 @@ cmd_apply() {
     apply_amend "$(cat)"
     return 0
   fi
-  local ws brought doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr
+  local ws brought doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr rmops='[]' rmf
   doc=$(cat)
   if printf '%s' "$doc" | jq -e 'type == "object" and has("test_files")' > /dev/null 2>&1; then
     form=$(printf '%s' "$doc" | jq -c '.test_files')
@@ -446,6 +451,13 @@ cmd_apply() {
     # into the milestone; the merged whole then meets every rule a full apply does.
     printf '%s' "$doc" | jq -e 'type == "object" and (has("phases") | not)' > /dev/null 2>&1 \
       || apply_refuse "a patch carries plans, checks and rules, never phases: change phases with a full apply"
+    # The checks to remove (R333): {id, remove, into?} rows leave the document; the record judges them below.
+    rmops=$(printf '%s' "$doc" | jq -c '[(.checks // [])[]? | objects | select(has("remove"))]' 2> /dev/null) || rmops='[]'
+    problem=$(printf '%s' "$rmops" | jq -r '[.[] | select(((keys - ["id", "remove", "into"]) == [] and (.id | type == "string" and length > 0)
+        and (.remove | type == "string" and length > 0) and ((has("into") | not) or (.into | type == "string" and length > 0))) | not)]
+      | if length > 0 then "removing \(.[0].id // "a check"): a removal takes {id, remove: REASON, into?: CHECK} with a reason; \(.[0] | tojson) is not one" else empty end')
+    [ -z "$problem" ] || apply_refuse "$problem"
+    doc=$(printf '%s' "$doc" | jq -c 'if (.checks | type) == "array" then .checks |= map(select((type == "object" and has("remove")) | not)) else . end')
     # The rules named by address (T168), judged before anything is merged.
     ops=$(printf '%s' "$doc" | jq -c '[(.rules // [])[]? | objects | select(has("rule"))]' 2> /dev/null) || ops='[]'
     problem=$(printf '%s' "$ops" | jq -r '[.[] | select(((.rule | type == "string" and test("^R[0-9]+\\.[1-9][0-9]*$")) | not)
@@ -464,6 +476,24 @@ cmd_apply() {
       | .[0] // empty') || apply_internal "cannot read the rule addresses"
     [ -z "$problem" ] || apply_refuse "$problem"
     pdoc=$(printf '%s' "$doc" | jq -c '{plans: (.plans // []), checks: (.checks // []), rules: (if (.rules | type) == "array" then [.rules[] | select((type == "object" and has("rule")) | not)] else .rules // [] end)}')
+    problem=$(record_read | jq -r --slurpfile f_o <(printf '%s' "$ops") --slurpfile f_p <(printf '%s' "$pdoc") --slurpfile f_m <(printf '%s' "$rmops") "$RULES_JQ"'. as $r | $f_o[0] as $ops | $f_p[0] as $p | $f_m[0] as $rm | [$rm[].id] as $gone
+      | ([$r.requirements[] | . as $q | (.rules // []) | to_entries[] | .key as $k | .value | rule_edit($ops; "\($q.id).\($k + 1)")
+          | select(has("retired") | not) | {req: $q.id, k: ($k + 1), text, check}]
+         | map(select(. as $x | any($p.rules[]; .req == $x.req and .text == $x.text) | not)) + [$p.rules[] | {req, k: null, text, check}]) as $live
+      | [$rm | to_entries[] | .key as $i | .value as $x | ([$r.checks[] | select(.id == $x.id)][0]) as $c
+          | ([$r.checks[] | select(.id == $x.into)][0]) as $into
+          | if $c == null then "removing \($x.id): it is not a check of the record"
+            elif ($gone[0:$i] | index($x.id)) != null then "removing \($x.id): it is named twice in this patch"
+            elif $x.into == $x.id then "removing \($x.id): into names the check itself, so nothing would be kept"
+            elif ($x | has("into")) and $into == null then "removing \($x.id): into \($x.into) is not a check of the record"
+            elif ($x | has("into")) and $into.req != $c.req then "removing \($x.id): into \($x.into) is a check of \($into.req), not of \($c.req), the requirement of \($x.id)"
+            elif ($x | has("into")) and (($gone | index($x.into)) != null) then "removing \($x.id): into \($x.into) is removed in the same patch, so it would not be kept"
+            elif (($x | has("into")) | not) and ([$live[] | select(.check == $x.id)] | length) > 0
+              then ([$live[] | select(.check == $x.id)][0]) as $l | "removing \($x.id): the rule \(if $l.k == null then "\($l.req) \"\($l.text)\"" else "\($l.req).\($l.k)" end) still names it; give into with a check of \($c.req) that stays, or retire the rule first"
+            elif ([$r.checks[] | select(.req == $c.req and (.id as $o | $gone | index($o) | not))] | length) == 0
+              then "removing \($x.id): \($c.req) would have no check left"
+            else empty end] | .[0] // empty') || apply_internal "cannot judge the check removals"
+    [ -z "$problem" ] || apply_refuse "$problem"
     # A row with an existing id is merged field by field (R266): an explicit null removes an optional
     # field and is refused on a required one; a new row must bring every required field. Judged
     # before the merge and the rigor tiers, so the caller never sees a jq or an internal error.
@@ -543,9 +573,9 @@ cmd_apply() {
   [ -z "$problem" ] || apply_refuse "$problem"
   # A patch of checks alone may land while a build run is open (R250): the plans keep their progress,
   # the run stays open, and the contract then waits for the user's approval of what the checks assert.
-  printf '%s' "$record" | jq -e --argjson patch "$patch" --slurpfile f_p <(printf '%s' "$pdoc") --slurpfile f_o <(printf '%s' "$ops") \
+  printf '%s' "$record" | jq -e --argjson patch "$patch" --argjson nrm "$(printf '%s' "$rmops" | jq length)" --slurpfile f_p <(printf '%s' "$pdoc") --slurpfile f_o <(printf '%s' "$ops") \
     '.lease == null or .lease.kind == "plan"
-      or ($patch and .lease.kind == "build" and ($f_p[0].plans | length) == 0 and ($f_p[0].rules | length) == 0 and ($f_o[0] | length) == 0)' > /dev/null \
+      or ($patch and .lease.kind == "build" and ($f_p[0].plans | length) == 0 and ($f_p[0].rules | length) == 0 and ($f_o[0] | length) == 0 and $nrm == 0)' > /dev/null \
     || apply_refuse "a $(printf '%s' "$record" | jq -r .lease.kind) run is open: plan again after it ends (vbw run end)"
   problem=$(printf '%s' "$record" | jq -r --slurpfile f_d <(printf '%s' "$doc") '$f_d[0] as $d | .milestone.id as $m
     | ([.phases[] | select(.milestone == $m) | .id]) as $mine
@@ -645,7 +675,8 @@ cmd_apply() {
   vbw_scratch tf "$tiers"
   vbw_scratch pf "$pdoc"
   vbw_scratch of "$ops"
-  filter="$RULES_JQ"'$f_d[0] as $d | $f_tiers[0] as $tiers | $f_pd[0] as $pd | $f_ops[0] as $ops | .milestone.id as $m
+  vbw_scratch rmf "$rmops"
+  filter="$VBW_JQ_DEFS$RULES_JQ"'$f_d[0] as $d | $f_rm[0] as $rm | $f_tiers[0] as $tiers | $f_pd[0] as $pd | $f_ops[0] as $ops | .milestone.id as $m
     | ([.phases[] | select(.milestone == $m) | .id]) as $mine
     | ([.requirements[] | select(.milestone == $m) | .id]) as $myreqs
     | (.plans | map({key: .id, value: .status}) | from_entries) as $status
@@ -700,12 +731,21 @@ cmd_apply() {
     | if $d | has("rules") then .requirements |= map(. as $q
         | if any($d.rules[]; .req == $q.id) then .rules = place($q.rules // []; [$d.rules[] | select(.req == $q.id) | {text, check} + (if has("plan") then {plan} else {} end) + (if .main == true then {main} else {} end)]) else . end)
       else . end
+    # The checks removed (R333): they leave, the live rules that named one name its into, a decision records each.
+    | . as $before
+    | .checks |= map(select(.id as $i | any($rm[]; .id == $i) | not))
+    | .requirements |= map(if (.rules | type) == "array"
+        then .rules |= map(if has("retired") then . else . as $x | ([$rm[] | select(.id == $x.check and has("into"))][0]) as $m | if $m == null then . else .check = $m.into end end)
+        else . end)
+    | .decisions += [$rm[] | . as $x | ([$before.checks[] | select(.id == $x.id)][0].req) as $q
+        | {text: "Check \($x.id) of \($q) removed: \($x.remove)\(if $x | has("into") then " (its rules now name \($x.into))" else "" end)", at: $at}]
+    | .decisions |= reduce .[] as $n ([]; . + [if $n | has("id") then $n else $n + {id: (. | next_id("D"))} end])
     # A full apply is the Lead review of the reworded requirements the phases cover: the mark goes, the rules stay.
     | if $patch or $add then . else .requirements |= map(. as $q | if any($d.phases[]; (.reqs // []) | index($q.id) != null) then del(.reworded) else . end) end'
   # The merged record is checked here, so a violation names the mode too; record_update checks it again.
   merged=$(mktemp "$VBW_RUNTIME/apply.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"$'\n'"Next: check that $VBW_RUNTIME exists and can be written to, then run vbw apply again"
   vbw_guard_add file "$merged"
-  jq -L "$VBW_LIB" "include \"record-schema\"; $filter | .protected = ([(.checks // [])[]? | objects | .files? | arrays | .[] | strings] | unique) | .schema = schema_of" --slurpfile f_d "$df" --slurpfile f_tiers "$tf" --slurpfile f_pd "$pf" --slurpfile f_ops "$of" --argjson patch "$patch" --argjson add "$add" --arg mode "$(printf '%s' "$record" | jq -r '.settings.rigor // "auto"')" "$VBW_RECORD" > "$merged" 2> /dev/null \
+  jq -L "$VBW_LIB" "include \"record-schema\"; $filter | .protected = ([(.checks // [])[]? | objects | .files? | arrays | .[] | strings] | unique) | .schema = schema_of" --slurpfile f_d "$df" --slurpfile f_tiers "$tf" --slurpfile f_pd "$pf" --slurpfile f_ops "$of" --slurpfile f_rm "$rmf" --arg at "$(vbw_now)" --argjson patch "$patch" --argjson add "$add" --arg mode "$(printf '%s' "$record" | jq -r '.settings.rigor // "auto"')" "$VBW_RECORD" > "$merged" 2> /dev/null \
     || apply_internal "cannot merge the plan into the record"
   # Judged on the merged record: a mixed requirement (R212) and a check owned by two plans not yet
   # built, one after the other (R211) or beside each other in a wave (R215); all leave the record unchanged.
@@ -743,12 +783,13 @@ cmd_apply() {
   rm -f "$merged"
   vbw_guard_drop "$merged"
   [ -z "$problem" ] || apply_refuse "$problem"
-  record_update "$filter" --slurpfile f_d "$df" --slurpfile f_tiers "$tf" --slurpfile f_pd "$pf" --slurpfile f_ops "$of" --argjson patch "$patch" --argjson add "$add" --arg mode "$(printf '%s' "$record" | jq -r '.settings.rigor // "auto"')"
+  record_update "$filter" --slurpfile f_d "$df" --slurpfile f_tiers "$tf" --slurpfile f_pd "$pf" --slurpfile f_ops "$of" --slurpfile f_rm "$rmf" --arg at "$(vbw_now)" --argjson patch "$patch" --argjson add "$add" --arg mode "$(printf '%s' "$record" | jq -r '.settings.rigor // "auto"')"
   jq -r '.[] | select(has("raised")) | "raised \(.id) to \(.raised): \(.why)"' "$tf"
   vbw_guard_drop "$df"
   vbw_guard_drop "$tf"
   vbw_guard_drop "$pf"
   vbw_guard_drop "$of"
+  vbw_guard_drop "$rmf"
   jq -r '.milestone.id as $m | ([.phases[] | select(.milestone == $m) | .id]) as $mine
     | "applied \($mine | length) phases, \([.plans[] | select(.phase as $p | any($mine[]; . == $p))] | length) plans, \(.checks | length) checks in all"' "$VBW_RECORD"
   [ "$form" = null ] || apply_write_test_files

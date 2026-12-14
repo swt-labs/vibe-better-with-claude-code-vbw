@@ -96,8 +96,15 @@ noise() {
 }
 
 @test "R94: shared checks wait for a long alone check beyond any time limit, then run and report; the proof prints no warning" {
+  # One proof runs its alone checks last (R332), so the long alone check its shared checks
+  # wait for is run by another command, a vbw check started first.
   project "[$(check C1 alone ',"alone":true'), $(check C2 shared), $(check C3 shared), $(check C4 shared)]"
-  VBW_CHECK_WAIT_SECONDS=2 vbw_run prove
+  NAP=6 "$VBW" check C1 > "$TEST_ROOT/holder" 2>&1 < /dev/null 3>&- &
+  local holder=$! i
+  for i in $(seq 1 100); do [ -e "$MARK/alone.start" ] && break; sleep 0.1; done
+  [ -e "$MARK/alone.start" ]
+  NAP=0 VBW_CHECK_WAIT_SECONDS=2 vbw_run prove
+  wait "$holder" || { cat "$TEST_ROOT/holder"; false; }
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   jq -e '.evidence.passed == true and (.evidence.checks | map(.status) | unique == ["pass"])' .vbw/record.json
   noise "$output" || { echo "$output"; false; }

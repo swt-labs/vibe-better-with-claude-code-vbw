@@ -11,7 +11,7 @@ PROOF="$REPO_ROOT/docs/proof.md"
 NEXT="$REPO_ROOT/docs/next.md"
 
 @test "R202: docs/proof.md says how written files carry read lists" {
-  grep -qi 'a file a unit writes' "$PROOF" || grep -qi 'files a unit writes' "$PROOF"
+  grep -qi 'unit writes[^.]*read list' "$PROOF"
   grep -qF 'written.json' "$PROOF"
 }
 
@@ -45,5 +45,5 @@ reuse_section() { awk '/^### Reusing results in/{p=1; print; next} /^##(#)? /{p=
   printf '%s\n' "$s" | grep -qiE 'missing|no longer (in|has)|not (in|have)' || { echo "the section does not name a recorded commit missing from the submodule"; false; }
   printf '%s\n' "$s" | grep -qiE 'added' && printf '%s\n' "$s" | grep -qiE 'removed' || { echo "the section does not name an added or removed submodule"; false; }
   printf '%s\n' "$s" | grep -qiE 'nested' || { echo "the section does not name a moved nested submodule"; false; }
-  ! grep -qF 'A commit in a submodule runs every check and command again' "$PROOF" || { echo "the older rule is still in docs/proof.md"; false; }
+  ! grep -qiE 'commit in a submodule[^.]*every check' "$PROOF" || { echo "the older rule is still in docs/proof.md"; false; }
 }

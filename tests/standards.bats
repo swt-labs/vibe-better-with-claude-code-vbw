@@ -396,3 +396,27 @@ R248_DIGEST=7ddd206252a351b7affe27723301dbc00789c6a161f076731f0aa10323ab259e
   run grep -rnE 'l[s][[:space:]]+-[a-zA-Z]*i|%[i]|-inu[m]|-samefil[e]' "$REPO_ROOT/tests" --include='*.bats' --include='*.bash'
   [ -z "$output" ] || { echo "$output"; false; }
 }
+
+# R333 (T344): VBW's own suite runs each case once. No run command of the spec appears
+# twice, and no test case is selected by two checks (bats --filter and --negative-filter,
+# node --test-name-pattern and --test-skip-pattern; a check run under another environment,
+# an env prefix, counts apart). tools/check-suite-dups.sh lists every offence.
+@test "R333 suite: no run command of VBW's own spec appears twice and no test case is selected by two checks (tools/check-suite-dups.sh)" {
+  run bash "$REPO_ROOT/tools/check-suite-dups.sh" "$REPO_ROOT"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}
+
+# R333 (T344): a docs test pins the facts a page must state (commands, settings, file
+# names, numbers, named sections), never a sentence's wording; the rule is written in
+# tools/check-docs-tests.sh's header.
+@test "R333 docs-tests: every docs test pins facts, never a sentence's wording (tools/check-docs-tests.sh)" {
+  run bash "$REPO_ROOT/tools/check-docs-tests.sh" "$REPO_ROOT"/tests/*-docs.bats
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}
+
+# R331 (T342): a test that needs an executable file makes it once per test file (setup_file)
+# and links it into each case; macOS checks a newly written executable on its first run.
+@test "R331 exec: no test case makes a new executable of its own outside a named exception (tools/check-case-exec.sh)" {
+  run bash "$REPO_ROOT/tools/check-case-exec.sh" "$REPO_ROOT"/tests/*.bats
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}

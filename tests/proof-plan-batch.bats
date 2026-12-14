@@ -19,6 +19,22 @@ load fixture-helper
 setup_file() {
   fixture_build five five_project
   fixture_build fifty fifty_project
+  # The counting stand-ins are made once for the file (macOS checks a new executable on
+  # its first run); standins links them into a case.
+  STANDIN_STUBS="$BATS_FILE_TMPDIR/standin"
+  export STANDIN_STUBS
+  mkdir -p "$STANDIN_STUBS"
+  local tool real
+  for tool in git jq sha256sum shasum; do
+    real=$(command -v "$tool" 2> /dev/null) || continue
+    cat > "$STANDIN_STUBS/$tool" << SH
+#!/bin/sh
+case " \$* " in *" diff-tree "*) printf 'x\\n' >> "\$COUNT_DIR/difftree" ;; esac
+printf 'x\\n' >> "\$COUNT_DIR/$tool"
+exec "$real" "\$@"
+SH
+    chmod +x "$STANDIN_STUBS/$tool"
+  done
 }
 setup() { fixture_copy five; }
 teardown() { vbw_teardown; }
@@ -33,19 +49,13 @@ fifty_beside() {
   cp -Rp "$(fixture_root fifty)/project with space/." "$TEST_ROOT/fifty/"
 }
 
-# standins: counting stand-ins for git, jq, sha256sum and shasum, counted in $COUNT_DIR.
+# standins: counting stand-ins for git, jq, sha256sum and shasum, counted in $COUNT_DIR; a case
+# calls it once per counted run, so a link already there is replaced.
 standins() {
-  local tool real
+  local tool
   mkdir -p "$TEST_ROOT/standin"
-  for tool in git jq sha256sum shasum; do
-    real=$(command -v "$tool" 2> /dev/null) || continue
-    cat > "$TEST_ROOT/standin/$tool" << SH
-#!/bin/sh
-case " \$* " in *" diff-tree "*) printf 'x\\n' >> "\$COUNT_DIR/difftree" ;; esac
-printf 'x\\n' >> "\$COUNT_DIR/$tool"
-exec "$real" "\$@"
-SH
-    chmod +x "$TEST_ROOT/standin/$tool"
+  for tool in "$STANDIN_STUBS"/*; do
+    ln -sf "$tool" "$TEST_ROOT/standin/${tool##*/}"
   done
   COUNT_DIR="$TEST_ROOT/counts"
   mkdir -p "$COUNT_DIR"

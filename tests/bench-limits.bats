@@ -24,6 +24,20 @@ setup() {
 
 teardown() { vbw_teardown; }
 
+# The stand-in jqs are made once for the file (macOS checks a new executable on its
+# first run); a case links one in: the slow jq of slow_jq and the logging jq of the
+# reference case, which appends its arguments to $LOGJQ_FILE.
+setup_file() {
+  local real
+  real=$(command -v jq)
+  SLOW_JQ="$BATS_FILE_TMPDIR/slow-jq"
+  LOG_JQ="$BATS_FILE_TMPDIR/log-jq"
+  export SLOW_JQ LOG_JQ
+  printf '#!/bin/sh\n%s\n"%s" "$@"\n' "$(burn 40)" "$real" > "$SLOW_JQ"
+  printf '#!/bin/sh\necho "$*" >> "$LOGJQ_FILE"\nexec "%s" "$@"\n' "$real" > "$LOG_JQ"
+  chmod +x "$SLOW_JQ" "$LOG_JQ"
+}
+
 # burn MS: a shell command that spends at least MS ms of CPU (perl's own
 # startup, about 8 ms on a Mac, comes on top).
 burn() { printf "perl -e '1 while (times)[0] + (times)[1] < %s / 1000'" "$1"; }
@@ -44,14 +58,13 @@ statusline_burns() {
   cat "$TEST_ROOT/sl.sh" > "$f"
 }
 
-# slow_jq MS: a jq first on PATH that spends MS ms of CPU, then runs the real
+# slow_jq 40: a jq first on PATH that spends 40 ms of CPU, then runs the real
 # jq as its child (not exec: macOS drops the CPU time of a process that execs).
+# The program is made once in setup_file; 40 is the only figure the cases use.
 slow_jq() {
-  local real
-  real=$(command -v jq)
+  [ "$1" = 40 ] || { echo "slow_jq: only the 40 ms jq is made" >&2; return 1; }
   mkdir -p "$TEST_ROOT/slow"
-  printf '#!/bin/sh\n%s\n"%s" "$@"\n' "$(burn "$1")" "$real" > "$TEST_ROOT/slow/jq"
-  chmod +x "$TEST_ROOT/slow/jq"
+  ln -s "$SLOW_JQ" "$TEST_ROOT/slow/jq"
   SLOW_PATH="$TEST_ROOT/slow:$PATH"
 }
 
@@ -305,11 +318,9 @@ bench_split() {
   }
   # The workload is a jq program of fixed size, not the empty startup call: with every jq call
   # logged, the first call after the startup measure (jq -n empty) is a -n program of some size.
-  local real
-  real=$(command -v jq)
   mkdir -p "$TEST_ROOT/logjq"
-  printf '#!/bin/sh\necho "$*" >> "%s/jq.log"\nexec "%s" "$@"\n' "$TEST_ROOT" "$real" > "$TEST_ROOT/logjq/jq"
-  chmod +x "$TEST_ROOT/logjq/jq"
+  ln -s "$LOG_JQ" "$TEST_ROOT/logjq/jq"
+  export LOGJQ_FILE="$TEST_ROOT/jq.log"
   : > "$TEST_ROOT/jq.log"
   bench VBW_BENCH_ONLY="guard (answer)" PATH="$TEST_ROOT/logjq:$PATH"
   quiet_or_skip

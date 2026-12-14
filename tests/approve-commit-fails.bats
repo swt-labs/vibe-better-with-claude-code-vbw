@@ -6,6 +6,15 @@
 
 load helper
 
+# The refusing hook is made once for the file (macOS checks a new executable on its first
+# run); each case links it in.
+setup_file() {
+  HOOK_STUB="$BATS_FILE_TMPDIR/pre-commit"
+  export HOOK_STUB
+  printf '#!/bin/sh\necho "refused by the project hook: lint failed" >&2\nexit 1\n' > "$HOOK_STUB"
+  chmod +x "$HOOK_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -20,8 +29,7 @@ setup() {
     | del(.requirements[]?.rules) | if has("protected") then .protected = ([.checks[]?.files // [] | .[]] | unique) | .schema = ([.schema, 4] | max) else . end' .vbw/record.json > "$TEST_ROOT/edit.json" && cp "$TEST_ROOT/edit.json" .vbw/record.json
   HOOK="$(git rev-parse --git-path hooks)/pre-commit"
   mkdir -p "$(dirname "$HOOK")"
-  printf '#!/bin/sh\necho "refused by the project hook: lint failed" >&2\nexit 1\n' > "$HOOK"
-  chmod +x "$HOOK"
+  ln -s "$HOOK_STUB" "$HOOK"
 }
 
 teardown() { vbw_teardown; }

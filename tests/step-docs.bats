@@ -24,7 +24,7 @@ section() { sed -n '/^## Time left/,/^## /p' "$PANEL" | sed '$d'; }
     printf '%s\n' "$s" | grep -qi "$kind" || { echo "Time left does not name $kind"; false; }
   done
   printf '%s\n' "$s" | grep -qE 'about [0-9]+ min, until around [0-9]{2}:[0-9]{2}' || { echo "no example of the full wording"; false; }
-  ! printf '%s\n' "$s" | grep -q 'min left in this step' || { echo "the old sentence is still described"; false; }
+  ! printf '%s\n' "$s" | grep -q 'min left[^.]*this step' || { echo "the old sentence is still described"; false; }
 }
 
 @test "R190: docs/panel.md explains the R270 rough-guess thresholds, time per part and the 50-per-kind history" {
@@ -34,7 +34,7 @@ section() { sed -n '/^## Time left/,/^## /p' "$PANEL" | sed '$d'; }
   printf '%s\n' "$s" | grep -q '1\.5 times' || { echo "no 1.5 spread threshold"; false; }
   printf '%s\n' "$s" | grep -qiE 'per (plan|part|check)' || { echo "no time per part"; false; }
   printf '%s\n' "$s" | grep -qiE '50 (finished )?steps of each kind|latest 50 of each kind|50 per kind' || { echo "no 50-per-kind history"; false; }
-  printf '%s\n' "$s" | grep -qi 'No end time yet' || { echo "no words for no basis"; false; }
+  printf '%s\n' "$s" | grep -qi 'No end time yet' || { echo "no words for no basis"; false; } # fact: the no-basis sentence the panel prints (steps.sh)
 }
 
 @test "R190: docs/panel.md says what 'later than usual' and 'N min late' mean" {
@@ -68,7 +68,7 @@ section() { sed -n '/^## Time left/,/^## /p' "$PANEL" | sed '$d'; }
 
 @test "R190: docs/next.md describes the step vbw next --json carries" {
   grep -qF 'step.say' "$NEXT" || grep -qF '"say"' "$NEXT" || { echo "docs/next.md does not describe step.say"; false; }
-  grep -qiE 'no end time yet' "$NEXT" || { echo "docs/next.md does not show the no-basis sentence"; false; }
+  grep -qiE 'no end time yet' "$NEXT" || { echo "docs/next.md does not show the no-basis sentence"; false; } # fact: the no-basis sentence vbw next prints (steps.sh)
   # A proof's step carries the reason most units run again (R202), and its sentence ends with it.
   grep -qF '"reason": "plugin/lib/core.sh changed"' "$NEXT" || { echo "docs/next.md does not show step.why"; false; }
   grep -qF '; top reason: ' "$NEXT" || { echo "docs/next.md does not show the sentence's top reason"; false; }
@@ -77,6 +77,6 @@ section() { sed -n '/^## Time left/,/^## /p' "$PANEL" | sed '$d'; }
 @test "T173: docs/panel.md says a step far longer than its kind and size is left out of the estimates, and what that cannot catch" {
   local doc="$REPO_ROOT/docs/panel.md"
   tr '\n' ' ' < "$doc" | grep -Eq 'Idle time is not work.*more than 8 times the median seconds per part' || { echo "docs/panel.md does not state the idle rule"; false; }
-  tr '\n' ' ' < "$doc" | grep -Eq 'A wait shorter than that +still counts' || { echo "docs/panel.md does not state what the rule cannot catch"; false; }
-  ! grep -qF 'Time estimates absorb idle time' "$REPO_ROOT/docs/known-issues.md" || { echo "the fixed entry is still listed"; false; }
+  tr '\n' ' ' < "$doc" | grep -Eq 'wait shorter[^.]*still counts' || { echo "docs/panel.md does not state what the rule cannot catch"; false; }
+  ! grep -qiE 'estimates absorb[^.]*idle time' "$REPO_ROOT/docs/known-issues.md" || { echo "the fixed entry is still listed"; false; }
 }

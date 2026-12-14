@@ -11,7 +11,7 @@ DOC="$BATS_TEST_DIRNAME/../docs/proof.md"
 @test "R92: docs/proof.md names copy-on-write and the pnpm example, and no longer says git-ignored files are linked in" {
   grep -q 'pnpm' "$DOC"
   grep -qi 'copy-on-write' "$DOC"
-  if grep -qiE 'links them in|files behind the links|linked in from the working folder' "$DOC"; then false; fi
+  if grep -qiE 'links them in|files behind the links|linked in from the working folder' "$DOC"; then false; fi # fact: the retired linked-in wording must stay gone
 }
 
 @test "R93: docs/proof.md names the proof.* folders and pnpm install for the warning about links" {

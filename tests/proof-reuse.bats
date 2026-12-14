@@ -16,7 +16,34 @@
 load helper
 load fixture-helper
 
-setup_file() { fixture_build shop reuse_project; }
+# The stages the cases open from, built once: the project (shop), and the project with a
+# submodule sub whose tree holds a .gitmodules (gitmodules) or two files each read by a
+# check, proved once (sub2): sub_stage below. The two stand-in gits of the cases are made
+# once too (macOS checks a new executable on its first run); a case links one in.
+setup_file() {
+  fixture_build shop reuse_project
+  fixture_build gitmodules sub_stage sub_with_gitmodules
+  fixture_build sub2 sub_stage sub_two_files
+  STUBS="$BATS_FILE_TMPDIR/stubs"
+  export STUBS
+  mkdir -p "$STUBS/fake" "$STUBS/log"
+  # fake/git: git, except that a command leaving a .gitmodules under $SLOT fails as the sandbox makes it fail.
+  cat > "$STUBS/fake/git" << 'SH'
+#!/bin/sh
+"$REAL_GIT" "$@"
+rc=$?
+if [ -n "$(find "$SLOT" -name .gitmodules -print 2> /dev/null | head -n 1)" ]; then
+  find "$SLOT" -name .gitmodules -exec rm -f {} + 2> /dev/null
+  echo "error: unable to create file .gitmodules: Operation not permitted" >&2
+  echo "fatal: Could not reset index file to revision 'HEAD'." >&2
+  exit 128
+fi
+exit $rc
+SH
+  # log/git: git, each call logged to $TEST_ROOT/calls as "folder|arguments".
+  printf '#!/bin/sh\necho "$PWD|$*" >> "$TEST_ROOT/calls"\nexec %s "$@"\n' "$(command -v git)" > "$STUBS/log/git"
+  chmod +x "$STUBS/fake/git" "$STUBS/log/git"
+}
 setup() { fixture_copy shop; }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
@@ -132,7 +159,7 @@ decide() { "$VBW" decide "Use blue buttons" "the owner prefers them" > /dev/null
   printf 'deps/\n' > "$TEST_ROOT/subsrc/.gitignore"
   git -C "$TEST_ROOT/subsrc" add pay.txt .gitignore
   git -C "$TEST_ROOT/subsrc" commit -q -m "chore: seed"
-  git -c protocol.file.allow=always submodule add -q "file://$TEST_ROOT/subsrc" sub
+  git -c protocol.file.allow=always submodule add -q ../subsrc sub
   mkdir -p sub/deps
   printf 'lib\n' > sub/deps/lib
   cat > tests/c5.sh << 'SH'
@@ -161,20 +188,37 @@ SH
   [ -f .vbw/runtime/proof.keep.1/tree/sub/.git ] || { ls -la .vbw/runtime/proof.keep.1/tree/sub; false; }
 }
 
-# sub_with_gitmodules: a submodule "sub" whose own tree holds a .gitmodules, committed.
+# sub_stage OPENING: a stage of the fixture, built once per file: the project
+# (reuse_project), then OPENING, which adds the submodule sub.
+sub_stage() {
+  reuse_project
+  "$1"
+}
+
+# sub_add: the repository $TEST_ROOT/subsrc, beside the project, added as the submodule sub
+# through the relative URL ../subsrc. Git writes no reflog for the clone, and the two URLs
+# it keeps (the project's and the submodule's origin) are made relative as well, so the
+# stage holds no path of its own and a copy of it works wherever it is put.
+sub_add() {
+  git -c protocol.file.allow=always -c core.logAllRefUpdates=false submodule add -q ../subsrc sub
+  git config submodule.sub.url ../subsrc
+  git -C sub remote set-url origin ../../subsrc
+}
+
+# sub_with_gitmodules: a submodule "sub" whose own tree holds a .gitmodules (the stage gitmodules).
 sub_with_gitmodules() {
   git init -q "$TEST_ROOT/subsrc"
   printf 'paid\n' > "$TEST_ROOT/subsrc/pay.txt"
   printf '[submodule "x"]\n\tpath = x\n\turl = ./x\n' > "$TEST_ROOT/subsrc/.gitmodules"
   git -C "$TEST_ROOT/subsrc" add pay.txt .gitmodules
   git -C "$TEST_ROOT/subsrc" commit -q -m "chore: seed"
-  git -c protocol.file.allow=always submodule add -q "file://$TEST_ROOT/subsrc" sub
+  sub_add
 }
 
 # #737: a copy is the plain checkout: a check that reads .gitmodules as a file
 # passes in the proof as it does in the working folder.
 @test "a project with a submodule gets a plain copy: a check that reads .gitmodules, its own or the submodule's, passes there" {
-  sub_with_gitmodules
+  fixture_copy gitmodules
   cat > tests/c5.sh << 'SH'
 echo "C5$1" >> "$RANLOG"
 [ "$(git config -f .gitmodules --get-regexp path)" = "submodule.sub.path sub" ] || exit 1
@@ -200,22 +244,10 @@ SH
 # from the index, vbw-gitmodules-index in the copy's git folder says so), git
 # status clean, and VBW's own lookup in the copy still finds the submodule.
 @test "when the sandbox refuses .gitmodules, the copy is made again without it, git status stays clean, and VBW finds the submodule in the copy" {
-  sub_with_gitmodules
+  fixture_copy gitmodules
   git add -A && git commit -q -m "chore: sub"
   mkdir -p "$TEST_ROOT/fakebin"
-  cat > "$TEST_ROOT/fakebin/git" << 'SH'
-#!/bin/sh
-"$REAL_GIT" "$@"
-rc=$?
-if [ -n "$(find "$SLOT" -name .gitmodules -print 2> /dev/null | head -n 1)" ]; then
-  find "$SLOT" -name .gitmodules -exec rm -f {} + 2> /dev/null
-  echo "error: unable to create file .gitmodules: Operation not permitted" >&2
-  echo "fatal: Could not reset index file to revision 'HEAD'." >&2
-  exit 128
-fi
-exit $rc
-SH
-  chmod +x "$TEST_ROOT/fakebin/git"
+  ln -s "$STUBS/fake/git" "$TEST_ROOT/fakebin/git"
   # shellcheck disable=SC2016 # expanded by vbw_kernel
   SLOT="$PWD/.vbw/runtime/proof.keep.1" REAL_GIT=$(command -v git) PATH="$TEST_ROOT/fakebin:$PATH" vbw_kernel '. "$VBW_LIB/proofcopy.sh"; PROOF_SLOTS=("$VBW_RUNTIME/proof.keep.1"); mkdir -p "${PROOF_SLOTS[0]}"
     proofcopy_make "${PROOF_SLOTS[0]}"
@@ -334,18 +366,18 @@ SH
 # result runs again) when the recorded commit is missing from the submodule's
 # repository, when a submodule was added or removed between the two trees, and when a
 # nested submodule (one inside the submodule) moved. A submodule whose pointer did
-# not move costs no git call inside it. Each case builds its own submodule: git writes
-# the source path into the config, so a fixture copy could not carry one.
+# not move costs no git call inside it. The cases open from the stage sub2 (sub_two_files,
+# added through a relative URL by sub_add, so the copy carries no path of its own).
 
 # sub_two_files: a submodule "sub" holding pay.txt and other.txt, a check reading each
-# (C5 sub/pay.txt, C6 sub/other.txt), committed, approved and proved once.
+# (C5 sub/pay.txt, C6 sub/other.txt), committed, approved and proved once (the stage sub2).
 sub_two_files() {
   git init -q "$TEST_ROOT/subsrc"
   printf 'paid\n' > "$TEST_ROOT/subsrc/pay.txt"
   printf 'other\n' > "$TEST_ROOT/subsrc/other.txt"
   git -C "$TEST_ROOT/subsrc" add pay.txt other.txt
   git -C "$TEST_ROOT/subsrc" commit -q -m "chore: seed"
-  git -c protocol.file.allow=always submodule add -q "file://$TEST_ROOT/subsrc" sub
+  sub_add
   sub_checks
 }
 # sub_checks: C5 reads sub/pay.txt and C6 sub/other.txt; approve and prove once, then empty the log.
@@ -375,7 +407,7 @@ sub_move() {
 ALL_SUB='C1 C2 C2b C5 C6 cmd-lint cmd-test '
 
 @test "R260: a moved submodule runs only the checks that read a changed file inside it, named by its project path, and reuses the rest; the summary names the reused count" {
-  sub_two_files
+  fixture_copy sub2
   sub_move pay.txt 'paid
 again'
   vbw_run prove
@@ -393,7 +425,7 @@ again'
 }
 
 @test "R260: when the recorded submodule commit is missing from the submodule's repository, the run stays unknown and everything runs again" {
-  sub_two_files
+  fixture_copy sub2
   git -C sub commit -q --amend -m "chore: seed, rewritten"
   # What keeps the old commit alive besides the branch: the clone's remote branch. The kept
   # proof copies borrow the submodule's objects and keep nothing alive (R309); they go too.
@@ -409,7 +441,7 @@ again'
 }
 
 @test "R260: a submodule added between the two trees keeps the run unknown: everything runs again" {
-  sub_two_files
+  fixture_copy sub2
   vbw_submodule sub2
   git commit -q -m "chore: add sub2"
   vbw_run prove
@@ -419,7 +451,7 @@ again'
 }
 
 @test "R260: a submodule removed between the two trees keeps the run unknown: everything runs again" {
-  sub_two_files
+  fixture_copy sub2
   git rm -q -f sub
   git commit -q -m "chore: remove sub"
   vbw_run prove
@@ -436,9 +468,9 @@ again'
   printf 'paid\n' > "$TEST_ROOT/subsrc/pay.txt"
   printf 'other\n' > "$TEST_ROOT/subsrc/other.txt"
   git -C "$TEST_ROOT/subsrc" add pay.txt other.txt
-  git -C "$TEST_ROOT/subsrc" -c protocol.file.allow=always submodule add -q "file://$TEST_ROOT/innersrc" inner
+  git -C "$TEST_ROOT/subsrc" -c protocol.file.allow=always submodule add -q ../innersrc inner
   git -C "$TEST_ROOT/subsrc" commit -q -m "chore: seed"
-  git -c protocol.file.allow=always submodule add -q "file://$TEST_ROOT/subsrc" sub
+  git -c protocol.file.allow=always submodule add -q ../subsrc sub
   git -c protocol.file.allow=always submodule update -q --init --recursive
   sub_checks
   printf 'in2\n' > sub/inner/a.txt
@@ -453,11 +485,10 @@ again'
 }
 
 @test "R260: a submodule whose pointer did not move changes nothing: the proof reuses everything and runs no git diff inside the submodule" {
-  sub_two_files
+  fixture_copy sub2
   decide
   mkdir -p "$TEST_ROOT/logbin"
-  printf '#!/bin/sh\necho "$PWD|$*" >> "$TEST_ROOT/calls"\nexec %s "$@"\n' "$(command -v git)" > "$TEST_ROOT/logbin/git"
-  chmod +x "$TEST_ROOT/logbin/git"
+  ln -s "$STUBS/log/git" "$TEST_ROOT/logbin/git"
   : > "$TEST_ROOT/calls"
   PATH="$TEST_ROOT/logbin:$PATH" run "$VBW" prove < /dev/null
   [ "$status" -eq 0 ] || { echo "$output"; false; }

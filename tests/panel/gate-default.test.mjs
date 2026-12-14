@@ -14,7 +14,7 @@ const NOW = Date.parse('2026-10-30T15:00:00Z')
 const row = (v, id) => v.rows.find((r) => r.id === id)
 const INVENTED = { action: 'frobnicate', gate: true, instruction: 'Run vbw frob to go on', since: '2026-10-30T14:50:00Z' }
 
-test('liveNeed on a gate whose action no case names: the generic sentence, and the request built from the instruction', () => {
+test('R227: liveNeed on a gate whose action no case names: the generic sentence, and the request built from the instruction', () => {
   const need = view.liveNeed({ record: record(), next: next(INVENTED) })
   assert.ok(need, 'the gate makes a need')
   assert.equal(need.kind, 'frobnicate')
@@ -27,7 +27,7 @@ test('liveNeed on a gate whose action no case names: the generic sentence, and t
   assert.equal(bare.what, 'a decision is needed')
 })
 
-test("the Now panel's 'your turn' row carries that request where the empty-state text would stand", () => {
+test("R227: the Now panel's 'your turn' row carries that request where the empty-state text would stand", () => {
   const v = view.panelView({ record: record(), next: next(INVENTED), now: NOW })
   const need = row(v, 'need')
   assert.equal(need.term, 'your turn')

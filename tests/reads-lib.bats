@@ -7,6 +7,15 @@
 
 load helper
 
+# A program that does nothing and succeeds is made once for the file (macOS checks a new
+# executable on its first run); a case links it in as the find or touch it stubs.
+setup_file() {
+  NOTHING_STUB="$BATS_FILE_TMPDIR/nothing"
+  export NOTHING_STUB
+  printf '#!/bin/sh\nexit 0\n' > "$NOTHING_STUB"
+  chmod +x "$NOTHING_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -52,8 +61,7 @@ lib() {
 @test "R166: the probe reports a file system that does not record reads (access time never moves)" {
   mkdir -p "$TEST_ROOT/stub"
   # A find that never sees an access time past the yardstick: nothing reads as read.
-  printf '#!/bin/sh\nexit 0\n' > "$TEST_ROOT/stub/find"
-  chmod +x "$TEST_ROOT/stub/find"
+  ln -s "$NOTHING_STUB" "$TEST_ROOT/stub/find"
   run lib 'PATH="'"$TEST_ROOT"'/stub:$PATH"; reads_probe "$VBW_RUNTIME"'
   [ "$status" -ne 0 ]
   [[ "$output" == *'this file system does not record which files are read'* ]]
@@ -61,8 +69,7 @@ lib() {
 
 @test "R166: the probe reports a file system where the access time cannot be set back" {
   mkdir -p "$TEST_ROOT/stub"
-  printf '#!/bin/sh\nexit 0\n' > "$TEST_ROOT/stub/touch"
-  chmod +x "$TEST_ROOT/stub/touch"
+  ln -s "$NOTHING_STUB" "$TEST_ROOT/stub/touch"
   run lib 'PATH="'"$TEST_ROOT"'/stub:$PATH"; reads_probe "$VBW_RUNTIME"'
   [ "$status" -ne 0 ]
   [[ "$output" == *'this file system does not record which files are read'* ]]
@@ -97,7 +104,7 @@ lib() {
   mkdir -p "$TEST_ROOT/nowhere"
   chmod 500 "$TEST_ROOT/nowhere"
   run lib 'reads_probe "'"$TEST_ROOT"'/nowhere"'
-  chmod 700 "$TEST_ROOT/nowhere"
+  chmod u+w "$TEST_ROOT/nowhere"
   [ "$status" -ne 0 ]
   [[ "$output" == *'this file system does not record which files are read'* ]]
 }

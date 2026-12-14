@@ -47,8 +47,14 @@ moved() { find "$REPO/.git/HEAD" "$REPO/.git/index" -maxdepth 0 -anewer "$TEST_R
 }
 
 @test "R172: the check sees a helper that reads the repository: the helper before the fix fails it" {
-  # The helper as it was before the fix: the same file without its leading cd into the test folder.
-  grep -v '^  cd "\$TEST_ROOT" || return 1$' "$REPO_ROOT/tests/helper.bash" > "$TEST_ROOT/old-helper.bash"
+  # The helper as it was before the fix: without its leading cd into the test folder, and
+  # with a git call before the cd into the project, as the git config calls were then (the
+  # helper now writes that config in one printf, so it runs no git there).
+  awk '$0 == "  cd \"$TEST_ROOT\" || return 1" { next }
+    { print }
+    /^  printf .*> "\$GIT_CONFIG_GLOBAL"$/ { print "  git config --global gc.auto 0" }' \
+    "$REPO_ROOT/tests/helper.bash" > "$TEST_ROOT/old-helper.bash"
+  grep -qx '  git config --global gc.auto 0' "$TEST_ROOT/old-helper.bash" || { echo "no place for the git call in the helper"; false; }
   ! cmp -s "$TEST_ROOT/old-helper.bash" "$REPO_ROOT/tests/helper.bash" || { echo "the helper has no leading cd to remove"; false; }
   helper_run "$TEST_ROOT/old-helper.bash"
   [ "$status" -eq 0 ] || { echo "$output"; false; }

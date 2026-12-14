@@ -29,7 +29,7 @@ section() { awk '/^## .*MCP/ { on = 1; print; next } /^## / { on = 0 } on' "$GUA
   done
   section | grep -qi 'never by a guess\|never guess' || { echo "the section does not say a reading role never gets a tool by a guess from its name"; false; }
   section | grep -qi 'after the fact' || { echo "the section does not say MCP writes are judged after the fact"; false; }
-  section | grep -q 'which is not in the plan' || { echo "the section does not quote the scope check's words"; false; }
+  section | grep -qF '`<commit> (<plan>) changed <file>, which is not in the plan`' || { echo "the section does not quote the scope check's words"; false; }
   section | grep -qi 'never before the call\|not before the call' || { echo "the section does not say the judgement is not before the call"; false; }
 }
 

@@ -23,7 +23,15 @@ sstat_project() {
     .vbw/record.json > "$TEST_ROOT/r.json" && cp "$TEST_ROOT/r.json" .vbw/record.json
 }
 
-setup_file() { fixture_build sstat sstat_project; }
+setup_file() {
+  fixture_build sstat sstat_project
+  # The logging jq is made once for the file (macOS checks a new executable on its first
+  # run); a case links it in and names its log in JQ_LOG.
+  JQ_STUB="$BATS_FILE_TMPDIR/jq"
+  export JQ_STUB
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$JQ_LOG"\nexec "%s" "$@"\n' "$(command -v jq)" > "$JQ_STUB"
+  chmod +x "$JQ_STUB"
+}
 setup() { fixture_copy sstat; }
 
 teardown() { vbw_teardown; }
@@ -116,11 +124,10 @@ start() { VBW_SESSION_ID="$1" "$VBW" run start build P1.1 > /dev/null; }
 }
 
 @test "R192: the list is read with one jq pass per render, only while a lease is open" {
-  local real log="$TEST_ROOT/jq.log"
-  real=$(command -v jq)
+  local log="$TEST_ROOT/jq.log"
   mkdir -p "$TEST_ROOT/bin"
-  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s"\nexec "%s" "$@"\n' "$log" "$real" > "$TEST_ROOT/bin/jq"
-  chmod +x "$TEST_ROOT/bin/jq"
+  export JQ_LOG="$log"
+  ln -s "$JQ_STUB" "$TEST_ROOT/bin/jq"
   registry_entry 101 "$SESSION_A" "Payments work"
   registry_entry 102 "$SESSION_B" "Other chat"
   start "$SESSION_A"

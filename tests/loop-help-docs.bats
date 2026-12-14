@@ -33,7 +33,7 @@ teardown() { vbw_teardown; }
     grep -qF -- "$w" "$f" || { echo "docs/loop.md lacks: $w"; false; }
   done
   # The exact rule: every requirement's text equals one item's recorded text, each item once, nothing else but a carried [human] one.
-  grep -qiE 'each item (matches|is matched) at most once|at most once' "$f"
+  grep -qiE 'each item[^;]*at most once' "$f"
   grep -qF '[human]' "$f"
 }
 

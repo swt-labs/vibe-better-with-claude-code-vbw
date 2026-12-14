@@ -230,6 +230,9 @@ checks_stop_point() {
 # the whole process group (Ctrl+C, a closed terminal) is the command's own shell's to
 # answer, and the run ends by its flag, its results whole. On a machine without perl no
 # unit can be stopped (CHECKS_PERL): a plain VAR=$(COMMAND ...), a signal waiting for its end.
+# COMMAND runs without set -e, as it would inside $(...): a background subshell keeps the
+# option, and under it bash 3.2 ends a ( ! FUNCTION ) subshell with 1 when FUNCTION
+# returns 1, so every copy's read lists were doubted and dropped.
 checks_capture() {
   local cap_var=$1 cap_pid cap_rc=0 cap_out
   shift
@@ -248,6 +251,7 @@ checks_capture() {
   CHECKS_CAP_OUT=$cap_out
   (
     trap '' INT TERM HUP
+    set +e
     "$@"
   ) > "$cap_out" &
   cap_pid=$!
@@ -729,10 +733,14 @@ checks_wake_wait() {
 # one). bash 3.2 cannot wait for any one job: a runner leaves a marker once its
 # copy and place are free and wakes the launcher, which starts the next unit then.
 checks_units_parallel() {
-  local cap=$1 slots=$2 i k r pin slot pid pids=() active=() keep copy_run=() run_copy=()
-  for ((i = 0; i < CU_COUNT; i++)); do
+  local cap=$1 slots=$2 i k r pin slot pid pids=() active=() keep copy_run=() run_copy=() lim
+  for i in "${CU_ORDER[@]}"; do
     checks_stopping && break
     pin=${CU_PIN[i]}
+    # The shared units come first (CU_ORDER); an alone unit starts only when no unit
+    # runs, so it never waits for a running unit while a free place stands empty.
+    lim=$cap
+    [ "${CU_ALONE[i]}" != true ] || lim=1
     while :; do
       checks_stopping && break 2
       # The runners whose copy and place are free. One that died before it gave its
@@ -750,7 +758,7 @@ checks_units_parallel() {
       done
       active=(${keep[@]+"${keep[@]}"})
       slot=""
-      if [ ${#active[@]} -lt "$cap" ]; then
+      if [ ${#active[@]} -lt "$lim" ]; then
         [ "$slots" -gt 0 ] || break
         for ((k = 0; k < slots; k++)); do
           [ -z "$pin" ] || [ "$k" -eq "$pin" ] || continue
@@ -843,15 +851,19 @@ checks_doubt() {
 }
 
 # checks_run_units UNITS: {name: result} for the units (a JSON array), at most
-# check_jobs at a time and never more than there are slot copies; a unit that
-# is alone still runs by itself (the gate). A unit that names its slot copy
+# check_jobs at a time and never more than there are slot copies; every shared
+# unit starts first, and the alone units after the last of them, one at a time
+# (a unit of another command at the gate still makes them wait). A unit that names its slot copy
 # (.slot, an index into PROOF_COPIES) runs only in it, when that copy is free
 # (vbw mutate --run: each break is in its own copy). Results are in the units' order.
 checks_run_units() {
   local jobs slots cap i slot res CU_DIR CU_WAKE='' CU_RUNNER='' CU_COUNT=0
-  local CU_NAME=() CU_OUT=() CU_TIMEOUT=() CU_EXIT=() CU_OUTPUT=() CU_ALONE=() CU_PIN=() CU_IN=() CU_JUDGED=() CU_AT=() CU_ARGC=() CU_ARGV=()
+  local CU_NAME=() CU_OUT=() CU_TIMEOUT=() CU_EXIT=() CU_OUTPUT=() CU_ALONE=() CU_PIN=() CU_IN=() CU_JUDGED=() CU_AT=() CU_ARGC=() CU_ARGV=() CU_ORDER=()
   checks_units_load "$1"
   [ "$CU_COUNT" -gt 0 ] || { printf '{}\n'; return 0; }
+  # The launch order: every shared unit first, then the alone ones, each in the given order.
+  for ((i = 0; i < CU_COUNT; i++)); do [ "${CU_ALONE[i]}" = true ] || CU_ORDER+=("$i"); done
+  for ((i = 0; i < CU_COUNT; i++)); do [ "${CU_ALONE[i]}" != true ] || CU_ORDER+=("$i"); done
   jobs=$(vbw_check_jobs) || jobs=1
   # A unit only ever waits for other runs: never more runners than the machine limit.
   [ "$SLOTS_STATE" != on ] || [ "$jobs" -le "$SLOTS_LIMIT" ] || jobs=$SLOTS_LIMIT
@@ -875,7 +887,7 @@ checks_run_units() {
   if [ "$cap" -le 1 ] || [ "$CU_COUNT" -le 1 ]; then
     slot=""
     [ "$slots" -eq 0 ] || slot=0
-    for ((i = 0; i < CU_COUNT; i++)); do
+    for i in "${CU_ORDER[@]}"; do
       checks_stopping && break
       res=$(checks_unit_run "$i" "${CU_PIN[i]:-$slot}") || res=
       if [ -z "$res" ]; then
@@ -916,15 +928,15 @@ checks_run_units() {
   checks_stopping || rm -rf "$CU_DIR"
 }
 
-# checks_run_all RECORD [ID...]: {C1: result, ...} for the given checks (all
-# when none are given); dies on an unknown id before running anything. The
-# units of all of them come from one jq pass over the record.
-checks_run_all() {
-  local record="$1" plan unknown res all=false
+# checks_plan RECORD [ID...]: the plan of the given checks (all when none are
+# given) in CHECKS_PLAN: {unknown, ids, units, waiting}; dies on an unknown id
+# before anything runs. The units of all of them come from one jq pass over the record.
+checks_plan() {
+  local record="$1" unknown all=false
   shift
   [ $# -gt 0 ] || all=true
   # A check a fix added waits for the user's approval: it is reported, never run.
-  plan=$(printf '%s' "$record" | jq -c --argjson all "$all" --rawfile given <(printf '%s\0' "$@") --rawfile held <(printf '%s\n' "${CHECK_HELD:-}") --slurpfile jd <(printf '%s' "${CHECK_JUDGED:-}") '
+  CHECKS_PLAN=$(printf '%s' "$record" | jq -c --argjson all "$all" --rawfile given <(printf '%s\0' "$@") --rawfile held <(printf '%s\n' "${CHECK_HELD:-}") --slurpfile jd <(printf '%s' "${CHECK_JUDGED:-}") '
     .checks as $c
     | (if $all then [$c[].id] else $given | split("\u0000")[:-1] end) as $ids
     | ($held | split("\n") | map(select(length > 0))) as $h
@@ -936,13 +948,36 @@ checks_run_all() {
        waiting: ([$ids[] | select(. as $i | any($h[]; . == $i))
          | {key: ., value: {status: "waiting", exit: null, seconds: 0, tail: "not run: a check a fix added waits for the user'"'"'s approval"}}]
          | from_entries)}')
-  unknown=$(printf '%s' "$plan" | jq -r '.unknown // empty')
+  unknown=$(printf '%s' "$CHECKS_PLAN" | jq -r '.unknown // empty')
   [ -z "$unknown" ] || vbw_die "unknown check $unknown"
   # shellcheck disable=SC2046 # one word per running check
-  checks_say_waiting "$record" $(printf '%s' "$plan" | jq -r '.units[].name')
-  res=$(checks_run_units "$(printf '%s' "$plan" | jq -c '.units')")
-  # The checks' own order, the waiting ones among them.
-  printf '%s' "$res" | jq -c --slurpfile p <(printf '%s' "$plan") '. + $p[0].waiting | . as $m | reduce $p[0].ids[] as $i ({}; if $m[$i] == null then . else . + {($i): $m[$i]} end)'
+  checks_say_waiting "$record" $(printf '%s' "$CHECKS_PLAN" | jq -r '.units[].name')
+}
+
+# checks_plan_results RESULTS: the checks' results out of RESULTS ({name: result}, one
+# pool's), in the checks' own order of CHECKS_PLAN, the waiting ones among them.
+checks_plan_results() {
+  printf '%s' "$1" | jq -c --slurpfile p <(printf '%s' "$CHECKS_PLAN") '. + $p[0].waiting | . as $m | reduce $p[0].ids[] as $i ({}; if $m[$i] == null then . else . + {($i): $m[$i]} end)'
+}
+
+# checks_run_all RECORD [ID...]: {C1: result, ...} for the given checks (all
+# when none are given); dies on an unknown id before running anything.
+checks_run_all() {
+  local res CHECKS_PLAN=''
+  checks_plan "$@"
+  res=$(checks_run_units "$(printf '%s' "$CHECKS_PLAN" | jq -c '.units')")
+  checks_plan_results "$res"
+}
+
+# checks_run_all_stoppable VAR RECORD [ID...]: checks_run_all's results into VAR, the run
+# in the background (checks_capture), so the command's own shell answers TERM, INT and
+# HUP while it waits (R334). The caller sets CHECKS_STOP_HOOK and CHECKS_STOP_WHAT.
+checks_run_all_stoppable() {
+  local ras_var=$1 ras_res CHECKS_PLAN=''
+  shift
+  checks_plan "$@"
+  checks_capture ras_res checks_run_units "$(printf '%s' "$CHECKS_PLAN" | jq -c '.units')"
+  printf -v "$ras_var" '%s' "$(checks_plan_results "$ras_res")"
 }
 
 # checks_must_pass RECORD WHAT CHECK...: run the checks now and die with

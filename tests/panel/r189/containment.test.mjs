@@ -94,7 +94,7 @@ test('a short Mission Control without a reported height has no fold line', async
   assert.ok(!lines.some((l) => MORE.test(l.trim())), lines.join('\n'))
 })
 
-test('on every tab at 100, 64, 60, 50 and 40 body columns each of the six tab names is whole as [ Name ] on one line, no line is wider than the pane, and the head draws the rows the body is clipped for', async () => {
+test('R199: on every tab at 100, 64, 60, 50 and 40 body columns each of the six tab names is whole as [ Name ] on one line, no line is wider than the pane, and the head draws the rows the body is clipped for', async () => {
   const { h } = await crowded()
   for (const tab of TABS) {
     await h.press('tab-' + tab)
@@ -132,7 +132,7 @@ test('Comms stays within its rows and columns with a crew, at full and calm moti
   }
 })
 
-test('Comms stays within its rows and columns with a crew and a live step note, at 1, 2, 3, 4 and 8 rows', async () => {
+test('R200: Comms stays within its rows and columns with a crew and a live step note, at 1, 2, 3, 4 and 8 rows', async () => {
   const { h } = await crowded(1)
   h.write(ROOT + '/.vbw/runtime/step.json', {
     kind: 'build', run: 'build-1', session: 'sess-1', pid: null, started_at: iso(T0), ids: ['P1.1'],

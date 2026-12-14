@@ -10,6 +10,28 @@
 
 load helper
 
+# The logging cp of the clone case is made once for the file (macOS checks a new
+# executable on its first run); the case links it in.
+setup_file() {
+  CP_STUB="$BATS_FILE_TMPDIR/cp"
+  export CP_STUB
+  cat > "$CP_STUB" << 'SH'
+#!/bin/sh
+printf '%s\n' "$*" >> "$CP_LOG"
+if [ -n "${CP_REFUSE_CLONE:-}" ]; then
+  for a in "$@"; do
+    case "$a" in
+      --reflink*) exit 1 ;;
+      --) break ;;
+      -[!-]*c*) exit 1 ;;
+    esac
+  done
+fi
+exec "$REAL_CP" "$@"
+SH
+  chmod +x "$CP_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -54,7 +76,7 @@ GI
 }
 
 teardown() {
-  chmod -R u+rwx "$PROJECT" 2> /dev/null || true
+  chmod -R u+rwX "$PROJECT" 2> /dev/null || true
   vbw_teardown
 }
 
@@ -149,21 +171,7 @@ mkdir -p node_modules/new && printf "x\n" > node_modules/new/y.txt'
   local stub="$TEST_ROOT/stub" real
   real=$(command -v cp)
   mkdir -p "$stub"
-  cat > "$stub/cp" << 'SH'
-#!/bin/sh
-printf '%s\n' "$*" >> "$CP_LOG"
-if [ -n "${CP_REFUSE_CLONE:-}" ]; then
-  for a in "$@"; do
-    case "$a" in
-      --reflink*) exit 1 ;;
-      --) break ;;
-      -[!-]*c*) exit 1 ;;
-    esac
-  done
-fi
-exec "$REAL_CP" "$@"
-SH
-  chmod +x "$stub/cp"
+  ln -s "$CP_STUB" "$stub/cp"
   export REAL_CP="$real" CP_LOG="$TEST_ROOT/cp.log"
   use_check '[ "$(cat node_modules/pkg/index.txt)" = dep ] || exit 53'
   : > "$CP_LOG"

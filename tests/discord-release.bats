@@ -12,10 +12,11 @@
 
 load helper
 
-setup() {
-  vbw_setup
-  mkdir -p "$TEST_ROOT/bin" "$TEST_ROOT/out"
-  cat > "$TEST_ROOT/bin/curl" <<'FAKE'
+# The fake curl is made once for the file (macOS checks a new executable on its first run).
+setup_file() {
+  CURL_STUB="$BATS_FILE_TMPDIR/curl"
+  export CURL_STUB
+  cat > "$CURL_STUB" <<'FAKE'
 #!/bin/bash
 # A stand-in for curl: records the payload it would send. A -F value is cut at
 # its first ';', as curl parses a form-field option there; --form-string and -d
@@ -39,7 +40,12 @@ while [ $# -gt 0 ]; do
 done
 printf '200'
 FAKE
-  chmod +x "$TEST_ROOT/bin/curl"
+  chmod +x "$CURL_STUB"
+}
+
+setup() {
+  vbw_setup
+  mkdir -p "$TEST_ROOT/out"
 }
 teardown() { vbw_teardown; }
 
@@ -47,7 +53,7 @@ teardown() { vbw_teardown; }
 post() {
   WEBHOOK_URL='https://discord.test/api/webhooks/1/x' RELEASE_TAG='v9.9.9' RELEASE_NAME='v9.9.9' \
     RELEASE_URL='https://example.test/releases/v9.9.9' RELEASE_BODY="$1" \
-    CURL_BIN="$TEST_ROOT/bin/curl" FAKE_OUT="$TEST_ROOT/out" bash "$REPO_ROOT/tools/post-discord-release.sh"
+    CURL_BIN="$CURL_STUB" FAKE_OUT="$TEST_ROOT/out" bash "$REPO_ROOT/tools/post-discord-release.sh"
 }
 
 @test "notes within the embed limit go as one JSON post holding them whole" {

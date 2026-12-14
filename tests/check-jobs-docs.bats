@@ -21,7 +21,7 @@ DOC="$REPO_ROOT/docs/proof.md"
 @test "R147: the old default of 4 is gone from the docs, the help and the code comments" {
   local f
   for f in "$DOC" "$PLUGIN_ROOT/lib/core.sh" "$PLUGIN_ROOT/lib/cmd-config.sh" "$PLUGIN_ROOT/lib/checks.sh" "$PLUGIN_ROOT/bin/vbw"; do
-    run grep -nE 'default 4|default: 4|means 4|defaults? to 4|four at a time' "$f"
+    run grep -nE 'default 4|default: 4|means 4|defaults? to 4|four[^.]*at a time' "$f"
     [ "$status" -ne 0 ] || { echo "$f: $output"; false; }
   done
   run "$VBW" help
@@ -48,9 +48,9 @@ limit_section() { awk '/^### The computer-wide limit/{p=1; print; next} /^##(#)?
   local s
   s=$(limit_section)
   [ -n "$s" ] || { echo "no section 'The computer-wide limit'"; false; }
-  printf '%s\n' "$s" | grep -qiE 'units? (running )?at once|units? at a time' || { echo "the section does not say the limit counts units at once"; false; }
-  printf '%s\n' "$s" | grep -qiE 'not (processor|CPU) use|not how much (of the )?processor|not CPU' || { echo "the section does not say the limit is not processor use"; false; }
-  printf '%s\n' "$s" | grep -qiE 'more than one core' || { echo "the section does not say one unit may use more than one core"; false; }
+  printf '%s\n' "$s" | grep -qiE 'units? (running )?at once|units?[^.]*at a time' || { echo "the section does not say the limit counts units at once"; false; }
+  printf '%s\n' "$s" | grep -qiE 'not (processor|CPU) use|not how much[^.]*processor|not CPU' || { echo "the section does not say the limit is not processor use"; false; }
+  printf '%s\n' "$s" | grep -qiE '(more than one|several|many) cores?' || { echo "the section does not say one unit may use more than one core"; false; }
   printf '%s\n' "$s" | grep -qF 'Cores per unit' || { echo "the section does not point to Cores per unit"; false; }
 }
 
@@ -66,8 +66,8 @@ limit_section() { awk '/^### The computer-wide limit/{p=1; print; next} /^##(#)?
 @test "R257: docs/proof.md says a proof started inside another proof's unit takes one unit at a time by default, and that the project's check_jobs setting overrides it" {
   local s
   s=$(limit_section)
-  printf '%s\n' "$s" | grep -qiE "inside another proof|inside a proof's unit|inside another proof's unit" || { echo "the section does not describe a proof inside a proof's unit"; false; }
-  printf '%s\n' "$s" | grep -qiE 'one unit at a time' || { echo "the section does not say one unit at a time"; false; }
+  printf '%s\n' "$s" | grep -qiE 'inside (another|a) proof' || { echo "the section does not describe a proof inside a proof's unit"; false; }
+  printf '%s\n' "$s" | grep -qiE 'one unit[^.]*at a time' || { echo "the section does not say one unit at a time"; false; }
   printf '%s\n' "$s" | grep -qF 'VBW_PROOF_UNIT' || { echo "the section does not name the mark"; false; }
   printf '%s\n' "$s" | grep -qiE 'check_jobs.*(overrides|wins|still)|(overrides|wins).*check_jobs' || { echo "the section does not say the project's check_jobs overrides the nested default"; false; }
 }

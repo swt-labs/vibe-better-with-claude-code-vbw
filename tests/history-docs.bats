@@ -11,15 +11,15 @@ folded() { tr '\n' ' ' < "$1" | tr -s ' '; }
   local f="$REPO_ROOT/docs/proof.md"
   grep -qx '### Whose commits VBW judges' "$f"
   folded "$f" | grep -qF 'the commits after the newest commit that added `.vbw/record.json`'
-  folded "$f" | grep -qF 'ids start again when a project starts a new record'
+  folded "$f" | grep -qE 'ids start again[^.]*new record'
   for w in 'the scope check' 'delivered files' '`vbw plan done`' '`vbw show`' "the loop's report"; do
     folded "$f" | grep -qF "$w" || { echo "docs/proof.md does not name $w"; false; }
   done
-  folded "$f" | grep -qF 'A project whose record was never committed keeps its whole history'
-  folded "$f" | grep -qF 'an older branch merged in after the record was born'
-  folded "$f" | grep -qF "every commit of the record's own history"
+  folded "$f" | grep -qE 'never committed[^.]*whole history'
+  folded "$f" | grep -qE 'older branch merged[^.]*record was born'
+  folded "$f" | grep -qE 'every commit[^.]*record'"'"'s own history[^.]*`VBW-Plan:`'
 }
 
 @test "history: docs/record.md says only the record's own commits count" {
-  folded "$REPO_ROOT/docs/record.md" | grep -qF 'Only the commits made since the record was first committed count as its own'
+  folded "$REPO_ROOT/docs/record.md" | grep -qE 'commits made since[^.]*first committed[^.]*docs/proof.md'
 }

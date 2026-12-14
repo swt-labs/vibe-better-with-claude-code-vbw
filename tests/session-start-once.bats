@@ -9,6 +9,19 @@
 
 load helper
 
+# The counting kernel is made once for the file (macOS checks a new executable on its
+# first run): it logs each call to $VBW_CALLS, then runs the real kernel.
+setup_file() {
+  COUNTING_VBW="$BATS_FILE_TMPDIR/vbw"
+  export COUNTING_VBW
+  cat > "$COUNTING_VBW" << EOF
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "\$VBW_CALLS"
+exec "$PLUGIN_ROOT/bin/vbw" "\$@"
+EOF
+  chmod +x "$COUNTING_VBW"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -17,12 +30,9 @@ setup() {
   "$VBW" spec sync > /dev/null
   # A copy of the plugin whose bin/vbw logs each call, then runs the real kernel.
   cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plug"
-  cat > "$TEST_ROOT/plug/bin/vbw" << EOF
-#!/usr/bin/env bash
-printf '%s\n' "\$*" >> "$TEST_ROOT/calls"
-exec "$PLUGIN_ROOT/bin/vbw" "\$@"
-EOF
-  chmod +x "$TEST_ROOT/plug/bin/vbw"
+  rm "$TEST_ROOT/plug/bin/vbw"
+  ln -s "$COUNTING_VBW" "$TEST_ROOT/plug/bin/vbw"
+  export VBW_CALLS="$TEST_ROOT/calls"
   : > "$TEST_ROOT/calls"
 }
 

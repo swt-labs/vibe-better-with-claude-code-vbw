@@ -9,17 +9,22 @@ BENCH="$BATS_TEST_DIRNAME/../tools/baseline/bench.sh"
 REPORT="$BATS_TEST_DIRNAME/../tools/baseline/report-projects.sh"
 SOLUTION="$BATS_TEST_DIRNAME/../tools/baseline/projects/data-migration/solution.sh"
 
-setup() {
-  vbw_setup
-  STUB="$PROJECT/stub"
-  mkdir -p "$STUB"
-  cat > "$STUB/claude" <<EOT
+# The stub claude is made once for the file (macOS checks a new executable on its first run).
+setup_file() {
+  STUBS="$BATS_FILE_TMPDIR/stubs"
+  export STUBS
+  mkdir -p "$STUBS"
+  cat > "$STUBS/claude" <<EOT
 #!/usr/bin/env bash
 if [ -n "\${BENCH_STUB_FIX:-}" ]; then bash "$SOLUTION"; fi
 echo '{"total_cost_usd":0.5,"usage":{"input_tokens":1,"output_tokens":2,"cache_creation_input_tokens":3,"cache_read_input_tokens":4}}'
 EOT
-  chmod +x "$STUB/claude"
-  export BENCH_CLAUDE="$STUB/claude" BENCH_RUNS_DIR="$PROJECT/runs" BENCH_SCRATCH="$PROJECT/scratch"
+  chmod +x "$STUBS/claude"
+}
+
+setup() {
+  vbw_setup
+  export BENCH_CLAUDE="$STUBS/claude" BENCH_RUNS_DIR="$PROJECT/runs" BENCH_SCRATCH="$PROJECT/scratch"
   export BENCH_CONFIG_DIR="$PROJECT/config"
 }
 teardown() { vbw_teardown; }

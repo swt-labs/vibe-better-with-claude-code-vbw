@@ -11,6 +11,12 @@ setup_file() {
   fixture_build p2 qa_project 2
   fixture_build p2chain qa_project 2 chain
   fixture_build p3chain qa_project 3 chain
+  # The logging git is made once for the file (macOS checks a new executable on its
+  # first run); a case links it in.
+  GIT_LOG_STUB="$BATS_FILE_TMPDIR/git"
+  export GIT_LOG_STUB
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$GIT_LOG_STUB"
+  chmod +x "$GIT_LOG_STUB"
 }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
@@ -239,8 +245,7 @@ shape() { qa "$(linked "$1" "$2")" null null | jq -c '{closure, interleaved, pro
 @test "R268 digests: qa_digests reads each repository's tree once, however many phases, and a submodule once too" {
   fixture_copy p3chain
   mkdir -p "$TEST_ROOT/shim"
-  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$TEST_ROOT/shim/git"
-  chmod +x "$TEST_ROOT/shim/git"
+  ln -s "$GIT_LOG_STUB" "$TEST_ROOT/shim/git"
   export GIT_LOG="$TEST_ROOT/git.log"
   : > "$GIT_LOG"
   PATH="$TEST_ROOT/shim:$PATH" run vbw_kernel '. "$VBW_LIB/qa-inputs.sh"; qa_digests "$(cat "$VBW_RECORD")" > /dev/null'

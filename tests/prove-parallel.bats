@@ -13,6 +13,15 @@
 
 load helper
 
+# The 6-core stand-in is made once for the file (macOS checks a new executable on its
+# first run); each case links it in under each name.
+setup_file() {
+  SIX_STUB="$BATS_FILE_TMPDIR/six"
+  export SIX_STUB
+  printf '#!/bin/sh\necho 6\n' > "$SIX_STUB"
+  chmod +x "$SIX_STUB"
+}
+
 setup() {
   vbw_setup
   vbw_git_project
@@ -23,8 +32,7 @@ setup() {
   local tool
   mkdir -p "$TEST_ROOT/bin"
   for tool in getconf nproc sysctl; do
-    printf '#!/bin/sh\necho 6\n' > "$TEST_ROOT/bin/$tool"
-    chmod +x "$TEST_ROOT/bin/$tool"
+    ln -s "$SIX_STUB" "$TEST_ROOT/bin/$tool"
   done
   PATH="$TEST_ROOT/bin:$PATH"
   export PATH

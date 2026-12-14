@@ -254,3 +254,22 @@ guard() { bash "$REPO_ROOT/tools/check-private-words.sh" --list "$TEST_ROOT/word
   [ "$status" -ne 0 ]
   [[ "$output" == *approve-ask.sh* && "$output" == *allow* ]]
 }
+
+@test "R333 selftest rewording: rewording a sentence of a page leaves its fact-pinning docs test passing, and removing a fact fails it" {
+  local d="$TEST_ROOT/words"
+  mkdir -p "$d/tests" "$d/docs"
+  cp "$REPO_ROOT/tests/helper.bash" "$d/tests/helper.bash"
+  cp "$REPO_ROOT/tests/check-alone-docs.bats" "$d/tests/check-alone-docs.bats"
+  cp "$REPO_ROOT/docs/proof.md" "$REPO_ROOT/docs/record.md" "$d/docs/"
+  run bash "$REPO_ROOT/tools/check-docs-tests.sh" "$d/tests/check-alone-docs.bats"
+  [ "$status" -eq 0 ] || { echo "the demonstration file pins wording: $output"; false; }
+  # Reworded: every " runs " of the page says " is run " (plain words, no fact touched).
+  perl -pi -e "s/ runs / is run /g" "$d/docs/proof.md"
+  ! cmp -s "$d/docs/proof.md" "$REPO_ROOT/docs/proof.md" || { echo "the rewording changed nothing"; false; }
+  run bats --filter 'alone marker|schema 2' "$d/tests/check-alone-docs.bats"
+  [ "$status" -eq 0 ] || { echo "a harmless rewording failed the docs test: $output"; false; }
+  # A fact removed: the backticked alone marker.
+  perl -pi -e 's/`alone`/alone/g' "$d/docs/proof.md"
+  run bats --filter 'alone marker' "$d/tests/check-alone-docs.bats"
+  [ "$status" -ne 0 ] || { echo "removing the fact left the docs test passing"; false; }
+}

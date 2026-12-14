@@ -42,7 +42,28 @@ SH
   "$VBW" approve > /dev/null
 }
 
-setup_file() { fixture_build repo repo_project; }
+setup_file() {
+  fixture_build repo repo_project
+  # The two git stand-ins are made once for the file (macOS checks a new executable on
+  # its first run); a case links one into its own folder on PATH.
+  GIT_SANDBOX_STUB="$BATS_FILE_TMPDIR/sandbox/git"
+  GIT_LOG_STUB="$BATS_FILE_TMPDIR/log/git"
+  export GIT_SANDBOX_STUB GIT_LOG_STUB
+  mkdir -p "$BATS_FILE_TMPDIR/sandbox" "$BATS_FILE_TMPDIR/log"
+  cat > "$GIT_SANDBOX_STUB" << 'SH'
+#!/bin/sh
+"$REAL_GIT" "$@"
+rc=$?
+if [ -n "$(find "$SANDBOX_RUNTIME" -path '*/proof.*' -name .gitmodules -print 2> /dev/null | head -n 1)" ]; then
+  find "$SANDBOX_RUNTIME" -path '*/proof.*' -name .gitmodules -exec rm -f {} + 2> /dev/null
+  echo "error: unable to create file .gitmodules: Operation not permitted" >&2
+  exit 128
+fi
+exit $rc
+SH
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$GIT_LOG_STUB"
+  chmod +x "$GIT_SANDBOX_STUB" "$GIT_LOG_STUB"
+}
 setup() {
   fixture_copy repo
   export MARK="$TEST_ROOT/mark"
@@ -51,7 +72,7 @@ setup() {
 teardown() {
   touch "$MARK/release" 2> /dev/null || true
   wait 2> /dev/null || true
-  chmod -R u+rwx "$TEST_ROOT" 2> /dev/null || true
+  chmod -R u+rwX "$TEST_ROOT" 2> /dev/null || true
   vbw_teardown
 }
 teardown_file() { fixture_teardown; }
@@ -141,18 +162,7 @@ sandbox_on() {
     chmod 555 "$g/worktrees" "$g/hooks"
   done
   mkdir -p "$TEST_ROOT/fakebin"
-  cat > "$TEST_ROOT/fakebin/git" << 'SH'
-#!/bin/sh
-"$REAL_GIT" "$@"
-rc=$?
-if [ -n "$(find "$SANDBOX_RUNTIME" -path '*/proof.*' -name .gitmodules -print 2> /dev/null | head -n 1)" ]; then
-  find "$SANDBOX_RUNTIME" -path '*/proof.*' -name .gitmodules -exec rm -f {} + 2> /dev/null
-  echo "error: unable to create file .gitmodules: Operation not permitted" >&2
-  exit 128
-fi
-exit $rc
-SH
-  chmod +x "$TEST_ROOT/fakebin/git"
+  ln -s "$GIT_SANDBOX_STUB" "$TEST_ROOT/fakebin/git"
   REAL_GIT=$(command -v git)
   SANDBOX_RUNTIME="$PWD/.vbw/runtime"
   export REAL_GIT SANDBOX_RUNTIME
@@ -162,7 +172,7 @@ sandbox_off() {
   local g
   for g in .git .git/modules/*; do
     [ -d "$g/objects" ] || continue
-    chmod 755 "$g/worktrees" "$g/hooks"
+    chmod u+w "$g/worktrees" "$g/hooks"
     rmdir "$g/config.lock"
   done
   PATH=${PATH#"$TEST_ROOT/fakebin:"}
@@ -213,8 +223,7 @@ orphans() {
   local before
   before=$(gitsnap .git loose)
   mkdir -p "$TEST_ROOT/logbin"
-  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$TEST_ROOT/logbin/git"
-  chmod +x "$TEST_ROOT/logbin/git"
+  ln -s "$GIT_LOG_STUB" "$TEST_ROOT/logbin/git"
   export GIT_LOG="$TEST_ROOT/git.log"
   : > "$GIT_LOG"
   PATH="$TEST_ROOT/logbin:$PATH" prove_ok

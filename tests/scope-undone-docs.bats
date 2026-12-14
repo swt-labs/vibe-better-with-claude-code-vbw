@@ -20,7 +20,7 @@ LOOP="$REPO_ROOT/docs/loop.md"
 step4() { awk '/^## `vbw prove`/{on=1} on && /^4\. /{s=1} s && /^5\. /{exit} s' "$PROOF"; }
 
 @test "R204: docs/proof.md step 4 no longer says a commit reverted by hand is still judged" {
-  ! grep -qF 'A commit reverted by hand is still judged' "$PROOF" || { grep -n 'reverted by hand' "$PROOF"; false; }
+  ! grep -qiE 'reverted by hand[^.]*still judged' "$PROOF" || { grep -n 'reverted by hand' "$PROOF"; false; }
 }
 
 @test "R204: docs/proof.md step 4 states the exact-undo rule in plain words and names the summary line" {
@@ -50,7 +50,7 @@ step4() { awk '/^## `vbw prove`/{on=1} on && /^4\. /{s=1} s && /^5\. /{exit} s' 
   printf '%s\n' "$row" | grep -qF '`undone`' || { echo "$row"; false; }
   printf '%s\n' "$row" | grep -qF '{commit, plan, by}' || { echo "$row"; false; }
   printf '%s\n' "$row" | grep -qF '40' || { echo "$row"; false; }
-  printf '%s\n' "$row" | grep -qF 'a record written before' || { echo "$row"; false; }
+  printf '%s\n' "$row" | grep -qE '`not recorded`[^.]*record written before' || { echo "$row"; false; }
   printf '%s\n' "$row" | grep -qF '`[]` when none' || { echo "$row"; false; }
 }
 
@@ -58,6 +58,6 @@ step4() { awk '/^## `vbw prove`/{on=1} on && /^4\. /{s=1} s && /^5\. /{exit} s' 
   grep -qF 'git revert' "$LOOP"
   grep -qF 'Reverts the item'"'"'s commits made since its milestone began, newest first' "$LOOP"
   grep -qiF 'a hand revert' "$LOOP" || { grep -n 'revert' "$LOOP"; false; }
-  grep -qF 'clear a commit the same way' "$LOOP" || { grep -n 'the same way' "$LOOP"; false; }
-  grep -qF 'still in the code' "$LOOP" || { grep -n 'in the code' "$LOOP"; false; }
+  grep -qE 'clears? a commit[^.]*same way' "$LOOP" || { grep -n 'the same way' "$LOOP"; false; }
+  grep -qE 'still in (the )?code' "$LOOP" || { grep -n 'in the code' "$LOOP"; false; }
 }
