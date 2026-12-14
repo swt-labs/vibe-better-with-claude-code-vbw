@@ -252,6 +252,24 @@ task_commit() {
   ! grep -qE 'taskK --none "' "$dev" || { echo "dev.md still gives a task --none with a reason"; false; }
 }
 
+@test "R338 spec: vbw help, vbw help mutate and the usage of commit and mutate name --task and both task --none ways, and never give a task --none with a reason" {
+  local cmd
+  for cmd in "help" "help commit" "help mutate" "commit --help" "mutate --help"; do
+    # shellcheck disable=SC2086
+    run "$VBW" $cmd < /dev/null
+    [ "$status" -eq 0 ] || { echo "vbw $cmd: $output"; false; }
+    case "$cmd" in
+      help|"commit --help") [[ "$output" == *"commit [--task K] PLAN"* ]] || { echo "vbw $cmd does not name --task: $output"; false; } ;;
+    esac
+    case "$cmd" in
+      help|"help mutate"|"mutate --help")
+        [[ "$output" == *"--none --by PLAN2 TARGET"* ]] || { echo "vbw $cmd does not give --none --by PLAN2 TARGET"; false; }
+        [[ "$output" == *"--none --reads"* ]] || { echo "vbw $cmd does not give --none --reads"; false; } ;;
+    esac
+    [[ "$output" != *"taskK --none REASON"* ]] || { echo "vbw $cmd still gives taskK --none REASON"; false; }
+  done
+}
+
 @test "R338 gate: older task claims are listed once at the next gate: one line each in work not shipped, one line per shipped milestone with a count and vbw show unverified; after the next approval none is listed" {
   local m
   m=$(jq -r '.milestone.id' .vbw/record.json)
