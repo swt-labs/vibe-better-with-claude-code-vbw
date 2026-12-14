@@ -2168,6 +2168,48 @@ suite therefore pays for the checks a break needs, not for every check.
   it. `vbw show plan` marks the rule "no break possible", and `vbw plan done`
   counts it covered.
 
+A break is caught only by a check that judged it. A check judges when it passes
+or fails by its own exit code (its own exit 137 included). Three outcomes are no
+verdict:
+
+- the check timed out;
+- a signal that VBW did not send ended the check (a check's own exit 128+N is
+  not a signal);
+- the check ended with no result (its runner was lost, or it never ran).
+
+With no verdict, `vbw mutate` records nothing, names the check and why, prints
+a `Next:` line and exits non-zero:
+
+```
+R3.1: no verdict, nothing recorded (return true always)
+R3.1: C7 timed out after 60 s
+Next: run vbw mutate P1.2 R3.1 again, the break still in the file (nothing was recorded, so it runs again)
+```
+
+The other reasons read `C7 was ended by signal TERM` and `C7 gave no result`.
+Give the same break again: it is not refused as the same broken bytes, since
+nothing was recorded. With several checks, one that failed catches the break
+even if another gave no verdict; if none failed and one gave no verdict,
+nothing is recorded; only every check passing is a survivor. `vbw mutate PLAN
+--run` records the breaks that have a verdict, names the ones without, keeps
+those queued for the next `--run` and exits non-zero.
+
+The record keeps each check's status (`pass`, `fail`, `timeout`, `signal`,
+`no result`) and seconds for every recorded break, beside its red or green mark
+(docs/record.md).
+
+When a break is recorded red, `vbw mutate` prints the last lines of each red
+check's output under the result, so you can see what caught it. A red that is
+only a build or compile error proves nothing: a break changes behaviour while
+the code still builds, and the Dev breaks it again in behaviour. VBW cannot
+tell a build error from a failed test in every language, so it shows the output
+and does not guess. The lines are kept in `break-output.json` in the clone's run
+store (the `vbw/` folder of the git common directory), never in the record. A
+break recorded again replaces its lines, and the file holds lines only for
+breaks the record still holds. `vbw show plan` prints them under each red
+break; on a clone that does not hold them it says `output not kept on this
+clone`.
+
 The broken file, and its restore, get a fresh modification time, newer than
 every file in the proof copy (even one stamped ahead of the clock). Builds that
 decide by file times (make, cargo) rebuild the broken code, so a break is never
