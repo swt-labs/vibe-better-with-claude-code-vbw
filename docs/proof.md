@@ -1441,6 +1441,8 @@ How large a kept build folder may grow, and how to free it:
 - `vbw doctor` shows each kept copy's size and, beside it, its kept build folder's size.
 - To free the space yourself, remove `.vbw/runtime/proof.keep.*` while no VBW command runs, or run `vbw prove --full`, which makes fresh copies without build folders.
 
+Reuse of results: a check in a Rust copy is vouched for by the build folder's dep-info files (the lists of sources Cargo built from), so the check runs again when any crate built in that copy changes, including a source Cargo only checks by date. If VBW cannot read the dep-info, the check runs again. A target directory outside the project (`CARGO_TARGET_DIR`, an absolute `build.target-dir`) is not kept.
+
 #### What a clean copy is
 
 A clean copy is its own small git repository, not a git worktree. Its files sit
