@@ -235,6 +235,11 @@ task_commit() {
   run "$VBW" commit --task 9 P1.1 "feat(P1.1): log thrice" src/log.sh < /dev/null
   [ "$status" -ne 0 ] || { echo "$output"; false; }
   [ "$(git rev-parse HEAD)" = "$head" ] || { echo "a commit was made for task 9"; false; }
+  run "$VBW" commit --task 2 < /dev/null
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"vbw commit [--task K] PLAN MESSAGE"* ]] || { echo "the usage line does not name --task: $output"; false; }
+  run "$VBW" commit < /dev/null
+  [[ "$output" == *"vbw commit [--task K] PLAN MESSAGE"* ]] || { echo "the usage line does not name --task: $output"; false; }
 }
 
 @test "R338 spec: the Dev's and the Docs agent's specs and the build workflow mark every task commit with its task, and the Dev's spec gives both --none ways and no reason form" {
