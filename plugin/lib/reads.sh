@@ -584,7 +584,7 @@ reads_depinfo() {
       | . + ([$ch[] | .rel[] | select($tracked[.])]
           + [$all[] | select(. as $f | $pkgs | any(. as $p | $p == "" or ($f | startswith($p + "/"))))]) | unique' 2> /dev/null) || return 1
   done < "$st/kept"
-  printf '%s\n' "$all"
+  vbw_out '%s\n' "$all"
 }
 
 # reads_collect COPY STATE [PROGRAM]: after a run; prints its read list, or fails and

@@ -51,7 +51,7 @@ buildkeep_dirs() {
     case "$d" in .git | .git/* | .vbw | .vbw/*) continue ;; esac
     case "$seen" in *$'\n'"$d"$'\n'*) continue ;; esac
     # A folder with a tracked file is source, never a build folder.
-    t=$(git -C "$repo" ls-tree -r --name-only HEAD -- "$d" 2> /dev/null | head -n 1)
+    t=$(git -C "$repo" ls-tree -r -z --name-only HEAD -- "$d" 2> /dev/null | head -c 1)
     [ -z "$t" ] || continue
     seen="$seen"$'\n'"$d"$'\n'
     vbw_out '%s\0%s\0' "$d" "$b"
