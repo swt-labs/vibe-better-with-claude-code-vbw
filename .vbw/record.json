@@ -104252,13 +104252,121 @@
       "after": [
         "P268.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Remember a kept copy's fresh build size: when its build folder was built up from empty, its size (du -sk) is kept in the slot when the copy is handed back",
         "Empty it before a run, no setting (D883): at the claim, a build folder over 3 times its fresh size, or on a disk with under 5% free (df on the copy; VBW_PROOFCOPY_DISK_KB=\"TOTAL FREE\" is a test-only reading), is emptied and its fresh size forgotten, so the next run rebuilds once",
         "Say so in one line: 'vbw: emptied the kept build folder target/ of clean copy proof.keep.N (SIZE, over 3 times its fresh build of SIZE); its next run rebuilds once', or '(the disk has N% free)' for the disk case",
         "vbw doctor lists each kept copy as 'proof.keep.N SIZE (build folder target/ SIZE)' when it holds a kept build folder, as today otherwise"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-14T12:03:10Z",
+          "head": "b56bedd67e573e454945f487663a3b29436b0268",
+          "first": true,
+          "checks": {
+            "C803": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R339",
+            "k": 14
+          },
+          "what": "limit 3x became 300x",
+          "files": [
+            "plugin/lib/buildkeep.sh"
+          ],
+          "checks": {
+            "C803": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:09:19Z",
+          "head": "5afd5e73b1bb8a412e63f26c25821ce5ed3c69fd",
+          "tree": "16a2b1b5a3f9f114aa607230d8d2de51d42a5d1e",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/buildkeep.sh",
+              "sha256": "4454ac91a597f84f24d62bcca0073136488b4a86ee6d0cceb2c709ea5ef3809e"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R339",
+            "k": 15
+          },
+          "what": "disk threshold 5% became 0%",
+          "files": [
+            "plugin/lib/buildkeep.sh"
+          ],
+          "checks": {
+            "C803": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:09:23Z",
+          "head": "5afd5e73b1bb8a412e63f26c25821ce5ed3c69fd",
+          "tree": "16a2b1b5a3f9f114aa607230d8d2de51d42a5d1e",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/buildkeep.sh",
+              "sha256": "2ef945c4c5f61b5979d868755d364ad313b4dda051019e9c07277ce381b90a93"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R339",
+            "k": 16
+          },
+          "what": "message reworded",
+          "files": [
+            "plugin/lib/buildkeep.sh"
+          ],
+          "checks": {
+            "C803": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:09:26Z",
+          "head": "5afd5e73b1bb8a412e63f26c25821ce5ed3c69fd",
+          "tree": "16a2b1b5a3f9f114aa607230d8d2de51d42a5d1e",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/buildkeep.sh",
+              "sha256": "46cc3bf7910091e194125afa5f5bc1d0c73a3990355b64bf67dd2b7949f6f532"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R339",
+            "k": 17
+          },
+          "what": "doctor drops build folder size",
+          "files": [
+            "plugin/lib/cmd-doctor.sh"
+          ],
+          "checks": {
+            "C803": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:09:29Z",
+          "head": "5afd5e73b1bb8a412e63f26c25821ce5ed3c69fd",
+          "tree": "16a2b1b5a3f9f114aa607230d8d2de51d42a5d1e",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-doctor.sh",
+              "sha256": "de971099f1896920f90a058f1899bab9298f5194628ea6c38f90adc5695fd49e"
+            }
+          ]
+        }
       ]
     },
     {
@@ -104276,12 +104384,48 @@
         "P268.1",
         "P267.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tools/probe-cargo-warm.sh builds, in a scratch folder inside this repository, a generated Rust workspace (at least 4 path crates, no crates.io dependencies, enough code for a cold build of 10 s or more), a VBW project on plugin/bin/vbw with one check, cargo test --workspace, approved, and its own Claude config folder",
         "It runs vbw prove cold (a new copy), changes one crate's source and commits, runs vbw prove again in the kept copy, takes each run's check seconds from the evidence, and writes tools/probes/cargo-warm.json {cold_s, warm_s, crates, cargo, machine, evidence, at}, paths written as <checkout> and ~",
         "Run it on this Mac, commit the figures, and record them with the machine and evidence level (L2: a script of ours, no Claude Code session) as a decision with vbw decide"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-14T12:02:52Z",
+          "head": "b56bedd67e573e454945f487663a3b29436b0268",
+          "first": true,
+          "checks": {
+            "C804": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R339",
+            "k": 18
+          },
+          "what": "warm_s raised above a third of cold_s",
+          "files": [
+            "tools/probes/cargo-warm.json"
+          ],
+          "checks": {
+            "C804": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:08:27Z",
+          "head": "5afd5e73b1bb8a412e63f26c25821ce5ed3c69fd",
+          "tree": "16a2b1b5a3f9f114aa607230d8d2de51d42a5d1e",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "tools/probes/cargo-warm.json",
+              "sha256": "1da77fdf5690f423692e4d9c84716d5a55078f589403392c05a290fe373ee7b4"
+            }
+          ]
+        }
       ]
     },
     {
@@ -104384,7 +104528,7 @@
         "P269.1",
         "P267.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "mutate_verdict IDS RESULTS (cmd-mutate.sh) prints one JSON line {result, runs, none}: each check's status is timeout, else signal (a fail carrying signal), else no result (a skipped or missing run), else pass or fail; result is red when a check failed by its own code, survivor when every check passed, null otherwise; none holds one line per check without a verdict: 'C1 timed out after N s', 'C1 was ended by signal NAME', 'C1 gave no result'",
@@ -104392,6 +104536,259 @@
         "Queued path (vbw mutate PLAN --run): each break with a verdict is recorded as today; a break without one is named with its lines, stays queued so the next --run runs it again, and the command exits non-zero",
         "Every recorded break keeps runs {ID: {status, seconds}} for each check it ran; only checks that judged are marked red or green",
         "Schema 23 (record-schema.jq row 'a break that keeps each check's status and seconds', VBW_SCHEMA_MAX 23): record.jq's break key list gains \"runs\" and the validator adds exactly the lists [\"seconds\",\"status\"] and [\"fail\",\"no result\",\"pass\",\"signal\",\"timeout\"] (no other string list: tests/standards.bats pins the shape), checking each run's shape, that a marked check's run agrees with its mark and that a run without a mark has no verdict; breaks without runs stay valid"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-14T12:03:08Z",
+          "head": "b56bedd67e573e454945f487663a3b29436b0268",
+          "first": true,
+          "checks": {
+            "C807": "red",
+            "C808": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R336",
+            "k": 2
+          },
+          "what": "the no-verdict output says Note instead of Next",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:16Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "651451d86935fa2cf3ca2786e5bfcd863d1c37616b173c3ab95f2201d5dde3b5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 3
+          },
+          "what": "a signal-killed check reads as a plain fail",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:20Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "f879cf0890217c88dd7072a9d7ff40ecb0498ccc6c5655e5411c2a16c4080bdb"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 4
+          },
+          "what": "a skipped run is not no result",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:23Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "6b987aa520926c7f7fec5daa15cfa8a84251742676c7b2e99ba9f751f78aeb41"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 5
+          },
+          "what": "an own exit 137 reads as a signal",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:26Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "e9c27593d4e247fc9394cc12c307c4a3aef66609680f69929718ddc1bbe221b0"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 6
+          },
+          "what": "red only when every check failed",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:29Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "3c82a66ea75b5fa657dc1721c0b1a532f595b9f5ed0de829acabc4044cac0986"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 7
+          },
+          "what": "a timeout ends the break's checks early",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:32Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "d6e627edc9f449358b3fe6af91c20774562b65f395b007207a5373d3088a22f8"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 8
+          },
+          "what": "a queued break without a verdict is dropped",
+          "files": [
+            "plugin/lib/mutate-queue.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:35Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/mutate-queue.sh",
+              "sha256": "c8be1331885a7723e109c50662c095eb488ba814660ce0aed84c104f31ba900f"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 9
+          },
+          "what": "a break without a verdict is recorded as a stub",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:38Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "407331331dbb5cbdfbb6771a5d043b133282874c97e53dc2e8cab94478ee7da7"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 10
+          },
+          "what": "a recorded break keeps no runs",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C807": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:41Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "715b6f041f198db3e526e0cdfe5a8c0195f75f771fe969ec7c87738b4b9fb354"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R336",
+            "k": 11
+          },
+          "what": "the validator no longer pins a run's keys",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C808": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:18:44Z",
+          "head": "85746ae32b5e0f3b003e5f89f1de60a28bce16ac",
+          "tree": "1f525466c269eaf2b39c1d2838963a17981d99ff",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "8e667aad9042702ba2ff503b660d61d7d6a634025c0890bc1b26b70a703d5822"
+            }
+          ]
+        }
       ]
     },
     {
@@ -104457,7 +104854,7 @@
         "plugin/bin/vbw"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "mutations": [
         {
           "rule": {
@@ -104539,6 +104936,14 @@
           "first": true,
           "checks": {
             "C811": "red"
+          }
+        },
+        {
+          "at": "2026-12-14T12:02:41Z",
+          "head": "b56bedd67e573e454945f487663a3b29436b0268",
+          "first": false,
+          "checks": {
+            "C811": "green"
           }
         }
       ],
@@ -116617,6 +117022,12 @@
       "plans": [
         "P270.1"
       ]
+    },
+    {
+      "id": "D887",
+      "text": "R339.18 measured: a 5-crate path Rust workspace, cargo test --workspace in a kept copy: cold 14.0 s, warm 2.4 s (about 5.8 times faster), cargo 1.94.1, Darwin 25.5.0 arm64 10 cores, L2 (tools/probe-cargo-warm.sh drove vbw prove and real cargo, no Claude Code session), figures in tools/probes/cargo-warm.json",
+      "why": "P268.3 task 3; evidence level L2, one run on one machine",
+      "at": "2026-12-14T12:07:37Z"
     }
   ],
   "commands": {
@@ -131299,6 +131710,17 @@
         "ended": "2026-12-14T11:58:15Z",
         "cost": {
           "usd": 3.870514
+        }
+      },
+      {
+        "id": "build-20261214T120201Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T12:02:01Z",
+        "ended": "2026-12-14T12:19:27Z",
+        "cost": {
+          "usd": 2.348108
         }
       }
     ],
