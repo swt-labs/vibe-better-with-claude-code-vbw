@@ -190,8 +190,9 @@ mutate_queue_run() {
   checks_end
   # The results, recorded in queue order as the single form records one; the
   # computer-wide wait is said once, at the end.
-  local ruledoc
+  local ruledoc qresult
   for e in "${keep[@]}"; do
+    qresult=$e/result.json   # a file of the queue entry, under the runtime folder
     m=$(jq -c . "$e/meta.json")
     ruledoc=$(printf '%s' "$record" | jq -c --argjson m "$m" '.requirements[] | select(.id == $m.req) | (.rules // [])[$m.rk - 1] | {req: $m.req, text, check}')
     # shellcheck disable=SC2034 # read by cmd-mutate.sh's mutate_record
@@ -201,7 +202,7 @@ mutate_queue_run() {
     mutate_record "$plan" "$(printf '%s' "$m" | jq -r .target)" "$(printf '%s' "$m" | jq -r .what)" "$head" "$(cat "$e/result.json")" \
       "$(record_read)" "$ruledoc" "" "$(printf '%s' "$m" | jq -c .files)" "$tree" || surv=1
     # A break without a verdict (R336) stays queued, set aside as it was, for the next run.
-    [ "$MUTATE_NOVERDICT" = 1 ] && { rm -f "$e/result.json"; continue; }
+    [ "$MUTATE_NOVERDICT" = 1 ] && { rm -f "$qresult"; continue; }
     aside=$e
     rm -rf "$aside"
   done

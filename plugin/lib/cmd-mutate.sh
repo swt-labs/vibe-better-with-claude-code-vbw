@@ -256,7 +256,7 @@ mutate_task_by() {
            else "a break recorded at an older contract" end))} end') \
     || vbw_die "cannot judge the break of $bplan $btarget"
   if [ "$(printf '%s' "$verdict" | jq 'has("refuse")')" = true ]; then
-    vbw_die "task$tk of $plan: --by $bplan $btarget refused: $(printf '%s' "$verdict" | jq -r .refuse)
+    vbw_die "task$tk of $plan: --by $bplan $btarget refused, because $(printf '%s' "$verdict" | jq -r .refuse)
 Next: make that break (vbw mutate $bplan $btarget WHAT FILE...) and let it go red, or use --reads when no check reads what task $tk changed"
   fi
   local at
@@ -311,7 +311,7 @@ mutate_task_reads() {
           + "\nNext: break the task'"'"'s code (vbw mutate \($p) task\($k) WHAT FILE...), or use --by PLAN2 TARGET")}
       else {ok: true} end') || vbw_die "cannot judge the read lists"
   if [ "$(printf '%s' "$verdict" | jq 'has("refuse")')" = true ]; then
-    vbw_die "task$tk of $plan: --reads refused: $(printf '%s' "$verdict" | jq -r .refuse)"
+    vbw_die "task$tk of $plan: --reads refused, because $(printf '%s' "$verdict" | jq -r .refuse)"
   fi
   record_update '(.plans[] | select(.id == $p)).mutations += [{task: $k, none: ("no check reads " + ($f | join(", "))), judged: {files: $f, head: $h}, at: $at}]' \
     --arg p "$plan" --argjson k "$tk" --argjson f "$filesj" --arg h "$head" --arg at "$(vbw_now)"
