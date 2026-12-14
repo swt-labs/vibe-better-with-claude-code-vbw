@@ -1428,6 +1428,13 @@ while no VBW command runs. The size `vbw doctor` gives counts in full the
 blocks a clone shares with the working folder: on one APFS project six kept
 copies of 9.5 GB each held about 7 GB of disk in all.
 
+**Kept build folders.** A Rust project's build folder stays in its kept copy, so a check there rebuilds only what changed instead of the whole workspace:
+
+- `target/` beside a `Cargo.toml` is kept, and so is a folder inside the project that `.cargo/config.toml` sets with `build.target-dir`.
+- Why these: Cargo decides by itself what to rebuild (it keeps its own fingerprints in the folder), so a kept folder is safe to reuse. A folder named `target` in a project without `Cargo.toml` (Maven-style) is not kept.
+- Every other build folder (`dist`, `build`, `bin`, `out`, `__pycache__` and the rest) is still removed at each refresh and between units, since those tools do not decide what to rebuild.
+- A build folder never comes from your working folder or from another copy. A new copy, and every copy under `vbw prove --full`, starts without one. A check whose build fails stays red, though an earlier build's output is still there.
+
 #### What a clean copy is
 
 A clean copy is its own small git repository, not a git worktree. Its files sit
