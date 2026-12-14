@@ -41,12 +41,15 @@ mutate_output_keep() {
   cur=$(mutate_output_read)
   tmp=$(mktemp "$dir/break-output.XXXXXX") || { vbw_guard_drop "$lock"; return 0; }
   vbw_guard_add file "$tmp"
-  printf '%s' "$cur" | jq -c --arg k "$1/$2" --argjson t "$3" --slurpfile rec "$VBW_RECORD" '
+  if printf '%s' "$cur" | jq -c --arg k "$1/$2" --argjson t "$3" --slurpfile rec "$VBW_RECORD" '
     (if ($t | length) > 0 then .[$k] = $t else del(.[$k]) end) as $o
     | ([$rec[0].plans[] | .id as $p | (.mutations // [])[]
         | "\($p)/" + (if .rule then "\(.rule.req).\(.rule.k)" elif .task then "task\(.task)" else empty end)] | unique) as $held
-    | $o | with_entries(select(.key as $x | $held | index($x) != null))' > "$tmp" 2> /dev/null \
-    && mv "$tmp" "$file" || rm -f "$tmp"
+    | $o | with_entries(select(.key as $x | $held | index($x) != null))' > "$tmp" 2> /dev/null; then
+    mv "$tmp" "$file"
+  else
+    rm -f "$tmp"
+  fi
   vbw_guard_drop "$tmp"
   vbw_guard_drop "$lock"
   return 0
