@@ -115,7 +115,15 @@ def mutation_ok($sch):
           and ((has("git") | not) or .git == true)
           and (.rule | rule_ref_ok)
           and (.head | type == "string" and test("^[0-9a-f]{40}$"))
-        else (keys | sort) == ["at","none","task"] and (.task | int_in(1; 9999)) end)
+        else (.task | int_in(1; 9999)) and (
+          if has("by") then (keys | sort) == ["at","by","none","task"]
+            and (.by | type == "object" and (keys | sort) == ["at","plan","target"]
+              and (.plan | type == "string" and test("^P[0-9]+\\.[0-9]+$"))
+              and (.target | type == "string" and test("^(R[0-9]+\\.[0-9]+|task[0-9]+)$")) and (.at | iso))
+          elif has("judged") then (keys | sort) == ["at","judged","none","task"]
+            and (.judged | type == "object" and (keys | sort) == ["files","head"]
+              and (.files | path_list) and (.head | type == "string" and test("^[0-9a-f]{40}$")))
+          else (keys | sort) == ["at","none","task"] end) end)
       else (keys - ["rule","task","what","files","checks","result","at","head","tree","contract","strengthened","pending","digests","runs"] == [])
         and (has("rule") != has("task"))
         and ((has("rule") | not) or (.rule | rule_ref_ok))

@@ -81,7 +81,11 @@ def schema_features: [
   # carries the feature (a break recorded before it stays valid; the next write lowers the schema).
   {schema: 23, feature: "a break that keeps each check's status and seconds", with_breaks: true,
    present: ((.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array"
-     and any(.mutations[]; type == "object" and has("runs"))))}
+     and any(.mutations[]; type == "object" and has("runs"))))},
+  # R338: a task's nothing-to-break claim carries the evidence VBW checked (a break that caught it, or read lists that vouch).
+  {schema: 24, feature: "a task's nothing-to-break claim with its evidence",
+   present: ((.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array"
+     and any(.mutations[]; type == "object" and has("none") and has("task") and (has("by") or has("judged")))))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;
