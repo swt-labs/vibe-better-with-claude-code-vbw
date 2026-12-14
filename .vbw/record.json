@@ -40618,7 +40618,15 @@
           "to": "deep",
           "reason": "Dev blocked P270.1: The usage errors in cmd-commit.sh name --task. The vbw help entry is in plugin/bin/vbw, outside the plan's files, so the plan is blocked for a replan."
         }
-      ]
+      ],
+      "qa": {
+        "result": "fail",
+        "tier": "deep",
+        "tree": "4b3630a21eb3375d5ea48e7fa3d0ccd9f46b3437e7f91623d5aa34c5dbc7bef8",
+        "at": "2026-12-14T15:48:15Z",
+        "note": "31/32 checks",
+        "rounds": 1
+      }
     }
   ],
   "plans": [
