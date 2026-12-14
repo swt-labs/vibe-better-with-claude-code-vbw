@@ -84,8 +84,12 @@ startup_ms() {
   git -C "$copy" add -A
   git -C "$copy" commit -q -m "feat: files"
   as_copy "$copy"
+  # reads.sh loads buildkeep.sh from VBW_LIB and calls core.sh's helpers, as the kernel does.
+  VBW_LIB=$PLUGIN_ROOT/lib
   # shellcheck disable=SC1091
-  source "$PLUGIN_ROOT/lib/reads.sh"
+  source "$VBW_LIB/core.sh"
+  # shellcheck disable=SC1091
+  source "$VBW_LIB/reads.sh"
   reads_reset "$copy" "$st"
   [ -s "$st/kids.json" ] || { echo "the first reset left no folder map in the state"; false; }
   printf '{"kids":{"":["poison"]},"files":{"top.txt":true}}\n' > "$st/kids.json"
@@ -108,8 +112,12 @@ startup_ms() {
   git -C "$copy" add -A
   git -C "$copy" commit -q -m "feat: files"
   as_copy "$copy"
+  # reads.sh loads buildkeep.sh from VBW_LIB and calls core.sh's helpers, as the kernel does.
+  VBW_LIB=$PLUGIN_ROOT/lib
   # shellcheck disable=SC1091
-  source "$PLUGIN_ROOT/lib/reads.sh"
+  source "$VBW_LIB/core.sh"
+  # shellcheck disable=SC1091
+  source "$VBW_LIB/reads.sh"
   : > "$marker" && touch -t 200001010030 "$marker"
   reads_reset "$copy" "$st"
   cat "$copy/sub/a.txt" > /dev/null
@@ -141,8 +149,12 @@ startup_ms() {
   ln -s "$FIND_SHIM" "$TEST_ROOT/shim/find"
   SHIM_LOG=$log
   export SHIM_LOG
+  # reads.sh loads buildkeep.sh from VBW_LIB and calls core.sh's helpers, as the kernel does.
+  VBW_LIB=$PLUGIN_ROOT/lib
   # shellcheck disable=SC1091
-  source "$PLUGIN_ROOT/lib/reads.sh"
+  source "$VBW_LIB/core.sh"
+  # shellcheck disable=SC1091
+  source "$VBW_LIB/reads.sh"
   reads_reset "$copy" "$st"
   # A run that read a file, listed a folder and wrote one that a later run reads.
   cat "$copy/sub/a.txt" > /dev/null
@@ -166,8 +178,12 @@ startup_ms() {
 @test "R202: the first reset of a fresh copy does not wait for the next second where times are finer than a second" {
   local copy="$TEST_ROOT/copy" st="$TEST_ROOT/state" i
   mkdir -p "$copy" "$TEST_ROOT/shim" "$TEST_ROOT/probe"
+  # reads.sh loads buildkeep.sh from VBW_LIB and calls core.sh's helpers, as the kernel does.
+  VBW_LIB=$PLUGIN_ROOT/lib
   # shellcheck disable=SC1091
-  source "$PLUGIN_ROOT/lib/reads.sh"
+  source "$VBW_LIB/core.sh"
+  # shellcheck disable=SC1091
+  source "$VBW_LIB/reads.sh"
   reads_subsecond "$TEST_ROOT/probe" || skip "this file system has whole-second times"
   git -C "$copy" init -q
   printf 'a\n' > "$copy/a.txt"
