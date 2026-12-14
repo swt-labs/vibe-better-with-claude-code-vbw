@@ -26095,6 +26095,38 @@
           "plan": "P266.1"
         }
       ]
+    },
+    {
+      "id": "R336",
+      "text": "A break is caught only by a check that judged it: when a check of a break timed out, was killed by a signal or ended without a result, vbw mutate records neither caught nor survivor for that break, says which check gave no verdict and why (the timeout and its seconds, the signal, or no result), exits non-zero and asks for the break again; a check that failed by its own exit code still catches it; the record keeps each check's status and seconds for every break, beside its red or green mark, and the record's schema docs and pins move with it (T347, reported by a user project on 2.1.37)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M67",
+      "rules": []
+    },
+    {
+      "id": "R337",
+      "text": "A reader can tell what caught a break: when vbw mutate records a break red, it prints the last lines of each red check's output, and those lines are kept outside the record (the clone's run store, so the record does not grow) for vbw show to print beside the break; the Dev's spec says a break changes behaviour the code still builds with, and a red that is only a build or compile error proves nothing and is broken again in behaviour (T348, from a user project; VBW cannot tell a build error from a judged failure in every language, so it shows the output rather than guess)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M67",
+      "rules": []
+    },
+    {
+      "id": "R338",
+      "text": "vbw mutate PLAN taskK --none takes evidence VBW checks, never a reason alone: either --by PLAN TARGET names a break recorded red for the same requirement at the current contract, which VBW finds in the record or refuses naming what it looked for, or VBW shows from the recorded read lists that no check of the plan's requirements reads a file the task's commit changed (as R203 judges a rule); a reason alone is refused naming both ways; --none records made before this stay as they are and are listed once at the next gate as unverified (T336, field report from a user project on 2.1.37: ten --none records claimed breaks at other plans that never happened)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M67",
+      "rules": []
+    },
+    {
+      "id": "R339",
+      "text": "Break tests and proofs build only what changed: a kept clean copy keeps its own build folder between runs for a build tool that decides by itself what to rebuild when the check runs (Cargo's target first), so a check in a kept copy rebuilds only the changed crates instead of the whole workspace; every other build folder is still removed at each refresh, a build folder never comes from the working folder or another copy (R73), and a check whose build fails still fails; measured on a Rust workspace, the second run of a workspace check in a kept copy takes a fraction of the first; docs/proof.md says which folders are kept and why (T345, from a user project on Rust: break tests spent 3580 of 3600 s waiting behind other jobs' whole-workspace checks, each rebuilding from nothing because git clean -ffdx removed target/ at every refresh)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M67",
+      "rules": []
     }
   ],
   "phases": [
@@ -114782,6 +114814,24 @@
       "text": "Release order after 2.1.39: 2.1.40 break tests fast and honest (T345 measured first, T347, T348, T336); 2.1.41 docs plans finish on their own (T231, T240, T300, T318, T324, T323) with T319, T326, T327, T328; 2.1.42 no silent stops and guard misreads (T339, T311, T297, T299, T304, T312, T316, T341, T349); then guard and CI headroom (T292, T329, T358)",
       "why": "Biggest measured cost first: a user project's break tests waited 3580 of 3600 s, and nothing can skip that wait, while a stuck docs plan can be closed by hand. T336/T347/T348 share cmd-mutate.sh with T345: one area, one proof. If T345 turns out large, the three honesty items ship alone as 2.1.40. Owner said go, 2026-12-14",
       "at": "2026-12-14T10:11:38Z"
+    },
+    {
+      "id": "D880",
+      "text": "T348: show and keep the end of each red check's output (outside the record), and the Dev's spec says a build error proves nothing; adopted. Declined: VBW guessing build errors, and checks declaring their own failure words",
+      "why": "VBW cannot tell a compile error from a judged failure in every language. Per-check failure words would burden every spec for one report. The record stays small because the tails live in the run store; the evidence becomes visible instead of guessed.",
+      "at": "2026-12-14T10:14:59Z"
+    },
+    {
+      "id": "D881",
+      "text": "T345 cause, found by reading: proofcopy_refresh runs git clean -ffdx, so a kept copy loses target/ at every run and each Rust check rebuilds the whole workspace; alone workspace checks then serialize every job behind those cold builds. Fix: keep a kept copy's own build folder only for tools that rebuild by their own fingerprints (Cargo first), never generic folders such as dist, bin or out",
+      "why": "A stale generic build folder could let a check pass on output the current code no longer builds; Cargo's fingerprints rebuild changed sources on every cargo command, and the folder belongs to that copy alone, so R73 holds. The data asked of the user project will confirm the size; the mechanism does not depend on it.",
+      "at": "2026-12-14T10:15:55Z"
+    },
+    {
+      "id": "D882",
+      "text": "T345 data from the user project corrects D881's second half: the four checks its breaks ran are not marked alone; each is a per-crate cargo test that takes 0.3-2.7 s warm but 93-130 s in a fresh or refreshed copy, and 15-83 s per break pair. The waits are slots held by those cold compiles from 4 concurrent mutate jobs on a machine at load 30-38. Also, the wait totals add up each unit's waits, so two units waiting at once count twice: 'waited 157 min' in a 131 min run, and 'waits 3580 of 3600 s'. R339 (warm kept copies) stays the main fix. The wait report counting wall time once is added as its own requirement after this planning run",
+      "why": "Measured data beats my reading: the cold-compile cause holds, the alone-serialization cause does not, and an over-counted wait total misled both the user and me",
+      "at": "2026-12-14T10:20:58Z"
     }
   ],
   "commands": {
@@ -129431,6 +129481,17 @@
         "ended": "2026-12-13T17:33:22Z",
         "cost": {
           "usd": 0.403221
+        }
+      },
+      {
+        "id": "plan-20261214T101620Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T10:16:20Z",
+        "ended": "2026-12-14T10:22:12Z",
+        "cost": {
+          "usd": 2.234489
         }
       }
     ],
