@@ -37,6 +37,8 @@ and a Rust project's checks no longer rebuild everything in every clean copy.
   reused after a source changes (VBW reads Cargo's own lists of the sources it
   built from). A kept build folder is emptied once when it grows past 3 times
   its fresh size or when the disk has under 5% free; `vbw doctor` shows its size.
+  On Linux the build stays warm between the checks of one proof, but the next
+  proof still rebuilds it; that is the first fix of the next release.
 
 ### Added
 
