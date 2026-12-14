@@ -105040,12 +105040,38 @@
         "P269.3",
         "P268.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/record.md: the plans row describes a break's runs {status, seconds} with the statuses `pass`, `fail`, `timeout`, `signal` and `no result`, only judged checks marked; the Versioning table gains row 23 (`runs`) and VBW_SCHEMA_MAX moves to 23",
         "docs/proof.md, the mutation check: a break is caught only by a check that judged it; what a timeout, a signal or no result does (nothing recorded, the reason, a Next: line, --run keeps the break queued); the last lines printed under a red break and kept in the run store, shown by vbw show",
         "docs/workflows.md, the mutation check: the same rules and messages in the mutate row and section, with an example of the no-verdict lines"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R336",
+            "k": 12
+          },
+          "what": "dropped the Versioning row 23",
+          "files": [
+            "docs/record.md"
+          ],
+          "checks": {
+            "C809": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:30:59Z",
+          "head": "a7f4b8751af29b23967d5fe3c8f3968dc837fb0d",
+          "tree": "09ab958e133e27abf9d853eca44b3c873a349b38",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "docs/record.md",
+              "sha256": "87adce63426dc521b33cae3ad6565617e276ff3c9d89e996610234e61ffb0fd3"
+            }
+          ]
+        }
       ]
     },
     {
@@ -105175,12 +105201,48 @@
       "after": [
         "P269.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "dev.md and docs.md: every task commit is vbw commit --task K PLAN MESSAGE FILE...",
         "dev.md and docs.md, the mutation step: a task with nothing to break is recorded with --none --by PLAN TARGET (a break that already caught its behaviour) or --none --reads (VBW shows no check reads its files), never with a reason; keep the sentences other checks pin",
         "building.js: the build prompt tells each builder to mark every task commit with its task number (vbw commit --task K)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-14T12:28:02Z",
+          "head": "c8a2b71ab9cd18988476fcd07d967a7820aa38c1",
+          "first": true,
+          "checks": {
+            "C816": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R338",
+            "k": 2
+          },
+          "what": "dev.md no longer gives --none --by",
+          "files": [
+            "plugin/agents/dev.md"
+          ],
+          "checks": {
+            "C816": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:29:13Z",
+          "head": "dcaf7778ee1d54a040fea96db0ad0be15e869497",
+          "tree": "beb946515d9ecc9fd9c2e115ee78a4f9b7a66405",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/agents/dev.md",
+              "sha256": "29b1a53b4736958c26119d268f078cec250e2cabc961d415c99931c18ea86512"
+            }
+          ]
+        }
       ]
     },
     {
@@ -105201,7 +105263,7 @@
         "P270.1",
         "P269.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "A task's --none takes --by PLAN TARGET or --reads and nothing else: a reason alone, or nothing, is refused naming both ways; --queue is refused with each; the usage line names them (the rule form --none REASON is unchanged)",
@@ -105209,6 +105271,291 @@
         "--reads: the files changed by the commits whose trailers are VBW-Plan: PLAN and VBW-Task: K, against the current runs of every check of the plan's requirements (run once in a clean copy, with the R295 notice, when not current, as mutate_rule_none does); accept when none reads a changed file, recording {task, none, judged: {files, head}, at}; refuse naming the checks and files, or naming --by with no marked commit, a null list or a check that reads through git; under a run lease, a requirement tested only by main-session checks refuses naming --by and the main session",
         "Schema 24 (record-schema.jq row 'a task's nothing-to-break claim with its evidence', VBW_SCHEMA_MAX 24): the validator adds exactly the lists [\"at\",\"by\",\"none\",\"task\"], [\"at\",\"plan\",\"target\"], [\"at\",\"judged\",\"none\",\"task\"] and [\"files\",\"head\"] (the shape tests/standards.bats pins), and the older {task, none, at} stays valid",
         "vbw show plan prints each claim's evidence: 'taskK: nothing to break: caught by P1.2 R1.2' or 'taskK: nothing to break: no check reads src/log.sh (judged at COMMIT)'; older claims show their reason as today"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-14T12:28:13Z",
+          "head": "c8a2b71ab9cd18988476fcd07d967a7820aa38c1",
+          "first": true,
+          "checks": {
+            "C812": "red",
+            "C813": "red"
+          }
+        },
+        {
+          "at": "2026-12-14T12:31:31Z",
+          "head": "a7f4b8751af29b23967d5fe3c8f3968dc837fb0d",
+          "first": false,
+          "checks": {
+            "C812": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R338",
+            "k": 3
+          },
+          "what": "a reason alone falls through to --reads",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:33Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "4a16083b60a223940f33c934578f94cf4f227fd1333acfc7747aed07e49d0b7a"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 4
+          },
+          "what": "the entry names its own plan, not the break's",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:36Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "acd192de29e825bc4cb40df4431e620a1805da16c2b754dc808e23e7fbda4927"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 5
+          },
+          "what": "an older contract is accepted",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:40Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "a31dcfd818f200b765022ad2fc634118f79ed13565426b9723aac54e862bb3bc"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 6
+          },
+          "what": "the judged commit is the parent of HEAD",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:43Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "7b22a6daca08f68a9e51fce11c27a6a0f4662e890303072575118dd5358f00d5"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 7
+          },
+          "what": "a check reading a changed file is not refused",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:46Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "b680d3eba5cb7f75fc2ec3091ac0f18e307a8d77c9ce97e2a4413b925613b161"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 8
+          },
+          "what": "a check reading git is trusted",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:49Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "1affb7c21502ef0b90e18b341b416424b9dfbb34d00e285a0aab49942d51c2fb"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 9
+          },
+          "what": "main-only requirements are not refused",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:52Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "2266b96265a672cc6c2d2d80041a6850936ac9d9171dba42d6f6115253d5d1f0"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 10
+          },
+          "what": "--queue is allowed with --none",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-14T12:47:55Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "d195b48390a9da495d4383f9845c5eaeac88dd0d60be7f306a5c523754c8c6f9"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 10
+          },
+          "what": "--queue is allowed with every kind",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:47:59Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "d17baba32505133ded8dbdd513262331982e44e3bb758de812b39d4bbd18d741"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 11
+          },
+          "what": "the break's target is left out of the line",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C812": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:48:02Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "1c3e506ad0efe054053e8fa93ea941b3dcebec360cb2311ad1f978b549959eb8"
+            }
+          ]
+        },
+        {
+          "rule": {
+            "req": "R338",
+            "k": 12
+          },
+          "what": "a read-list claim is not schema 24",
+          "files": [
+            "plugin/lib/record-schema.jq"
+          ],
+          "checks": {
+            "C813": "red"
+          },
+          "result": "red",
+          "at": "2026-12-14T12:48:05Z",
+          "head": "d520da18d28b52647bdd36a0f774736ea272d87a",
+          "tree": "7ff93f493ab27f57c943dceacbf7ef45c9bc4c5a",
+          "contract": "45b6b10c07a71225fe86f3ffaec68986a5a4742f0a75114aa67a25d818771f56",
+          "digests": [
+            {
+              "file": "plugin/lib/record-schema.jq",
+              "sha256": "e87f3a103d6ea6fd3d743419d6ffdae4561383d08ff3956f27fd7e87e977aedc"
+            }
+          ]
+        }
       ]
     },
     {
@@ -131938,6 +132285,17 @@
         "ended": "2026-12-14T12:27:19Z",
         "cost": {
           "usd": 0.922608
+        }
+      },
+      {
+        "id": "build-20261214T122735Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M67",
+        "started": "2026-12-14T12:27:35Z",
+        "ended": "2026-12-14T12:48:51Z",
+        "cost": {
+          "usd": 2.181253
         }
       }
     ],
