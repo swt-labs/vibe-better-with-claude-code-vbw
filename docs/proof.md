@@ -249,7 +249,9 @@ goes first; between equals, the one that waited longest. The step that frees a
 slot hands it to that run at once. A waiting unit only reads the store until
 its turn has come, without taking the store's lock, so waiting runs never slow
 down the runs giving slots back. A run that waits
-prints `waited ... for other VBW runs on this computer`. Waiting changes
+prints `waited ... for other VBW runs on this computer`. The figure is the time
+on the clock during which at least one unit of the command waited: units that wait at
+the same time are counted once, so a run never reports more waiting than it lasted. Waiting changes
 nothing else: the same result as without it, and a timeout counts from when its command really starts.
 
 A `vbw check` or `vbw mutate` that waits for a slot says so once, when the wait

@@ -509,7 +509,7 @@ VBW's own work: 0.4 of 1.2 min
   `unbroken` is the checks on the unbroken code;
   each break has one entry, named by its target (`break R3.1`, `break task2`);
   with `--run` side by side, one entry per wave names its targets (`breaks R1.1 R1.2`);
-  `waits` is the seconds spent waiting for a computer-wide slot;
+  `waits` is the seconds spent waiting for a computer-wide slot: the time on the clock during which at least one unit waited, counted once however many waited together;
   `saving` is recording the result in the record.
   The figures are measured by the proof's clock, and the steps sum to the total within rounding.
   The last line says what the run did with its clean copies: the kept copies it
