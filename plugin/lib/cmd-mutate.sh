@@ -440,6 +440,36 @@ $ways"
   return "$rc"
 }
 
+# mutate_verdict IDS RESULTS [RECORD]: what a break's checks judged (R336), one JSON line
+# {result, runs, none}. Each check of IDS (a JSON list) has a status: timeout, signal (a failure
+# that carries the signal which ended it), no result (a run that was skipped or never made), else
+# pass or fail by its own exit code. result is red when a check failed by its own code, survivor
+# when every check passed, null otherwise (nothing was judged). runs is {ID: {status, seconds}}
+# for every check; none holds one line per check without a verdict, a timeout naming the check's
+# limit from RECORD (its seconds without one).
+mutate_verdict() {
+  printf '%s' "$2" | jq -c --argjson ids "$1" --slurpfile rec <(printf '%s' "${3:-null}") '
+    . as $res
+    | ($rec[0] // null) as $r
+    | [$ids[] | . as $id | ($res[$id] // null) as $x
+       | {id: $id,
+          status: (if $x == null or $x.status == "skipped" then "no result"
+                   elif $x.status == "timeout" then "timeout"
+                   elif $x.status == "fail" and ($x.signal // "") != "" then "signal"
+                   else $x.status end),
+          seconds: ($x.seconds // 0),
+          sig: ($x.signal // ""),
+          limit: (([($r.checks // [])[] | select(.id == $id) | .timeout] | first) // null)}] as $v
+    | {result: (if any($v[]; .status == "fail") then "red"
+                elif ($v | length) > 0 and all($v[]; .status == "pass") then "survivor"
+                else null end),
+       runs: ($v | map({key: .id, value: {status, seconds}}) | from_entries),
+       none: [$v[] | select(.status != "pass" and .status != "fail")
+              | if .status == "timeout" then "\(.id) timed out after \(.limit // .seconds) s"
+                elif .status == "signal" then "\(.id) was ended by signal \(.sig)"
+                else "\(.id) gave no result" end]}'
+}
+
 # mutate_record PLAN TARGET WHAT HEAD RESULTS RECORD RULEDOC TASK FILES_JSON TREE:
 # record one break's results (the checks it ran broken; HEAD the project's commit,
 # TREE the committed code as vbw_head_tree counts it) under the plan and say
