@@ -1,5 +1,53 @@
 # Changelog
 
+## [2.1.40] - 2026-12-14
+
+Break tests you can trust, and faster on Rust: a break test (VBW breaks the
+code on purpose to see that a check notices) only counts as caught when a check
+really judged it, every "nothing to break here" claim must show its evidence,
+and a Rust project's checks no longer rebuild everything in every clean copy.
+
+### Fixed
+
+- **A timed-out break never counts as caught.** When the check of a break test
+  timed out, was stopped by a signal or gave no result, the break looked caught.
+  Now it gives no verdict: nothing is recorded, `vbw mutate` exits non-zero and
+  the break stays queued to run again. Each recorded break keeps every check's
+  result and its seconds, so you can see what caught it.
+- **"Nothing to break" needs evidence.** `vbw mutate PLAN taskK --none` now takes
+  either `--by PLAN2 TARGET` (a break another plan recorded red for the same
+  requirement, which VBW looks up) or `--reads` (VBW shows from its read lists
+  that no check reads a file the task changed). A reason alone is refused, naming
+  both ways. Claims made before this are listed once at the next approval as
+  unverified, and `vbw show unverified [MILESTONE]` lists them. Found in a user
+  project, where ten such claims named breaks that never happened.
+- **Waiting time is counted once.** "waited N min for other VBW runs" added up
+  the waits of checks that waited side by side, so a 131-minute run could say it
+  waited 157 minutes. It is now the clock time during which at least one check
+  waited.
+- **`vbw help` shows the current forms** of `vbw commit` and `vbw mutate`.
+
+### Faster
+
+- **Rust checks keep their build in a clean copy.** A proof's kept copy now keeps
+  its own Cargo build folder (`target/`, or the folder `.cargo/config.toml`
+  sets), so a check rebuilds only the crates that changed. In a user project,
+  per-crate checks took 93 to 130 seconds in a fresh copy and 0.3 to 2.7 seconds
+  warm. Every other build folder is still emptied, and a result is still never
+  reused after a source changes (VBW reads Cargo's own lists of the sources it
+  built from). A kept build folder is emptied once when it grows past 3 times
+  its fresh size or when the disk has under 5% free; `vbw doctor` shows its size.
+
+### Added
+
+- **See what caught a break.** The last lines of the red check's output are
+  printed under the result and shown by `vbw show plan`. They are kept outside
+  the record, in the clone's `vbw/break-output.json`. A red that is only a build
+  error proves nothing, and the Dev is told to break behaviour instead.
+- **`vbw commit --task K`** marks a commit with the task it does
+  (a `VBW-Task: K` line beside `VBW-Plan` and `VBW-Req`), so `--reads` can find
+  each task's changes.
+
 ## [2.1.39] - 2026-12-13
 
 A fix for proofs that were refused at the very end, and steadier long runs:
