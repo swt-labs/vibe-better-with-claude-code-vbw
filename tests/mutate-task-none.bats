@@ -131,11 +131,13 @@ task_commit() {
   run "$VBW" mutate P1.1 task2 --none --by P1.2 task1 < /dev/null
   refused "$sum"
   [[ "$output" == *"--none"* ]] || { echo "$output"; false; }
-  # A red break recorded before VBW kept each check's run: nothing shows a check judged it.
-  local h c
+  # A red break recorded before VBW kept each check's run (schema 13 to 22, so it
+  # carries its digests): nothing shows a check judged it.
+  local h c d
   h=$(git rev-parse HEAD)
   c=$(vbw_contract_hash)
-  edit_record "(.plans[] | select(.id == \"P1.2\")).mutations += [{rule: {req: \"R1\", k: 2}, what: \"old\", files: [\"src/charge.sh\"], checks: {C3: \"red\"}, result: \"red\", at: \"2026-12-01T10:01:00Z\", head: \"$h\", contract: \"$c\"}]"
+  d=$(printf 'echo old\n' | shasum -a 256 | cut -d' ' -f1)
+  edit_record "(.plans[] | select(.id == \"P1.2\")).mutations += [{rule: {req: \"R1\", k: 2}, what: \"old\", files: [\"src/charge.sh\"], checks: {C3: \"red\"}, result: \"red\", at: \"2026-12-01T10:01:00Z\", head: \"$h\", contract: \"$c\", digests: [{file: \"src/charge.sh\", sha256: \"$d\"}]}]"
   sum=$(record_sum)
   run "$VBW" mutate P1.1 task2 --none --by P1.2 R1.2 < /dev/null
   refused "$sum"

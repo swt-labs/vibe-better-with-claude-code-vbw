@@ -141,7 +141,7 @@ def mutation_ok($sch):
              | (map(.file) | length == (unique | length))
                and all(.[]; type == "object" and (keys | sort) == ["file","sha256"]
                  and (.file as $f | $m.files | index($f) != null) and (.sha256 | sha256 or . == "absent")))))
-        and ((($sch | type == "number" and . >= 13) | not) or has("digests") or (has("runs") | not))
+        and ((($sch | type == "number" and . >= 13) | not) or has("digests"))
         and ((has("runs") | not) or runs_ok)
       end);
 
