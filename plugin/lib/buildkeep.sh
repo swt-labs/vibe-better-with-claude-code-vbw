@@ -65,3 +65,61 @@ buildkeep_paths() {
     vbw_out '%s\0' "$d"
   done < <(buildkeep_dirs "$1")
 }
+
+# A kept build folder is bounded (D883, R339): the slot's buildsize file holds "DIR<TAB>KB" per
+# kept folder, its size when it was built up from empty, taken when the copy is handed back.
+
+# buildkeep_kb PATH: PATH's size in KB (du -sk), 0 when unreadable.
+buildkeep_kb() {
+  du -sk "$1" 2> /dev/null | awk 'NR == 1 {printf "%d", $1}'
+}
+
+# buildkeep_remember SLOT: record the fresh size of each kept build folder the slot's copy
+# holds that has none yet (it was built up from empty since the last emptying).
+buildkeep_remember() {
+  local d=$1 p kb f=$1/buildsize
+  [ -d "$d/tree" ] || return 0
+  while IFS= read -r -d '' p; do
+    [ -d "$d/tree/$p" ] && [ ! -L "$d/tree/$p" ] || continue
+    if [ -f "$f" ] && awk -F'\t' -v p="$p" '$1 == p {f = 1} END {exit !f}' "$f"; then continue; fi
+    kb=$(buildkeep_kb "$d/tree/$p")
+    vbw_out '%s\t%s\n' "$p" "${kb:-0}" >> "$f" 2> /dev/null || true
+  done < <(buildkeep_paths "$d/tree")
+  return 0
+}
+
+# buildkeep_limit SLOT: at the claim, empty each kept build folder over 3 times its fresh size
+# or on a disk with under 5% free (VBW_PROOFCOPY_DISK_KB="TOTAL FREE" is a test-only reading),
+# forget its fresh size, and say so in one line.
+buildkeep_limit() {
+  local d=$1 p kb fresh total free why f=$1/buildsize disk
+  if [ -n "${VBW_PROOFCOPY_DISK_KB:-}" ]; then disk=$VBW_PROOFCOPY_DISK_KB
+  else disk=$(df -k "$d/tree" 2> /dev/null | awk 'NR == 2 {print $2, $4}')
+  fi
+  total=${disk%% *}
+  free=${disk##* }
+  while IFS= read -r -d '' p; do
+    [ -d "$d/tree/$p" ] && [ ! -L "$d/tree/$p" ] || continue
+    kb=$(buildkeep_kb "$d/tree/$p")
+    fresh=$(awk -F'\t' -v p="$p" '$1 == p {print $2; exit}' "$f" 2> /dev/null)
+    case "$fresh" in '' | *[!0-9]*) fresh='' ;; esac
+    why=''
+    case "${total:-x}${free:-x}" in *[!0-9]*) ;; *)
+      if [ "$total" -gt 0 ] && [ $((free * 100)) -lt $((total * 5)) ]; then
+        why="the disk has $((free * 100 / total))% free"
+      fi
+      ;;
+    esac
+    if [ -z "$why" ] && [ -n "$fresh" ] && [ "$fresh" -gt 0 ] && [ "${kb:-0}" -gt $((fresh * 3)) ]; then
+      why="$(proofcopy_fmt_kb "$kb"), over 3 times its fresh build of $(proofcopy_fmt_kb "$fresh")"
+    fi
+    [ -n "$why" ] || continue
+    chmod -R u+rwx "$d/tree/$p" 2> /dev/null || true
+    rm -rf "$d/tree/$p" 2> /dev/null || true
+    if [ -f "$f" ]; then
+      { awk -F'\t' -v p="$p" '$1 != p' "$f" > "$f.new" && mv "$f.new" "$f"; } 2> /dev/null || rm -f "$f.new"
+    fi
+    vbw_out 'vbw: emptied the kept build folder %s/ of clean copy %s (%s); its next run rebuilds once\n' "$p" "${d##*/}" "$why" >&2
+  done < <(buildkeep_paths "$d/tree")
+  return 0
+}

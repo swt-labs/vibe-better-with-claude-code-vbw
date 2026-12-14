@@ -414,6 +414,7 @@ proofcopy_refresh() {
     done
     proofcopy_git -C "$copy${s:+/$s}" -c submodule.recurse=false clean -q -ffdx ${ex[@]+"${ex[@]}"} > /dev/null 2>&1 || return 1
   done
+  buildkeep_limit "$d"
   proofcopy_fill "$d"
   rm -f "$d/manifest.old"
 }
@@ -905,6 +906,7 @@ proofcopy_discard() {
 proofcopy_release() {
   local d
   for d in ${PROOF_SLOTS[@]+"${PROOF_SLOTS[@]}"}; do
+    buildkeep_remember "$d"
     vbw_guard_forget "$d"
     rm -f "$d/pid"
   done
