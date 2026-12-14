@@ -2143,6 +2143,18 @@ suite therefore pays for the checks a break needs, not for every check.
   there is the builder's, for a task whose behaviour no rule's check covers.
   At express it asks for nothing. A survivor alone covers nothing.
 
+- A task with nothing to break is claimed with `vbw mutate PLAN taskK --none`
+  and evidence VBW checks, never a reason alone. Either `--by PLAN2 TARGET`
+  names a break recorded red for the same requirement at the current contract,
+  or `--reads` shows from the recorded read lists that no check of the plan's
+  requirements reads a file the task's commits changed (the commits made with
+  `vbw commit --task K`), as for a rule below. A reason alone is refused naming
+  both ways (docs/workflows.md). Claims recorded before this rule are not
+  checked: the next gate (`vbw show contract`, the block `vbw ship` shares)
+  lists each one under work not yet shipped, and those in shipped milestones as
+  one line per milestone with a count; `vbw show unverified [MILESTONE]` lists
+  them all. Once you approve, they are not listed again.
+
 - A rule whose check judges only the record (a measurement kept as a decision,
   for example) has no code to break. It is recorded with `vbw mutate PLAN Rn.k
   --none REASON` after the kernel verifies the check's read list against the
