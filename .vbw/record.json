@@ -112582,6 +112582,13 @@
       "id": "T358",
       "text": "Timed cases near their limit on CI (2.1.39 PR, 2026-12-13): on GitHub's macOS runner the same code went over and then passed. R329 replan took 1906 then 1780 ms against a scaled budget of 1785 then 1440. R328 took 114 ms extra against 109. The jq reference read near nominal (ratio 0.96-1.19), while this Mac measures 1206 ms and 16 ms. The reference does not track fork- and file-walk-heavy work on the runner. Measure these cases' CI spread over several runs, then judge them against a reference of their own kind or set budgets from the measured spread, so a pass or fail reflects the code and not the runner",
       "status": "open"
+    },
+    {
+      "id": "T359",
+      "text": "R339 on Linux (CI 2.1.40, both bash 5 images): a kept copy's Cargo target stays warm between the units of one command but not across commands: at the next command's refresh every source is rebuilt (tests/proofcopy-cargo-keep.bats cases keep, config, build, reads and size fail on Linux; pass on macOS). Likely the refresh judges changed files by ctime (find -newercm) and something touches every tracked file's ctime on Linux (read tracking setting atimes under relatime?), so the refresh rewrites sources and Cargo's mtime check rebuilds. Reproduce with tools/test-linux.sh -- bats tests/proofcopy-cargo-keep.bats; fix at the root; first item of 2.1.41",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
