@@ -495,7 +495,7 @@ mutate_record() {
     # shellcheck disable=SC2034 # read by mutate-queue.sh: a queued break without a verdict stays queued
     MUTATE_NOVERDICT=1
     printf '%s: no verdict, nothing recorded (%s)\n' "$target" "$what"
-    printf '%s' "$verdict" | jq -r '.none[]'
+    printf '%s' "$verdict" | jq -r --arg t "$target" '.none[] | "\($t): \(.)"'
     if [ "${MUTATE_QUEUED:-0}" = 1 ]; then
       printf 'Next: vbw mutate %s --run runs it again (the break stays queued)\n' "$plan"
     else

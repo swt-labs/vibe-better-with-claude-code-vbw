@@ -78,6 +78,9 @@ def has_text_break: (.plans | type) == "array"
   and any(.plans[]; type == "object" and (.mutations | type) == "array"
     and any(.mutations[]; type == "object" and (.rule | type) == "object" and (.rule | has("text"))));
 
+# A plan that holds a list of breaks, empty or not: the schema of a row marked with_breaks may stay declared over it.
+def has_breaks_list: (.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array");
+
 # One red-first run of a plan (vbw check --expect-red, R292): when, the commit it ran on, each
 # own check it ran as red or green, and whether the plan had no code commit yet. No path anywhere.
 def red_run_ok:
@@ -197,7 +200,8 @@ elif type != "object" then ["record must be a JSON object"] else
     ( select(($r | has("protected")) and ($r.schema | at_floor | not))
       | "protected is only for a record of schema \(schema_floor) or above" ),
     ( ($r | schema_of) as $answer
-      | select(($r.schema | at_floor) and $r.schema > $answer and (($r.schema == schema_top and ($r | has_text_break)) | not))
+      | select(($r.schema | at_floor) and $r.schema > $answer and (($r.schema == schema_top and ($r | has_text_break)) | not)
+             and ((($r | has_breaks_list) and any(schema_features[]; .schema == $r.schema and .with_breaks == true)) | not))
       # A row says how its feature is introduced in the refusal: "lead" (default "a record with ").
       | first(schema_features[] | select(.schema == $r.schema))
       | "schema \($r.schema) is only for \(.lead // "a record with ")\(.feature)" ),

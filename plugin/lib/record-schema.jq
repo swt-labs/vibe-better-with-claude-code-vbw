@@ -77,7 +77,9 @@ def schema_features: [
      or ((.plans | type) == "array" and any(.plans[]; type == "object" and .status == "waiting"))
      or ((.requirements | type) == "array" and any(.requirements[]; type == "object" and (.rules | type) == "array"
        and any(.rules[]; type == "object" and has("main")))))},
-  {schema: 23, feature: "a break that keeps each check's status and seconds",
+  # with_breaks: the schema may stay declared while a plan holds a list of breaks, though none of them
+  # carries the feature (a break recorded before it stays valid; the next write lowers the schema).
+  {schema: 23, feature: "a break that keeps each check's status and seconds", with_breaks: true,
    present: ((.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array"
      and any(.mutations[]; type == "object" and has("runs"))))}
 ];
