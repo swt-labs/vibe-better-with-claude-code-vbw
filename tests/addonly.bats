@@ -365,6 +365,11 @@ EOF"; do
   edit '.fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "a"}]'
   VBW_SESSION_ID=s1 "$VBW" run start fix F1 > /dev/null
   jq -e '.lease.files == ["docs/glue.md", "docs/register.md", "src/a.txt", "src/b.txt", "src/c.txt"]' .vbw/record.json || { jq -c .lease.files .vbw/record.json; false; }
+  # The build lease keeps the add-only list alone (not the union of files and adds).
+  VBW_SESSION_ID=s1 "$VBW" run end > /dev/null
+  edit '(.plans[] | select(.id == "P1.1")).status = "planned"'
+  VBW_SESSION_ID=s1 "$VBW" run start build P1.1 > /dev/null
+  jq -e '.lease.adds == ["docs/register.md"]' .vbw/record.json || { jq -c .lease .vbw/record.json; false; }
 }
 
 # R346 (T327): an empty heading is refused, never taken as "at the end of the file".
