@@ -2,13 +2,14 @@
 # vbw add PLAN FILE [--under HEADING] < LINES (R323, docs/workflows.md): add the lines on
 # standard input to FILE, an add-only file of PLAN (plans[].adds), a building plan: at the end
 # of the file, or at the end of the section under HEADING. No line already there changes. The
-# placing and the kept list are in adds.sh. A refused add changes nothing.
+# placing and the kept list are in adds.sh. An empty HEADING (--under "") is refused (R346):
+# it is never read as "at the end of the file". A refused add changes nothing.
 
 # shellcheck source=adds.sh
 . "$VBW_LIB/adds.sh"
 
 cmd_add() {
-  local usage="usage: vbw add PLAN FILE [--under HEADING] < LINES"
+  local usage="usage: vbw add PLAN FILE [--under HEADING] < LINES (HEADING is never empty)"
   [ $# -ge 2 ] || vbw_usage_error "$usage"
   local plan="$1" file="${2#./}" heading=""
   shift 2
