@@ -301,11 +301,18 @@ proofcopy_refs() {
 # tag a unit made in the copy is dropped. Fails, so the copy is made fresh, when
 # the commit the copy stands at can no longer be read: the copy borrows the
 # repository's objects and keeps none alive, so a history rewritten and pruned
-# takes them.
+# takes them. Before the reset the index is refreshed by content
+# (update-index --refresh), so reset --hard rewrites only the files whose content
+# differs from SHA: a file whose change time moved alone (read tracking sets access
+# times back, which moves it) keeps its modification date, so a kept Cargo build
+# stays warm on Linux as on macOS. Its "needs update" answer (exit 1) is normal
+# when a unit changed a file and never stops the refresh; no git setting is
+# changed (D894).
 proofcopy_reset() {
   proofcopy_git -C "$1" rev-parse --verify -q 'HEAD^{tree}' > /dev/null 2>&1 || return 1
-  proofcopy_refs "$3" "$1" > /dev/null 2>&1 \
-    && proofcopy_git -C "$1" -c submodule.recurse=false reset -q --hard "$2" > /dev/null 2>&1
+  proofcopy_refs "$3" "$1" > /dev/null 2>&1 || return 1
+  proofcopy_git -C "$1" -c submodule.recurse=false update-index -q --refresh > /dev/null 2>&1 || true
+  proofcopy_git -C "$1" -c submodule.recurse=false reset -q --hard "$2" > /dev/null 2>&1
 }
 
 # proofcopy_tick FILE: return once the clock, as the file system records a
