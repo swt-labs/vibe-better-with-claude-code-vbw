@@ -1,15 +1,6 @@
 {
   "schema": 24,
-  "lease": {
-    "run": "qa-20261215T193826Z",
-    "kind": "qa",
-    "started_at": "2026-12-15T19:38:26Z",
-    "files": [],
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "cost": {
-      "usd": 561.848182
-    }
-  },
+  "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -135745,6 +135736,17 @@
         "ended": "2026-12-15T18:55:07Z",
         "cost": {
           "usd": 1.261965
+        }
+      },
+      {
+        "id": "qa-20261215T193826Z",
+        "kind": "qa",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M68",
+        "started": "2026-12-15T19:38:26Z",
+        "ended": "2026-12-15T19:41:11Z",
+        "cost": {
+          "usd": 0.644385
         }
       }
     ],
