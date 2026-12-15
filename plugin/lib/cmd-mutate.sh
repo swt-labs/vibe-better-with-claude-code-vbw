@@ -157,6 +157,54 @@ mutate_ensure_run() {
   checks_end
 }
 
+# mutate_docs_judge PLAN REQ K CHECK RECORD (R342): what a docs plan owes rule REQ.K, judged from the
+# check's recorded read list (mutate_ensure_run ran first). Prints {lines, waits, selfs} as JSON, or
+# {} when the plan is not a docs plan or the list cannot vouch (none, or read through git). Every
+# file or folder read is a protected check file (a line), a file of a done plan of the requirement
+# (a line), a file of a plan not done whose recorded red break covers the rule (a line), or a file of
+# a plan not done whose breaks do not cover it (waits: that plan); one the docs plan owns is selfs.
+mutate_docs_judge() {
+  local plan="$1" req="$2" rk="$3" check="$4" record="$5"
+  printf '%s' "$record" | jq -c --arg p "$plan" --arg q "$req" --argjson rk "$rk" --arg id "$check" --slurpfile st <(printf '%s' "$PROOFREUSE_STORE") '
+    def fcov($f): . as $x | $x == $f or $x == "*" or (($x | endswith("/")) and ($f | startswith($x)));
+    def dcov($d): . as $x | $x == $d or $x == "*" or $x == ($d + "/")
+      or (($x | endswith("/")) and (($d + "/") | startswith($x)))
+      or ((if ($x | test("/")) then ($x | sub("/[^/]*$"; "")) else "." end) == $d);
+    $st[0].runs["check:" + $id] as $e
+    | (.plans[] | select(.id == $p)) as $me
+    | if $me.role != "docs" or $e == null or ($e.reads | type) != "array" or $e.git == true then {}
+      else
+        "\($q).\($rk)" as $k
+        | ([.checks[] | (.files // [])[]] | unique) as $prot
+        | [.plans[] | select((.reqs | index($q) != null) and .id != $p)] as $oth
+        | (($e.reads | map({n: ., d: false})) + ([($e.dirs // [])[] | if type == "object" then .path else . end] | map({n: ., d: true}))) as $items
+        | [$items[] | . as $i
+            | ([$oth[] | select(any(.files[]; if $i.d then dcov($i.n) else fcov($i.n) end))]) as $own
+            | if ($i.d | not) and ($prot | index($i.n)) != null then {line: "\($k): \($i.n) is a protected check file; \($p) needs no break of it"}
+              elif ($own | length) > 0 then
+                ([$own[] | select(.status != "done" and ((.mutations // []) | any(.rule == {req: $q, k: $rk} and .result == "red") | not)) | .id]) as $w
+                | if ($w | length) > 0 then {wait: $w, n: $i.n}
+                  else {line: ("\($k): \($i.n) (\($own | map(.id) | join(", "))): "
+                    + ([$own[] | if .status == "done" then "\(.id), which is done" else "\(.id)'"'"'s recorded break covers it" end] | join("; "))
+                    + "; \($p) needs no break of it")} end
+              elif any($me.files[]; if $i.d then dcov($i.n) else fcov($i.n) end) then {self: $i.n}
+              else empty end] as $r
+        | {lines: [$r[] | .line // empty], waits: ([$r[] | .wait // empty] | add // [] | unique), wfiles: [$r[] | select(.wait) | .n], selfs: [$r[] | .self // empty]}
+      end'
+}
+
+# mutate_docs_say PLAN REQ K VERDICT: the docs plan's refusal for a wait or a file it builds itself
+# (R342); nothing otherwise.
+mutate_docs_say() {
+  local plan="$1" req="$2" rk="$3" v="$4"
+  printf '%s' "$v" | jq -r --arg p "$plan" --arg k "$req.$rk" '
+    if (.waits // []) | length > 0 then
+      "\($k) waits for \(.waits | join(", ")): the check reads \(.wfiles | join(", ")), code \(.waits | join(", ")) builds and has not broken the rule; \($p) waits for that break\nNext: once \(.waits | join(", ")) recorded a red break of \($k), run vbw mutate \($p) \($k) --none \"<why the documentation needs no break of it>\""
+    elif (.selfs // []) | length > 0 then
+      "\($k): the check reads \(.selfs | join(", ")), a file \($p) builds: break the rule in it (vbw mutate \($p) \($k) WHAT FILE)"
+    else empty end'
+}
+
 # mutate_rule_none PLAN REQ K RULEDOC CHECK RECORD REASON: vbw mutate PLAN Rn.k --none REASON
 # (R203). The rule's check is judged by its last recorded run in the clone's run
 # store, used only while current (proofreuse_current, a failed run too). With no
@@ -169,6 +217,18 @@ mutate_rule_none() {
   head=$(git rev-parse HEAD 2> /dev/null) || vbw_die "the project has no commit yet"
   mutate_ensure_run "$record" "$check"
   [ "$MUTATE_RAN" = 0 ] || ranmsg="ran $check once to record its read list"
+  # A docs plan is judged by what its check reads (R342); an answer with no line falls to the usual judgement.
+  local dj dsay
+  dj=$(mutate_docs_judge "$plan" "$req" "$rk" "$check" "$record")
+  dsay=$(mutate_docs_say "$plan" "$req" "$rk" "$dj")
+  [ -z "$dsay" ] || vbw_die "$dsay"
+  if [ "$(printf '%s' "$dj" | jq '(.lines // []) | length')" -gt 0 ]; then
+    [ -z "$ranmsg" ] || printf '%s\n' "$ranmsg"
+    record_update '(.plans[] | select(.id == $p)).mutations += [{rule: {req: $q, k: $k}, none: $why, at: $at, head: $h}]' \
+      --arg p "$plan" --arg q "$req" --argjson k "$rk" --arg why "$reason" --arg at "$(vbw_now)" --arg h "$head"
+    printf '%s\n%s\n' "$(printf '%s' "$dj" | jq -r '.lines[]')" "$reason"
+    return 0
+  fi
   # The judgement: the run's read list against the files of every plan of the requirement, done or not.
   verdict=$(printf '%s' "$record" | jq -c --arg q "$req" --arg k "$req.$rk" --arg id "$check" --slurpfile st <(printf '%s' "$PROOFREUSE_STORE") '
     def fcov($f): . as $x | $x == $f or $x == "*" or (($x | endswith("/")) and ($f | startswith($x)));
@@ -483,6 +543,17 @@ cmd_mutate() {
   local idl=() cfiles=() broke=()
   while IFS= read -r i; do idl+=("$i"); done < <(printf '%s' "$ids" | jq -r '.[]')
   for f in "${files[@]}"; do
+    if [ "$kind" = rule ] && ! printf '%s' "$record" | jq -e --arg p "$plan" --arg f "$f" "$VBW_JQ_DEFS"'.plans[] | select(.id == $p) | any(.files[]; . == "*" or covers($f))' > /dev/null; then
+      # A docs plan's break outside its files gets the answer of its --none (R342).
+      local dj dsay
+      mutate_ensure_run "$record" "$check"
+      dj=$(mutate_docs_judge "$plan" "$req" "$rk" "$check" "$record")
+      dsay=$(mutate_docs_say "$plan" "$req" "$rk" "$dj")
+      [ -z "$dsay" ] || vbw_die "$dsay"
+      if [ "$(printf '%s' "$dj" | jq '(.lines // []) | length')" -gt 0 ]; then
+        vbw_die "$f is not one of $plan's files, and $target needs no break of it: $(printf '%s' "$dj" | jq -r '.lines[0]')"$'\n'"Next: vbw mutate $plan $target --none \"<why the documentation needs no break of it>\""
+      fi
+    fi
     printf '%s' "$record" | jq -e --arg p "$plan" --arg f "$f" "$VBW_JQ_DEFS"'.plans[] | select(.id == $p) | any(.files[]; . == "*" or covers($f))' > /dev/null \
       || vbw_die "$f is not one of $plan's files: break only the code the plan builds"
     printf '%s' "$record" | jq -e --arg f "$f" 'any(.checks[]; (.files // []) | index($f) != null) | not' > /dev/null \
