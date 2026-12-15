@@ -112831,7 +112831,7 @@
       "req": "R342",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "docs/workflows.md line 478-479 says a docs plan 'records a rule with --none and no reason'. That is false: cmd_mutate (plugin/lib/cmd-mutate.sh, the nonef branch) dies with '--none needs a reason' when none is given, the refusal's own Next: line shows --none \"<why the documentation needs no break of it>\", and docs.md/lead.md write '--none REASON'. A reader following the docs would run the command without a reason and be refused. Regression test: tests/mutate-docs-plan-docs.bats should pin that the --none cases text does not say 'no reason' (or says a reason is still required).",
       "phase": "P272",
       "files": [
@@ -112843,7 +112843,7 @@
       "req": "R342",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "A DEV plan's break of a file outside its files now runs the rule's check before it is refused. In plugin/lib/cmd-mutate.sh cmd_mutate (the 'for f in files' loop), the new R342 block is guarded only by 'kind = rule' and 'file not in plan files', not by the plan's role; it calls mutate_ensure_run (prints 'running C to record which files it reads' and runs the whole check in a clean copy when no current run exists) and only then mutate_docs_judge returns {} for a dev plan, so the old refusal 'break only the code the plan builds' follows. A typo'd path by a Dev now costs a full check run (this project's checks take minutes to hours) where it cost nothing before; the plan said a dev plan's judgement stays as R203 states it. Fix: run mutate_ensure_run only when the plan's role is docs (read it from the record first). Regression test: a dev plan breaks a file outside its files with no current run in the store; the refusal is the old one and no 'running C' line is printed.",
       "phase": "P272",
       "files": [
@@ -112855,7 +112855,7 @@
       "req": "R341",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Criterion 8 is not met on Linux. Running bash tools/test-linux.sh -- bats tests/proofcopy-refresh.bats tests/proofcopy-cargo-keep.bats (ubuntu:24.04, HEAD 468f0d4c) gives 13 of 14 ok. The three new R341 cases pass, but \"R339 reads: a source Cargo only checked by its date, once changed, makes the check run again at the next proof, never reused\" (tests/proofcopy-cargo-keep.bats line 261) fails, and it fails again when run alone. The stored run record for check C1 has \"reads\":null, so the test finds no read list vouching for b/src/lib.txt. The plan asked for these files to pass on Linux and the plan notes do not say this one failed. On the Linux image the refresh change (update-index --refresh before reset --hard) may change what reads_collect sees, or the case may have been red on Linux already. The fix must make the case pass on Linux, and must say which of the two it was. A regression test should assert on Linux that, after a kept-copy refresh that rewrote nothing, the next proof still stores a read list that names every source Cargo only checked by its date.",
       "phase": "P271",
       "files": [
@@ -112867,7 +112867,7 @@
       "id": "F571",
       "req": "R43",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C42 timeout"
     }
   ],
@@ -120555,6 +120555,12 @@
       "id": "D900",
       "at": "2026-12-15T16:24:12Z",
       "text": "Contract approved: 332 requirements, 800 checks, 798 plans (bf155027b87a)",
+      "plans": []
+    },
+    {
+      "id": "D901",
+      "at": "2026-12-15T18:32:06Z",
+      "text": "Contract approved: 332 requirements, 800 checks, 798 plans (f26ecd009606)",
       "plans": []
     }
   ],
