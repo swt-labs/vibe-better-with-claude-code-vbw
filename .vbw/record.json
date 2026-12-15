@@ -1,5 +1,5 @@
 {
-  "schema": 22,
+  "schema": 24,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -106418,12 +106418,335 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "proofcopy_reset: before reset --hard, refresh the copy's index by content (git update-index -q --refresh), so only files whose content differs from HEAD are rewritten; its 'needs update' answer never stops the refresh; no git setting changes (D894); the top copy and each submodule (red first: tools/test-linux.sh -- bats tests/proofcopy-refresh.bats tests/proofcopy-cargo-keep.bats without the fix)",
         "docs/proof.md Kept copies: the refresh rewrites only the files whose content changed, so a kept Cargo build stays warm on Linux as on macOS",
         "verify on Linux (tools/test-linux.sh, both ubuntu:24.04 and ubuntu:26.04) and on macOS /bin/bash 3.2: tests/proofcopy-refresh.bats, proofcopy-cargo-keep.bats, proofcopy-keep.bats and proofcopy-slots.bats pass; say in notes which ran where"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:40Z",
+          "head": "c3dd3be54382704ea7e10c9e3d72f65e5a89865c",
+          "first": true,
+          "checks": {
+            "C817": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "task": 2,
+          "none": "no check reads docs/proof.md",
+          "judged": {
+            "files": [
+              "docs/proof.md"
+            ],
+            "head": "dbb03e09dab9e09a85649204642044426756a09b"
+          },
+          "at": "2026-12-15T12:57:43Z"
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 1
+          },
+          "what": "index refresh removed",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:01:49Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "8dc488edf849479d125a2726fcf42d064b7957b1329022f66c3c546ee6f5d892"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "fail",
+              "seconds": 44.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 2
+          },
+          "what": "index refresh removed (mtime case)",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:01:53Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "4644893f88210c84de04e623cf3a422e80513b133fb5f9eda37300aa52c5ce6c"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "fail",
+              "seconds": 44.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 3
+          },
+          "what": "reset --mixed instead of --hard: files not rewritten",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:01:57Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "49b93764bbb611a54f62530af3419b26a14b03807b55552f41772adf98ae0955"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "fail",
+              "seconds": 44.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 4
+          },
+          "what": "files marked assume-unchanged so changes are found by dates",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T13:02:00Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "91616eea007b905a422444d679c0c11c257123a4db3fb83d0bff859d8d840749"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "pass",
+              "seconds": 44.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 5
+          },
+          "what": "refresh's needs-update answer stops the refresh",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T13:02:03Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "055a89567f124ef37f54f7f58145d409bbb37a6bae6fa120cab6d207bc474148"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "pass",
+              "seconds": 44.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 6
+          },
+          "what": "refresh sets core.trustctime false",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:02:07Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "09e1a78c6f98dc30b4c5846ca96dc71ff7b4eb40dd37d10d9fcd97b32d66b8fe"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "fail",
+              "seconds": 44.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 7
+          },
+          "what": "submodule refresh sets core.trustctime false",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:02:11Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "88168a5217eb983f737d7d92ad3858ee43385846bc5bee6a39763138c0774aa8"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "fail",
+              "seconds": 44.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 5
+          },
+          "what": "refresh's needs-update answer stops the refresh (single line)",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T13:03:51Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "a15f2901467a5fdce13de193e03c4b9fe01dc44bbf03d56b97bcb1854692e8ae"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "pass",
+              "seconds": 28.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 4
+          },
+          "what": "all files marked skip-worktree so a changed file is not restored",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:04:46Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "53db883d739cb0478c567b7e07e33f78095a31f99b7afe9cde0c6f5584f97291"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "fail",
+              "seconds": 29.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R341",
+            "k": 5
+          },
+          "what": "refresh without -q: needs-update answer fails the reset",
+          "files": [
+            "plugin/lib/proofcopy.sh"
+          ],
+          "checks": {
+            "C817": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:06:23Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/proofcopy.sh",
+              "sha256": "7b0157316ea9c1e89f09772375267ea5a650fabe7a579dbf896c06a9a9c8a1b9"
+            }
+          ],
+          "runs": {
+            "C817": {
+              "status": "fail",
+              "seconds": 30.5
+            }
+          }
+        }
       ]
     },
     {
@@ -106437,12 +106760,234 @@
         "plugin/lib/cmd-mutate.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw mutate PLAN Rn.k --none on a docs plan: accept when another plan's recorded red break covers the rule (the line names it: \"P1.1's recorded break covers it\"), when the check reads only protected check files (\"a protected check file\"), or only files of plans that are done (\"P1.0, which is done\"); each line ends \"PLAN needs no break of it\" and writes the usual rule --none entry",
         "refuse while the check reads code of a plan not done whose breaks do not cover the rule: \"Rn.k waits for P1.1 ... P1.3 waits for that break\", with a Next: line giving the vbw mutate PLAN Rn.k --none to run once that plan broke it; never 'break the rule in that code instead' for a docs plan",
         "a docs plan's break of a file outside its files answers from the same judgement: the --none command when the rule needs no break of it, the plan it waits for otherwise; a dev plan's judgement stays as R203 states it"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:31Z",
+          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
+          "first": true,
+          "checks": {
+            "C818": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R342",
+            "k": 5
+          },
+          "what": "a break outside the files is never refused for a wait",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C818": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:48:47Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "a468eab138d68c3f01923fb35535a08cefd220c0e4cfa78bb998c85f42cee917"
+            }
+          ],
+          "runs": {
+            "C818": {
+              "status": "fail",
+              "seconds": 41.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 6
+          },
+          "what": "the docs plan's --none writes no entry",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C818": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:48:50Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "59639cd301899118ae5f38358d8ee016559b55d9d76ab141e7ef27e54456634a"
+            }
+          ],
+          "runs": {
+            "C818": {
+              "status": "fail",
+              "seconds": 37.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 7
+          },
+          "what": "the entry names the wrong rule",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C818": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:48:54Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "fd5ba0e8901251ad81c8590d92c9fe03e3a693adb653c110c3ddbe058814be26"
+            }
+          ],
+          "runs": {
+            "C818": {
+              "status": "fail",
+              "seconds": 39.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 1
+          },
+          "what": "covering break never counts",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C818": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:50:33Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "c2b05bd8bd283c2e11a93b569667c1f1b26e221b906a38a6f4954db4d79b8de6"
+            }
+          ],
+          "runs": {
+            "C818": {
+              "status": "fail",
+              "seconds": 46.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 2
+          },
+          "what": "protected files not recognised",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C818": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:50:37Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "12d70238a3896ce5591487c0635ac19052323b0e78577ff435f50147eef4c8c9"
+            }
+          ],
+          "runs": {
+            "C818": {
+              "status": "fail",
+              "seconds": 36.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 3
+          },
+          "what": "done plans still wait",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C818": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:50:42Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "ea6776e820efab50bfba72ea1555e177d0b095af089509c64dcdcf7c783a70a6"
+            }
+          ],
+          "runs": {
+            "C818": {
+              "status": "fail",
+              "seconds": 43.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 4
+          },
+          "what": "a docs plan's wait is never refused",
+          "files": [
+            "plugin/lib/cmd-mutate.sh"
+          ],
+          "checks": {
+            "C818": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:50:46Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-mutate.sh",
+              "sha256": "41b183e603f2b2b55ca83080ab9c1539d6ed8250c45874184b368f70e9323e7a"
+            }
+          ],
+          "runs": {
+            "C818": {
+              "status": "fail",
+              "seconds": 47.0
+            }
+          }
+        }
       ]
     },
     {
@@ -106456,12 +107001,134 @@
         "plugin/lib/cmd-apply.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw apply (full, --add, --patch): refuse a docs plan for a requirement no plan of which, in the document or the record, changes code (role dev), while a check of that requirement names none of the files or folders its docs plans write, in its command or its check files",
         "the refusal names the plan, the requirement and the check; apply_next gives it an arm of its own: add a plan that changes the code the check tests, or give the requirement a check that reads the documentation",
         "keep accepting a docs plan beside a code plan (document or record), one whose requirement's checks name its files or folder, and one whose requirement has no check"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:18Z",
+          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
+          "first": true,
+          "checks": {
+            "C820": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R342",
+            "k": 10
+          },
+          "what": "the refusal never fires",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C820": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:09:10Z",
+          "head": "f038466f6277b837c6ff96e0f134741ddfdb3f81",
+          "tree": "5081e54b19af1940c834725cecf3638679484ada",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "1444ac0dab677047367351b0a68fb2e1cc5055bd6f23a0e7d3bac2c3b4e4c1dd"
+            }
+          ],
+          "runs": {
+            "C820": {
+              "status": "fail",
+              "seconds": 7.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 11
+          },
+          "what": "a code plan never counts",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C820": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:09:13Z",
+          "head": "f038466f6277b837c6ff96e0f134741ddfdb3f81",
+          "tree": "5081e54b19af1940c834725cecf3638679484ada",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "103febb7238c9c6174c304a7fa90da3d2457b2090ed1b9f7cb6f038f6daf955e"
+            }
+          ],
+          "runs": {
+            "C820": {
+              "status": "fail",
+              "seconds": 6.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 12
+          },
+          "what": "a folder never matches",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C820": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:09:17Z",
+          "head": "f038466f6277b837c6ff96e0f134741ddfdb3f81",
+          "tree": "5081e54b19af1940c834725cecf3638679484ada",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "4259f13ff42c421e5f7024253bd17fa7f0f43cef03aff6dd411fbf50743247e2"
+            }
+          ],
+          "runs": {
+            "C820": {
+              "status": "fail",
+              "seconds": 6.8
+            }
+          }
+        },
+        {
+          "task": 2,
+          "none": "caught by P272.2 R342.10 (recorded 2026-12-15T13:09:10Z)",
+          "by": {
+            "plan": "P272.2",
+            "target": "R342.10",
+            "at": "2026-12-15T13:09:10Z"
+          },
+          "at": "2026-12-15T13:09:33Z"
+        },
+        {
+          "task": 3,
+          "none": "caught by P272.2 R342.12 (recorded 2026-12-15T13:09:17Z)",
+          "by": {
+            "plan": "P272.2",
+            "target": "R342.12",
+            "at": "2026-12-15T13:09:17Z"
+          },
+          "at": "2026-12-15T13:09:37Z"
+        }
       ]
     },
     {
@@ -106476,12 +107143,114 @@
         "plugin/agents/lead.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "docs.md Mutation: after the tasks run vbw plan done; for each rule it asks, break the documents the check reads, or record vbw mutate <plan> Rn.k --none REASON when another plan's recorded break covers it, the check reads a protected check file, or a plan which is done owns the file (the plan needs no break of it); when the rule waits for a code plan's break, block naming that plan",
         "lead.md role rule: a docs plan needs a plan of its requirement that changes code, or a check that reads the documentation; vbw apply refuses it otherwise",
         "lead.md: the same --none cases and the wait, in vbw mutate's words, so a planned docs plan can close on its own"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:15Z",
+          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
+          "first": true,
+          "checks": {
+            "C819": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R342",
+            "k": 8
+          },
+          "what": "docs.md loses the needs-no-break phrase",
+          "files": [
+            "plugin/agents/docs.md"
+          ],
+          "checks": {
+            "C819": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:44:44Z",
+          "head": "9928dbe6280a7116f07be00bb45bdd51a59d45d3",
+          "tree": "1811103740ba0c82d2f3bb99a37527371c667a4b",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "plugin/agents/docs.md",
+              "sha256": "32ff5469a83c8db205deeb96819d17c7e346f7039c9fda69e27c425966e9a68d"
+            }
+          ],
+          "runs": {
+            "C819": {
+              "status": "fail",
+              "seconds": 5.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R342",
+            "k": 9
+          },
+          "what": "lead.md loses the check-that-reads-the-documentation way",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C819": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:45:06Z",
+          "head": "3947e17727b77437e09274ec4254008d197a5fb3",
+          "tree": "3687d3527a4e1d490632bf2c6c58cc293027db4d",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "4bee41c95796a3cf8ecc0ab28ed905d9372433c13e790e77369166a40b0e753e"
+            }
+          ],
+          "runs": {
+            "C819": {
+              "status": "fail",
+              "seconds": 5.1
+            }
+          }
+        },
+        {
+          "task": 3,
+          "none": "caught by P272.3 R342.8 (recorded 2026-12-15T12:44:44Z)",
+          "by": {
+            "plan": "P272.3",
+            "target": "R342.8",
+            "at": "2026-12-15T12:44:44Z"
+          },
+          "at": "2026-12-15T12:45:18Z"
+        },
+        {
+          "task": 2,
+          "none": "caught by P272.3 R342.9 (recorded 2026-12-15T12:45:06Z)",
+          "by": {
+            "plan": "P272.3",
+            "target": "R342.9",
+            "at": "2026-12-15T12:45:06Z"
+          },
+          "at": "2026-12-15T12:45:22Z"
+        },
+        {
+          "task": 1,
+          "none": "caught by P272.3 R342.8 (recorded 2026-12-15T12:44:44Z)",
+          "by": {
+            "plan": "P272.3",
+            "target": "R342.8",
+            "at": "2026-12-15T12:44:44Z"
+          },
+          "at": "2026-12-15T12:45:26Z"
+        }
       ]
     },
     {
@@ -106495,12 +107264,44 @@
         "docs/workflows.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "The mutation check: how a docs plan records a rule with --none (a code plan's recorded break, a protected check file, a plan that is done) and when it waits for a code plan's break",
         "vbw apply and rules: the docs plan refusal (no plan of the requirement changes code) and its next step",
         "the refusal table: a row for the docs plan refusal"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R342",
+            "k": 13
+          },
+          "what": "the docs plan's protected check file case no longer says so",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C821": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:44:05Z",
+          "head": "b492dc81cf9fb5e6590689839cd053b45e3938cb",
+          "tree": "b2f475191668ce39ba70b55fe29c66114cd80270",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "44b9ec94d4e7b4719bca69df874b8cf4ccf9b78574e97591308a4e71383a8457"
+            }
+          ],
+          "runs": {
+            "C821": {
+              "status": "fail",
+              "seconds": 0.2
+            }
+          }
+        }
       ]
     },
     {
@@ -106535,11 +107336,153 @@
         "plugin/lib/cmd-add.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw add PLAN FILE --under \"\": refused with 'the heading is empty' and a Next: line before anything is read or written; a non-empty heading works as before",
         "the command's header comment and usage name the rule"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:15Z",
+          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
+          "first": true,
+          "checks": {
+            "C824": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R346",
+            "k": 1
+          },
+          "what": "empty heading no longer refused",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C824": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:44:18Z",
+          "head": "f782f2ccddc0f4560a25feb0025cb0d8981151fd",
+          "tree": "d7466566b65ac5b0224d92287de6ac7e00258e2c",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "118c9f047d2b44c545dab712d70831082806de7b8c0e8e3f60f0c91652f2d133"
+            }
+          ],
+          "runs": {
+            "C824": {
+              "status": "fail",
+              "seconds": 4.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R346",
+            "k": 2
+          },
+          "what": "refusal moved after the write",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C824": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:44:49Z",
+          "head": "9928dbe6280a7116f07be00bb45bdd51a59d45d3",
+          "tree": "1811103740ba0c82d2f3bb99a37527371c667a4b",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "a54da3b78f545e3c8a0475dd7624bd72084c73b1c2830de3e1d6bcddcb5defdb"
+            }
+          ],
+          "runs": {
+            "C824": {
+              "status": "fail",
+              "seconds": 4.7
+            }
+          }
+        },
+        {
+          "task": 1,
+          "none": "caught by P273.2 R346.1 (recorded 2026-12-15T12:44:18Z)",
+          "by": {
+            "plan": "P273.2",
+            "target": "R346.1",
+            "at": "2026-12-15T12:44:18Z"
+          },
+          "at": "2026-12-15T12:45:05Z"
+        },
+        {
+          "task": 2,
+          "what": "usage text without the empty-heading note",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C824": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T12:46:22Z",
+          "head": "fb21052f7f889dfd2e7550e8df739af4ac7f6288",
+          "tree": "90d31899122ac1b2edb091f936ff186affff8aa7",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "d7aff642e43defe9306b1cb79a78ead5c97aec2b1e2ac84e01e48c210dafea48"
+            }
+          ],
+          "runs": {
+            "C824": {
+              "status": "pass",
+              "seconds": 4.3
+            }
+          }
+        },
+        {
+          "task": 2,
+          "what": "usage text without the empty-heading note, strengthened test",
+          "files": [
+            "plugin/lib/cmd-add.sh"
+          ],
+          "checks": {
+            "C824": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:47:13Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-add.sh",
+              "sha256": "d7aff642e43defe9306b1cb79a78ead5c97aec2b1e2ac84e01e48c210dafea48"
+            }
+          ],
+          "runs": {
+            "C824": {
+              "status": "fail",
+              "seconds": 4.2
+            }
+          },
+          "strengthened": [
+            "tests/addonly.bats"
+          ],
+          "pending": [
+            "tests/addonly.bats"
+          ]
+        }
       ]
     },
     {
@@ -106598,12 +107541,174 @@
         "plugin/lib/cmd-fix.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record.sh, beside strengthen_files: one parameterless jq def, a plan's files plus its adds",
         "next.jq fix_files, the fix lease in cmd-run.sh, cmd_fix_files and cmd_fix_checks in cmd-fix.sh, and the clash defs in record.sh use it; output unchanged",
         "the build lease's lease.adds keeps reading adds alone (the add-only list, not the union), with a comment saying why"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:16Z",
+          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
+          "first": true,
+          "checks": {
+            "C826": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R345",
+            "k": 1
+          },
+          "what": "clash_ws spells files + adds again",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C826": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:47:48Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "e2180e77a7323c58352277801905cab6cdb71317fba31186dd8c271f9074beab"
+            }
+          ],
+          "runs": {
+            "C826": {
+              "status": "fail",
+              "seconds": 7.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R345",
+            "k": 3
+          },
+          "what": "plan_files drops the adds",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C826": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:47:52Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "eeba2073179a94c0810fb1588062d7349a23cbfce2c149796c9d7cd086281d1f"
+            }
+          ],
+          "runs": {
+            "C826": {
+              "status": "fail",
+              "seconds": 6.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R345",
+            "k": 2
+          },
+          "what": "cmd-fix.sh reads .files alone",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C826": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:47:56Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "9978e9df0e4d25a1ef6854b765090a82a83c6761721b388f4f7f3f1741c04e3d"
+            }
+          ],
+          "runs": {
+            "C826": {
+              "status": "fail",
+              "seconds": 6.3
+            }
+          }
+        },
+        {
+          "task": 3,
+          "what": "build lease adds takes the union",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C826": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T12:49:18Z",
+          "head": "0b6d978af3a80f799ec3d52aa452d24fc4cb32a4",
+          "tree": "e63a1ebd9503826df88ffceb38b9e66619a82c24",
+          "contract": "ce0ca2afaa0e8b8c7a78fb0ae20f87b22b7bf5349a5d74d75e7c727d1e2bfeeb",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "486d6b44da56d3df1e95e7d376ca8b16259ece1015d6ad349af4782bb87733cc"
+            }
+          ],
+          "runs": {
+            "C826": {
+              "status": "pass",
+              "seconds": 6.0
+            }
+          }
+        },
+        {
+          "task": 3,
+          "what": "build lease adds takes the union, again",
+          "files": [
+            "plugin/lib/cmd-run.sh"
+          ],
+          "checks": {
+            "C826": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:50:33Z",
+          "head": "dbb03e09dab9e09a85649204642044426756a09b",
+          "tree": "4f06d90092bc320837c3fb45579cbb2f154ab0f8",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-run.sh",
+              "sha256": "486d6b44da56d3df1e95e7d376ca8b16259ece1015d6ad349af4782bb87733cc"
+            }
+          ],
+          "runs": {
+            "C826": {
+              "status": "fail",
+              "seconds": 8.3
+            }
+          },
+          "strengthened": [
+            "tests/addonly.bats"
+          ],
+          "pending": [
+            "tests/addonly.bats"
+          ]
+        }
       ]
     },
     {
@@ -106618,12 +107723,84 @@
         "tools/l3-suite.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "waiting",
       "role": "dev",
       "tasks": [
         "record with vbw decide what the hooks reference (code.claude.com/docs/en/hooks: PreToolUse decision control, updatedInput in auto mode, PreToolUse ask decisions in auto mode) says at Claude Code 2.1.347: ask with updatedInput shows the changed question to the user and the classifier does not decide an ask, so the hook's answer stays",
         "approve-ask.sh header: cite that passage and the Claude Code version it was read at; the answer stays ask with updatedInput, never allow",
         "tools/l3-suite.sh writes claude_version (claude --version) and permission_mode into every result, so a scenario's result says what it ran on; the main session then runs bash tools/l3-suite.sh approval and vbw check --main"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:15Z",
+          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
+          "first": true,
+          "checks": {
+            "C827": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R347",
+            "k": 1
+          },
+          "what": "answer allow instead of ask",
+          "files": [
+            "plugin/hooks/approve-ask.sh"
+          ],
+          "checks": {
+            "C827": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:44:54Z",
+          "head": "9928dbe6280a7116f07be00bb45bdd51a59d45d3",
+          "tree": "1811103740ba0c82d2f3bb99a37527371c667a4b",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "plugin/hooks/approve-ask.sh",
+              "sha256": "d6edbdde22b01cbfecf3773a1ca00674e0b58a23e6fae6910b1e7822547d0816"
+            }
+          ],
+          "runs": {
+            "C827": {
+              "status": "fail",
+              "seconds": 5.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R347",
+            "k": 2
+          },
+          "what": "cited version 2.1.300",
+          "files": [
+            "plugin/hooks/approve-ask.sh"
+          ],
+          "checks": {
+            "C827": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T12:44:57Z",
+          "head": "9928dbe6280a7116f07be00bb45bdd51a59d45d3",
+          "tree": "1811103740ba0c82d2f3bb99a37527371c667a4b",
+          "contract": "044283954908d6d735786d4c01eb716c076dc17850a704e230821abe4fb3080c",
+          "digests": [
+            {
+              "file": "plugin/hooks/approve-ask.sh",
+              "sha256": "c18cf66b3afd6bfa7fad3824dce92f6d6e81a4468575d0e7490bbb5315212feb"
+            }
+          ],
+          "runs": {
+            "C827": {
+              "status": "fail",
+              "seconds": 5.7
+            }
+          }
+        }
       ]
     }
   ],
@@ -118729,6 +119906,12 @@
         "P274.2",
         "P275.1"
       ]
+    },
+    {
+      "id": "D897",
+      "text": "Hooks reference at Claude Code 2.1.347: an ask decision with updatedInput shows the changed question to the user, and in auto mode the classifier does not decide an ask, so approve-ask.sh keeps answering ask with updatedInput, never allow",
+      "why": "R347: current documented behaviour needs no change to the hook; header cites it and l3-suite records version and mode",
+      "at": "2026-12-15T12:43:26Z"
     }
   ],
   "commands": {
@@ -133682,6 +134865,17 @@
         "ended": "2026-12-15T02:42:59Z",
         "cost": {
           "usd": 11.498299
+        }
+      },
+      {
+        "id": "build-20261215T124242Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M68",
+        "started": "2026-12-15T12:42:42Z",
+        "ended": "2026-12-15T13:10:46Z",
+        "cost": {
+          "usd": 3.766994
         }
       }
     ],
