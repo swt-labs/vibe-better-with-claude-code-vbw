@@ -204,7 +204,7 @@ add_refused() {
       rules: [{req: $q, text: "shouts", check: $c}]}'
   }
   add_refused "$(add_doc P1 R3 P1.9 P1 C3)" "P1 is already a phase of this milestone"
-  add_refused "$(add_doc P2 R2 P2.1 P2 C3)" "R2 is already covered by P1"
+  # A requirement an unstarted phase covers gets a new phase beside it (R343): no conflict.
   add_refused "$(add_doc P2 R3 P1.1 P2 C3)" "P1.1 is already a plan"
   add_refused "$(add_doc P2 R3 P2.1 P2 C1)" "C1 is already a check"
   add_refused "$(add_doc P2 R3 P1.3 P1 C3)" "P1.3 is for P1, not a phase this --add brings"

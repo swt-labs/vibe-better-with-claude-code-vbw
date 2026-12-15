@@ -420,3 +420,69 @@ R248_DIGEST=b78cfecb97fbd0a3c1424c2b662f3081111959fa8081b7fca27dead991c74f6d
   run bash "$REPO_ROOT/tools/check-case-exec.sh" "$REPO_ROOT"/tests/*.bats
   [ "$status" -eq 0 ] || { echo "$output"; false; }
 }
+
+# R344 (T319): a plan that raises the record's schema never meets a test pinned to the old
+# number. Tests and tools read the current number from the kernel (VBW_SCHEMA_MAX in
+# plugin/lib/record.sh); tools/check-schema-pins.sh ROOT names, file and line, each test or
+# tool line of ROOT that spells it as a literal pin. R248_SCHEMA in tests/standards.bats, with
+# the shape digest beside it, is the one deliberate pin, and the Lead's spec names it.
+@test "R344 pins: no test or tool spells the record's current schema number as a literal pin; the shape pin in tests/standards.bats is the one exception (tools/check-schema-pins.sh)" {
+  [ -f "$REPO_ROOT/tools/check-schema-pins.sh" ] || { echo "no tools/check-schema-pins.sh"; false; }
+  run bash "$REPO_ROOT/tools/check-schema-pins.sh" "$REPO_ROOT"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}
+
+@test "R344 pins: tools/check-schema-pins.sh exits 1 naming the file and line of each pin of the current schema number, and leaves the shape pin in tests/standards.bats alone" {
+  local d max
+  [ -f "$REPO_ROOT/tools/check-schema-pins.sh" ] || { echo "no tools/check-schema-pins.sh"; false; }
+  d=$(mktemp -d "${BATS_TEST_TMPDIR:?}/pins.XXXXXX")
+  mkdir -p "$d/plugin/lib" "$d/tests" "$d/tools"
+  cp "$REPO_ROOT/plugin/lib/record.sh" "$d/plugin/lib/record.sh"
+  max=$(sed -n 's/^VBW_SCHEMA_MAX=//p' "$d/plugin/lib/record.sh")
+  [ -n "$max" ]
+  {
+    printf '#!/usr/bin/env bats\n'
+    printf '  [ "$(table %sschema_top%s)" = %s ]\n' "'" "'" "$max"
+    printf '  grep -q %s`VBW_SCHEMA_MAX`, currently %s%s docs/record.md\n' "'" "$max" "'"
+    printf '  [ "$(max_read)" = %s ]\n' "$max"
+    printf '  [[ "$output" == *"reads up to schema %s"* ]]\n' "$max"
+  } > "$d/tests/pinned.bats"
+  printf 'R248_SCHEMA=%s\n' "$max" > "$d/tests/standards.bats"
+  printf 'R248_SCHEMA=%s\n' "$max" > "$d/tools/other.sh"
+  run bash "$REPO_ROOT/tools/check-schema-pins.sh" "$d"
+  [ "$status" -eq 1 ] || { echo "exit $status: $output"; false; }
+  local line
+  for line in tests/pinned.bats:2 tests/pinned.bats:3 tests/pinned.bats:4 tests/pinned.bats:5 tools/other.sh:1; do
+    [[ "$output" == *"$line"* ]] || { echo "the pin at $line is not named: $output"; false; }
+  done
+  [[ "$output" != *"tests/standards.bats"* ]] || { echo "R248_SCHEMA in tests/standards.bats was named: $output"; false; }
+  # The pins gone, the copy passes.
+  printf '#!/usr/bin/env bats\n' > "$d/tests/pinned.bats"
+  rm "$d/tools/other.sh"
+  run bash "$REPO_ROOT/tools/check-schema-pins.sh" "$d"
+  [ "$status" -eq 0 ] || { echo "exit $status: $output"; false; }
+}
+
+@test "R344 lead: plugin/agents/lead.md tells a plan that raises the record's schema to name the shape pin of tests/standards.bats in its check" {
+  local spec="$PLUGIN_ROOT/agents/lead.md"
+  grep -n 'R248' "$spec" | grep -q 'schema' || { echo "lead.md does not tie the R248 pin to a schema raise"; false; }
+  grep -q 'R248_SCHEMA' "$spec" && grep -q 'R248_DIGEST' "$spec" && grep -q 'tests/standards.bats' "$spec" \
+    || { echo "lead.md does not name R248_SCHEMA, R248_DIGEST and tests/standards.bats"; false; }
+}
+
+# R345 (T326): the files a plan may touch, its files and its adds, are one jq definition in
+# plugin/lib/record.sh; no kernel file spells that union on its own, and vbw next's fix files
+# (next.jq), the fix lease (cmd-run.sh) and vbw fix (cmd-fix.sh) use the definition.
+@test "R345 one: the files-plus-adds union is spelled once, as a def in plugin/lib/record.sh, and next.jq, cmd-run.sh and cmd-fix.sh use it" {
+  local pat def name hits f
+  pat='\.files[^+|;]{0,12}\+[^+|;]{0,12}\.adds|\.adds[^+|;]{0,12}\+[^+|;]{0,12}\.files'
+  def=$(grep -nE "$pat" "$PLUGIN_ROOT/lib/record.sh" | grep -E '^[0-9]+:def [A-Za-z_][A-Za-z0-9_]*: *\(?\.files' || true)
+  [ -n "$def" ] && [ "$(printf '%s\n' "$def" | wc -l | tr -d ' ')" = 1 ] || { echo "record.sh holds no single def of a plan's files and adds: $def"; false; }
+  name=$(printf '%s\n' "$def" | sed -E 's/^[0-9]+:def ([A-Za-z_][A-Za-z0-9_]*).*/\1/')
+  hits=$( { grep -rnE "$pat" "$PLUGIN_ROOT/lib" "$PLUGIN_ROOT/hooks" || true; [ ! -f "$PLUGIN_ROOT/bin/vbw" ] || grep -nE "$pat" "$PLUGIN_ROOT/bin/vbw" | sed "s|^|$PLUGIN_ROOT/bin/vbw:|" || true; } \
+    | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | grep -vF "/lib/record.sh:${def%%:*}:" || true)
+  [ -z "$hits" ] || { echo "a plan's files and adds spelled outside $name:"; echo "$hits"; false; }
+  for f in next.jq cmd-run.sh cmd-fix.sh; do
+    grep -qE "(^|[^A-Za-z0-9_])$name([^A-Za-z0-9_]|\$)" "$PLUGIN_ROOT/lib/$f" || { echo "plugin/lib/$f does not use $name"; false; }
+  done
+}

@@ -1,5 +1,5 @@
 {
-  "schema": 18,
+  "schema": 22,
   "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
@@ -10,8 +10,11 @@
     "tests/agents-tools.bats",
     "tests/alone-last.bats",
     "tests/amend.bats",
+    "tests/apply-add-unstarted-docs.bats",
+    "tests/apply-add-unstarted.bats",
     "tests/apply-beside-started.bats",
     "tests/apply-check-remove.bats",
+    "tests/apply-docs-plan.bats",
     "tests/apply-foreign-req.bats",
     "tests/apply-keeps-mutations.bats",
     "tests/apply-narrow.bats",
@@ -24,6 +27,7 @@
     "tests/approval-question.bats",
     "tests/approve-ask-shown.bats",
     "tests/approve-ask.bats",
+    "tests/approve-auto-mode.bats",
     "tests/approve-choice-docs.bats",
     "tests/approve-choice-guard.bats",
     "tests/approve-choice-helper.bash",
@@ -271,6 +275,8 @@
     "tests/measure-proof-speed.bats",
     "tests/measure-two-proofs.bats",
     "tests/mutate-command.bats",
+    "tests/mutate-docs-plan-docs.bats",
+    "tests/mutate-docs-plan.bats",
     "tests/mutate-fresh-mtime-docs.bats",
     "tests/mutate-fresh-mtime.bats",
     "tests/mutate-isolation.bats",
@@ -414,6 +420,7 @@
     "tests/proof-stop.bats",
     "tests/proofcopy-cargo-keep.bats",
     "tests/proofcopy-keep.bats",
+    "tests/proofcopy-refresh.bats",
     "tests/proofreuse-rule.bats",
     "tests/protected-docs.bats",
     "tests/protected-helper.bash",
@@ -10916,6 +10923,183 @@
       "files": [
         "tests/mutate-task-none.bats"
       ]
+    },
+    {
+      "id": "C817",
+      "req": "R341",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R341 ",
+        "tests/proofcopy-refresh.bats"
+      ],
+      "files": [
+        "tests/proofcopy-refresh.bats"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "C818",
+      "req": "R342",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R342 (mutate|flow):",
+        "tests/mutate-docs-plan.bats"
+      ],
+      "files": [
+        "tests/mutate-docs-plan.bats"
+      ],
+      "timeout": 600
+    },
+    {
+      "id": "C819",
+      "req": "R342",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R342 spec:",
+        "tests/mutate-docs-plan.bats"
+      ],
+      "files": [
+        "tests/mutate-docs-plan.bats"
+      ]
+    },
+    {
+      "id": "C820",
+      "req": "R342",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R342 apply:",
+        "tests/apply-docs-plan.bats"
+      ],
+      "files": [
+        "tests/apply-docs-plan.bats"
+      ],
+      "timeout": 300
+    },
+    {
+      "id": "C821",
+      "req": "R342",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R342 docs:",
+        "tests/mutate-docs-plan-docs.bats"
+      ],
+      "files": [
+        "tests/mutate-docs-plan-docs.bats"
+      ]
+    },
+    {
+      "id": "C822",
+      "req": "R343",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R343 (add|protected):",
+        "tests/apply-add-unstarted.bats"
+      ],
+      "files": [
+        "tests/apply-add-unstarted.bats",
+        "tests/replan-helper.bash"
+      ],
+      "timeout": 300
+    },
+    {
+      "id": "C823",
+      "req": "R343",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R343 docs:",
+        "tests/apply-add-unstarted-docs.bats"
+      ],
+      "files": [
+        "tests/apply-add-unstarted-docs.bats"
+      ]
+    },
+    {
+      "id": "C824",
+      "req": "R346",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R346 ",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C825",
+      "req": "R344",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R344 ",
+        "tests/standards.bats"
+      ],
+      "files": [
+        "tests/standards.bats"
+      ]
+    },
+    {
+      "id": "C826",
+      "req": "R345",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R345 ",
+        "tests/standards.bats",
+        "tests/addonly.bats"
+      ],
+      "files": [
+        "tests/standards.bats",
+        "tests/addonly.bats"
+      ]
+    },
+    {
+      "id": "C827",
+      "req": "R347",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R347 (answer|cited):",
+        "tests/approve-auto-mode.bats"
+      ],
+      "files": [
+        "tests/approve-auto-mode.bats",
+        "tests/approve-choice-helper.bash"
+      ]
+    },
+    {
+      "id": "C828",
+      "req": "R347",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R347 run:",
+        "tests/approve-auto-mode.bats"
+      ],
+      "files": [
+        "tests/approve-auto-mode.bats"
+      ],
+      "main": true
     }
   ],
   "project": {
@@ -14488,7 +14672,7 @@
           "check": "C182"
         },
         {
-          "text": "vbw apply --add keeps every existing phase, plan, check and rule, and refuses a phase that exists or a requirement already covered",
+          "text": "vbw apply --add keeps every existing phase, plan, check and rule, and refuses a phase that exists or a requirement a phase of another milestone covers; a requirement a phase of this milestone covers gets a new phase beside it (R157, R343)",
           "check": "C182"
         },
         {
@@ -19977,7 +20161,7 @@
       "milestone": "M42",
       "rules": [
         {
-          "text": "accepted only when the check's run is current and has a read list that no file or folder of the requirement's plans covers; a run that read the project through git is the R264 case, accepted on its reason alone and marked git",
+          "text": "accepted only when the check's run is current and has a read list that no file or folder of the requirement's plans covers; a run that read the project through git is the R264 case, accepted on its reason alone and marked git; a docs plan's further cases (a code plan's recorded break, protected check files, a finished plan's files) are R342's",
           "check": "C448",
           "plan": "P164.1"
         },
@@ -19992,7 +20176,7 @@
           "plan": "P164.1"
         },
         {
-          "text": "a read list naming plan files is refused, nothing written: each read file or listed folder with the plan or plans covering it, ending 'break the rule in that code instead'; a plan whose files are * is named as covering every file",
+          "text": "a read list naming plan files is refused, nothing written: each read file or listed folder with the plan or plans covering it, ending 'break the rule in that code instead'; a plan whose files are * is named as covering every file; a docs plan waiting for a code plan's break is told so instead (R342)",
           "check": "C448",
           "plan": "P164.1"
         },
@@ -26681,6 +26865,246 @@
           "text": "the waited line keeps its wording: 'waited N s|min for other VBW runs on this computer (limit ...)'",
           "check": "C801",
           "plan": "P267.1"
+        }
+      ]
+    },
+    {
+      "id": "R341",
+      "text": "A kept copy's refresh rewrites only the tracked files whose content differs from the project's HEAD, on every system: a file whose change time moved but whose content did not (VBW's own read tracking sets access times back, which moves the change time) keeps its modification date, so a kept Cargo build stays warm across commands on Linux as on macOS, and a file a unit changed is still restored (T359, D894)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M68",
+      "rules": [
+        {
+          "text": "a tracked file whose change time moved but whose content did not (its access time set back, as read tracking does) keeps its modification date at the next refresh of a kept copy",
+          "check": "C817"
+        },
+        {
+          "text": "a tracked file whose modification date moved but whose content did not keeps that date at the next refresh",
+          "check": "C817"
+        },
+        {
+          "text": "when HEAD moved, a file that differs between the copy's commit and HEAD is rewritten, and a file identical in both keeps its date",
+          "check": "C817"
+        },
+        {
+          "text": "a tracked file a unit changed is restored to the commit's content at the next refresh, though the unit put back its size and modification date: it is found by content, not by dates",
+          "check": "C817"
+        },
+        {
+          "text": "the index refresh finding files that need updating does not stop the refresh: the kept copy is used again, not made fresh, and git clean still removes what a unit left",
+          "check": "C817"
+        },
+        {
+          "text": "a refresh changes no git setting of the copy: its config is the same before and after, and core.trustctime stays unset",
+          "check": "C817"
+        },
+        {
+          "text": "every submodule of a kept copy is refreshed the same way: a file whose date moved keeps it, a changed file is restored, and its git config is unchanged",
+          "check": "C817"
+        }
+      ]
+    },
+    {
+      "id": "R342",
+      "text": "A plan that changes only documentation finishes on its own: when its requirement's rules are judged by checks that code plans' breaks cover, by protected check files, or by files a finished plan owns, the Docs agent records its tasks without a break and closes the plan with no help from the main session; vbw mutate's refusals and the Docs agent's and the Lead's specs say the same thing; and vbw apply refuses a docs plan for a requirement only code can satisfy, saying why (T231, T240, T300, T318, T324)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M68",
+      "rules": [
+        {
+          "text": "a docs plan's vbw mutate Rn.k --none is accepted when the rule's check reads code another plan of the requirement owns and that plan's recorded red break covers the rule; the line names that plan and the plan's entry is the rule --none entry",
+          "check": "C818",
+          "plan": "P272.1"
+        },
+        {
+          "text": "it is accepted, with a line naming the file, when the check reads only protected check files, the docs plan listing one included",
+          "check": "C818",
+          "plan": "P272.1"
+        },
+        {
+          "text": "it is accepted, with a line naming the file and its plan, when the check reads files of a plan of the requirement that is done",
+          "check": "C818",
+          "plan": "P272.1"
+        },
+        {
+          "text": "it is refused, nothing written, while the check reads code of a plan not done whose breaks do not cover the rule: the refusal names the plan the rule waits for and says the docs plan waits, its Next: line gives the --none to run after, and it never says to break the rule in that code",
+          "check": "C818",
+          "plan": "P272.1"
+        },
+        {
+          "text": "a docs plan's break of a file outside its files gives the same answer: the --none command when the rule needs no break of it, the plan it waits for otherwise",
+          "check": "C818",
+          "plan": "P272.1"
+        },
+        {
+          "text": "a docs plan whose rules read a protected check file and a finished plan's file goes from its task commit to vbw plan done with the Docs agent's commands alone",
+          "check": "C818",
+          "plan": "P272.1"
+        },
+        {
+          "text": "a docs plan that completes its requirement after a code plan broke its rule goes from its task commit to vbw plan done with the Docs agent's commands alone",
+          "check": "C818",
+          "plan": "P272.1"
+        },
+        {
+          "text": "plugin/agents/docs.md and plugin/agents/lead.md give vbw mutate's docs plan cases and the wait in its own words (recorded break covers it, a protected check file, which is done, needs no break of it, waits for)",
+          "check": "C819",
+          "plan": "P272.3"
+        },
+        {
+          "text": "plugin/agents/lead.md says a docs plan needs a plan of its requirement that changes code, or a check that reads the documentation",
+          "check": "C819",
+          "plan": "P272.3"
+        },
+        {
+          "text": "vbw apply refuses a docs plan for a requirement no plan of which, in the document or the record, changes code, while a check of it names none of the files or folders its docs plans write; the refusal names the plan, the requirement and that check, its Next: line is its own (add a plan that changes the code, or a check that reads the documentation), and nothing is written",
+          "check": "C820",
+          "plan": "P272.2"
+        },
+        {
+          "text": "vbw apply accepts a docs plan beside a code plan of the same requirement, in the document or already in the record",
+          "check": "C820",
+          "plan": "P272.2"
+        },
+        {
+          "text": "vbw apply accepts a docs plan whose requirement's checks name its file or its folder, or whose requirement has no check",
+          "check": "C820",
+          "plan": "P272.2"
+        },
+        {
+          "text": "docs/workflows.md's mutation check gives a docs plan's --none cases and the wait, and its vbw apply section gives the docs plan refusal",
+          "check": "C821",
+          "plan": "P272.4"
+        }
+      ]
+    },
+    {
+      "id": "R343",
+      "text": "A new phase can be added for a requirement that already has a phase not started: vbw apply --add places it beside that phase with its own criteria, and a full vbw apply never refuses a finished plan for a file that became protected after the plan was done, since a finished plan never builds again (T323)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M68",
+      "rules": [
+        {
+          "text": "vbw apply --add puts a new phase beside a phase of the same requirement whose work has not started, with its own goal and criteria",
+          "check": "C822",
+          "plan": "P273.1"
+        },
+        {
+          "text": "the unstarted phase, its plans and its rules stay exactly as they were",
+          "check": "C822",
+          "plan": "P273.1"
+        },
+        {
+          "text": "--add still refuses a phase id that already exists",
+          "check": "C822",
+          "plan": "P273.1"
+        },
+        {
+          "text": "a full apply accepts a plan the record holds as done that lists a file which became a protected check file after it finished",
+          "check": "C822",
+          "plan": "P273.1"
+        },
+        {
+          "text": "the done status is the record's: a plan only the document marks done is still refused for a protected check file",
+          "check": "C822",
+          "plan": "P273.1"
+        },
+        {
+          "text": "a plan not done (planned, building or blocked), or a new plan, that lists a protected check file is still refused with the protected-file words",
+          "check": "C822",
+          "plan": "P273.1"
+        },
+        {
+          "text": "docs/workflows.md's --add section and refusal table give R343's case and no longer send the user to a full apply for it",
+          "check": "C823",
+          "plan": "P273.3"
+        }
+      ]
+    },
+    {
+      "id": "R344",
+      "text": "A plan that raises the record's schema cannot miss a test pinned to the schema number: every such pin reads the number from the kernel, or the plan's check names each pin, so the proof is never the first to find one (T319)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M68",
+      "rules": [
+        {
+          "text": "no test or tool spells the record's current schema number as a literal pin: tools/check-schema-pins.sh passes on the repository",
+          "check": "C825"
+        },
+        {
+          "text": "tools/check-schema-pins.sh exits 1 naming the file and line of each pin of the current schema number (beside schema_top, max_read, VBW_SCHEMA_MAX, 'currently' or 'reads up to schema', or an R248_SCHEMA outside tests/standards.bats)",
+          "check": "C825"
+        },
+        {
+          "text": "R248_SCHEMA in tests/standards.bats, the shape pin, is the one exception",
+          "check": "C825"
+        },
+        {
+          "text": "plugin/agents/lead.md tells a plan that raises the record's schema to name the shape pin (R248_SCHEMA and R248_DIGEST in tests/standards.bats) in its check",
+          "check": "C825"
+        }
+      ]
+    },
+    {
+      "id": "R345",
+      "text": "The files a plan may touch (its files and the files it adds) are defined once in the kernel, and every caller (vbw next's fix files, the fix lease, vbw fix's files and checks) uses that one definition; a standards test refuses a caller that spells it on its own (T326)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M68",
+      "rules": [
+        {
+          "text": "one parameterless jq definition in plugin/lib/record.sh gives a plan's files plus its adds, and no kernel file spells that union anywhere else",
+          "check": "C826"
+        },
+        {
+          "text": "next.jq, cmd-run.sh and cmd-fix.sh use that definition",
+          "check": "C826"
+        },
+        {
+          "text": "vbw fix's files and checks and the fix lease name each file of the requirement's plans and their adds once, for no adds, empty adds and adds overlapping the plan's files",
+          "check": "C826"
+        }
+      ]
+    },
+    {
+      "id": "R346",
+      "text": "vbw add with an empty heading (--under \"\") is refused with 'the heading is empty' and writes nothing (T327)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M68",
+      "rules": [
+        {
+          "text": "vbw add with --under \"\" is refused with 'the heading is empty' and a Next: line",
+          "check": "C824"
+        },
+        {
+          "text": "a refused empty heading leaves the file byte for byte unchanged and makes no commit",
+          "check": "C824"
+        }
+      ]
+    },
+    {
+      "id": "R347",
+      "text": "The approval menu keeps recording the user's answer under Claude Code's announced change to hooks that edit a tool's input after auto mode's safety check: VBW's approval hook follows the documented behaviour of the current Claude Code and a test pins it (T328)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M68",
+      "rules": [
+        {
+          "text": "in auto mode the approval hook answers ask with updatedInput holding the question named by its contract, never allow and never updatedInput without a decision",
+          "check": "C827"
+        },
+        {
+          "text": "plugin/hooks/approve-ask.sh's header cites the hooks reference passage on ask decisions in auto mode and the Claude Code version it was read at, 2.1.347 or later",
+          "check": "C827"
+        },
+        {
+          "text": "the approval scenario's result (tools/l3-results/approval.json) records a passing run on Claude Code 2.1.347 or later in auto mode, at L3, with the menu's Approve recorded",
+          "check": "C828",
+          "main": true
         }
       ]
     }
@@ -40630,6 +41054,154 @@
         "qa_findings": 1,
         "escalations": 2
       }
+    },
+    {
+      "id": "P271",
+      "title": "Rust builds stay warm across commands on Linux, as on macOS",
+      "reqs": [
+        "R341"
+      ],
+      "milestone": "M68",
+      "goal": "When VBW refreshes a kept clean copy (the private copy of the project where checks run), it rewrites only the files whose content really differs from the project's last commit, so a kept Cargo build is reused on the next command on Linux as on macOS.",
+      "criteria": [
+        "On Linux (tools/test-linux.sh, the bash 5 Ubuntu images CI uses), a tracked file in a kept copy whose access time was set back with touch -a (its change time moves, its content does not) keeps its modification date across the next vbw prove refresh.",
+        "A tracked file a unit changed in the kept copy is restored to the commit's content at the next refresh, including when the unit wrote it back with its original size and modification date (the change is found by content, not by dates).",
+        "When the project's HEAD moved to a new commit, files that differ between the two commits are rewritten and files identical in both keep their modification date.",
+        "The refresh never sets core.trustctime=false or any other git setting in the copy to get this result: the copy's git config is unchanged by a refresh (asserted by a test).",
+        "The same holds for every submodule proofcopy_refresh refreshes, not only the top copy.",
+        "The index refresh (git update-index --refresh) reporting files that need updating does not stop the refresh: the reset and git clean still run and the refresh succeeds.",
+        "Untracked and ignored files are still removed by the refresh except the kept build folders (Cargo target) and kept ignored paths, as before.",
+        "The R339 cases keep, config, build, reads and size in tests/proofcopy-cargo-keep.bats pass on Linux (tools/test-linux.sh -- bats tests/proofcopy-cargo-keep.bats) and on macOS /bin/bash 3.2; a regression test fails on Linux without the fix (shown red first)."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 2 (187992 bytes)",
+        "risk: none",
+        "breaks: R216, R258, R264, R274, R287, R315, R317, R324, R325, R336, R338",
+        "guarded: R12 (C11), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R217 (C494, C495), R218 (C496), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R238 (C545), R246 (C566, C567), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R328 (C783), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R337 (C810), R339 (C802, C803, C804, C805), R340 (C801)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P272",
+      "title": "A plan that changes only documentation finishes on its own",
+      "reqs": [
+        "R342"
+      ],
+      "milestone": "M68",
+      "goal": "A docs plan (a plan that writes only documentation) records its mutation step and closes without the main session stepping in, and VBW refuses at planning a docs plan that could never prove its requirement.",
+      "criteria": [
+        "vbw mutate PLAN Rn.k --none on a docs plan is accepted, recording the rule as needing no break from that plan, when the rule's check reads code that another plan of the requirement owns and that plan's recorded breaks cover the rule; the accepted line names the covering plan.",
+        "The same command is accepted, with a reason line naming the file, when the rule's check reads only protected check files (files in the record's protected list) or files owned by a plan of the requirement that is already done.",
+        "The same command is still refused when the rule's check reads a file that a not-finished code plan of the requirement owns and no break of that plan covers the rule yet; the refusal says which plan must break it and that the docs plan waits for it, not 'break the rule in that code instead'.",
+        "A file break on a file outside the docs plan's files (today: 'FILE is not one of PLAN's files: break only the code the plan builds') names the --none path when one of the cases above applies, so the two refusals never point the agent in opposite directions.",
+        "A fixture docs plan in each case (covered by a code plan's breaks, reading a protected file, reading a finished plan's file) goes from tasks recorded to vbw plan done using only commands the Docs agent runs, with no command from the main session.",
+        "plugin/agents/docs.md and plugin/agents/lead.md state the same cases and next steps as vbw mutate's refusal and acceptance lines; a test pins the shared wording in the specs and the kernel messages.",
+        "vbw apply refuses a docs plan (role docs) for a requirement no plan of which (in the document or already in the record) changes code, while that requirement's checks judge code; the refusal names the requirement, the check and the next step (add a code plan, or a check that reads the documentation).",
+        "vbw apply still accepts a docs plan beside a code plan of the same requirement, and a docs plan for a requirement whose checks read only documentation.",
+        "docs/ pages describing docs plans and the mutation step are updated to the new behaviour."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (220180 bytes)",
+        "files: more than 2 in a repository tracking 1389 files",
+        "risk: none",
+        "breaks: R116, R162, R216, R258, R264, R265, R286, R287, R315, R317, R323, R324, R333, R336, R338",
+        "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R39 (C36), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R134 (C201), R135 (C202), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R163 (C250), R167 (C257, C258, C259, C260), R177 (C287, C288), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R203 (C448, C449, C450), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R217 (C494, C495), R219 (C497, C498), R220 (C500, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R295 (C684), R296 (C685, C686), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R337 (C810), R340 (C801)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P273",
+      "title": "New phases beside unstarted ones, finished plans never re-judged, and an empty heading refused",
+      "reqs": [
+        "R343",
+        "R346"
+      ],
+      "milestone": "M68",
+      "goal": "The user can add a review or fix phase for a requirement that already has an unstarted phase, a full re-plan never trips over finished plans, and vbw add refuses an empty heading instead of writing to the wrong place.",
+      "criteria": [
+        "vbw apply --add with a new phase for a requirement already covered by a phase whose work has not started is accepted: the new phase is placed beside it with its own goal and criteria, and the existing phase, its plans and criteria are unchanged.",
+        "The old refusal 'whose work has not started: change ... with a full apply' and its matching Next line are gone; the cases asserting it in tests/apply-beside-started.bats and tests/rigor-config.bats are changed, not stacked beside new ones.",
+        "--add still refuses a phase id that already exists, plans for a phase it does not bring, and plan or check ids that already exist.",
+        "A full vbw apply no longer refuses a plan whose status in the record is done because one of its files became a protected check file after it finished.",
+        "The done status is read from the record, never from the apply document: a plan the document marks done but the record does not is still judged and refused for a protected file.",
+        "A plan not yet done (planned, building or blocked) or a new plan that lists a protected check file is still refused with the existing protected-file wording.",
+        "vbw add FILE ... --under \"\" exits non-zero with 'the heading is empty' and a Next: line, leaves the file byte for byte unchanged and makes no commit.",
+        "vbw add with a non-empty heading behaves exactly as before (tests/addonly.bats cases unchanged and passing).",
+        "docs/ pages describing vbw apply --add are updated."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 3 (162460 bytes)",
+        "files: more than 2 in a repository tracking 1389 files",
+        "risk: none",
+        "breaks: R116, R162, R216, R264, R265, R287, R315, R317, R323, R324, R333, R336, R338",
+        "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R39 (C36), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R50 (C51), R60 (C72, C94), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R106 (C164, C165), R107 (C166, C167), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R134 (C201), R135 (C202), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R163 (C250), R167 (C257, C258, C259, C260), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R203 (C448, C449, C450), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R219 (C497, C498), R220 (C500, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R337 (C810), R340 (C801)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P274",
+      "title": "One definition of a plan's files and schema pins that move on their own",
+      "reqs": [
+        "R344",
+        "R345"
+      ],
+      "milestone": "M68",
+      "goal": "A plan that raises the record's schema cannot be surprised by a test pinned to the old number, and the list of files a plan may touch is defined in one place that every kernel caller uses.",
+      "criteria": [
+        "tests/record-schema-docs.bats reads the schema number from the kernel (VBW_SCHEMA_MAX in plugin/lib/record.sh) for its row count and its 'currently N' text; no test file spells the current schema number as a literal.",
+        "A standards test fails, naming file and line, when a test or tool pins the current schema number as a literal; the one deliberate pin (R248_SCHEMA and the shape digest in tools/check-record-shape.sh, judged by tests/standards.bats) is the only exception, and the Lead's spec says a schema-raising plan's check names it.",
+        "A drill in a scratch copy that raises VBW_SCHEMA_MAX with a matching schema table row fails only the R248 digest pin, with a message saying what to update.",
+        "One jq definition of 'the files a plan may touch' (its files plus the files it adds) lives in plugin/lib/record.sh beside strengthen_files.",
+        "vbw next's fix files (next.jq), the fix lease (cmd-run.sh), and vbw fix's files and checks (cmd-fix.sh) all use that definition, and their output is unchanged for a plan with no adds, with empty adds, and with adds overlapping its files.",
+        "A standards test fails when a kernel file spells the files-plus-adds union on its own outside that definition, and is shown red on a reintroduced spelling; any remaining read of .adds alone (cmd-run.sh's build lease) is either moved to the definition or carries a stated reason the test accepts."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 6 (120241 bytes)",
+        "files: more than 2 in a repository tracking 1389 files",
+        "risk: none",
+        "breaks: R162, R216, R247, R258, R264, R265, R286, R287, R315, R317, R319, R323, R324, R333, R336, R338",
+        "guarded: R1 (C1), R2 (C2), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R31 (C27), R33 (C29), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R67 (C96), R70 (C114), R71 (C115, C121), R72 (C116, C118), R74 (C99, C100), R75 (C101), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R111 (C171, C172, C173, C174, C175), R121 (C187, C188), R123 (C190, C191), R131 (C198), R145 (C210), R146 (C211), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R157 (C244), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R176 (C276, C277, C278), R177 (C287, C288), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R195 (C420, C421, C422), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R220 (C500, C502, C503), R236 (C537), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R255 (C584), R259 (C593, C594, C595), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R279 (C678, C679, C680), R288 (C667, C668, C669), R292 (C670, C671, C672), R298 (C688), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R326 (C780), R327 (C781), R332 (C785, C786), R334 (C787, C788)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P275",
+      "title": "The approval menu keeps recording the answer on current Claude Code",
+      "reqs": [
+        "R347"
+      ],
+      "milestone": "M68",
+      "goal": "Choosing Approve in VBW's approval menu still records the approval under Claude Code's announced change to hooks that edit a tool's input after auto mode's built-in safety check ends.",
+      "criteria": [
+        "The documented behaviour of current Claude Code for a PreToolUse hook that returns updatedInput on AskUserQuestion (with permissionDecision ask) after the auto mode safety check ends is read from the Claude Code hooks documentation and recorded as a decision citing the page and the Claude Code version.",
+        "plugin/hooks/approve-ask.sh answers in the documented way that keeps the question shown to the user with the 'Approve contract <fingerprint>? ' prefix; it never answers allow.",
+        "If the documented behaviour no longer applies updatedInput in that case, the hook moves to the documented mechanism that still binds the user's Approve to the exact contract fingerprint, and approve-answer reads it back.",
+        "tests/hook-answers.bats and tests/approve-ask-shown.bats pin the hook's answer with its documented meaning (red first on the old answer if the answer changes).",
+        "A real-user scenario on the installed Claude Code (2.1.347 or later), in auto mode, answers Approve in the menu and vbw next moves past approve with the consent recorded; the progress log names the scenario run and its evidence level.",
+        "docs/ pages describing approval are updated if the user-visible step changes."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 2 (307170 bytes)",
+        "risk: none",
+        "breaks: R41, R116, R265, R323, R324",
+        "guarded: R4 (C4), R5 (C5), R8 (C8), R34 (C30), R42 (C38), R48 (C49, C50), R51 (C52, C53, C66), R59 (C68, C92), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R72 (C116, C118), R114 (C178), R120 (C185), R173 (C281, C282, C283, C284, C285, C286, C289), R180 (C307, C308, C309, C310), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R228 (C522, C523, C524, C525), R237 (C544), R238 (C545), R240 (C556, C557), R246 (C566, C567), R262 (C601), R263 (C602, C603, C604), R267 (C619, C620, C621), R272 (C635, C636, C637, C638), R316 (C719, C720, C721, C722, C723), R321 (C740, C741, C742, C743)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -105833,6 +106405,226 @@
           ]
         }
       ]
+    },
+    {
+      "id": "P271.1",
+      "phase": "P271",
+      "title": "Refresh kept copies by content, so Rust builds stay warm on Linux",
+      "reqs": [
+        "R341"
+      ],
+      "files": [
+        "plugin/lib/proofcopy.sh",
+        "docs/proof.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "proofcopy_reset: before reset --hard, refresh the copy's index by content (git update-index -q --refresh), so only files whose content differs from HEAD are rewritten; its 'needs update' answer never stops the refresh; no git setting changes (D894); the top copy and each submodule (red first: tools/test-linux.sh -- bats tests/proofcopy-refresh.bats tests/proofcopy-cargo-keep.bats without the fix)",
+        "docs/proof.md Kept copies: the refresh rewrites only the files whose content changed, so a kept Cargo build stays warm on Linux as on macOS",
+        "verify on Linux (tools/test-linux.sh, both ubuntu:24.04 and ubuntu:26.04) and on macOS /bin/bash 3.2: tests/proofcopy-refresh.bats, proofcopy-cargo-keep.bats, proofcopy-keep.bats and proofcopy-slots.bats pass; say in notes which ran where"
+      ]
+    },
+    {
+      "id": "P272.1",
+      "phase": "P272",
+      "title": "Let a docs plan record the rules it cannot break",
+      "reqs": [
+        "R342"
+      ],
+      "files": [
+        "plugin/lib/cmd-mutate.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw mutate PLAN Rn.k --none on a docs plan: accept when another plan's recorded red break covers the rule (the line names it: \"P1.1's recorded break covers it\"), when the check reads only protected check files (\"a protected check file\"), or only files of plans that are done (\"P1.0, which is done\"); each line ends \"PLAN needs no break of it\" and writes the usual rule --none entry",
+        "refuse while the check reads code of a plan not done whose breaks do not cover the rule: \"Rn.k waits for P1.1 ... P1.3 waits for that break\", with a Next: line giving the vbw mutate PLAN Rn.k --none to run once that plan broke it; never 'break the rule in that code instead' for a docs plan",
+        "a docs plan's break of a file outside its files answers from the same judgement: the --none command when the rule needs no break of it, the plan it waits for otherwise; a dev plan's judgement stays as R203 states it"
+      ]
+    },
+    {
+      "id": "P272.2",
+      "phase": "P272",
+      "title": "Refuse at planning a docs plan that documentation alone can never prove",
+      "reqs": [
+        "R342"
+      ],
+      "files": [
+        "plugin/lib/cmd-apply.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw apply (full, --add, --patch): refuse a docs plan for a requirement no plan of which, in the document or the record, changes code (role dev), while a check of that requirement names none of the files or folders its docs plans write, in its command or its check files",
+        "the refusal names the plan, the requirement and the check; apply_next gives it an arm of its own: add a plan that changes the code the check tests, or give the requirement a check that reads the documentation",
+        "keep accepting a docs plan beside a code plan (document or record), one whose requirement's checks name its files or folder, and one whose requirement has no check"
+      ]
+    },
+    {
+      "id": "P272.3",
+      "phase": "P272",
+      "title": "Tell the Docs agent and the Lead what vbw mutate says about docs plans",
+      "reqs": [
+        "R342"
+      ],
+      "files": [
+        "plugin/agents/docs.md",
+        "plugin/agents/lead.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "docs.md Mutation: after the tasks run vbw plan done; for each rule it asks, break the documents the check reads, or record vbw mutate <plan> Rn.k --none REASON when another plan's recorded break covers it, the check reads a protected check file, or a plan which is done owns the file (the plan needs no break of it); when the rule waits for a code plan's break, block naming that plan",
+        "lead.md role rule: a docs plan needs a plan of its requirement that changes code, or a check that reads the documentation; vbw apply refuses it otherwise",
+        "lead.md: the same --none cases and the wait, in vbw mutate's words, so a planned docs plan can close on its own"
+      ]
+    },
+    {
+      "id": "P272.4",
+      "phase": "P272",
+      "title": "Explain how a docs plan finishes its mutation step",
+      "reqs": [
+        "R342"
+      ],
+      "files": [
+        "docs/workflows.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "The mutation check: how a docs plan records a rule with --none (a code plan's recorded break, a protected check file, a plan that is done) and when it waits for a code plan's break",
+        "vbw apply and rules: the docs plan refusal (no plan of the requirement changes code) and its next step",
+        "the refusal table: a row for the docs plan refusal"
+      ]
+    },
+    {
+      "id": "P273.1",
+      "phase": "P273",
+      "title": "Add a phase beside one not started, and never re-judge finished plans",
+      "reqs": [
+        "R343"
+      ],
+      "files": [
+        "plugin/lib/cmd-apply.sh"
+      ],
+      "after": [
+        "P272.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw apply --add: drop the refusal of a requirement an unstarted phase of this milestone covers, and its Next: arm; the new phase sits beside it with its own goal and criteria, everything else unchanged",
+        "the protected-file judgement leaves out plans the record holds as done, read from the record, never from the document",
+        "keep refusing a protected check file on plans not done (planned, building, blocked) and on new plans, with today's words"
+      ]
+    },
+    {
+      "id": "P273.2",
+      "phase": "P273",
+      "title": "Refuse an empty heading in vbw add",
+      "reqs": [
+        "R346"
+      ],
+      "files": [
+        "plugin/lib/cmd-add.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw add PLAN FILE --under \"\": refused with 'the heading is empty' and a Next: line before anything is read or written; a non-empty heading works as before",
+        "the command's header comment and usage name the rule"
+      ]
+    },
+    {
+      "id": "P273.3",
+      "phase": "P273",
+      "title": "Explain adding a phase beside one not started",
+      "reqs": [
+        "R343"
+      ],
+      "files": [
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P272.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "Adding one phase: a new phase may sit beside a phase of the same requirement whose work has not started (R343), with its own goal and criteria; a full apply no longer refuses a finished plan for a file protected after it finished",
+        "the refusal table: the covered-requirement row no longer sends --add to a full apply"
+      ]
+    },
+    {
+      "id": "P274.1",
+      "phase": "P274",
+      "title": "Catch schema numbers written into tests as fixed values",
+      "reqs": [
+        "R344"
+      ],
+      "files": [
+        "tools/check-schema-pins.sh",
+        "plugin/agents/lead.md"
+      ],
+      "after": [
+        "P272.3"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tools/check-schema-pins.sh ROOT: read VBW_SCHEMA_MAX from ROOT/plugin/lib/record.sh and name, file:line, each line of ROOT/tests and ROOT/tools that pins that number beside schema_top, max_read, VBW_SCHEMA_MAX, 'currently', 'reads up to schema' or R248_SCHEMA (allowed only in tests/standards.bats); exit 1 when any; bash 3.2 clean",
+        "lead.md: a plan that raises the record's schema names the shape pin (R248_SCHEMA and R248_DIGEST in tests/standards.bats) in its check",
+        "drill in .vbw/runtime/scratch/: a copy of the repository with VBW_SCHEMA_MAX raised by one, a matching schema table row and docs/record.md row; run the schema test files and the shape check: only the R248 pin fails, with its update message; record the run with vbw decide"
+      ]
+    },
+    {
+      "id": "P274.2",
+      "phase": "P274",
+      "title": "Define once which files a plan may touch",
+      "reqs": [
+        "R345"
+      ],
+      "files": [
+        "plugin/lib/record.sh",
+        "plugin/lib/next.jq",
+        "plugin/lib/cmd-run.sh",
+        "plugin/lib/cmd-fix.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record.sh, beside strengthen_files: one parameterless jq def, a plan's files plus its adds",
+        "next.jq fix_files, the fix lease in cmd-run.sh, cmd_fix_files and cmd_fix_checks in cmd-fix.sh, and the clash defs in record.sh use it; output unchanged",
+        "the build lease's lease.adds keeps reading adds alone (the add-only list, not the union), with a comment saying why"
+      ]
+    },
+    {
+      "id": "P275.1",
+      "phase": "P275",
+      "title": "Keep the approval menu recording on current Claude Code",
+      "reqs": [
+        "R347"
+      ],
+      "files": [
+        "plugin/hooks/approve-ask.sh",
+        "tools/l3-suite.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record with vbw decide what the hooks reference (code.claude.com/docs/en/hooks: PreToolUse decision control, updatedInput in auto mode, PreToolUse ask decisions in auto mode) says at Claude Code 2.1.347: ask with updatedInput shows the changed question to the user and the classifier does not decide an ask, so the hook's answer stays",
+        "approve-ask.sh header: cite that passage and the Claude Code version it was read at; the answer stays ask with updatedInput, never allow",
+        "tools/l3-suite.sh writes claude_version (claude --version) and permission_mode into every result, so a scenario's result says what it ran on; the main session then runs bash tools/l3-suite.sh approval and vbw check --main"
+      ]
     }
   ],
   "fixes": [
@@ -132855,6 +133647,17 @@
         "ended": "2026-12-14T17:46:55Z",
         "cost": {
           "usd": 1.065829
+        }
+      },
+      {
+        "id": "plan-20261215T020705Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M68",
+        "started": "2026-12-15T02:07:05Z",
+        "ended": "2026-12-15T02:42:59Z",
+        "cost": {
+          "usd": 11.498299
         }
       }
     ],

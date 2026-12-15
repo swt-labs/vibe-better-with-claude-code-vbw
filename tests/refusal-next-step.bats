@@ -170,8 +170,6 @@ empty_filter_full() {
   apply_refusal add "a tier below its floor" "$(add_with '.plans[0].files = ["src/payments/refund.js"]')"
   apply_refusal add "a malformed single-file test form" "$(add_with '.test_files = {run: ["bats"], files: ["tests/*.bats"]}')"
   apply_refusal add "a bats case filter matching no case name" "$(add_with '.checks[0].run = ["bats", "--filter", "R220", "tests/x.bats"] | .checks[0].files = ["tests/x.bats"]')"
-  # P2 has not started: a requirement it covers is changed there, not planned again beside it.
-  apply_refusal add "a requirement a phase of this milestone covers while that phase has not started" "$(add_with '.phases[0].reqs = ["R2"] | .plans[0].reqs = ["R2"] | .checks[0].req = "R2" | .rules[0].req = "R2"')"
   replan_edit '(.requirements[] | select(.id == "R3")).milestone = "M0"'
   apply_refusal add "a requirement of another milestone" "$ADD"
   replan_edit '(.requirements[] | select(.id == "R3")).milestone = "M1"'
