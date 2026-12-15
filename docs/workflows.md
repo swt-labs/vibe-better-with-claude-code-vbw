@@ -631,7 +631,14 @@ problem when:
   plan, or none does;
 - a check running a bats file with a case filter (`--filter`) that
   matches no case name in the file, naming the check and the file: a new check
-  is red because its cases fail, never because none exist.
+  is red because its cases fail, never because none exist;
+- a docs plan for a requirement that no plan, in the document or already in the
+  record, builds with code, while no check of the requirement names a file or
+  folder the docs plans write. The refusal names the plan, the requirement and
+  that check. Its `Next:` line says to add a plan that changes the code, or a
+  check that reads the documentation. A docs plan beside a code plan of its
+  requirement, or for a requirement whose checks name its file or folder (or that
+  has no check), is accepted.
 
 An accepted document stores each requirement's rules in the record
 (docs/record.md): the requirement's retired rules stay, and the document's
