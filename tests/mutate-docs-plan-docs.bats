@@ -19,6 +19,7 @@ section() { awk -v s="$1" 'index($0, s) == 1 { on = 1; print; next } on && /^## 
   printf '%s\n' "$s" | grep -q 'protected check file' || { echo "the protected check file case is missing"; false; }
   printf '%s\n' "$s" | grep -qi 'is done' || { echo "the finished plan case is missing"; false; }
   printf '%s\n' "$s" | grep -q 'waits for' || { echo "the waiting case is missing"; false; }
+  ! printf '%s\n' "$s" | grep -qi 'no reason' || { echo "the text says --none needs no reason; the kernel refuses --none without one"; false; }
   s=$(section '## `vbw apply` and rules')
   [ -n "$s" ] || { echo "no vbw apply and rules section"; false; }
   printf '%s\n' "$s" | grep -q 'docs plan' || { echo "the apply section does not give the docs plan refusal"; false; }
