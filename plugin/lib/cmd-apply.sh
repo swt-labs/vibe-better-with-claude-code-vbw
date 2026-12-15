@@ -165,9 +165,43 @@ apply_next() {
     *"which is not a check of"*) echo "name a check of that requirement in the rule, or add the check to the plan's checks" ;;
     *"lists no rules"*) echo "add one rule per condition, edge and error case to \"rules\", each with the check that tests it" ;;
     *"the Architect may only raise a tier"*) echo "raise the phase's tier to its floor or higher, or leave the tier out" ;;
+    *" is a docs plan for "*"documentation alone can never make"*) echo "add a plan that changes the code the check tests (role dev, on that requirement), or give the requirement a check that reads the documentation (a check that names the files or the folder its docs plans write)" ;;
     *"is express: one plan"*) echo "merge the phase's plans into one, or raise the phase's tier to standard" ;;
     *) echo "fix what the message names in the document, then run vbw apply again (vbw doctor checks the record)" ;;
   esac
+}
+
+# apply_docs_problem MERGED NEW: the first docs plan (role docs) among the plan ids NEW (a JSON array)
+# for a requirement that no plan of the merged record MERGED changes code for (role dev, a plan with no
+# role included), while a check of that requirement names none of the files or folders its docs plans
+# write, in its command or its check files (R342): documentation alone can never make that check pass.
+# In words naming the plan, the requirement and the check; nothing when all is fine.
+apply_docs_problem() {
+  local merged=$1 new=$2 plan req chk docs run cfiles text d dir f hit
+  while IFS=$'\t' read -r plan req chk docs run cfiles; do
+    [ -n "$plan" ] || continue
+    text=$run
+    while IFS= read -r f; do
+      if [ -n "$f" ] && [ -f "$VBW_ROOT/$f" ]; then text="$text"$'\n'"$(cat "$VBW_ROOT/$f" 2> /dev/null)"; fi
+    done < <(printf '%s\n' "$cfiles" | tr '\037' '\n')
+    hit=false
+    while IFS= read -r d; do
+      [ -n "$d" ] || continue
+      dir=${d%/*}
+      if printf '%s' "$text" | grep -qF -- "$d"; then hit=true
+      elif [ "$dir" != "$d" ] && printf '%s' "$text" | grep -qF -- "$dir/"; then hit=true; fi
+    done < <(printf '%s\n' "$docs" | tr '\037' '\n')
+    if [ "$hit" = false ]; then
+      printf '%s is a docs plan for %s, and no plan of %s changes code, while %s names none of the files its docs plans write: documentation alone can never make %s pass\n' "$plan" "$req" "$req" "$chk" "$chk"
+      return 0
+    fi
+  done < <(jq -r --argjson new "$new" '. as $r | [.plans[] | select(.role == "docs" and (.id as $i | $new | index($i)))] as $dp
+      | [$dp[] | . as $p | .reqs[] | . as $q
+          | select(any($r.plans[]; (.role // "dev") == "dev" and (.reqs | index($q))) | not)
+          | ([$r.plans[] | select(.role == "docs" and (.reqs | index($q))) | .files[]] | unique) as $df
+          | $r.checks[] | select(.req == $q)
+          | [$p.id, $q, .id, ($df | join("\u001f")), (.run | join(" ")), ((.files // []) | join("\u001f"))] | join("\t")] | .[]' "$merged")
+  return 0
 }
 
 # apply_adds_problem MERGED WS: the first add-only entry (plans[].adds, R323) of the milestone's plans in
@@ -780,6 +814,10 @@ cmd_apply() {
   [ -n "$problem" ] || problem=$(apply_empty_filter "$df" | head -n 1) || true
   [ -n "$problem" ] || problem=$(record_violation "$merged") || true
   [ -n "$problem" ] || problem=$(apply_adds_problem "$merged" "$ws") || true
+  # The docs plans the document brings: with --add and --patch the plans of the change, else every plan of it.
+  one=$(jq -c '[(.plans // [])[]? | .id]' "$df")
+  [ "$add" = false ] && [ "$patch" = false ] || one=$(jq -c '[(.plans // [])[]? | .id]' "$pf")
+  [ -n "$problem" ] || problem=$(apply_docs_problem "$merged" "$one") || true
   rm -f "$merged"
   vbw_guard_drop "$merged"
   [ -z "$problem" ] || apply_refuse "$problem"
