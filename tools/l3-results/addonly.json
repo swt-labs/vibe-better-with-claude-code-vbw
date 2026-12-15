@@ -1,9 +1,11 @@
 {
   "scenario": "addonly",
   "fixture": "a git project with a committed docs/register.md (sections '## Open' and '## Done') and a request for three small scripts, each listed in the register by its own build (the scripts never write to the register when they run); rigor standard; the user types /vbw:vibe and the build runs to the end",
-  "cost_usd": 3.07,
+  "cost_usd": 2.34,
   "evidence_level": "L3",
-  "at": "2026-12-09T10:59:05Z",
+  "claude_version": "2.1.348",
+  "permission_mode": "auto",
+  "at": "2026-12-15T21:05:59Z",
   "passed": true,
   "facts": {
     "add_plans": 3,
