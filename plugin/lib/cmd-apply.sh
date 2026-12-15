@@ -188,11 +188,11 @@ apply_docs_problem() {
     while IFS= read -r d; do
       [ -n "$d" ] || continue
       dir=${d%/*}
-      if printf '%s' "$text" | grep -qF -- "$d"; then hit=true
-      elif [ "$dir" != "$d" ] && printf '%s' "$text" | grep -qF -- "$dir/"; then hit=true; fi
+      if [[ $text == *"$d"* ]]; then hit=true
+      elif [ "$dir" != "$d" ] && [[ $text == *"$dir/"* ]]; then hit=true; fi
     done < <(printf '%s\n' "$docs" | tr '\037' '\n')
     if [ "$hit" = false ]; then
-      printf '%s is a docs plan for %s, and no plan of %s changes code, while %s names none of the files its docs plans write: documentation alone can never make %s pass\n' "$plan" "$req" "$req" "$chk" "$chk"
+      vbw_out '%s is a docs plan for %s, and no plan of %s changes code, while %s names none of the files its docs plans write: documentation alone can never make %s pass\n' "$plan" "$req" "$req" "$chk" "$chk"
       return 0
     fi
   done < <(jq -r --argjson new "$new" '. as $r | [.plans[] | select(.role == "docs" and (.id as $i | $new | index($i)))] as $dp
