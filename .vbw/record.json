@@ -118705,6 +118705,30 @@
       "text": "T359 root cause: on Linux git reset --hard in a kept copy rewrites every tracked file whose ctime moved; read tracking's touch -a moves every source's ctime, so each refresh rewrites the sources and Cargo rebuilds. Fix: refresh the copy's index by content (git update-index --refresh) before the reset, never core.trustctime=false",
       "why": "Probe 2026-12-15 (git 2.43 in ubuntu 24.04 and the 26.04 image): touch -a then reset --hard rewrote the file; with update-index -q --refresh first it kept its date; macOS git 2.50 (Apple) kept it either way. trustctime=false would trust mtime and size alone and could keep a unit's write that restored its date; the refresh hashes only stat-changed files, so a changed file is still found by content",
       "at": "2026-12-15T02:04:34Z"
+    },
+    {
+      "id": "D895",
+      "text": "C828 (R347's real-user approval run in auto mode) is run by the main session during the build: bash tools/l3-suite.sh approval, commit its result, then vbw check --main",
+      "why": "One paid L3 scenario (about $1); it is the only evidence the approval menu still records the answer in auto mode on the current Claude Code; waiting for the owner would leave P275.1 open for no reason",
+      "at": "2026-12-15T02:43:19Z"
+    },
+    {
+      "id": "D896",
+      "at": "2026-12-15T12:35:56Z",
+      "text": "Contract approved: 332 requirements, 800 checks, 798 plans (044283954908)",
+      "plans": [
+        "P271.1",
+        "P272.1",
+        "P272.2",
+        "P272.3",
+        "P272.4",
+        "P273.1",
+        "P273.2",
+        "P273.3",
+        "P274.1",
+        "P274.2",
+        "P275.1"
+      ]
     }
   ],
   "commands": {
