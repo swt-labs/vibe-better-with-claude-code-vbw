@@ -41132,12 +41132,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
-        "tree": "1bd2ad0ed2a15888a6a0782d1697fc06c82ee709007509e5f05875de23539f61",
-        "at": "2026-12-15T16:28:44Z",
-        "note": "20/22 checks",
-        "rounds": 1
+        "tree": "0bac9420361756146c6e8bfd1c117d98bcaccc07fd7b8a43d0c101534eb77259",
+        "at": "2026-12-15T18:53:18Z",
+        "note": "6/6 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 2,
+        "qa_findings": 2,
+        "escalations": 0
       }
     },
     {
@@ -112840,7 +112847,7 @@
       "req": "R342",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "docs/workflows.md line 478-479 says a docs plan 'records a rule with --none and no reason'. That is false: cmd_mutate (plugin/lib/cmd-mutate.sh, the nonef branch) dies with '--none needs a reason' when none is given, the refusal's own Next: line shows --none \"<why the documentation needs no break of it>\", and docs.md/lead.md write '--none REASON'. A reader following the docs would run the command without a reason and be refused. Regression test: tests/mutate-docs-plan-docs.bats should pin that the --none cases text does not say 'no reason' (or says a reason is still required).",
       "phase": "P272",
       "files": [
@@ -112852,7 +112859,7 @@
       "req": "R342",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "A DEV plan's break of a file outside its files now runs the rule's check before it is refused. In plugin/lib/cmd-mutate.sh cmd_mutate (the 'for f in files' loop), the new R342 block is guarded only by 'kind = rule' and 'file not in plan files', not by the plan's role; it calls mutate_ensure_run (prints 'running C to record which files it reads' and runs the whole check in a clean copy when no current run exists) and only then mutate_docs_judge returns {} for a dev plan, so the old refusal 'break only the code the plan builds' follows. A typo'd path by a Dev now costs a full check run (this project's checks take minutes to hours) where it cost nothing before; the plan said a dev plan's judgement stays as R203 states it. Fix: run mutate_ensure_run only when the plan's role is docs (read it from the record first). Regression test: a dev plan breaks a file outside its files with no current run in the store; the refusal is the old one and no 'running C' line is printed.",
       "phase": "P272",
       "files": [
