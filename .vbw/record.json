@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261215T193826Z",
+    "kind": "qa",
+    "started_at": "2026-12-15T19:38:26Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 561.848182
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -41177,12 +41186,11 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
-        "tree": "73f23e18a237acbc1bcb178e4f90d9089c39ae91ced510b9495d8be8214f2f96",
-        "at": "2026-12-15T18:54:32Z",
-        "note": "15/16 checks",
-        "rounds": 1
+        "tree": "d6477bf310c77812e6affeb28d199df398ea65ff1f7f6c69ca74c8a7d1c430a6",
+        "at": "2026-12-15T19:39:41Z",
+        "note": "5/5 checks"
       },
       "outcome": {
         "tier": "deep",
@@ -112890,7 +112898,7 @@
       "req": "R343",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "The protected-file judgement in plugin/lib/cmd-apply.sh (about line 564, commit 9a821e0d) now reads the plans from $doc AFTER --add and --patch have merged the whole milestone's record plans into it (doc=$(record_read | jq ...) in the --add branch and the --patch branch). Before 9a821e0d the plans came from $brought, taken from the document as sent (before the merge); docs/guards.md says a plan is refused 'when the plan is sent'; the new code comment says 'the document's own, before a mode merges' but the code does the opposite. Effect: a vbw apply --add (or --patch) that sends only a new review phase is now refused with the protected-file words when any existing plan of the milestone that is NOT done lists a file that is a protected check file (for example the legacy record shaped like tests/mutate-command.bats line 51, or an unstarted plan whose file later became a check file). That blocks the very case R343 wants to work (a new phase beside an unstarted one) over plans the user never sent, and breaks the plan's 'everything else unchanged' for --add. Read by code; I could not run a probe because QA writes nothing. Fix: judge the plans of the document as sent for --add and --patch (compute the sent-plan files before the merge, minus plans the record holds as done, as the full apply does), and correct the comment. Regression test: in tests/apply-add-unstarted.bats, make src/c.txt (listed by planned P2.1) a protected check file, then --add the REVIEW phase and a --patch of an unrelated plan: both must be accepted; a plan sent in the document listing src/c.txt is still refused.",
       "phase": "P273",
       "files": [
