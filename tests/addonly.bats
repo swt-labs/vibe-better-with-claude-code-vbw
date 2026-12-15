@@ -379,4 +379,7 @@ EOF"; do
   printf '%s\n' "$output" | grep -q '^Next: ' || { echo "no Next: line: $output"; false; }
   [ "$(cksum < docs/register.md)" = "$sum" ] || { echo "the file changed:"; cat docs/register.md; false; }
   [ "$(git rev-parse HEAD)" = "$head" ] || { echo "a commit was made"; false; }
+  # the usage line names the rule
+  run "$VBW" add P1.1
+  [[ "$output" == *"HEADING is never empty"* ]] || { echo "usage does not name the rule: $output"; false; }
 }
