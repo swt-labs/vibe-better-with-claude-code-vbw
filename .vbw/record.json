@@ -41093,12 +41093,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "quick",
         "tree": "713031f4ac28bbcb608690063517acdf4d9a73d95695612ead276a9c68effd4b",
-        "at": "2026-12-15T16:29:23Z",
-        "note": "7/8 checks",
-        "rounds": 1
+        "at": "2026-12-15T18:54:21Z",
+        "note": "8/8 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -112871,7 +112878,7 @@
       "req": "R341",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "Criterion 8 is not met on Linux. Running bash tools/test-linux.sh -- bats tests/proofcopy-refresh.bats tests/proofcopy-cargo-keep.bats (ubuntu:24.04, HEAD 468f0d4c) gives 13 of 14 ok. The three new R341 cases pass, but \"R339 reads: a source Cargo only checked by its date, once changed, makes the check run again at the next proof, never reused\" (tests/proofcopy-cargo-keep.bats line 261) fails, and it fails again when run alone. The stored run record for check C1 has \"reads\":null, so the test finds no read list vouching for b/src/lib.txt. The plan asked for these files to pass on Linux and the plan notes do not say this one failed. On the Linux image the refresh change (update-index --refresh before reset --hard) may change what reads_collect sees, or the case may have been red on Linux already. The fix must make the case pass on Linux, and must say which of the two it was. A regression test should assert on Linux that, after a kept-copy refresh that rewrote nothing, the next proof still stores a read list that names every source Cargo only checked by its date.",
       "phase": "P271",
       "files": [
