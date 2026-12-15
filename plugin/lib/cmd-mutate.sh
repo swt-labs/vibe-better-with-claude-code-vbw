@@ -545,13 +545,16 @@ cmd_mutate() {
   for f in "${files[@]}"; do
     if [ "$kind" = rule ] && ! printf '%s' "$record" | jq -e --arg p "$plan" --arg f "$f" "$VBW_JQ_DEFS"'.plans[] | select(.id == $p) | any(.files[]; . == "*" or covers($f))' > /dev/null; then
       # A docs plan's break outside its files gets the answer of its --none (R342).
-      local dj dsay
-      mutate_ensure_run "$record" "$check"
-      dj=$(mutate_docs_judge "$plan" "$req" "$rk" "$check" "$record")
-      dsay=$(mutate_docs_say "$plan" "$req" "$rk" "$dj")
-      [ -z "$dsay" ] || vbw_die "$dsay"
-      if [ "$(printf '%s' "$dj" | jq '(.lines // []) | length')" -gt 0 ]; then
-        vbw_die "$f is not one of $plan's files, and $target needs no break of it: $(printf '%s' "$dj" | jq -r '.lines[0]')"$'\n'"Next: vbw mutate $plan $target --none \"<why the documentation needs no break of it>\""
+      # A code plan's judgement stays as R203 states it: only a docs plan runs the check for this.
+      if printf '%s' "$record" | jq -e --arg p "$plan" '.plans[] | select(.id == $p) | .role == "docs"' > /dev/null; then
+        local dj dsay
+        mutate_ensure_run "$record" "$check"
+        dj=$(mutate_docs_judge "$plan" "$req" "$rk" "$check" "$record")
+        dsay=$(mutate_docs_say "$plan" "$req" "$rk" "$dj")
+        [ -z "$dsay" ] || vbw_die "$dsay"
+        if [ "$(printf '%s' "$dj" | jq '(.lines // []) | length')" -gt 0 ]; then
+          vbw_die "$f is not one of $plan's files, and $target needs no break of it: $(printf '%s' "$dj" | jq -r '.lines[0]')"$'\n'"Next: vbw mutate $plan $target --none \"<why the documentation needs no break of it>\""
+        fi
       fi
     fi
     printf '%s' "$record" | jq -e --arg p "$plan" --arg f "$f" "$VBW_JQ_DEFS"'.plans[] | select(.id == $p) | any(.files[]; . == "*" or covers($f))' > /dev/null \
