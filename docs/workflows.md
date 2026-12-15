@@ -476,7 +476,7 @@ cannot fail, and QA would otherwise find it one round at a time.
   so such a check is not detected and the rule is accepted though deleting the
   file would fail the check.
 - **A docs plan's rules** (`vbw mutate PLAN Rn.k --none`): a docs plan has no code to
-  break, so it records a rule with `--none` and no reason when the kernel can see
+  break, so it records a rule with `--none` and a reason when the kernel can see
   the rule is covered elsewhere. The accepting line says which case applied:
   - *a recorded break covers it:* the check reads code that another plan of the
     requirement owns, and that plan's recorded red break covers the rule. The
