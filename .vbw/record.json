@@ -112743,14 +112743,14 @@
       "id": "F566",
       "req": "R218",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C496 fail (exit 1)"
     },
     {
       "id": "F567",
       "command": "test",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "test fail",
       "files": [
         "tests/standards-selftest.bats",
@@ -135542,6 +135542,17 @@
         "ended": "2026-12-15T13:29:11Z",
         "cost": {
           "usd": 1.338477
+        }
+      },
+      {
+        "id": "fix-20261215T143301Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M68",
+        "started": "2026-12-15T14:33:01Z",
+        "ended": "2026-12-15T16:11:56Z",
+        "cost": {
+          "usd": 0.965539
         }
       }
     ],
