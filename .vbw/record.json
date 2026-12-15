@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261215T185117Z",
+    "kind": "qa",
+    "started_at": "2026-12-15T18:51:17Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 559.035827
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -41209,9 +41218,9 @@
       "qa": {
         "result": "pass",
         "tier": "standard",
-        "tree": "5c0ef68bff0037e1e6a04c93c5cadb6d1069d0457181f032aebb3fc55ba9afaa",
-        "at": "2026-12-15T16:27:31Z",
-        "note": "12/12 checks"
+        "tree": "89d81b578e7c37a2a08f840fbe449c1fdcb2602698f2167cdf1dbf001746c7df",
+        "at": "2026-12-15T18:52:57Z",
+        "note": "14/14 checks"
       },
       "outcome": {
         "tier": "deep",
