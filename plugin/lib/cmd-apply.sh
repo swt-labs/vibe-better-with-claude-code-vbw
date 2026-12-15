@@ -165,6 +165,7 @@ apply_next() {
     *"which is not a check of"*) echo "name a check of that requirement in the rule, or add the check to the plan's checks" ;;
     *"lists no rules"*) echo "add one rule per condition, edge and error case to \"rules\", each with the check that tests it" ;;
     *"the Architect may only raise a tier"*) echo "raise the phase's tier to its floor or higher, or leave the tier out" ;;
+    # R342: the docs plan refusal (apply_docs_problem) takes an arm of its own: both ways out.
     *" is a docs plan for "*"documentation alone can never make"*) echo "add a plan that changes the code the check tests (role dev, on that requirement), or give the requirement a check that reads the documentation (a check that names the files or the folder its docs plans write)" ;;
     *"is express: one plan"*) echo "merge the phase's plans into one, or raise the phase's tier to standard" ;;
     *) echo "fix what the message names in the document, then run vbw apply again (vbw doctor checks the record)" ;;
