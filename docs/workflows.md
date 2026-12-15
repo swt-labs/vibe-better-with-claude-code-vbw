@@ -475,6 +475,25 @@ cannot fail, and QA would otherwise find it one round at a time.
   tests whether a plan file exists, without opening it, never reads that file,
   so such a check is not detected and the rule is accepted though deleting the
   file would fail the check.
+- **A docs plan's rules** (`vbw mutate PLAN Rn.k --none`): a docs plan has no code to
+  break, so it records a rule with `--none` and no reason when the kernel can see
+  the rule is covered elsewhere. The accepting line says which case applied:
+  - *a recorded break covers it:* the check reads code that another plan of the
+    requirement owns, and that plan's recorded red break covers the rule. The
+    line names that plan.
+  - *a protected check file:* the check reads only protected check files, and the
+    docs plan lists one of them among its files. The line names the file.
+  - *the plan is done:* the check reads files of a plan of the requirement that
+    is done. The line names the file and its plan.
+
+  While the check reads code of a plan that is not done and whose breaks do not
+  cover the rule, `--none` is refused and nothing is written. The refusal names
+  the plan the docs plan waits for, and its `Next:` line gives the `--none`
+  command to run once that plan has recorded its break. It never says to break the
+  rule in that code. A break of a file outside the docs plan's files gets the same
+  answer: the `--none` command when the rule needs no break of it, the plan it
+  waits for otherwise. A docs plan that waits for a code plan finishes after that
+  plan: its Docs agent commits, runs the `--none`, then `vbw plan done`.
 - **A check that reads through git** (`Rn.k --none REASON`): no read list can
   vouch for it, so the command accepts it on the reason alone. It prints one
   line naming the check, git and the reason, and records the excuse on the rule
