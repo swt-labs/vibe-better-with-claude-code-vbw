@@ -251,6 +251,7 @@ cmd_run() {
          | (if any(.fixes[] | select(.id as $i | any($ids[]; . == $i)); .source == "qa") then {new_tests: true} else {} end)
            + {editable: $own}
        else {} end) as $qa
+    # lease.adds is the add-only list alone, not plan_files (the union): only these files take lines through vbw add (R323).
     | ([.plans[] | select($k == "build" and (.id as $i | any($ids[]; . == $i))) | (.adds // [])[]] | unique) as $adds
     | .lease = {run: $run, kind: $k, started_at: $at, files: $files}
        + (if ($adds | length) > 0 then {adds: $adds} else {} end)
