@@ -136,6 +136,18 @@ p13_task() {
   [ "$(record_sum)" = "$sum" ] || { echo "the record changed"; false; }
 }
 
+@test "R342 mutate: a code plan's break of a file outside its files is refused as before, and runs no check to record reads" {
+  local sum
+  sum=$(record_sum)
+  printf 'echo older\n' > src/old.sh
+  run "$VBW" mutate P1.1 R1.1 "prints older" src/old.sh < /dev/null
+  git checkout -q -- src/old.sh
+  [ "$status" -ne 0 ] || { echo "accepted: $output"; false; }
+  says "break only the code the plan builds"
+  [[ "$output" != *"running C"* ]] || { echo "a check ran for a code plan: $output"; false; }
+  [ "$(record_sum)" = "$sum" ] || { echo "the record changed"; false; }
+}
+
 @test "R342 flow: a docs plan whose rules read a protected check file and a finished plan's file goes from its task commit to vbw plan done with the Docs agent's commands alone" {
   p13_task
   none_ok P1.3 R1.2 "docs/ref.md is a check file"
