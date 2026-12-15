@@ -249,7 +249,9 @@ goes first; between equals, the one that waited longest. The step that frees a
 slot hands it to that run at once. A waiting unit only reads the store until
 its turn has come, without taking the store's lock, so waiting runs never slow
 down the runs giving slots back. A run that waits
-prints `waited ... for other VBW runs on this computer`. Waiting changes
+prints `waited ... for other VBW runs on this computer`. The figure is the time
+on the clock during which at least one unit of the command waited: units that wait at
+the same time are counted once, so a run never reports more waiting than it lasted. Waiting changes
 nothing else: the same result as without it, and a timeout counts from when its command really starts.
 
 A `vbw check` or `vbw mutate` that waits for a slot says so once, when the wait
@@ -1426,6 +1428,21 @@ while no VBW command runs. The size `vbw doctor` gives counts in full the
 blocks a clone shares with the working folder: on one APFS project six kept
 copies of 9.5 GB each held about 7 GB of disk in all.
 
+**Kept build folders.** A Rust project's build folder stays in its kept copy, so a check there rebuilds only what changed instead of the whole workspace:
+
+- `target/` beside a `Cargo.toml` is kept, and so is a folder inside the project that `.cargo/config.toml` sets with `build.target-dir`.
+- Why these: Cargo decides by itself what to rebuild (it keeps its own fingerprints in the folder), so a kept folder is safe to reuse. A folder named `target` in a project without `Cargo.toml` (Maven-style) is not kept.
+- Every other build folder (`dist`, `build`, `bin`, `out`, `__pycache__` and the rest) is still removed at each refresh and between units, since those tools do not decide what to rebuild.
+- A build folder never comes from your working folder or from another copy. A new copy, and every copy under `vbw prove --full`, starts without one. A check whose build fails stays red, though an earlier build's output is still there.
+
+How large a kept build folder may grow, and how to free it:
+
+- It is emptied before the next run when it has grown past 3 times its fresh build, or when the disk has under 5% free. That run rebuilds once. The command says so in one line: `vbw: emptied the kept build folder target/ of clean copy proof.keep.1 (<why>); its next run rebuilds once`.
+- `vbw doctor` shows each kept copy's size and, beside it, its kept build folder's size.
+- To free the space yourself, remove `.vbw/runtime/proof.keep.*` while no VBW command runs, or run `vbw prove --full`, which makes fresh copies without build folders.
+
+Reuse of results: a check in a Rust copy is vouched for by the build folder's dep-info files (the lists of sources Cargo built from), so the check runs again when any crate built in that copy changes, including a source Cargo only checks by date. If VBW cannot read the dep-info, the check runs again. A target directory outside the project (`CARGO_TARGET_DIR`, an absolute `build.target-dir`) is not kept.
+
 #### What a clean copy is
 
 A clean copy is its own small git repository, not a git worktree. Its files sit
@@ -2126,6 +2143,18 @@ suite therefore pays for the checks a break needs, not for every check.
   there is the builder's, for a task whose behaviour no rule's check covers.
   At express it asks for nothing. A survivor alone covers nothing.
 
+- A task with nothing to break is claimed with `vbw mutate PLAN taskK --none`
+  and evidence VBW checks, never a reason alone. Either `--by PLAN2 TARGET`
+  names a break recorded red for the same requirement at the current contract,
+  or `--reads` shows from the recorded read lists that no check of the plan's
+  requirements reads a file the task's commits changed (the commits made with
+  `vbw commit --task K`), as for a rule below. A reason alone is refused naming
+  both ways (docs/workflows.md). Claims recorded before this rule are not
+  checked: the next gate (`vbw show contract`, the block `vbw ship` shares)
+  lists each one under work not yet shipped, and those in shipped milestones as
+  one line per milestone with a count; `vbw show unverified [MILESTONE]` lists
+  them all. Once you approve, they are not listed again.
+
 - A rule whose check judges only the record (a measurement kept as a decision,
   for example) has no code to break. It is recorded with `vbw mutate PLAN Rn.k
   --none REASON` after the kernel verifies the check's read list against the
@@ -2150,6 +2179,48 @@ suite therefore pays for the checks a break needs, not for every check.
   approval, so you see what was excused. A check with a read list never needs
   it. `vbw show plan` marks the rule "no break possible", and `vbw plan done`
   counts it covered.
+
+A break is caught only by a check that judged it. A check judges when it passes
+or fails by its own exit code (its own exit 137 included). Three outcomes are no
+verdict:
+
+- the check timed out;
+- a signal that VBW did not send ended the check (a check's own exit 128+N is
+  not a signal);
+- the check ended with no result (its runner was lost, or it never ran).
+
+With no verdict, `vbw mutate` records nothing, names the check and why, prints
+a `Next:` line and exits non-zero:
+
+```
+R3.1: no verdict, nothing recorded (return true always)
+R3.1: C7 timed out after 60 s
+Next: run vbw mutate P1.2 R3.1 again, the break still in the file (nothing was recorded, so it runs again)
+```
+
+The other reasons read `C7 was ended by signal TERM` and `C7 gave no result`.
+Give the same break again: it is not refused as the same broken bytes, since
+nothing was recorded. With several checks, one that failed catches the break
+even if another gave no verdict; if none failed and one gave no verdict,
+nothing is recorded; only every check passing is a survivor. `vbw mutate PLAN
+--run` records the breaks that have a verdict, names the ones without, keeps
+those queued for the next `--run` and exits non-zero.
+
+The record keeps each check's status (`pass`, `fail`, `timeout`, `signal`,
+`no result`) and seconds for every recorded break, beside its red or green mark
+(docs/record.md).
+
+When a break is recorded red, `vbw mutate` prints the last lines of each red
+check's output under the result, so you can see what caught it. A red that is
+only a build or compile error proves nothing: a break changes behaviour while
+the code still builds, and the Dev breaks it again in behaviour. VBW cannot
+tell a build error from a failed test in every language, so it shows the output
+and does not guess. The lines are kept in `break-output.json` in the clone's run
+store (the `vbw/` folder of the git common directory), never in the record. A
+break recorded again replaces its lines, and the file holds lines only for
+breaks the record still holds. `vbw show plan` prints them under each red
+break; on a clone that does not hold them it says `output not kept on this
+clone`.
 
 The broken file, and its restore, get a fresh modification time, newer than
 every file in the proof copy (even one stamped ahead of the clock). Builds that

@@ -91,7 +91,8 @@ line() { show | grep -Eq -- "$1" || { echo "no line matches $1:"; show; return 1
   tier deep
   none_ok R1.1 "only the record"
   # T174: deep asks one break per rule, as standard does; a task's reason is still recorded.
-  "$VBW" mutate P1.1 task2 --none "only writes a log line nothing reads" < /dev/null > /dev/null
+  # A task claim made before R338 (T336): its shape and meaning are kept.
+  edit_record '(.plans[] | select(.id == "P1.1")).mutations += [{task: 2, none: "only writes a log line nothing reads", at: "2026-12-01T10:00:00Z"}]'
   jq -e '[.plans[0].mutations[] | select(.task == 2 and .none == "only writes a log line nothing reads")] | length == 1' .vbw/record.json
   refuses_naming R1.2
   red R1.2
@@ -122,7 +123,8 @@ line() { show | grep -Eq -- "$1" || { echo "no line matches $1:"; show; return 1
   none_ok R1.1 "the figures are a decision in the record"
   line '^mutations:'
   line '^  R1\.1: no code could change its outcome: the figures are a decision in the record$'
-  "$VBW" mutate P1.1 task2 --none "only writes a log line nothing reads" < /dev/null > /dev/null
+  # A task claim made before R338 (T336): its shape and meaning are kept.
+  edit_record '(.plans[] | select(.id == "P1.1")).mutations += [{task: 2, none: "only writes a log line nothing reads", at: "2026-12-01T10:00:00Z"}]'
   line '^  task2: no testable behaviour: only writes a log line nothing reads$'
   show | grep -Eq 'no code could change its outcome' && show | grep -Eq 'no testable behaviour' || { show; false; }
   "$VBW" show plan P1.1 --json < /dev/null | jq -e '.plan.mutations | length == 2

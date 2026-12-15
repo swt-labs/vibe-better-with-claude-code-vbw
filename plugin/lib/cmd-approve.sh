@@ -83,6 +83,9 @@ approve_record() {
   # The git-read excuses this approval takes with it (R264): the next gate lists only the later ones.
   contract_git_excuses "$record" > "$VBW_RUNTIME/git-excuses-seen.json.$$" \
     && mv "$VBW_RUNTIME/git-excuses-seen.json.$$" "$VBW_RUNTIME/git-excuses-seen.json"
+  # The older nothing-to-break claims it listed (R338): the next gate lists only the later ones.
+  contract_unverified_keys "$record" > "$VBW_RUNTIME/unverified-seen.json.$$" \
+    && mv "$VBW_RUNTIME/unverified-seen.json.$$" "$VBW_RUNTIME/unverified-seen.json"
   approve_commands "$record"
 }
 

@@ -8,7 +8,7 @@
 
 load helper
 
-@test "R247 docs: docs/record.md states the rule once, in Versioning: the table's eighteen rows, the floor, highest wins, below loads and is raised, above is corrupt, VBW_SCHEMA_MAX 22, no migration command; the key-order note and the schema, decisions and settings rows point to the table" {
+@test "R247 docs: docs/record.md states the rule once, in Versioning: the table's twenty rows, the floor, highest wins, below loads and is raised, above is corrupt, VBW_SCHEMA_MAX 24, no migration command; the key-order note and the schema, decisions and settings rows point to the table" {
   local doc="$REPO_ROOT/docs/record.md" section row
   section=$(awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc")
   [ -n "$section" ] || { echo "no Versioning section before Consent"; false; }
@@ -27,12 +27,14 @@ load helper
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`adds`[^|]*\| *20 *\|' || { echo "no table row for a plan's add-only files (adds) -> 20"; false; }
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`blocked_task`[^|]*\| *21 *\|' || { echo "no table row for a plan blocked on a task (blocked_task) -> 21"; false; }
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`checks\[\]\.main`[^|]*\| *22 *\|' || { echo "no table row for a main-session check (checks[].main) -> 22"; false; }
-  [ "$(printf '%s\n' "$section" | grep -cE '^\|[^|]*\| *([5-9]|1[0-9]|2[0-2]) *\|')" -eq 18 ] || { echo "the table has more or fewer than eighteen rows"; false; }
+  printf '%s\n' "$section" | grep -qE '^\|[^|]*`runs`[^|]*\| *23 *\|' || { echo "no table row for a break's runs -> 23"; false; }
+  printf '%s\n' "$section" | grep -qE '^\|[^|]*`by`[^|]*`judged`[^|]*\| *24 *\|' || { echo "no table row for a task claim's by or judged -> 24"; false; }
+  [ "$(printf '%s\n' "$section" | grep -cE '^\|[^|]*\| *([5-9]|1[0-9]|2[0-4]) *\|')" -eq 20 ] || { echo "the table has more or fewer than twenty rows"; false; }
   printf '%s\n' "$section" | grep -qiE 'floor' || { echo "the floor (4) is not named"; false; }
   printf '%s\n' "$section" | grep -qiE 'highest' || { echo "highest feature wins is not stated"; false; }
   printf '%s\n' "$section" | grep -qiE 'below[^.]*(load|read)[^.]*rais' || { echo "a record below its content loading and being raised is not stated"; false; }
   printf '%s\n' "$section" | grep -qiE 'above[^.]*corrupt' || { echo "a record above its content being corrupt is not stated"; false; }
-  printf '%s\n' "$section" | grep -q '`VBW_SCHEMA_MAX`, currently 22' || { echo "VBW_SCHEMA_MAX, currently 22 is not stated"; false; }
+  printf '%s\n' "$section" | grep -q '`VBW_SCHEMA_MAX`, currently 24' || { echo "VBW_SCHEMA_MAX, currently 24 is not stated"; false; }
   printf '%s\n' "$section" | grep -qi 'no migration command' || { echo "the docs no longer say there is no migration command"; false; }
   # The field rows point to the table instead of restating numbers.
   row=$(grep -E '^\| `schema` \|' "$doc")
@@ -105,4 +107,30 @@ load helper
   grep -qiE 'allow it[^.]*checker.s settings' "$doc" || { echo "docs/next.md does not give the checker's settings way"; false; }
   grep -qiE 'commit the VBW files yourself' "$doc" || { echo "docs/next.md does not give the commit-yourself way"; false; }
   grep -qF -- '--no-verify' "$doc" || { echo "docs/next.md does not say VBW never passes --no-verify"; false; }
+}
+
+# R336 (T347): docs/record.md's plans row describes a break's runs (each check's status and
+# seconds beside its mark, the five statuses) and Versioning has row 23 for them.
+@test "R336 docs: docs/record.md's plans row describes a break's runs, each check's status and seconds, and the Versioning table has row 23" {
+  local doc="$REPO_ROOT/docs/record.md" section row
+  section=$(awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc")
+  printf '%s\n' "$section" | grep -qE '^\|[^|]*`runs`[^|]*\| *23 *\|' || { echo "no table row for a break's runs -> 23"; false; }
+  row=$(grep -E '^\| *`plans\[\]`' "$doc")
+  printf '%s\n' "$row" | grep -qF '`runs`' || { echo "the plans row does not describe runs"; false; }
+  printf '%s\n' "$row" | grep -qF '{status, seconds}' || { echo "the plans row does not give a run as {status, seconds}"; false; }
+  printf '%s\n' "$row" | grep -qF '`timeout`' && printf '%s\n' "$row" | grep -qF '`signal`' && printf '%s\n' "$row" | grep -qF '`no result`' \
+    || { echo "the plans row does not name the statuses timeout, signal and no result"; false; }
+}
+
+# R338 (T336): docs/record.md's plans row gives a task's nothing-to-break claim with its
+# evidence, {task, none, by: {plan, target, at}, at} or {task, none, judged: {files, head}, at},
+# says the older {task, none, at} stays as it was, and Versioning has row 24.
+@test "R338 docs: docs/record.md's plans row gives a task claim's by and judged shapes and keeps the older one, and the Versioning table has row 24" {
+  local doc="$REPO_ROOT/docs/record.md" section row
+  section=$(awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc")
+  printf '%s\n' "$section" | grep -qE '^\|[^|]*`by`[^|]*`judged`[^|]*\| *24 *\|' || { echo "no table row for a task claim's by or judged -> 24"; false; }
+  row=$(grep -E '^\| *`plans\[\]`' "$doc")
+  printf '%s\n' "$row" | grep -qF 'by: {plan, target, at}' || { echo "the plans row does not give by as {plan, target, at}"; false; }
+  printf '%s\n' "$row" | grep -qF 'judged: {files, head}' || { echo "the plans row does not give judged as {files, head}"; false; }
+  printf '%s\n' "$row" | grep -qF '{ task, none, at }' || { echo "the plans row no longer gives the older task claim"; false; }
 }

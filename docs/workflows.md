@@ -286,8 +286,8 @@ merely contains `--help` (for example a todo) is still text. The test is
 | `vbw show plan P1.2 [--json]` | Dev | the plan, its requirements, its checks, its files. A rule or check of another plan is marked; the plan's own stay unmarked. A rule of P1.3 reads `... [P1.3's, built after this plan]`, a check only P1.3's rules use reads `... [P1.3's: red until it is built, not this plan's to pass]`. The order is `built before this plan`, `built after this plan`, `built beside this plan`, `done` (`[P1.3's, done]`) or `blocked` (`[P1.3's, blocked]`). `--json` adds `plan`, `own` and `order` to each rule, and `own` and `plans` to each check |
 | `vbw show fix F1 [--json]` | Dev | the fix, its requirement, failing checks and output (with the path of each kept full output, under `.vbw/runtime/output/`), the files it may touch |
 | `vbw check [--expect-red] [C1 ...]` | Dev | run approved checks and report; a failing check's full output is kept in `.vbw/runtime/output/<check>.log` and named under its line. `--expect-red`: every check must fail (red-first); the run is kept in the plan's evidence (`red_runs`), and nothing else is written |
-| `vbw mutate P1.2 R3.1 "what you broke" FILE...` | Dev, Docs | break one rule (or `taskK`) of the plan on purpose and record whether a check noticed; the kernel leaves each named file as given (the break stays in the working copy) and the Dev edits it out. `--queue` sets a rule break aside to run later; `vbw mutate P1.2 --run` runs the queued breaks side by side. A check that reads the project through git takes `--none REASON` on its reason alone (git case, below). Standard and deep only (below) |
-| `vbw commit P1.2 "feat(x): ..." [FILE...]` | Dev | commit the plan's changed files with provenance trailers. After a mutation survivor it also commits a check file that a check of the plan's own rules names, shared with other requirements or not; a check file no check of the plan's own rules names, or any before a survivor, is refused by name |
+| `vbw mutate P1.2 R3.1 "what you broke" FILE...` | Dev, Docs | break one rule (or `taskK`) of the plan on purpose and record whether a check noticed (a timeout, a signal or no result is no verdict: nothing recorded, non-zero exit, run it again); prints the end of each red check's output; the kernel leaves each named file as given (the break stays in the working copy) and the Dev edits it out. `--queue` sets a rule break aside to run later; `vbw mutate P1.2 --run` runs the queued breaks side by side. A task with nothing to break takes `--none --by PLAN2 TARGET` or `--none --reads`, never a reason alone (below). A check that reads the project through git takes `--none REASON` on its reason alone (git case, below). Standard and deep only (below) |
+| `vbw commit P1.2 "feat(x): ..." [FILE...]` | Dev | commit the plan's changed files with provenance trailers. `vbw commit --task K P1.2 "..." [FILE...]` also writes a `VBW-Task: K` trailer beside `VBW-Plan` and `VBW-Req` (K must be one of the plan's task numbers; another is refused and nothing is committed): mark every task commit this way, so `--none --reads` can find what the task changed. After a mutation survivor it also commits a check file that a check of the plan's own rules names, shared with other requirements or not; a check file no check of the plan's own rules names, or any before a survivor, is refused by name |
 | `vbw commit --fix F1 "fix(x): ..." FILE...` | Dev | commit the named changed files of an open fix. For a requirement fix of any source (QA finding or failing test), the files are check files of its own requirement; the commit carries `VBW-Fix: F1` and `VBW-Req` trailers, and the files wait for one approval before the proof. Code goes through its plan with `vbw commit PLAN`. A check file of another requirement, a code file and `.vbw/` files are refused. For a failing project command, the named changed files commit even when no plan lists them, with the `VBW-Fix` trailer |
 | `vbw add P1.2 FILE [--under HEADING]` | Dev | add the lines on standard input to an add-only file of the plan (see Add-only files). Without `--under` they go at the end of the file; with it, at the end of the section under that heading. No line already there changes. Refused: a plan that is not building, a file not in the plan's `adds`, a heading that is missing or appears more than once (the refusal says which), empty input, input holding a NUL byte; a refused add leaves the file unchanged. Each add takes a lock and writes to a kept list, so adds from several processes at once keep every line exactly once. Lines added to the same spot sit side by side in the order the adds finished. A last line without a line ending never gets an added line glued to it |
 | `vbw plan done P1.2` / `vbw plan block P1.2 [--task N] "reason"` | Dev | the plan's outcome. `done` is verified: none of the plan's files has uncommitted changes, and the checks of the requirements it completes pass. It also prints one line, `Red first: ...`, naming the plan's own checks that never ran red (`vbw check --expect-red`, kept in the plan's evidence) before the plan's first code commit, or saying every one did; a check another plan owns counts that plan's red run, and a plan with no own checks prints none. Red first never refuses `done`: a check of behaviour that already exists is green from its first run. `vbw next` hands QA each such check, and QA judges it as a deviation from test first in its notes, not as a failure. The plan also needs a commit with its `VBW-Plan` trailer (`vbw commit`); without one, every file must be committed in `HEAD` (for example by the approval commit) and a check of its requirements must pass, or `done` is refused and names the failing check. A blocked plan stops only the plans that depend on it (docs/next.md). `block` refuses a plan that is already done, says so, and changes nothing; reset the plan first if it must be built again. `--task N` names the task the Dev could not do (see Blocking a plan on a task) |
@@ -413,7 +413,8 @@ names the plan, the file and why, and the record stays as it was.
 ```
 vbw mutate P1.2 R3.1 "return true always" src/pay.sh
 vbw mutate P1.2 task2 --check C7 "drop the retry" src/pay.sh
-vbw mutate P1.2 task2 --none "documentation only"
+vbw mutate P1.2 task2 --none --by P1.1 R3.1
+vbw mutate P1.2 task2 --none --reads
 vbw mutate P1.2 R3.1 --none "the figures are a decision in the record"
 vbw mutate P1.2 R3.2 --queue "skip the rounding" src/pay.sh
 vbw mutate P1.2 --run
@@ -435,8 +436,29 @@ cannot fail, and QA would otherwise find it one round at a time.
   that owns no rule runs the checks of its requirements. If an owed check is red
   on the unbroken code, the command refuses and writes nothing. It names the
   check and three ways out: make it pass and commit, `--check ID`, or `--none
-  REASON` naming the plan that completes the rule. `--none REASON` on a task
-  records that the task has no behaviour a test could notice.
+  REASON` naming the plan that completes the rule.
+- **A task with nothing to break** (`taskK --none --by PLAN2 TARGET` or
+  `taskK --none --reads`): VBW takes evidence it can check, never a reason
+  alone. `--by PLAN2 TARGET` is accepted when TARGET (a rule `Rn.k` or a
+  `taskK` of PLAN2) has a break recorded red by a check that judged it, a check
+  of a requirement this plan serves, at the current contract; the claim names
+  that break. It is refused, naming the plan, target, requirement and contract
+  it looked for and what it found: no break, a survivor, another `--none`, a
+  break recorded before VBW kept each check's run, an older contract, or a
+  requirement the plan does not serve. `--reads` is accepted when the recorded
+  read list of every check of the plan's requirements names none of the files
+  the task's commits changed (the commits made with `vbw commit --task K`); a
+  check with no current run is run once, with the usual notice. The claim keeps
+  the files and the commit. It is refused, naming the checks and the files,
+  when a check reads a changed file; it is refused naming `--by` when no commit
+  is marked for the task or a check's read list cannot vouch (it has none, or
+  it reads the project through git). Under a run lease, a requirement tested
+  only by main-session checks refuses `--reads` and names `--by` and the main
+  session. A reason alone, or nothing, is refused naming both ways, and
+  `--queue` is refused with every task `--none` form. `vbw show plan` prints
+  each claim's evidence. Claims made before this stay as they are and are
+  listed once at the next gate (docs/proof.md); `vbw show unverified
+  [MILESTONE]` lists every one, a shipped milestone's included.
 - **A rule with no code to break** (`Rn.k --none REASON`): a rule may be
   recorded `--none` only when its check reads nothing that any plan of its
   requirement builds, for example a check that judges a measurement kept as a
@@ -509,7 +531,7 @@ VBW's own work: 0.4 of 1.2 min
   `unbroken` is the checks on the unbroken code;
   each break has one entry, named by its target (`break R3.1`, `break task2`);
   with `--run` side by side, one entry per wave names its targets (`breaks R1.1 R1.2`);
-  `waits` is the seconds spent waiting for a computer-wide slot;
+  `waits` is the seconds spent waiting for a computer-wide slot: the time on the clock during which at least one unit waited, counted once however many waited together;
   `saving` is recording the result in the record.
   The figures are measured by the proof's clock, and the steps sum to the total within rounding.
   The last line says what the run did with its clean copies: the kept copies it
@@ -526,6 +548,26 @@ VBW's own work: 0.4 of 1.2 min
   writes nothing, if none of the named files differs from their last commit
   (the break is the difference), a file is outside the plan, or a check file is
   touched.
+- **A check that gave no verdict catches nothing.** A check that timed out,
+  was ended by a signal VBW did not send, or ended with no result gives no
+  verdict (a check's own exit code, 137 included, is a verdict). With no
+  failing check, nothing is recorded and the command exits non-zero:
+
+```
+R3.1: no verdict, nothing recorded (return true always)
+R3.1: C7 timed out after 60 s
+Next: run vbw mutate P1.2 R3.1 again, the break still in the file (nothing was recorded, so it runs again)
+```
+
+  One check that failed catches the break even if another gave no verdict. With
+  `--run`, breaks with a verdict are recorded and the one without stays queued
+  for the next `--run`. The record keeps each check's status and seconds
+  (docs/record.md).
+- **The output that caught it:** under a red break, `vbw mutate` (and `--run`)
+  prints the last lines of each red check's output. A red that is only a build
+  error proves nothing: break the behaviour again. The lines are kept in the
+  clone's run store, not the record; `vbw show plan` prints them under the
+  break, or says `output not kept on this clone`.
 - **What it records:** `vbw show plan` lists each break: target, description,
   red or survivor, and each check's result. A survivor makes `vbw mutate` exit
   non-zero. What to do with it: docs/proof.md.

@@ -14,7 +14,7 @@ You are VBW's Docs agent. Execute a documentation plan: `vbw show plan <id>` giv
 
 1. Write or update the documentation the task names.
 2. Validate: every command, path, option and code reference exists and is current (read the code, run `--help`); links resolve; examples run.
-3. Commit alone: `vbw commit <plan> "docs(<plan>): <task>"`. One commit per task.
+3. Commit alone, marked with its task number K: `vbw commit --task K <plan> "docs(<plan>): <task>" FILE...`. One commit per task.
 
 ## Mutation
 

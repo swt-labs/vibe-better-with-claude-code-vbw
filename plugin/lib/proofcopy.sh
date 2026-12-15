@@ -95,6 +95,9 @@ VBW_LOADED_PROOFCOPY=1
 # and only for a path copied the plain way. The line changes no verdict,
 # evidence, record or exit code.
 
+# shellcheck source=buildkeep.sh
+. "$VBW_LIB/buildkeep.sh"
+
 # Build-output folder names (Node, Python, Rust, Go and the like), at any depth.
 PROOFCOPY_BUILD_DIRS='target dist build bin out __pycache__ .pytest_cache .mypy_cache .ruff_cache .tox .next .nuxt .gradle coverage'
 
@@ -337,6 +340,8 @@ proofcopy_left_read() {
     done < <(jq -r '(.project.leave_out // [])[]' "$VBW_RECORD" 2> /dev/null)
   fi
   for l in ${PROOFCOPY_WT[@]+"${PROOFCOPY_WT[@]}"}; do PROOFCOPY_LEFT+=("$l"); done
+  # The build folders a copy keeps (buildkeep.sh, R339) never come from the working folder.
+  while IFS= read -r -d '' l; do PROOFCOPY_LEFT+=("$l"); done < <(buildkeep_paths "$VBW_ROOT")
 }
 
 # proofcopy_make SLOT: a fresh copy in the held, empty slot.
@@ -363,7 +368,7 @@ proofcopy_make() {
 # proofcopy_refresh SLOT: bring the held slot's kept copy up to date; returns 1,
 # leaving the slot to be emptied, when any step fails.
 proofcopy_refresh() {
-  local d=$1 copy=$1/tree s p old subs=() owner=() kept=() ex=() i
+  local d=$1 copy=$1/tree s p old subs=() owner=() kept=() keep=() ex=() i
   [ -f "$d/stamp" ] && [ -f "$d/done" ] && proofcopy_own "$copy" "$VBW_ROOT" || return 1
   # Until the new manifest is written the slot holds none: a refresh cut short
   # leaves a slot the next claim empties.
@@ -393,10 +398,15 @@ proofcopy_refresh() {
     kept+=("$p")
     owner+=("$s")
   done < "$d/plan"
+  while IFS= read -r -d '' p; do keep+=("$p"); done < <(buildkeep_paths "$copy")
   # A path copied in before and no longer to be: git clean removes it below.
   [ "${#kept[@]}" -eq "$(jq '.paths | length' "$d/manifest.old")" ] || PROOFCOPY_CHANGED=1
   for s in '' ${subs[@]+"${subs[@]}"}; do
     ex=()
+    # The copy's kept build folders (buildkeep.sh): Cargo rebuilds only what changed.
+    if [ -z "$s" ]; then
+      for p in ${keep[@]+"${keep[@]}"}; do ex+=(-e "/$(proofcopy_pattern "$p")"); done
+    fi
     i=0
     while [ "$i" -lt "${#kept[@]}" ]; do
       if [ "${owner[i]}" = "$s" ]; then ex+=(-e "/$(proofcopy_pattern "${kept[i]#"${s:+$s/}"}")"); fi
@@ -404,6 +414,7 @@ proofcopy_refresh() {
     done
     proofcopy_git -C "$copy${s:+/$s}" -c submodule.recurse=false clean -q -ffdx ${ex[@]+"${ex[@]}"} > /dev/null 2>&1 || return 1
   done
+  buildkeep_limit "$d"
   proofcopy_fill "$d"
   rm -f "$d/manifest.old"
 }
@@ -895,6 +906,7 @@ proofcopy_discard() {
 proofcopy_release() {
   local d
   for d in ${PROOF_SLOTS[@]+"${PROOF_SLOTS[@]}"}; do
+    buildkeep_remember "$d"
     vbw_guard_forget "$d"
     rm -f "$d/pid"
   done

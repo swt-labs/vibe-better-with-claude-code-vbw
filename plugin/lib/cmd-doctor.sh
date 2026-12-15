@@ -313,13 +313,20 @@ doctor_guard() {
 # blocks a clone shares with the working folder count in full, so the disk held
 # can be far less). Says nothing when there is none.
 doctor_kept() {
-  local d kb list=''
+  local d kb p b list=''
   # shellcheck source=proofcopy.sh
   . "$VBW_LIB/proofcopy.sh"
   for d in "$VBW_ROOT"/.vbw/runtime/proof.keep.*; do
     [ -d "$d" ] && [ ! -L "$d" ] || continue
     kb=$(du -sk "$d" 2> /dev/null | awk 'NR == 1 {printf "%d", $1}') || kb=0
     list="$list${list:+, }${d##*/} $(proofcopy_fmt_kb "${kb:-0}")"
+    b=''
+    while IFS= read -r -d '' p; do
+      [ -d "$d/tree/$p" ] && [ ! -L "$d/tree/$p" ] || continue
+      kb=$(du -sk "$d/tree/$p" 2> /dev/null | awk 'NR == 1 {printf "%d", $1}') || kb=0
+      b="$b${b:+, }$p/ $(proofcopy_fmt_kb "${kb:-0}")"
+    done < <(buildkeep_paths "$d/tree")
+    [ -z "$b" ] || list="$list (build folder $b)"
   done
   [ -z "$list" ] || doctor_line info "kept clean copies in .vbw/runtime: $list (each size counts in full what a copy-on-write clone shares with the working folder; each command brings them up to date; remove them while no command runs to free the disk)"
 }

@@ -126,7 +126,7 @@ C1 red" ] || { echo "$output"; false; }
   [ -z "$AFTER" ] || { echo "lines after the split: $AFTER"; false; }
   [ "$(names | tr '\n' '|')" = "copies|unbroken|break R1.1|waits|saving|" ] || { names; false; }
   sum_ok
-  last_break P1.1 | jq -e '(keys | sort) == ["at","checks","contract","digests","files","head","result","rule","tree","what"] and .result == "red" and .checks == {C1: "red"}' || { last_break P1.1; false; }
+  last_break P1.1 | jq -e '(keys | sort) == ["at","checks","contract","digests","files","head","result","rule","runs","tree","what"] and .result == "red" and .checks == {C1: "red"}' || { last_break P1.1; false; }
   [ "$(cat src/pay.sh)" = "echo unpaid" ]
 }
 
@@ -138,7 +138,7 @@ C1 red" ] || { echo "$output"; false; }
   [ "$BEFORE" = "survivor: R2.1 (a receipt is printed): C2 still pass" ] || { echo "$output"; false; }
   [ -z "$AFTER" ] || { echo "$output"; false; }
   [ "$(names | tr '\n' '|')" = "copies|unbroken|break R2.1|waits|saving|" ] || { names; false; }
-  last_break P1.2 | jq -e '.result == "survivor" and (keys | sort) == ["at","checks","contract","digests","files","head","result","rule","tree","what"]' || { last_break P1.2; false; }
+  last_break P1.2 | jq -e '.result == "survivor" and (keys | sort) == ["at","checks","contract","digests","files","head","result","rule","runs","tree","what"]' || { last_break P1.2; false; }
 }
 
 @test "R207: a task break names its entry by the task" {
@@ -224,7 +224,11 @@ the pending file still needs the one approval before the proof" ] || { echo "$ou
   vbw_run mutate P1.1 R1.1 --queue "prints unpaid" src/pay.sh
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   none
-  vbw_run mutate P1.1 task2 --none "documentation only"
+  # A task's --none takes evidence (R338): a break of R1.2 recorded red names what catches it.
+  printf 'echo paid\necho paid\n' > src/pay.sh
+  "$VBW" mutate P1.1 R1.2 "prints paid twice" src/pay.sh < /dev/null > /dev/null || true
+  git checkout -q -- src/pay.sh
+  vbw_run mutate P1.1 task2 --none --by P1.1 R1.2
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   none
   vbw_run mutate P1.2 R2.1 --none "the check judges the record alone"

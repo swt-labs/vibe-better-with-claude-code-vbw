@@ -318,14 +318,29 @@ checks_stop_run() {
   exit "$2"
 }
 
+# The launcher every unit's command runs under (R336). It starts the command, waits
+# for it, and tells how it ended: a command killed by a signal gets the signal's name
+# written to the file named first (an exit code of its own, 137 included, writes
+# nothing); the launcher exits with the code a shell would read (128+N for a signal).
+# TERM, INT and HUP reach the command as a member of the launcher's process group (a
+# stop's group signal, the terminal's Ctrl-C), never from the launcher, which ignores
+# them and stays to tell how the command ended: VBW signals only through
+# checks_signal_group (R325). The command is forked before the launcher ignores them,
+# so it keeps the defaults it was given.
+CHECKS_LAUNCH_PERL='use Config; my $f = shift @ARGV; my $pid = fork; if (!defined $pid) { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } if (!$pid) { exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } } $SIG{$_} = "IGNORE" for qw(TERM INT HUP); my $w; do { $w = waitpid($pid, 0) } while ($w < 0 && $!{EINTR}); my $s = $?; if ($s & 127) { my $n = $s & 127; my @names = split " ", $Config{sig_name}; if (open(my $o, ">", $f)) { print $o $names[$n]; close $o } exit 128 + $n } exit $s >> 8'
+
 # checks_exec TIMEOUT OUTFILE ARGV...: run ARGV from the project root, output to
 # OUTFILE, stopped at TIMEOUT seconds. Sets CHECK_CODE and CHECK_SECONDS, the
 # unit's time in tenths of a second as a decimal ("0.4", "12.0"). The shell's own
 # timer reads it (the time keyword with TIMEFORMAT %R: milliseconds, bash 3.2, no
 # process of its own); a failed read falls back to whole seconds.
 checks_exec() {
-  local t="$1" out="$2" TIMEFORMAT=%R tf ms cenv=() unstore=() grp=()
+  local t="$1" out="$2" TIMEFORMAT=%R tf ms cenv=() unstore=() grp=() lau=() sigf="$2.sig"
   shift 2
+  CHECK_SIGNAL=
+  rm -f "$sigf"
+  # Without perl a signal's end reads as the exit code a shell gives it.
+  if command -v perl > /dev/null 2>&1; then lau=(perl -e "$CHECKS_LAUNCH_PERL" "$sigf"); fi
   # A unit of a stoppable run (CHECKS_PG: the file that remembers its group) starts in a
   # process group of its own, the group id written to that file before the unit's command
   # runs: the stop signals the group (checks_signal_group), the unit's own children included.
@@ -366,12 +381,16 @@ checks_exec() {
   # it does under perl; without it GNU timeout starts a group of its own and an
   # interrupted run waited for its units to end (T148, Linux).
   if [ "$CHECKS_TIMER" = timeout ]; then
-    { time ${grp[@]+"${grp[@]}"} env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} timeout --foreground -k 5 "$t" "$@" > "$out" 2>&1 < /dev/null || CHECK_CODE=$?; } 2> "$tf"
+    { time ${grp[@]+"${grp[@]}"} ${lau[@]+"${lau[@]}"} env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} timeout --foreground -k 5 "$t" "$@" > "$out" 2>&1 < /dev/null || CHECK_CODE=$?; } 2> "$tf"
   else
-    { time ${grp[@]+"${grp[@]}"} env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} perl -e '$SIG{ALRM} = "DEFAULT"; alarm shift @ARGV; exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' \
+    { time ${grp[@]+"${grp[@]}"} ${lau[@]+"${lau[@]}"} env -u VBW_SESSION_ID ${unstore[@]+"${unstore[@]}"} VBW_PROOF_UNIT=1 ${SLOTS_MARK:+"$SLOTS_MARK"} ${cenv[@]+"${cenv[@]}"} ${CHECKS_NICE:+"$CHECKS_NICE"} perl -e '$SIG{ALRM} = "DEFAULT"; alarm shift @ARGV; exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 }' \
       "$t" "$@" > "$out" 2>&1 < /dev/null || CHECK_CODE=$?; } 2> "$tf"
   fi
   CHECK_SECONDS=$SECONDS
+  if [ -f "$sigf" ]; then
+    CHECK_SIGNAL=$(head -n 1 "$sigf" 2> /dev/null)
+    rm -f "$sigf"
+  fi
   # The unit's command ended on its own: its group is no one's to stop (a stopped
   # unit keeps its file, so the stop can still look for what its command left).
   [ -z "${CHECKS_PG:-}" ] || checks_stopping || rm -f "$CHECKS_PG"
@@ -390,11 +409,12 @@ checks_result() {
   local out="$1"
   [ -f "$out" ] || out=/dev/null
   jq -n --rawfile out "$out" --argjson code "$CHECK_CODE" --argjson secs "$CHECK_SECONDS" \
-    --argjson t "$2" --argjson want "$3" --arg re "${4:-}" '
+    --argjson t "$2" --argjson want "$3" --arg re "${4:-}" --arg sig "${CHECK_SIGNAL:-}" '
     ($out | split("\n") | map(select(length > 0)) | .[-20:] | join("\n") | .[-2000:]) as $tail
     | if $code != 0 and $secs >= $t then {status: "timeout", exit: null, seconds: $secs, tail: $tail}
       else {status: (if $code == $want and ($re == "" or ($out | test($re))) then "pass" else "fail" end),
-            exit: $code, seconds: $secs, tail: $tail} end'
+            exit: $code, seconds: $secs, tail: $tail}
+           | if .status == "fail" and $sig != "" then . + {signal: $sig} else . end end'
 }
 
 # The exclusion gate (R45), under .vbw/runtime/gate: every running check is a

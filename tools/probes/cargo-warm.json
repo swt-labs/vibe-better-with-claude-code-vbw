@@ -1,0 +1,10 @@
+{
+  "probe": "cargo-warm",
+  "cold_s": 14.0,
+  "warm_s": 2.4,
+  "crates": 5,
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "machine": "Darwin 25.5.0 arm64, 10 cores",
+  "evidence": "L2: a script of ours (tools/probe-cargo-warm.sh) drove plugin/bin/vbw prove and real cargo on a generated 5-crate path workspace; no Claude Code session",
+  "at": "2026-12-14T12:07:13Z"
+}

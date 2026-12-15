@@ -78,6 +78,9 @@ def has_text_break: (.plans | type) == "array"
   and any(.plans[]; type == "object" and (.mutations | type) == "array"
     and any(.mutations[]; type == "object" and (.rule | type) == "object" and (.rule | has("text"))));
 
+# A plan that holds a list of breaks, empty or not: the schema of a row marked with_breaks may stay declared over it.
+def has_breaks_list: (.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array");
+
 # One red-first run of a plan (vbw check --expect-red, R292): when, the commit it ran on, each
 # own check it ran as red or green, and whether the plan had no code commit yet. No path anywhere.
 def red_run_ok:
@@ -85,6 +88,20 @@ def red_run_ok:
   and (.at | iso) and (.first | type == "boolean")
   and (.head | type == "string" and test("^[0-9a-f]{40}([0-9a-f]{24})?$"))
   and (.checks | type == "object" and length > 0 and all(.[]; one_of(["red","green"])));
+
+# A break's runs (R336), on the break itself: {check id: {status, seconds}} for each check it ran.
+# A check that judged (pass, fail) carries the mark its run agrees with (pass green, fail red); a
+# check that gave no verdict (timeout, signal, no result) has a run and no mark.
+def runs_ok:
+  (.checks // {}) as $m
+  | (.runs | type == "object" and length > 0
+      and all(to_entries[]; .key as $id | .value as $r
+        | ($r | type == "object" and (keys | sort) == ["seconds","status"]
+            and (.status | one_of(["fail","no result","pass","signal","timeout"]))
+            and (.seconds | type == "number" and . >= 0))
+        and (if $m | has($id) then (($m[$id] == "green" and $r.status == "pass") or ($m[$id] == "red" and $r.status == "fail"))
+             else ($r.status != "pass" and $r.status != "fail") end)))
+  and (.runs as $runs | $m | keys | all(. as $id | $runs | has($id)));
 
 # One recorded break of a plan (vbw mutate): a rule or a task K with what was broken,
 # the files, each check red or green and the result (a red one may carry pending: the
@@ -98,8 +115,16 @@ def mutation_ok($sch):
           and ((has("git") | not) or .git == true)
           and (.rule | rule_ref_ok)
           and (.head | type == "string" and test("^[0-9a-f]{40}$"))
-        else (keys | sort) == ["at","none","task"] and (.task | int_in(1; 9999)) end)
-      else (keys - ["rule","task","what","files","checks","result","at","head","tree","contract","strengthened","pending","digests"] == [])
+        else (.task | int_in(1; 9999)) and (
+          if has("by") then (keys | sort) == ["at","by","none","task"]
+            and (.by | type == "object" and (keys | sort) == ["at","plan","target"]
+              and (.plan | type == "string" and test("^P[0-9]+\\.[0-9]+$"))
+              and (.target | type == "string" and test("^(R[0-9]+\\.[0-9]+|task[0-9]+)$")) and (.at | iso))
+          elif has("judged") then (keys | sort) == ["at","judged","none","task"]
+            and (.judged | type == "object" and (keys | sort) == ["files","head"]
+              and (.files | path_list) and (.head | type == "string" and test("^[0-9a-f]{40}$")))
+          else (keys | sort) == ["at","none","task"] end) end)
+      else (keys - ["rule","task","what","files","checks","result","at","head","tree","contract","strengthened","pending","digests","runs"] == [])
         and (has("rule") != has("task"))
         and ((has("rule") | not) or (.rule | rule_ref_ok))
         and ((has("task") | not) or (.task | int_in(1; 9999)))
@@ -117,6 +142,7 @@ def mutation_ok($sch):
                and all(.[]; type == "object" and (keys | sort) == ["file","sha256"]
                  and (.file as $f | $m.files | index($f) != null) and (.sha256 | sha256 or . == "absent")))))
         and ((($sch | type == "number" and . >= 13) | not) or has("digests"))
+        and ((has("runs") | not) or runs_ok)
       end);
 
 # Plan ids reachable from $n through "after" edges ($g: id -> [ids]).
@@ -182,7 +208,8 @@ elif type != "object" then ["record must be a JSON object"] else
     ( select(($r | has("protected")) and ($r.schema | at_floor | not))
       | "protected is only for a record of schema \(schema_floor) or above" ),
     ( ($r | schema_of) as $answer
-      | select(($r.schema | at_floor) and $r.schema > $answer and (($r.schema == schema_top and ($r | has_text_break)) | not))
+      | select(($r.schema | at_floor) and $r.schema > $answer and (($r.schema == schema_top and ($r | has_text_break)) | not)
+             and ((($r | has_breaks_list) and any(schema_features[]; .schema == $r.schema and .with_breaks == true)) | not))
       # A row says how its feature is introduced in the refusal: "lead" (default "a record with ").
       | first(schema_features[] | select(.schema == $r.schema))
       | "schema \($r.schema) is only for \(.lead // "a record with ")\(.feature)" ),

@@ -81,7 +81,8 @@ line() { show | grep -Eiq -- "$1" || { echo "no line matches $1:"; show; return 
 }
 
 @test "R188: a task with no testable behaviour is shown with its reason" {
-  "$VBW" mutate P1.1 task2 --none "only writes a log line nothing reads" < /dev/null > /dev/null
+  # A task claim made before R338 (T336): its shape and meaning are kept.
+  edit_record '(.plans[] | select(.id == "P1.1")).mutations += [{task: 2, none: "only writes a log line nothing reads", at: "2026-12-01T10:00:00Z"}]'
   line 'task2.*only writes a log line nothing reads'
 }
 

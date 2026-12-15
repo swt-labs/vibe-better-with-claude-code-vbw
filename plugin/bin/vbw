@@ -58,9 +58,9 @@ usage: vbw <command> [args]
   tools [--json] | installed | answer yes|no   whether you allowed VBW to look for the best tools, the skills granted to its agents; installed: the skills installed here and for all projects
   rtk [status]      the state of RTK (command-output compression)
   report            diagnostic facts for a bug report about VBW (no spec text or code)
-  commit PLAN MSG [FILE...]  commit a plan's declared files (or only FILEs) with trailers
+  commit [--task K] PLAN MSG [FILE...]  commit a plan's declared files (or only FILEs) with trailers
   add PLAN FILE [--under HEADING] < LINES   add lines to an add-only file of a building plan
-  mutate PLAN Rn.k [--queue] WHAT FILE... | PLAN --run | PLAN taskK [--check ID]... WHAT FILE... | PLAN taskK --none REASON | PLAN Rn.k --none REASON   break the plan's code on purpose and record whether its tests noticed
+  mutate PLAN Rn.k [--queue] WHAT FILE... | PLAN --run | PLAN taskK [--check ID]... WHAT FILE... | PLAN taskK --none --by PLAN2 TARGET | PLAN taskK --none --reads | PLAN Rn.k --none REASON   break the plan's code on purpose and record whether its tests noticed
   version | --version   print the plugin version
   help              this list
 EOF
@@ -79,14 +79,15 @@ vbw_cmd_usage() {
       echo "       vbw todo add [--sort next|later --size small|medium|large] TEXT"
       echo "       vbw todo sort ID next|later small|medium|large"
       echo "       vbw todo done ID | vbw todo drop ID   the backlog" ;;
-    commit) echo "usage: vbw commit PLAN MSG [FILE...]   commit a plan's declared files (or only FILEs) with trailers" ;;
+    commit) echo "usage: vbw commit [--task K] PLAN MSG [FILE...]   commit a plan's declared files (or only FILEs) with trailers" ;;
     add) echo "usage: vbw add PLAN FILE [--under HEADING] < LINES   add the lines on standard input to an add-only file of a building plan: at the end of the file, or at the end of the section under HEADING" ;;
     mutate)
       echo "usage: vbw mutate PLAN Rn.k WHAT FILE...   break rule k of requirement Rn (as vbw show plan numbers them) in FILE...; its check must notice"
       echo "       vbw mutate PLAN Rn.k --queue WHAT FILE...   set the break aside to run later; the files go back at once"
       echo "       vbw mutate PLAN --run   run every queued break of PLAN side by side and record each"
       echo "       vbw mutate PLAN taskK [--check ID]... WHAT FILE...   break task K; the checks of the plan's requirements (or the --check ones) must notice"
-      echo "       vbw mutate PLAN taskK --none REASON   record that task K has no behaviour a test could notice"
+      echo "       vbw mutate PLAN taskK --none --by PLAN2 TARGET   record that PLAN2's break of TARGET (a rule Rn.k or taskK, recorded red) caught what task K did"
+      echo "       vbw mutate PLAN taskK --none --reads   record that no check of the plan's requirements reads a file task K's commits changed (VBW verifies it)"
       echo "       vbw mutate PLAN Rn.k --none REASON   record that no code the requirement's plans build can change what the rule's check judges (verified from its read list)" ;;
     next) echo "usage: vbw next [--json]   the next lifecycle step and whether it needs you" ;;
     show) echo "usage: vbw show VIEW [ID]   VIEW: roadmap | phase ID | req ID | plan ID | fix ID | contract [--changes] | evidence | decisions | requirements | costs [--json | --ceiling USD]" ;;

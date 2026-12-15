@@ -68,12 +68,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   # A module with a main expression cannot be included.
   run table '1'
   [ "$status" -eq 0 ] && [ "$output" = "1" ] || { echo "$output"; false; }
-  run table 'schema_features | all(.[]; type == "object" and (.schema | type) == "number" and (.feature | type) == "string" and has("present")) and (map(.schema) == [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22])'
+  run table 'schema_features | all(.[]; type == "object" and (.schema | type) == "number" and (.feature | type) == "string" and has("present")) and (map(.schema) == [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24])'
   [ "$output" = "true" ] || { echo "rows: $(table 'schema_features | map({schema, feature})')"; false; }
   run table 'schema_features | map(.feature)'
-  [ "$output" = '["settings.efforts","a decision that names its plans","settings.mcp","a recorded break that carries tree or contract","an amendment, an awaited check or a queued requirement","a list of test file forms","a proof that kept its clean copies","a break that names its rule by place or a requirement reworded with its rules kept","a recorded break that carries digests","a rule'"'"'s --none entry marked git (its check reads the project through git)","a break whose digests are a list, or a plan'"'"'s red-first runs","a test file form with a filter, rest or join line","project.workspace_files","a fix that names its files","settings.skills or a plan that names skills","a plan that adds lines to shared files","a plan blocked on one of its tasks","a check the main session runs, a plan waiting for it or a rule whose trials it runs"]' ] || { echo "$output"; false; }
+  [ "$output" = '["settings.efforts","a decision that names its plans","settings.mcp","a recorded break that carries tree or contract","an amendment, an awaited check or a queued requirement","a list of test file forms","a proof that kept its clean copies","a break that names its rule by place or a requirement reworded with its rules kept","a recorded break that carries digests","a rule'"'"'s --none entry marked git (its check reads the project through git)","a break whose digests are a list, or a plan'"'"'s red-first runs","a test file form with a filter, rest or join line","project.workspace_files","a fix that names its files","settings.skills or a plan that names skills","a plan that adds lines to shared files","a plan blocked on one of its tasks","a check the main session runs, a plan waiting for it or a rule whose trials it runs","a break that keeps each check'"'"'s status and seconds","a task'"'"'s nothing-to-break claim with its evidence"]' ] || { echo "$output"; false; }
   [ "$(table 'schema_floor')" = 4 ]
-  [ "$(table 'schema_top')" = 22 ]
+  [ "$(table 'schema_top')" = 24 ]
   [ "$(max_read)" = "$(table 'schema_top')" ] || { echo "VBW_SCHEMA_MAX $(max_read) is not the table's top $(table 'schema_top')"; false; }
   # Single-quoted jq literals only: bash 3.2 unescapes \" inside "$( "..." )" and splits the text.
   [ "$(schema_of 'null')" = 4 ]
@@ -105,10 +105,10 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   grep -q -- '-L "\$VBW_LIB"' "$PLUGIN_ROOT/lib/record.sh" || { echo "record.sh's writer does not load the module with -L"; false; }
 }
 
-@test "R247: no second copy of the rule: record.sh and record.jq hold no literal schema 5 to 22 beside the word schema (VBW_SCHEMA_MAX aside), no per-schema chain, and their header comments name the module" {
+@test "R247: no second copy of the rule: record.sh and record.jq hold no literal schema 5 to 24 beside the word schema (VBW_SCHEMA_MAX aside), no per-schema chain, and their header comments name the module" {
   local f hits
   for f in "$PLUGIN_ROOT/lib/record.sh" "$PLUGIN_ROOT/lib/record.jq"; do
-    hits=$(grep -iE 'schema' "$f" | grep -vE '^VBW_SCHEMA_MAX=' | grep -E '(^|[[:space:]"(,:=;])([56789]|1[0-9]|2[0-2])([[:space:]",;:)]|$)' || true)
+    hits=$(grep -iE 'schema' "$f" | grep -vE '^VBW_SCHEMA_MAX=' | grep -E '(^|[[:space:]"(,:=;])([56789]|1[0-9]|2[0-4])([[:space:]",;:)]|$)' || true)
     [ -z "$hits" ] || { echo "a schema number is written in $f:"; echo "$hits"; false; }
   done
   ! grep -qE 'then [0-9]+ elif' "$PLUGIN_ROOT/lib/record.sh" || { echo "record_update still has an if/elif schema chain"; false; }
@@ -117,16 +117,16 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   grep -B 10 '^VBW_SCHEMA_MAX=' "$PLUGIN_ROOT/lib/record.sh" | grep -q 'record-schema' || { echo "record.sh's header does not name record-schema.jq"; false; }
 }
 
-@test "R247: vbw mutate on a fresh project writes a schema-15 record whose break carries tree, contract and digests (as a list) and names its rule by place; on every later write the highest feature present wins and 4 is the floor" {
-  jq -e '.schema == 15 and (.plans[0].mutations | length == 1) and (.plans[0].mutations[0] | has("tree") and has("contract") and (.rule | has("req") and has("k")))' .vbw/record.json \
+@test "R247: vbw mutate on a fresh project writes a schema-23 record whose break carries tree, contract, digests (as a list) and each check's run, and names its rule by place; on every later write the highest feature present wins and 4 is the floor" {
+  jq -e '.schema == 23 and (.plans[0].mutations | length == 1) and (.plans[0].mutations[0] | has("tree") and has("contract") and has("runs") and (.rule | has("req") and has("k")))' .vbw/record.json \
     || { jq -c '{schema, mutations: .plans[0].mutations}' .vbw/record.json; false; }
   [ "$(validate)" = "[]" ]
   vbw_run status
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   "$VBW" decide "still twelve" > /dev/null
-  jq -e '.schema == 15' .vbw/record.json
+  jq -e '.schema == 23' .vbw/record.json
   "$VBW" config set mcp github:read-only > /dev/null
-  jq -e '.schema == 15 and .settings.mcp[0].server == "github"' .vbw/record.json
+  jq -e '.schema == 23 and .settings.mcp[0].server == "github"' .vbw/record.json
   # Without the break, settings.mcp decides; then nothing; then each lower feature in turn.
   edit 'del(.plans[].mutations) | .schema = 4'
   "$VBW" decide "seven now" > /dev/null
@@ -142,12 +142,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   jq -e '.schema == 7' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 7"; false; }
 }
 
-@test "R247: a schema above what the record holds is corrupt (exit 3) and the message names the feature that schema is only for: 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 8, 7, 6 and 5" {
+@test "R247: a schema above what the record holds is corrupt (exit 3) and the message names the feature that schema is only for: 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 8, 7, 6 and 5" {
   local n feature
   edit "$BARE | .schema = 4"
   "$VBW" decide "bare" > /dev/null
   jq -e '.schema == 4' .vbw/record.json
-  for n in 22 21 20 19 18 17 16 15 14 13 12 11 10 8 7 6 5; do
+  for n in 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 8 7 6 5; do
     edit ".schema = $n"
     feature=$(table "schema_features[] | select(.schema == $n) | .feature")
     vbw_run status
@@ -167,12 +167,12 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [ "$status" -eq 3 ] && [[ "$output" == *"schema 8 is only for a record with a recorded break that carries tree or contract"* ]] || { echo "$output"; false; }
 }
 
-@test "R247 (D582): a schema below what the record holds loads (status 0, doctor says valid) and its next write raises it: 6 with a break (VBW's own record's shape, its rule named by place, its files digested as a list) -> 15, 4 with settings.mcp -> 7, 5 with a decision's plans -> 6, 4 with settings.efforts -> 5, 9 with an awaited check and a list of test file forms -> 10" {
+@test "R247 (D582): a schema below what the record holds loads (status 0, doctor says valid) and its next write raises it: 6 with a break (VBW's own record's shape, its rule named by place, its files digested as a list, each check's run kept) -> 23, 4 with settings.mcp -> 7, 5 with a decision's plans -> 6, 4 with settings.efforts -> 5, 9 with an awaited check and a list of test file forms -> 10" {
   local shape before after filter
   cp .vbw/record.json "$TEST_ROOT/built.json"
   # before @ the hand edit that makes the shape @ the schema the next write leaves
   for shape in \
-    '6@.schema = 6@15' \
+    '6@.schema = 6@23' \
     "4@$BARE | .schema = 4 | .settings.mcp = [{server: \"github\", read_only: true}]@7" \
     "5@$BARE | .schema = 5 | .decisions += [{id: \"D90\", text: \"an approval\", at: \"2026-01-01T00:00:00Z\", plans: [\"P1.1\"]}]@6" \
     "4@$BARE | .schema = 4 | .settings.efforts = {dev: \"high\"}@5" \
@@ -198,9 +198,9 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   done
 }
 
-@test "R247: protected is stated once against the floor: a record of schema 4 to 22 without it, or one below 4 with it, is corrupt saying 'schema 4 or above'; a schema that is not a number stays corrupt" {
+@test "R247: protected is stated once against the floor: a record of schema 4 to 24 without it, or one below 4 with it, is corrupt saying 'schema 4 or above'; a schema that is not a number stays corrupt" {
   local s
-  for s in 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22; do
+  for s in 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
     run validate <(jq "del(.protected) | .schema = $s" .vbw/record.json)
     [[ "$output" == *"protected is missing: a record of schema 4 or above must carry the protected field"* ]] || { echo "schema $s without protected: $output"; false; }
   done
@@ -215,19 +215,19 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [ "$status" -eq 3 ] && [[ "$output" == *"corrupt"* ]] || { echo "$output"; false; }
 }
 
-@test "R247: this VBW reads up to schema 22: a schema-23 record exits 4 saying the project needs a newer VBW and that this VBW reads up to schema 22, never that it is corrupt" {
-  [ "$(max_read)" = 22 ] || { echo "VBW_SCHEMA_MAX is $(max_read)"; false; }
-  edit '.schema = 23'
+@test "R247: this VBW reads up to schema 24: a schema-25 record exits 4 saying the project needs a newer VBW and that this VBW reads up to schema 24, never that it is corrupt" {
+  [ "$(max_read)" = 24 ] || { echo "VBW_SCHEMA_MAX is $(max_read)"; false; }
+  edit '.schema = 25'
   vbw_run status
   [ "$status" -eq 4 ] || { echo "$output"; false; }
-  [[ "$output" == *"needs a newer VBW"* && "$output" == *"reads up to schema 22"* ]] || { echo "$output"; false; }
+  [[ "$output" == *"needs a newer VBW"* && "$output" == *"reads up to schema 24"* ]] || { echo "$output"; false; }
   [[ "$output" != *"corrupt"* ]] || { echo "$output"; false; }
   vbw_run doctor
   [[ "$output" == *"update VBW with /vbw:update"* && "$output" != *"corrupt"* ]] || { echo "$output"; false; }
 }
 
-@test "R247 (T221): a kernel whose VBW_SCHEMA_MAX is 12 reading the schema-15 record this VBW's vbw mutate wrote says the project needs a newer VBW (exit 4), never that it is corrupt; the validator pins the break's shape" {
-  jq -e '.schema == 15' .vbw/record.json
+@test "R247 (T221): a kernel whose VBW_SCHEMA_MAX is 12 reading the record this VBW's vbw mutate wrote (schema 15 or above) says the project needs a newer VBW (exit 4), never that it is corrupt; the validator pins the break's shape" {
+  jq -e '.schema == 23' .vbw/record.json
   cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=12/' "$TEST_ROOT/plugin/lib/record.sh"
   grep -qx 'VBW_SCHEMA_MAX=12' "$TEST_ROOT/plugin/lib/record.sh"
@@ -244,7 +244,7 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [[ "$output" == *"P1.1 mutations must be recorded breaks (vbw mutate)"* ]] || { echo "$output"; false; }
   run validate <(jq '.plans[0].mutations[0].contract = "not-a-hash"' .vbw/record.json)
   [[ "$output" == *"P1.1 mutations must be recorded breaks (vbw mutate)"* ]] || { echo "$output"; false; }
-  run validate <(jq '.schema = 8 | .plans[0].mutations[0] |= (del(.tree, .contract, .digests) | .rule = {req: "R1", text: "paying prints paid"})' .vbw/record.json)
+  run validate <(jq '.schema = 8 | .plans[0].mutations[0] |= (del(.tree, .contract, .digests, .runs) | .rule = {req: "R1", text: "paying prints paid"})' .vbw/record.json)
   [[ "$output" == *"schema 8 is only for a record with a recorded break that carries tree or contract"* ]] || { echo "$output"; false; }
 }
 
@@ -271,7 +271,7 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [ "$(schema_of '{plans: [{mutations: [{rule: {req: "R1", k: 1}, tree: "t"}]}]}')" = 12 ]
   table 'schema_features[] | select(.schema == 13) | .feature' | grep -qi 'digest' || { echo "row 13 does not name the digests: $(table 'schema_features[] | select(.schema == 13)')"; false; }
   # R286: this kernel writes the digests as a list (schema 15); an older one wrote the object.
-  jq -e '.schema == 15 and (.plans[0].mutations[0].digests | type == "array")' .vbw/record.json || { jq -c '{schema, m: .plans[0].mutations[0]}' .vbw/record.json; false; }
+  jq -e '.schema >= 15 and (.plans[0].mutations[0].digests | type == "array")' .vbw/record.json || { jq -c '{schema, m: .plans[0].mutations[0]}' .vbw/record.json; false; }
 }
 
 @test "R264 schema 14: a rule's --none entry marked git is schema 14, a table row of its own; a none entry without the mark stays 12" {
@@ -306,7 +306,7 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   "$VBW" decide "Use blue buttons" "the owner prefers them" > /dev/null
   # 15: the fixture's own break, written by this kernel, carries its digests as a list (R286).
-  jq -e '.schema == 15
+  jq -e '.schema >= 15
     and .plans[0].mutations[0].rule == {req: "R1", k: 1}
     and .plans[0].mutations[1].rule == {req: "R1", text: "no such rule"}' .vbw/record.json || { jq '.schema, .plans[0].mutations[].rule' .vbw/record.json; false; }
   [ "$(validate)" = '[]' ] || { validate; false; }
@@ -367,7 +367,8 @@ leaks() {
 @test "R315 schema: a record holding the spec's workspace-wide files (project.workspace_files) is schema 17; the validator refuses a malformed list; a VBW that reads up to 16 asks to be updated, never calling it corrupt, and leaves the record unchanged" {
   [ "$(schema_of '{project: {name: "shop", workspace_files: ["Cargo.lock"]}}')" = 17 ]
   [ "$(schema_of '{project: {name: "shop"}, test_files: [{name: null, dir: null, run: ["bats", "{file}"], files: ["t/*.bats"], filter: ["-f"]}]}')" = 16 ]
-  edit '.project.workspace_files = ["web/package-lock.json", "Cargo.lock"]'
+  # The fixture's break keeps its checks' runs (schema 23, R336): taken off, so the record is the key's own schema.
+  edit 'del(.plans[].mutations[]?.runs) | .project.workspace_files = ["web/package-lock.json", "Cargo.lock"]'
   "$VBW" decide "the shop lists its workspace-wide files" > /dev/null
   jq -e '.schema == 17' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 17"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
@@ -394,7 +395,8 @@ leaks() {
   [ "$(schema_of '{fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n", files: ["lib/road.sh"]}]}')" = 18 ]
   [ "$(schema_of '{fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}], project: {name: "shop", workspace_files: ["Cargo.lock"]}}')" = 17 ]
   # A schema-17 record whose fixes name no files loads, is valid and keeps its schema.
-  edit '.project.workspace_files = ["Cargo.lock"] | .fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}]'
+  # The fixture's break keeps its checks' runs (schema 23, R336): taken off, so the record is the keys' own schema.
+  edit 'del(.plans[].mutations[]?.runs) | .project.workspace_files = ["Cargo.lock"] | .fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n"}]'
   "$VBW" decide "a fix with no files" > /dev/null
   jq -e '.schema == 17' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 17"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
@@ -426,7 +428,8 @@ leaks() {
   [ "$(schema_of '{plans: [{id: "P1.1", skills: ["tdd"]}]}')" = 19 ]
   [ "$(schema_of '{settings: {skills: ["tdd"]}, fixes: [{id: "F1", req: "R1", attempts: 0, status: "open", note: "n", files: ["lib/road.sh"]}]}')" = 19 ]
   [ "$(schema_of '{settings: {mcp: [{server: "github", read_only: true}]}, plans: [{id: "P1.1"}]}')" = 7 ]
-  edit '.settings.skills = ["tdd", "style-guide", "a1"] | .plans[0].skills = ["tdd"]'
+  # The fixture's break keeps its checks' runs (schema 23, R336): taken off, so the record is the keys' own schema.
+  edit 'del(.plans[].mutations[]?.runs) | .settings.skills = ["tdd", "style-guide", "a1"] | .plans[0].skills = ["tdd"]'
   "$VBW" decide "the agents get the granted skills" > /dev/null
   jq -e '.schema == 19' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 19"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
@@ -512,7 +515,7 @@ older_refuses() {
   [ "$(table 'schema_features[] | select(.schema == 22) | .feature')" = '"a check the main session runs, a plan waiting for it or a rule whose trials it runs"' ] || { table 'schema_features[] | select(.schema == 22)'; false; }
   edit '.plans[0].status = "waiting" | .checks[0].main = true | .requirements[0].rules[0].main = true'
   "$VBW" decide "main-session checks" > /dev/null
-  jq -e '.schema == 22' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 22"; false; }
+  jq -e '.schema >= 22' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 22 or above"; false; }
   [ "$(validate)" = "[]" ] || { validate; false; }
   local bad
   for bad in false '"yes"' 1; do
@@ -522,6 +525,63 @@ older_refuses() {
     [[ "$output" == *"R1"*"main"* ]] || { echo "the validator accepted a rule's main $bad: $output"; false; }
   done
   older_refuses 21
+}
+
+# R336 (T347): a recorded break keeps, for every check it ran, the check's status (pass, fail,
+# timeout, signal, no result) and its seconds, beside its red or green mark (plans[].mutations[]
+# .runs): schema 23. A check that gave no verdict has a run and no mark; a marked check's run
+# agrees with its mark. A break recorded before carries no runs and stays valid.
+@test "R336 schema: a break that keeps each check's status and seconds is schema 23, a row of its own; the validator pins its runs and still accepts a break without them; a VBW that reads up to 22 asks to be updated" {
+  [ "$(schema_of '{plans: [{mutations: [{rule: {req: "R1", k: 1}, runs: {C1: {status: "fail", seconds: 0.4}}}]}]}')" = 23 ]
+  [ "$(schema_of '{plans: [{mutations: [{rule: {req: "R1", k: 1}, tree: "t"}]}]}')" = 12 ]
+  [ "$(table 'schema_features[] | select(.schema == 23) | .feature')" = '"a break that keeps each check'"'"'s status and seconds"' ] || { table 'schema_features[] | select(.schema == 23)'; false; }
+  # The fixture's break, recorded by this kernel: C1 failed by its own exit code.
+  jq -e '.schema >= 23 and (.plans[0].mutations[0] | .checks == {C1: "red"} and .runs.C1.status == "fail" and (.runs.C1.seconds | type == "number" and . >= 0))' .vbw/record.json \
+    || { jq -c '{schema, m: .plans[0].mutations[0]}' .vbw/record.json; false; }
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  # A check that gave no verdict beside the one that failed: a run, no mark.
+  run validate <(jq '.plans[0].mutations[0].runs.C9 = {status: "timeout", seconds: 300}' .vbw/record.json)
+  [ "$output" = "[]" ] || { echo "refused a no-verdict run beside the red one: $output"; false; }
+  # A break recorded before this change keeps validating.
+  run validate <(jq 'del(.plans[0].mutations[0].runs)' .vbw/record.json)
+  [ "$output" = "[]" ] || { echo "refused a break without runs: $output"; false; }
+  local bad
+  for bad in '.runs.C1.status = "red"' '.runs.C1 = {status: "fail"}' '.runs.C1.seconds = "1"' '.runs.C1.seconds = -1' '.runs.C1.extra = 1' \
+    '.runs = {}' '.runs = [{status: "fail", seconds: 1}]' '.runs.C1.status = "pass"' '.runs.C9 = {status: "fail", seconds: 1}' '.runs.C9 = {status: "pass", seconds: 1}'; do
+    run validate <(jq "(.plans[0].mutations[0]) |= ($bad)" .vbw/record.json)
+    [ "$output" != "[]" ] || { echo "the validator accepted a break whose $bad"; false; }
+  done
+  older_refuses 22
+}
+
+# R338 (T336): a task's nothing-to-break claim carries the evidence VBW checked: the break that
+# caught the task's behaviour ({task, none, by: {plan, target, at}, at}) or the files no check
+# reads and the commit they were judged at ({task, none, judged: {files, head}, at}): schema 24.
+# A claim made before ({task, none, at}) keeps its shape and stays valid.
+@test "R338 schema: a task's nothing-to-break claim with its evidence is schema 24, a row of its own; the validator pins both shapes and still accepts an older claim; a VBW that reads up to 23 asks to be updated" {
+  [ "$(schema_of '{plans: [{mutations: [{task: 1, none: "n", by: {plan: "P1.1", target: "R1.1", at: "t"}, at: "t"}]}]}')" = 24 ]
+  [ "$(schema_of '{plans: [{mutations: [{task: 1, none: "n", judged: {files: ["src/log.sh"], head: "h"}, at: "t"}]}]}')" = 24 ]
+  [ "$(schema_of '{plans: [{mutations: [{task: 1, none: "n", at: "t"}]}]}')" = 4 ]
+  [ "$(table 'schema_features[] | select(.schema == 24) | .feature')" = '"a task'"'"'s nothing-to-break claim with its evidence"' ] || { table 'schema_features[] | select(.schema == 24)'; false; }
+  local at head
+  at=$(jq -r '.plans[0].mutations[0].at' .vbw/record.json)
+  head=$(git rev-parse HEAD)
+  edit '.plans[0].mutations += [{task: 1, none: "caught by P1.1 R1.1", by: {plan: "P1.1", target: "R1.1", at: "'"$at"'"}, at: "2026-12-14T10:00:00Z"},
+      {task: 1, none: "no check reads src/pay.sh", judged: {files: ["src/pay.sh"], head: "'"$head"'"}, at: "2026-12-14T10:01:00Z"},
+      {task: 1, none: "only renames a variable", at: "2026-12-14T10:02:00Z"}]'
+  "$VBW" decide "nothing-to-break claims with evidence" > /dev/null
+  jq -e '.schema == 24' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 24"; false; }
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  local bad
+  for bad in 'del(.by.plan)' '.by.target = "R1"' '.by.target = "task"' '.by.at = "yesterday"' '.by.extra = 1' '.by = "P1.1 R1.1"' '.judged = {files: ["src/pay.sh"], head: "x"}' '.extra = 1'; do
+    run validate <(jq "(.plans[0].mutations[1]) |= ($bad)" .vbw/record.json)
+    [ "$output" != "[]" ] || { echo "the validator accepted a claim by a break whose $bad"; false; }
+  done
+  for bad in '.judged.files = []' '.judged.files = ["/etc/passwd"]' '.judged.files = ["../x"]' '.judged.head = "abc"' 'del(.judged.head)' '.judged.extra = 1' '.by = {plan: "P1.1", target: "R1.1", at: "2026-12-14T10:00:00Z"}'; do
+    run validate <(jq "(.plans[0].mutations[2]) |= ($bad)" .vbw/record.json)
+    [ "$output" != "[]" ] || { echo "the validator accepted a claim by read lists whose $bad"; false; }
+  done
+  older_refuses 23
 }
 
 @test "R286 schema: the validator refuses a break whose digests name a file twice, add a key, or name a file the break did not, and accepts the list and the older object" {
@@ -537,7 +597,7 @@ older_refuses() {
 }
 
 @test "R286 schema: a VBW that reads up to schema 14 refuses this VBW's schema-15 record with the R272 line, never calling it corrupt, and leaves it unchanged" {
-  jq -e '.schema == 15' .vbw/record.json || { jq .schema .vbw/record.json; false; }
+  jq -e '.schema >= 15' .vbw/record.json || { jq .schema .vbw/record.json; false; }
   cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=14/' "$TEST_ROOT/plugin/lib/record.sh"
   cp .vbw/record.json "$TEST_ROOT/kept.json"
@@ -554,7 +614,7 @@ older_refuses() {
   [ -n "$(leaks .vbw/record.json)" ] || { echo "the pattern finds nothing in the old layout"; false; }
   [ -n "$(keyword_lines .vbw/record.json)" ] || { echo "no old-layout line pairs a keyword with a digest"; false; }
   "$VBW" decide "digests on lines of their own" > /dev/null
-  jq -e '.schema == 15 and (.plans[0].mutations[0].digests | type == "array")' .vbw/record.json || { jq -c '{schema, d: .plans[0].mutations[0].digests}' .vbw/record.json; false; }
+  jq -e '.schema >= 15 and (.plans[0].mutations[0].digests | type == "array")' .vbw/record.json || { jq -c '{schema, d: .plans[0].mutations[0].digests}' .vbw/record.json; false; }
   local found
   found=$(leaks .vbw/record.json)
   [ -z "$found" ] || { echo "the pattern matches the record VBW wrote:"; echo "$found"; false; }
@@ -574,7 +634,7 @@ older_refuses() {
     cp .vbw/record.json "$TEST_ROOT/old$s.json"
     [ "$(validate)" = "[]" ] || { echo "schema $s: $(validate)"; false; }
     "$VBW" decide "convert $s" > /dev/null
-    jq -e '.schema == 15 and all(.plans[].mutations[]?; (.digests // []) | type == "array")' .vbw/record.json || { jq -c '{schema, d: [.plans[].mutations[]?.digests]}' .vbw/record.json; false; }
+    jq -e '.schema >= 15 and all(.plans[].mutations[]?; (.digests // []) | type == "array")' .vbw/record.json || { jq -c '{schema, d: [.plans[].mutations[]?.digests]}' .vbw/record.json; false; }
     [ "$(jq -cS '.plans[0].mutations[0].digests | sort_by(.file)' .vbw/record.json)" = "$(jq -cS '.plans[0].mutations[0].digests | to_entries | map({file: .key, sha256: .value}) | sort_by(.file)' "$TEST_ROOT/old$s.json")" ] \
       || { echo "schema $s: the digests changed"; jq -c '.plans[0].mutations[0].digests' .vbw/record.json "$TEST_ROOT/old$s.json"; false; }
     [ "$(jq -cS 'del(.schema, .decisions, .plans[].mutations[]?.digests)' .vbw/record.json)" = "$(jq -cS 'del(.schema, .decisions, .plans[].mutations[]?.digests)' "$TEST_ROOT/old$s.json")" ] \
@@ -594,7 +654,7 @@ older_refuses() {
   st1=$("$VBW" status 2>&1 < /dev/null | grep -v "^what's next")
   [[ "$m1" == *"holds the same bytes of src/pay.sh"* ]] || { echo "$m1"; false; }
   "$VBW" decide "convert" > /dev/null
-  jq -e '.schema == 15 and (.plans[0].mutations[0].digests | type == "array")' .vbw/record.json || { jq -c '{schema, d: .plans[0].mutations[0].digests}' .vbw/record.json; false; }
+  jq -e '.schema >= 15 and (.plans[0].mutations[0].digests | type == "array")' .vbw/record.json || { jq -c '{schema, d: .plans[0].mutations[0].digests}' .vbw/record.json; false; }
   m2=$("$VBW" mutate P1.1 R1.1 "prints unpaid instead of paid" src/pay.sh 2>&1 < /dev/null) && { echo "the same bytes were not refused after the conversion: $m2"; false; }
   s2=$("$VBW" show plan P1.1 2>&1 < /dev/null)
   n2=$("$VBW" next 2>&1 < /dev/null)

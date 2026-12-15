@@ -258,7 +258,8 @@ no_reads() {
 @test "R264: the validator accepts git: true only on a rule --none entry, and refuses it on a task entry, a recorded break, or as any other value" {
   local good bad
   "$VBW" mutate P1.1 R1.3 --none "only git" < /dev/null > /dev/null
-  "$VBW" mutate P1.1 task1 --none "only renames a variable" < /dev/null > /dev/null
+  # A task claim made before R338 (T336): its shape is kept and it stays valid.
+  edit_record '(.plans[] | select(.id == "P1.1")).mutations += [{task: 1, none: "only renames a variable", at: "2026-12-01T10:00:00Z"}]'
   good=$(cat .vbw/record.json)
   for bad in '.[0].git = false' '.[0].git = "yes"' '.[1].git = true'; do
     printf '%s\n' "$good" > .vbw/record.json
@@ -346,7 +347,8 @@ no_reads() {
 @test "R203: the validator accepts the rule entry and refuses one carrying checks, result, files or what, or lacking head or the rule's req and text; a task --none keeps its shape" {
   local good bad
   "$VBW" mutate P1.1 R1.1 --none "only the record" < /dev/null > /dev/null
-  "$VBW" mutate P1.1 task1 --none "only renames a variable" < /dev/null > /dev/null
+  # A task claim made before R338 (T336): its shape is kept and it stays valid.
+  edit_record '(.plans[] | select(.id == "P1.1")).mutations += [{task: 1, none: "only renames a variable", at: "2026-12-01T10:00:00Z"}]'
   breaks P1.1 | jq -e 'length == 2 and (.[1] | (keys | sort) == ["at", "none", "task"] and .task == 1)' || { breaks P1.1; false; }
   vbw_run show plan P1.1
   [ "$status" -eq 0 ] || { echo "$output"; false; }
