@@ -11119,7 +11119,7 @@
   "milestone": {
     "id": "M68",
     "title": "Rust stays warm on Linux, docs plans finish on their own (T359, T231, T240, T300, T318, T324, T323, T319, T326, T327, T328)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -11451,6 +11451,11 @@
       "id": "M67",
       "title": "Break tests fast and honest: waits measured and cut, a timed-out break never counts as caught, every nothing-to-break claim checked (T345, T347, T348, T336)",
       "at": "2026-12-14T17:47:19Z"
+    },
+    {
+      "id": "M68",
+      "title": "Rust stays warm on Linux, docs plans finish on their own (T359, T231, T240, T300, T318, T324, T323, T319, T326, T327, T328)",
+      "at": "2026-12-15T19:41:35Z"
     }
   ],
   "requirements": [
@@ -120594,6 +120599,11 @@
       "at": "2026-12-15T19:37:45Z",
       "text": "Contract approved: 332 requirements, 800 checks, 798 plans (64fd6d153bcb)",
       "plans": []
+    },
+    {
+      "id": "D903",
+      "at": "2026-12-15T19:41:35Z",
+      "text": "Shipped M68 Rust stays warm on Linux, docs plans finish on their own (T359, T231, T240, T300, T318, T324, T323, T319, T326, T327, T328): 7 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -142635,6 +142645,10 @@
             "usd": 1.2,
             "at": "2026-12-15T02:04:38Z"
           }
+        },
+        "total": {
+          "usd": 32.374964,
+          "sessions": 49
         }
       }
     }
