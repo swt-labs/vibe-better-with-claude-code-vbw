@@ -815,7 +815,8 @@ cmd_apply() {
   [ -n "$problem" ] || problem=$(apply_empty_filter "$df" | head -n 1) || true
   [ -n "$problem" ] || problem=$(record_violation "$merged") || true
   [ -n "$problem" ] || problem=$(apply_adds_problem "$merged" "$ws") || true
-  # The docs plans the document brings: with --add and --patch the plans of the change, else every plan of it.
+  # A docs plan beside a code plan (document or record), one whose checks name its files or folder, and
+  # one whose requirement has no check pass apply_docs_problem. The docs plans the document brings: with --add and --patch the plans of the change, else every plan of it.
   one=$(jq -c '[(.plans // [])[]? | .id]' "$df")
   [ "$add" = false ] && [ "$patch" = false ] || one=$(jq -c '[(.plans // [])[]? | .id]' "$pf")
   [ -n "$problem" ] || problem=$(apply_docs_problem "$merged" "$one") || true
