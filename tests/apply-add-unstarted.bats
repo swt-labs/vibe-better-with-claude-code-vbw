@@ -83,3 +83,14 @@ protect() { replan_edit ".checks += [{id: \"C9\", req: \"R2\", run: [\"sh\", \"t
   replan_refused full "$(full_doc '.plans += [{id: "P2.2", phase: "P2", title: "Mail", reqs: ["R2"], files: ["src/c.txt"], after: [], tasks: ["mail"]}]')"
   [[ "$output" == *"src/c.txt is a protected check file"* ]] || { echo "a new plan: $output"; false; }
 }
+
+@test "R343 protected: --add and --patch judge the plans as sent, so an unstarted plan of the milestone that lists a protected check file never refuses them; a sent plan listing it is still refused" {
+  protect src/c.txt
+  replan_accepted patch '{"plans": [{"id": "P1.1", "title": "Pay again"}]}'
+  replan_accepted add "$REVIEW"
+  jq -e '[.phases[].id] | index("P3") != null' .vbw/record.json
+  replan_refused patch '{"plans": [{"id": "P1.1", "files": ["src/c.txt"]}]}'
+  [[ "$output" == *"src/c.txt is a protected check file"* ]] || { echo "patch: $output"; false; }
+  replan_refused add "$(printf '%s' "$REVIEW" | jq -c '.phases[0].id = "P4" | .plans[0] += {id: "P4.1", phase: "P4", files: ["src/c.txt"]} | .checks[0].id = "C4" | .rules[0].check = "C4"')"
+  [[ "$output" == *"src/c.txt is a protected check file"* ]] || { echo "add: $output"; false; }
+}
