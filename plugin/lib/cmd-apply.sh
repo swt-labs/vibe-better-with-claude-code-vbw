@@ -149,7 +149,6 @@ apply_next() {
     *"a patch changes each rule once"*) echo "keep one entry per rule address in the patch" ;;
     *"is already a phase"*) echo "give the new phase an unused id, or change the existing phase with a full apply" ;;
     *"is already a plan"* | *"is already a check"*) echo "give it an unused id, or change the existing one with vbw apply --patch" ;;
-    *"whose work has not started"*) echo "change that phase with a full apply (vbw apply); add a phase beside it only once its work has started" ;;
     *"is already covered by"* | *"belongs to milestone"*) echo "take that requirement out of the phases in the document; plan only requirements of this milestone that have no phase yet" ;;
     *"not a phase this --add brings"*) echo "set the plan's phase to one of the phases of this --add, or send the plan with vbw apply --patch" ;;
     *"not a requirement of the phases this --add brings"*) echo "set its req to a requirement of the new phases, or send it with vbw apply --patch" ;;
@@ -416,7 +415,7 @@ cmd_apply() {
     apply_amend "$(cat)"
     return 0
   fi
-  local ws brought doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr rmops='[]' rmf
+  local ws doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr rmops='[]' rmf
   doc=$(cat)
   if printf '%s' "$doc" | jq -e 'type == "object" and has("test_files")' > /dev/null 2>&1; then
     form=$(printf '%s' "$doc" | jq -c '.test_files')
@@ -443,8 +442,6 @@ cmd_apply() {
       then [.rules[] | objects | select(has("rule")) | .rule | tostring][0] // empty else empty end' 2> /dev/null) || addr=''
   [ -z "$addr" ] || [ "$patch" = true ] \
     || apply_refuse "a rule address ($addr) is for vbw apply --patch: a full apply and --add take rules as {req, text, check, plan?}"
-  # The plans the document itself brings, before a mode merges the record's own into it (R296).
-  brought=$(printf '%s' "$doc" | jq -c '[(.plans? // [])[]? | objects | select((.files? | type) == "array") | .files[]? | strings] | unique' 2> /dev/null) || brought='[]'
   if [ "$add" = true ]; then
     # --add: new phases with their plans, checks and rules, appended to the milestone;
     # every existing item stays as it is, its tier included; the rigor floor and the
@@ -457,13 +454,7 @@ cmd_apply() {
     problem=$(record_read | jq -r --slurpfile f_p <(printf '%s' "$pdoc") "$FOREIGN_REQS_JQ"'$f_p[0] as $p | . as $r | .milestone.id as $m
       | ([.phases[] | select(.milestone == $m)]) as $ph | [$p.phases[].id] as $new | [$p.phases[].reqs[]] as $newreqs
       | [($p.phases[] | .id as $i | select(any($r.phases[]; .id == $i)) | "\($i) is already a phase\(if any($ph[]; .id == $i) then " of this milestone" else "" end): --add takes new phases only"),
-         # A new phase may sit beside a started phase that covers the same requirement (R157);
-         # before any work started, the existing phase is the one to change (R116).
-         ($p.phases[] | (.reqs // [])[] | . as $q
-           | ([$ph[] | select(any(.reqs[]; . == $q)) | . as $cp
-                | select((($cp.escalations // []) == []) and (([$r.plans[] | select(.phase == $cp.id and .status != "planned")]) | length) == 0)][0]) as $cover
-           | select($cover != null)
-           | "\($q) is already covered by \($cover.id), whose work has not started: change \($cover.id) with a full apply; a new phase beside it is for work that has started"),
+         # A new phase may sit beside a phase that covers the same requirement, started or not (R157, R343).
          foreign_reqs($r; $m; $p; "add"; "--add")[],
          ($p.plans[] | select(.phase as $x | $new | index($x) | not) | "\(.id // "a plan") is for \(.phase // "no phase"), not a phase this --add brings"),
          ($p.plans[] | select(.id as $i | any(($r.plans // [])[]; .id == $i)) | "\(.id) is already a plan: --add takes new plans only"),
@@ -570,8 +561,14 @@ cmd_apply() {
     > /dev/null || apply_refuse "apply needs phases, plans and checks, each an array, and optionally rules: [{req, text, check, plan?}]"
   # A plan never lists a protected check file: the merged record's (a check of this document
   # included) is the main session's to change with --patch, never a build's (R296).
-  problem=$(record_read | jq -r --slurpfile f_d <(printf '%s' "$doc") --argjson b "$brought" \
-    '([(.protected // [])[]] + [($f_d[0].checks // [])[]? | objects | (.files // [])[]? | strings] | unique) as $prot
+  # A plan the record holds as done never builds again, so it is not judged (R343); the
+  # document's own word for a plan's status is never read. The plans judged are the document's
+  # own, before a mode merges the record's into it (R296).
+  problem=$(record_read | jq -r --slurpfile f_d <(printf '%s' "$doc") \
+    '[(.plans // [])[] | select(.status == "done") | .id] as $done
+      | ([($f_d[0].plans? // [])[]? | objects | select((.id as $i | $done | index($i)) == null)
+          | select((.files? | type) == "array") | .files[]? | strings] | unique) as $b
+      | ([(.protected // [])[]] + [($f_d[0].checks // [])[]? | objects | (.files // [])[]? | strings] | unique) as $prot
       | [$b[] | select(. as $f | $prot | index($f))][0] // empty') || apply_internal "cannot read the plans' files"
   [ -z "$problem" ] || apply_refuse "$(apply_protected_words "$problem")"
   if [ "$add" = false ] && [ "$patch" = false ]; then
