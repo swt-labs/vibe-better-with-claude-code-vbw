@@ -742,17 +742,20 @@ echo '{"phases": [{"id": "P2", "title": "Shout", "reqs": ["R3"], "tier": "expres
 ```
 
 The router uses this for a small change (docs/rigor.md) in a milestone that
-already has work: the document holds one new phase, for requirements that
-have no phase yet, with its plans, checks and rules, in the same shape as a
-full apply. The milestone's other phases, plans, checks and rules stay as
-they were, started or not. `vbw apply --add` refuses, and writes nothing, a
-phase whose id already exists in any milestone, a requirement that a phase of
-another milestone covers, a requirement that a phase of this milestone covers
-while that phase's work has not started (`R1 is already covered by P1, whose
-work has not started`: change P1 with a full apply instead), or a requirement
-of an earlier milestone (`R2 belongs to milestone M1`). Once a phase's work has
-started, a new phase for further work on a requirement it covers is accepted
-beside it (R157). The other refusals are the ones the full `vbw apply` makes. Every rule of a full apply holds, including the express file limit:
+already has work: the document holds one new phase with its plans, checks and
+rules, in the same shape as a full apply. The milestone's other phases, plans,
+checks and rules stay as they were, started or not. A new phase may cover a
+requirement that a phase of this milestone already covers, whether that phase
+has started or not (R157, R343). When the covering phase has not started, the
+new phase sits beside it with its own goal and criteria, and the unstarted
+phase, its plans and its rules stay exactly as they were. `vbw apply --add`
+refuses, and writes nothing, a phase whose id already exists in any milestone,
+a requirement that a phase of another milestone covers, or a requirement of an
+earlier milestone (`R2 belongs to milestone M1`). A full `vbw apply` accepts a
+plan the record holds as done even when it lists a file that became a protected
+check file after the plan finished, because a finished plan never builds again
+(R343). A plan that is not done, or that only the document marks done, is still
+refused. The other refusals are the ones the full `vbw apply` makes. Every rule of a full apply holds, including the express file limit:
 in a repository tracking more than 30 files, an express phase over more than
 two files is refused (`its signals set the floor at standard`). The new phase
 changes the contract, so you approve it once.
@@ -822,7 +825,7 @@ Each refusal below ends with `Next: ` and the step in the right column
 | `vbw apply`: a document that is not a JSON object, or has no phases, plans and checks arrays | Send one JSON object with those arrays |
 | `vbw apply`: an unknown field, or a tier that is not `express`, `standard` or `deep` | Remove the field, or set a valid tier |
 | `vbw apply`: a phase or plan or check id already in use (`--add`) | Use an unused id, or change the existing one with `--patch` or a full apply |
-| `vbw apply`: a requirement of another milestone, or already covered by a phase | Take it out of the document; for `--add`, when the covering phase of this milestone has not started, change that phase with a full apply instead |
+| `vbw apply`: a requirement of another milestone, or already covered by a phase | Take it out of the document. `--add` accepts a new phase beside a phase of this milestone for the same requirement, started or not |
 | `vbw apply`: a bats check (`tests/x.bats`) whose case filter matches no case name in the file | write the cases the filter names into tests/x.bats (each @test name matching the pattern), see them fail with the runner, then send the document again; or correct the pattern |
 | `vbw apply`: `test_files` that is not one form `{run, files, dir?}` or an array of named forms `{name, run, files, dir?}` | Give `test_files` in one of those shapes, with one form per test runner, or leave it out |
 | `vbw apply`: named test-file forms the spec refuses (`test_files: ...`: a pathspec outside its dir, a dir that is a symbolic link, a name given twice, a committed file two forms match) | Change `test_files` as the message says (docs/proof.md, Test files), or leave it out |
