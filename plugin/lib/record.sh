@@ -661,11 +661,14 @@ def ws_entries($files; $ws):
 # A plan'"'"'s adds (the files it only adds lines to, R323) count beside its files: two plans clash on
 # a file when either changes it; a file in the adds of both is no clash. shared_file takes two
 # plans as {files, adds}.
+# plan_files: on a plan, the files it may touch, its files and the files it adds lines to (R345, R323):
+# the one definition; vbw next'"'"'s fix files, the fix lease and vbw fix read it, none spells it again.
+def plan_files: (.files // []) + (.adds // []);
 def ws_plan($ws): {id, files, adds: (.adds // []), wsf: ws_entries(.files; $ws)};
 def ws_hit($qf; $e): any($qf[]; . as $f | $f == "*" or $e.ws == "./" or ($f | startswith($e.ws)) or (($f | endswith("/")) and ($e.ws | startswith($f))));
-def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b.files + $b.adds; .)) | . + {plan: $a.id}), ($b.wsf[] | select(ws_hit($a.files + $a.adds; .)) | . + {plan: $b.id}), null);
+def clash_ws($a; $b): first(($a.wsf[] | select(ws_hit($b | plan_files; .)) | . + {plan: $a.id}), ($b.wsf[] | select(ws_hit($a | plan_files; .)) | . + {plan: $b.id}), null);
 def shared_file($a; $b): first((($a.files // [])[], ($b.files // [])[] | select(. == "*")),
-  (($a.files // [])[] as $x | (($b.files // []) + ($b.adds // []))[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end),
+  (($a.files // [])[] as $x | ($b | plan_files)[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end),
   (($a.adds // [])[] as $x | ($b.files // [])[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
 def clash($a; $b): ([shared_file($a; $b)][0]) != null or clash_ws($a; $b) != null;
 def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[]; . == $a)))]
