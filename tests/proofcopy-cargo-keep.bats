@@ -255,10 +255,17 @@ has() {
   prove_ok
   [ "$(runs)" -eq 4 ] || { cat "$CARGO_LOG"; false; }
   has "$(run_line 3)" a=compiled b=fresh brun=fresh
-  # The warm run's stored read list vouches for b's source, which it never opened.
-  jq -e '.runs["check:C1"].reads | type == "array" and index("b/src/lib.txt") != null' \
-    "$(git rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json" > /dev/null \
-    || { jq -c '.runs["check:C1"]' "$(git rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json"; false; }
+  # The warm run's stored read list vouches for b's source, which it never opened. A file system
+  # that does not record a copied file as read (the probe says so: a Docker Desktop overlay) keeps
+  # no read list by design and reuses nothing; there the list is null and the checks below still hold.
+  local store
+  store="$(git rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json"
+  if printf '%s\n' "$output" | grep -qF 'this file system does not record'; then
+    jq -e '.runs["check:C1"].reads == null' "$store" > /dev/null || { jq -c '.runs["check:C1"]' "$store"; false; }
+  else
+    jq -e '.runs["check:C1"].reads | type == "array" and index("b/src/lib.txt") != null' "$store" > /dev/null \
+      || { jq -c '.runs["check:C1"]' "$store"; false; }
+  fi
   touch_file b/src/lib.txt 'two'
   prove_ok
   [ "$(runs)" -eq 6 ] || { echo "a check was reused after b/src/lib.txt changed"; cat "$CARGO_LOG"; false; }
