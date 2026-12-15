@@ -115213,6 +115213,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T360",
+      "text": "C42 headroom (2.1.41 QA F571, 2026-12-15): tests/fix-reuse.bats takes about 131 s alone and 190 s inside a proof against its 300 s limit, and timed out once under proof load. Raise C42's timeout (the Dev suggested 600) or split the file, with the CI and guard headroom work (T358, T329)",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
