@@ -415,7 +415,7 @@ cmd_apply() {
     apply_amend "$(cat)"
     return 0
   fi
-  local ws doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr rmops='[]' rmf
+  local ws brought doc record problem merged filter hypo tiers judged one pdoc='{}' df tf pf of ids p form=null ops='[]' addr rmops='[]' rmf
   doc=$(cat)
   if printf '%s' "$doc" | jq -e 'type == "object" and has("test_files")' > /dev/null 2>&1; then
     form=$(printf '%s' "$doc" | jq -c '.test_files')
@@ -442,6 +442,8 @@ cmd_apply() {
       then [.rules[] | objects | select(has("rule")) | .rule | tostring][0] // empty else empty end' 2> /dev/null) || addr=''
   [ -z "$addr" ] || [ "$patch" = true ] \
     || apply_refuse "a rule address ($addr) is for vbw apply --patch: a full apply and --add take rules as {req, text, check, plan?}"
+  # The plans the document brings as sent, before a mode merges the record's own into it (R296).
+  brought=$(printf '%s' "$doc" | jq -c '[(.plans? // [])[]? | objects | select((.files? | type) == "array") | {id, files: [.files[]? | strings]}]' 2> /dev/null) || brought='[]'
   if [ "$add" = true ]; then
     # --add: new phases with their plans, checks and rules, appended to the milestone;
     # every existing item stays as it is, its tier included; the rigor floor and the
@@ -562,12 +564,11 @@ cmd_apply() {
   # A plan never lists a protected check file: the merged record's (a check of this document
   # included) is the main session's to change with --patch, never a build's (R296).
   # A plan the record holds as done never builds again, so it is not judged (R343); the
-  # document's own word for a plan's status is never read. The plans judged are the document's
-  # own, before a mode merges the record's into it (R296).
-  problem=$(record_read | jq -r --slurpfile f_d <(printf '%s' "$doc") \
+  # document's own word for a plan's status is never read. The plans judged are those sent,
+  # before a mode merges the record's into the document (R296).
+  problem=$(record_read | jq -r --slurpfile f_d <(printf '%s' "$doc") --argjson sent "$brought" \
     '[(.plans // [])[] | select(.status == "done") | .id] as $done
-      | ([($f_d[0].plans? // [])[]? | objects | select((.id as $i | $done | index($i)) == null)
-          | select((.files? | type) == "array") | .files[]? | strings] | unique) as $b
+      | ([$sent[] | select((.id as $i | $done | index($i)) == null) | .files[]] | unique) as $b
       | ([(.protected // [])[]] + [($f_d[0].checks // [])[]? | objects | (.files // [])[]? | strings] | unique) as $prot
       | [$b[] | select(. as $f | $prot | index($f))][0] // empty') || apply_internal "cannot read the plans' files"
   [ -z "$problem" ] || apply_refuse "$(apply_protected_words "$problem")"
