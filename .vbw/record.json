@@ -107720,26 +107720,11 @@
       ],
       "files": [
         "plugin/hooks/approve-ask.sh",
-        "tools/l3-suite.sh"
+        "tools/l3-suite.sh",
+        "tools/l3-results/approval.json"
       ],
       "after": [],
-      "status": "waiting",
-      "role": "dev",
-      "tasks": [
-        "record with vbw decide what the hooks reference (code.claude.com/docs/en/hooks: PreToolUse decision control, updatedInput in auto mode, PreToolUse ask decisions in auto mode) says at Claude Code 2.1.347: ask with updatedInput shows the changed question to the user and the classifier does not decide an ask, so the hook's answer stays",
-        "approve-ask.sh header: cite that passage and the Claude Code version it was read at; the answer stays ask with updatedInput, never allow",
-        "tools/l3-suite.sh writes claude_version (claude --version) and permission_mode into every result, so a scenario's result says what it ran on; the main session then runs bash tools/l3-suite.sh approval and vbw check --main"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-15T12:43:15Z",
-          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
-          "first": true,
-          "checks": {
-            "C827": "red"
-          }
-        }
-      ],
+      "status": "planned",
       "mutations": [
         {
           "rule": {
@@ -107800,7 +107785,61 @@
               "seconds": 5.7
             }
           }
+        },
+        {
+          "rule": {
+            "req": "R347",
+            "k": 3
+          },
+          "what": "result drops claude_version and permission_mode",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C828": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T13:17:56Z",
+          "head": "bbe6a063930d493262cdbe82059d3d345866d016",
+          "tree": "6638d4d73c2473f1682607002f6535eb80a88d0a",
+          "contract": "819be765a0ba31bcccfa31f590fc99db08d19db92849c0811b37a5ca6c9fba92",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "b9d7320644c6b491cc775f68eabbaaee82880da3598e7ea18f5335c87fffb891"
+            }
+          ],
+          "runs": {
+            "C828": {
+              "status": "pass",
+              "seconds": 2.3
+            }
+          }
         }
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T12:43:15Z",
+          "head": "1e42102125bb2fd4dbc1017ce6dac552cb2b4663",
+          "first": true,
+          "checks": {
+            "C827": "red"
+          }
+        },
+        {
+          "at": "2026-12-15T13:17:40Z",
+          "head": "c3dd3be54382704ea7e10c9e3d72f65e5a89865c",
+          "first": true,
+          "checks": {
+            "C828": "green"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "record with vbw decide what the hooks reference (code.claude.com/docs/en/hooks: PreToolUse decision control, updatedInput in auto mode, PreToolUse ask decisions in auto mode) says at Claude Code 2.1.347: ask with updatedInput shows the changed question to the user and the classifier does not decide an ask, so the hook's answer stays",
+        "approve-ask.sh header: cite that passage and the Claude Code version it was read at; the answer stays ask with updatedInput, never allow",
+        "tools/l3-suite.sh writes claude_version (claude --version) and permission_mode into every result, so a scenario's result says what it ran on; the main session then runs bash tools/l3-suite.sh approval and vbw check --main"
       ]
     }
   ],
@@ -119912,6 +119951,14 @@
       "text": "Hooks reference at Claude Code 2.1.347: an ask decision with updatedInput shows the changed question to the user, and in auto mode the classifier does not decide an ask, so approve-ask.sh keeps answering ask with updatedInput, never allow",
       "why": "R347: current documented behaviour needs no change to the hook; header cites it and l3-suite records version and mode",
       "at": "2026-12-15T12:43:26Z"
+    },
+    {
+      "id": "D898",
+      "at": "2026-12-15T13:21:01Z",
+      "text": "Contract approved: 332 requirements, 800 checks, 798 plans (cd9191ef4831)",
+      "plans": [
+        "P275.1"
+      ]
     }
   ],
   "commands": {
