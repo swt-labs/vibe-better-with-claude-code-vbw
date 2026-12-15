@@ -464,6 +464,7 @@ R248_DIGEST=b78cfecb97fbd0a3c1424c2b662f3081111959fa8081b7fca27dead991c74f6d
 }
 
 @test "R344 lead: plugin/agents/lead.md tells a plan that raises the record's schema to name the shape pin of tests/standards.bats in its check" {
+  [ "$PLUGIN_ROOT" = "$REPO_ROOT/plugin" ] || skip "not the shipped plugin"
   local spec="$PLUGIN_ROOT/agents/lead.md"
   grep -n 'R248' "$spec" | grep -q 'schema' || { echo "lead.md does not tie the R248 pin to a schema raise"; false; }
   grep -q 'R248_SCHEMA' "$spec" && grep -q 'R248_DIGEST' "$spec" && grep -q 'tests/standards.bats' "$spec" \
@@ -474,6 +475,7 @@ R248_DIGEST=b78cfecb97fbd0a3c1424c2b662f3081111959fa8081b7fca27dead991c74f6d
 # plugin/lib/record.sh; no kernel file spells that union on its own, and vbw next's fix files
 # (next.jq), the fix lease (cmd-run.sh) and vbw fix (cmd-fix.sh) use the definition.
 @test "R345 one: the files-plus-adds union is spelled once, as a def in plugin/lib/record.sh, and next.jq, cmd-run.sh and cmd-fix.sh use it" {
+  [ "$PLUGIN_ROOT" = "$REPO_ROOT/plugin" ] || skip "not the shipped plugin"
   local pat def name hits f
   pat='\.files[^+|;]{0,12}\+[^+|;]{0,12}\.adds|\.adds[^+|;]{0,12}\+[^+|;]{0,12}\.files'
   def=$(grep -nE "$pat" "$PLUGIN_ROOT/lib/record.sh" | grep -E '^[0-9]+:def [A-Za-z_][A-Za-z0-9_]*: *\(?\.files' || true)
