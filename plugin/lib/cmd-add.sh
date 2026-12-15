@@ -15,6 +15,8 @@ cmd_add() {
   if [ "${1:-}" = --under ]; then
     [ $# -eq 2 ] || vbw_usage_error "$usage"
     heading="$2"
+    [ -n "$heading" ] || vbw_die "the heading is empty
+Next: name a heading line that is in the file, or add at the end without --under"
   else
     [ $# -eq 0 ] || vbw_usage_error "$usage"
   fi
