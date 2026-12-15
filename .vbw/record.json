@@ -107317,12 +107317,264 @@
       "after": [
         "P272.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw apply --add: drop the refusal of a requirement an unstarted phase of this milestone covers, and its Next: arm; the new phase sits beside it with its own goal and criteria, everything else unchanged",
         "the protected-file judgement leaves out plans the record holds as done, read from the record, never from the document",
         "keep refusing a protected check file on plans not done (planned, building, blocked) and on new plans, with today's words"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T13:21:50Z",
+          "head": "31de774c886fe9974b63c2ccf84ab7c6c78ec09a",
+          "first": true,
+          "checks": {
+            "C822": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R343",
+            "k": 1
+          },
+          "what": "new phase loses its criteria in the --add merge",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T13:24:38Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "4d61f6b672078712fd7948f86e44f7378d37c53f338558bfe9349796a6a3d611"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "pass",
+              "seconds": 9.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R343",
+            "k": 2
+          },
+          "what": "unstarted phase loses its criteria in the merge",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-15T13:24:42Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "222df53ca0907db8e1dcd042fff4cf7f5490a3eb468ffcb31ae9c397fb51ea7c"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "pass",
+              "seconds": 10.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R343",
+            "k": 3
+          },
+          "what": "the existing-phase-id refusal never fires",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:24:45Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "959d530ecddec7eb4aa4650094d3e8b9fa560cbcb460b57e7fbe2c2363332452"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "fail",
+              "seconds": 9.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R343",
+            "k": 4
+          },
+          "what": "no plan is exempt as done",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:24:49Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "48ae530853053fcf7801ccc9da110e9f50980bc8d5b2360647c2bbabd317780b"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "fail",
+              "seconds": 9.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R343",
+            "k": 5
+          },
+          "what": "done status read from the document",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:24:52Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "9075ff581f3ffb6568e949eb004e5b54671c0fe4a3f3d79e148e5ac8aabe812e"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "fail",
+              "seconds": 8.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R343",
+            "k": 6
+          },
+          "what": "every record plan exempt, done or not",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:24:56Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "8a84e4c06cc12b3596c6c8617edc964ad80636d68404b1dd69059203849360a0"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "fail",
+              "seconds": 9.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R343",
+            "k": 1
+          },
+          "what": "a document phase's criteria are dropped when the record is built",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:26:15Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "1e323dc80242277d648c9ebb7b19ddcf8949dd210659a887c758bcb4b153690a"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "fail",
+              "seconds": 6.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R343",
+            "k": 2
+          },
+          "what": "an --add drops the milestone's existing phases from the record",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C822": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:26:37Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "28186d5e5d59f23254305b8efc893828f82b4e6e7de1e7000d3c905aec0f4b28"
+            }
+          ],
+          "runs": {
+            "C822": {
+              "status": "fail",
+              "seconds": 6.4
+            }
+          }
+        }
       ]
     },
     {
@@ -107498,11 +107750,43 @@
       "after": [
         "P272.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "Adding one phase: a new phase may sit beside a phase of the same requirement whose work has not started (R343), with its own goal and criteria; a full apply no longer refuses a finished plan for a file protected after it finished",
         "the refusal table: the covered-requirement row no longer sends --add to a full apply"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R343",
+            "k": 7
+          },
+          "what": "table row sends --add to a full apply again",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C823": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:22:13Z",
+          "head": "5fad0c15818df6d8e90a321799dad9a28b055eb9",
+          "tree": "7c8838fd74e5f9052b7984d1c8372cb0b43e4563",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "904a5a5481fcac4ada28aa36c8067cf6335d35a616e0216eaf089ff645df8231"
+            }
+          ],
+          "runs": {
+            "C823": {
+              "status": "fail",
+              "seconds": 0.3
+            }
+          }
+        }
       ]
     },
     {
@@ -107519,12 +107803,144 @@
       "after": [
         "P272.3"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tools/check-schema-pins.sh ROOT: read VBW_SCHEMA_MAX from ROOT/plugin/lib/record.sh and name, file:line, each line of ROOT/tests and ROOT/tools that pins that number beside schema_top, max_read, VBW_SCHEMA_MAX, 'currently', 'reads up to schema' or R248_SCHEMA (allowed only in tests/standards.bats); exit 1 when any; bash 3.2 clean",
         "lead.md: a plan that raises the record's schema names the shape pin (R248_SCHEMA and R248_DIGEST in tests/standards.bats) in its check",
         "drill in .vbw/runtime/scratch/: a copy of the repository with VBW_SCHEMA_MAX raised by one, a matching schema table row and docs/record.md row; run the schema test files and the shape check: only the R248 pin fails, with its update message; record the run with vbw decide"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-15T13:21:47Z",
+          "head": "31de774c886fe9974b63c2ccf84ab7c6c78ec09a",
+          "first": true,
+          "checks": {
+            "C825": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R344",
+            "k": 2
+          },
+          "what": "never match the number",
+          "files": [
+            "tools/check-schema-pins.sh"
+          ],
+          "checks": {
+            "C825": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:23:18Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "tools/check-schema-pins.sh",
+              "sha256": "c9c659cd2ff7aa724a61a76dcea9c561c76df5a443889f7f80f643dd01a0fa3f"
+            }
+          ],
+          "runs": {
+            "C825": {
+              "status": "fail",
+              "seconds": 0.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R344",
+            "k": 3
+          },
+          "what": "no shape pin exemption",
+          "files": [
+            "tools/check-schema-pins.sh"
+          ],
+          "checks": {
+            "C825": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:23:21Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "tools/check-schema-pins.sh",
+              "sha256": "874f38c9726169c5876e21986062af2f41eb5ee86b117fae503fc5f59f352622"
+            }
+          ],
+          "runs": {
+            "C825": {
+              "status": "fail",
+              "seconds": 0.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R344",
+            "k": 4
+          },
+          "what": "lead drops R248_DIGEST",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C825": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:23:25Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "fb63b12e58b710c017ed637cd56d52eda91782001a5266900d1b1ad11f5e1550"
+            }
+          ],
+          "runs": {
+            "C825": {
+              "status": "fail",
+              "seconds": 0.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R344",
+            "k": 1
+          },
+          "what": "script always exits 1 on the clean repository",
+          "files": [
+            "tools/check-schema-pins.sh"
+          ],
+          "checks": {
+            "C825": "red"
+          },
+          "result": "red",
+          "at": "2026-12-15T13:28:28Z",
+          "head": "9a821e0d281045e684a95f93b39c105834752e5b",
+          "tree": "428d907c0c2fc91653b6b1bb816c070b05988755",
+          "contract": "cd9191ef4831be8c01f8deb621542f9abb05d3947145740942d1743a17511f32",
+          "digests": [
+            {
+              "file": "tools/check-schema-pins.sh",
+              "sha256": "b6ef61b3e8b878c33eea64ce98d2ddc7f0b5addfc737d07e9aff20d52899d31b"
+            }
+          ],
+          "runs": {
+            "C825": {
+              "status": "fail",
+              "seconds": 0.8
+            }
+          }
+        }
       ]
     },
     {
@@ -107724,7 +108140,7 @@
         "tools/l3-results/approval.json"
       ],
       "after": [],
-      "status": "planned",
+      "status": "waiting",
       "mutations": [
         {
           "rule": {
@@ -107832,6 +108248,14 @@
           "first": true,
           "checks": {
             "C828": "green"
+          }
+        },
+        {
+          "at": "2026-12-15T13:21:54Z",
+          "head": "31de774c886fe9974b63c2ccf84ab7c6c78ec09a",
+          "first": false,
+          "checks": {
+            "C827": "green"
           }
         }
       ],
@@ -119959,6 +120383,12 @@
       "plans": [
         "P275.1"
       ]
+    },
+    {
+      "id": "D899",
+      "text": "P274.1 drill (L1, scripted copy in .vbw/runtime/scratch/drill): VBW_SCHEMA_MAX raised 24 to 25 with a matching schema table row and docs/record.md row; 11 schema test files (record-schema, record-schema-docs, record-v4-compat, version-mismatch, amend, effort-profile, protected-docs, briefs-decisions, recommend-store, config-mcp, triage-kernel) pass, tools/check-schema-pins.sh exits 0, and only the R248 shape-pin cases fail, with the update message naming R248_SCHEMA and R248_DIGEST",
+      "why": "R344: proves a schema raise meets only the deliberate shape pin",
+      "at": "2026-12-15T13:28:07Z"
     }
   ],
   "commands": {
@@ -134923,6 +135353,17 @@
         "ended": "2026-12-15T13:10:46Z",
         "cost": {
           "usd": 3.766994
+        }
+      },
+      {
+        "id": "build-20261215T132121Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M68",
+        "started": "2026-12-15T13:21:21Z",
+        "ended": "2026-12-15T13:29:11Z",
+        "cost": {
+          "usd": 1.338477
         }
       }
     ],
