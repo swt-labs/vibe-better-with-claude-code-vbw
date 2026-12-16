@@ -557,6 +557,15 @@ cannot fail, and QA would otherwise find it one round at a time.
     running (with its pid) instead. A run that passed or was refused removes its
     marker, so it reports nothing; a later `vbw plan done P` that passes takes
     the old marker over and removes it too.
+- **`vbw plan done` reuses fresh check results (R349):** it judges each check
+  with the same reuse rule `vbw prove` and `vbw fix done` use (`lib/proofreuse.sh`).
+  A check whose command and read files are unchanged since it last passed, also
+  right after a proof, is not run again; a check that failed last time, or
+  whose read files changed, runs. The checks left run on clean copies with
+  their read lists collected, as `vbw fix done` runs them, and their results are
+  kept in the same run store, so the next proof reuses them under the same rules.
+  Before the done line it prints `checks: N ran, M reused` and one line naming
+  each reused check.
 - **Where the time went:** a break that ran ends with three lines, after the
   result lines (and after a survivor's line, which keeps its exit 1):
 
