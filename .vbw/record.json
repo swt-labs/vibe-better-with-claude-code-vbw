@@ -1,6 +1,23 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "fix-20261216T204529Z",
+    "kind": "fix",
+    "started_at": "2026-12-16T20:45:29Z",
+    "files": [
+      "plugin/hooks/programs.jq",
+      "tests/guard-interpreters.bats",
+      "tools/bench-hooks.sh"
+    ],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "new_tests": true,
+    "editable": [
+      "tests/guard-interpreters.bats"
+    ],
+    "cost": {
+      "usd": 614.026388
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -117635,6 +117652,13 @@
     {
       "id": "T363",
       "text": "A fix left open by its re-check carries the reason into the next round (2026-12-16, M69 F582): vbw fix done said 'F582 broke finished work: C542 fail', but vbw show fix F582 shows only the original finding, so the next round's Dev saw its own check pass, changed nothing, and the fix stayed open. vbw show fix should name the checks of finished work the fix broke, with their kept output",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
+    },
+    {
+      "id": "T364",
+      "text": "Agents cannot run tools/bench-hooks.sh (2026-12-16, M69 F583/F584): the guard refuses its awk ... > \"$1/reference.jq\" as a write it cannot place, so a Dev fixing guard speed cannot measure it and the main session must. Let the bench write its reference files to a path the guard can place (its work folder under .vbw/runtime/scratch, named literally), and test that a build-lease agent can run it",
       "sort": "next",
       "size": "small",
       "status": "open"
