@@ -1,23 +1,6 @@
 {
   "schema": 24,
-  "lease": {
-    "run": "fix-20261216T204529Z",
-    "kind": "fix",
-    "started_at": "2026-12-16T20:45:29Z",
-    "files": [
-      "plugin/hooks/programs.jq",
-      "tests/guard-interpreters.bats",
-      "tools/bench-hooks.sh"
-    ],
-    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
-    "new_tests": true,
-    "editable": [
-      "tests/guard-interpreters.bats"
-    ],
-    "cost": {
-      "usd": 614.026388
-    }
-  },
+  "lease": null,
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -138507,6 +138490,17 @@
         "ended": "2026-12-16T20:45:03Z",
         "cost": {
           "usd": 0.918651
+        }
+      },
+      {
+        "id": "fix-20261216T204529Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T20:45:29Z",
+        "ended": "2026-12-16T20:54:18Z",
+        "cost": {
+          "usd": 0.521967
         }
       }
     ],
