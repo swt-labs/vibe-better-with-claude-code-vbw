@@ -276,6 +276,32 @@ says_unfinished() {
   done
 }
 
+@test "R348 stop checks: a plan done told to stop while its checks run says so, leaves the plan planned, and keeps the check that finished (the next plan done reuses it and runs only the other)" {
+  # R1 gets a second check, C3, that passes at once and marks it ran; C1 is held, so TERM
+  # arrives with C3 finished and C1 still running.
+  printf ': > "$R293_BAR/c3"\n' > tests/ok.sh
+  git add tests/ok.sh && git commit -q -m "test(shop): c3"
+  jq '.checks += [{id: "C3", req: "R1", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}] | .protected = ((.protected + ["tests/ok.sh"]) | sort)' .vbw/record.json > .vbw/record.tmp && mv .vbw/record.tmp .vbw/record.json
+  "$VBW" approve > /dev/null
+  held_start_signals plan "done" P1.1
+  wait_for "$R293_BAR/c3"
+  local rc=0
+  kill -TERM "$RUN1"
+  wait "$RUN1" || rc=$?
+  RUN1=
+  [ "$rc" -ne 0 ] || { echo "exit 0: $(cat "$TEST_ROOT/run1.out")"; false; }
+  grep -q 'P1\.1.*stopped' "$TEST_ROOT/run1.out" || { echo "not said stopped: $(cat "$TEST_ROOT/run1.out")"; false; }
+  grep -q 'unchanged' "$TEST_ROOT/run1.out" || { echo "not said unchanged: $(cat "$TEST_ROOT/run1.out")"; false; }
+  [ "$(plan_status P1.1)" = planned ] || { echo "P1.1 is $(plan_status P1.1)"; false; }
+  rm -f "$R293_BAR/c3" "$R293_BAR/hold"
+  touch "$R293_BAR/go"
+  run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ ! -e "$R293_BAR/c3" ] || { echo "C3 ran again: $output"; false; }
+  [[ "$output" == *"checks: 1 ran, 1 reused"* ]] || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -q 'C3 .*reused' || { echo "$output"; false; }
+}
+
 @test "R348 killed: a plan done killed outright leaves the plan unchanged; vbw status and vbw next say it did not finish, and a later plan done that passes removes that" {
   held_start_signals plan "done" P1.1
   kill -KILL "$RUN1"
