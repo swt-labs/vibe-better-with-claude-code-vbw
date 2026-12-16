@@ -41860,7 +41860,15 @@
         "guarded: R15 (C14), R61 (C73, C74, C75, C76, C77), R75 (C101), R77 (C104), R83 (C119), R120 (C185), R128 (C200), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R151 (C231, C232), R160 (C247, C263, C264), R162 (C249), R165 (C252), R166 (C253, C254, C255, C256, C267), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R198 (C423), R210 (C474, C475, C476), R222 (C505), R224 (C512, C513, C514, C515, C516), R231 (C532, C533), R233 (C540, C541, C542, C543), R234 (C535, C536), R235 (C538, C539), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R243 (C558, C559, C561), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R254 (C583), R255 (C584), R269 (C626, C627, C628, C629, C630), R273 (C639, C640, C641), R275 (C646, C647), R276 (C642, C652), R285 (C662, C663, C664), R289 (C658, C659), R290 (C660, C661), R296 (C685, C686), R302 (C693), R308 (C704), R317 (C724, C725, C726, C727, C728, C729), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
         "tests: project test command"
       ],
-      "predicted": "standard"
+      "predicted": "standard",
+      "qa": {
+        "result": "fail",
+        "tier": "standard",
+        "tree": "d75120660ef87a3d939c946c4d3c9fdb6e942759c742f2f0bb6a8285707ada27",
+        "at": "2026-12-16T19:00:45Z",
+        "note": "17/18 checks",
+        "rounds": 1
+      }
     }
   ],
   "plans": [
@@ -115244,6 +115252,19 @@
       "files": [
         "plugin/lib/cmd-plan.sh",
         "tests/plan-run-once.bats"
+      ]
+    },
+    {
+      "id": "F582",
+      "req": "R354",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "The prose pass reads every comment marker (#, //, /* */) in every language, so a real write that shares a line with such a character is hidden and the guard allows it (R76 and R219 regress). Run against plugin/hooks/programs.jq under a lease: python3 -c 'n = a // b; open(\"src/other.py\", \"w\")' is ALLOWED (installed 2.1.41 refuses it: src/other.py cannot be written); python3 -c 'n = a // b; open(out, \"w\")' is ALLOWED (2.1.41 refuses it as a write the guard cannot name); node -e 'class A { #x = 1; m() { this.#x++; fs.writeFileSync(name, s) } }' is ALLOWED (2.1.41 refuses); perl -e 'my $n = $#a; open(F, \">$f\")' and perl -e '$s =~ s/#//; open(F, \">$f\")' are ALLOWED (2.1.41 refuses). Cause: prose_spans treats '#' and '//' as comment starts in all languages (Python floor division //, JS private field #x, Perl $# and s/#//), so the rest of the line, including a real call, counts as prose. Fix: read comment marks per language the program is run by (# only for python/perl/ruby/shell and not after $ or in a regex; // and /* */ only for JS-like), or keep a call whose own arguments are not inside a string, and never hide the call head on a line that only has such a character. Regression test to add in tests/guard-interpreters.bats under R354: a write the guard cannot name, and a write to a file outside the plan, on the same line as Python 'a // b', JS 'this.#x' and Perl '$#a' or 's/#//' must still be refused naming the real call.",
+      "phase": "P279",
+      "files": [
+        "tests/guard-interpreters.bats",
+        "plugin/hooks/programs.jq"
       ]
     }
   ],
