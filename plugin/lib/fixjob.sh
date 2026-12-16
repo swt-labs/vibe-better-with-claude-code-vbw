@@ -215,6 +215,11 @@ fixjob_total() {
   [ -z "$FJ_DIR" ] || printf '%s\n' "$1" > "$FJ_DIR/total" 2> /dev/null || true
 }
 
+# fixjob_limit SECONDS: the job's stall limit, the longest timeout among the units it runs (R353).
+fixjob_limit() {
+  [ -z "$FJ_DIR" ] || printf '%s\n' "$1" > "$FJ_DIR/limit" 2> /dev/null || true
+}
+
 # fixjob_finish EXIT: the job's result, written once and atomically.
 fixjob_finish() {
   local tmp="$FJ_DIR/result.tmp"

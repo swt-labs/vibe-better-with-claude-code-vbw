@@ -158,6 +158,10 @@ proofsteps_begin() {
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" 2> /dev/null || true
   printf '0\n' > "$PS_COUNT" 2> /dev/null || true
   vbw_guard_add file "$PS_COUNT"
+  # When the count last moved (R353): the kernel's own record, read by vbw fix done --wait.
+  PS_MOVED="$VBW_RUNTIME/proofsteps.$$.moved"
+  vbw_now > "$PS_MOVED" 2> /dev/null || true
+  vbw_guard_add file "$PS_MOVED"
   me=$(vbw_session)
   record=$(record_read)
   lease=$(printf '%s' "$record" | jq -c '.lease // empty')
@@ -229,6 +233,7 @@ proofsteps_unit_done() {
   case "$n" in '' | *[!0-9]*) n=0 ;; esac
   n=$((n + 1))
   printf '%s\n' "$n" > "$PS_COUNT" 2> /dev/null || true
+  vbw_now > "$PS_MOVED" 2> /dev/null || true
   proofsteps_note_update "$n"
   proofsteps_unlock
 }
@@ -280,6 +285,7 @@ proofsteps_end() {
     proofsteps_unlock
   fi
   vbw_guard_drop "$PS_COUNT"
+  vbw_guard_drop "$PS_MOVED"
   PROOFSTEPS_ON=0
   [ "$n" -le 0 ] || proofsteps_record "$n" "${PS_UNITS:-}"
   [ -z "${PS_UNITS:-}" ] || vbw_guard_drop "$PS_UNITS"

@@ -402,6 +402,7 @@ cmd_fix_done_body() {
     fi
     testfiles_units "$record"
     fixunits=$(jq -sc 'add' <(printf '%s' "$fixunits") <(printf '%s' "$TF_UNITS"))
+    fixjob_limit "$(printf '%s' "$fixunits" | jq -r '[.[].timeout // 300] | max // 300')"
     # Told to stop (R334) it saves the runs that finished and judges nothing: the run goes on
     # in the background (checks_capture), so this shell answers TERM, INT and HUP while it waits.
     # shellcheck disable=SC2034 # read by checks_stop_run
