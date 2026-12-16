@@ -109590,7 +109590,7 @@
       "after": [
         "P276.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Find the root cause with tests/fork-refused.bats: a refused fork ends a runner at once (bash 3.2) or after its retries (bash 5), so its unit is lost and the run goes on or waits on a slot",
@@ -109606,6 +109606,423 @@
           "checks": {
             "C833": "red"
           }
+        },
+        {
+          "at": "2026-12-16T15:27:56Z",
+          "head": "325e5cc7073ed200b18e6fbf8d86a4d94f652cba",
+          "first": false,
+          "checks": {
+            "C833": "green"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R351",
+            "k": 1
+          },
+          "what": "fork end exits 0",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:35:40Z",
+          "head": "325e5cc7073ed200b18e6fbf8d86a4d94f652cba",
+          "tree": "acdd44c09a6b7d066aff403e2d51abe3c33029e0",
+          "contract": "896cc9fd56b0a32d5b51a764a2963d195582975486bc01661fbad894dccf6ea7",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "e8c13a7cd1a9aeb49975dd0e0265a9b49a3a0b205ba6ebfbdab0b1d261270387"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "fail",
+              "seconds": 79.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 2
+          },
+          "what": "runner path no fork note",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T15:35:44Z",
+          "head": "325e5cc7073ed200b18e6fbf8d86a4d94f652cba",
+          "tree": "acdd44c09a6b7d066aff403e2d51abe3c33029e0",
+          "contract": "896cc9fd56b0a32d5b51a764a2963d195582975486bc01661fbad894dccf6ea7",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "ab23a521b1341fb6384442858959688e025f57faea4ac54679d3172d72e64349"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "pass",
+              "seconds": 83.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 3
+          },
+          "what": "serial unit keeps going after refusal",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T15:35:47Z",
+          "head": "325e5cc7073ed200b18e6fbf8d86a4d94f652cba",
+          "tree": "acdd44c09a6b7d066aff403e2d51abe3c33029e0",
+          "contract": "896cc9fd56b0a32d5b51a764a2963d195582975486bc01661fbad894dccf6ea7",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "587a5d43bb628a9372d37fcc7702dc5bbe7d78e2c311801216ea7cafcee34da8"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "pass",
+              "seconds": 83.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 4
+          },
+          "what": "stop hook not called on fork end",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:35:51Z",
+          "head": "325e5cc7073ed200b18e6fbf8d86a4d94f652cba",
+          "tree": "acdd44c09a6b7d066aff403e2d51abe3c33029e0",
+          "contract": "896cc9fd56b0a32d5b51a764a2963d195582975486bc01661fbad894dccf6ea7",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "be07696cc91a1b7966298fc1239a884103b75086bd5e80b91ad8d1d8a408aabb"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "fail",
+              "seconds": 79.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 5
+          },
+          "what": "slots not given back on fork end",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T15:35:54Z",
+          "head": "325e5cc7073ed200b18e6fbf8d86a4d94f652cba",
+          "tree": "acdd44c09a6b7d066aff403e2d51abe3c33029e0",
+          "contract": "896cc9fd56b0a32d5b51a764a2963d195582975486bc01661fbad894dccf6ea7",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "374425340c1b6bdaa4cde5513cafc694ab9e5f9904a1f60a0a0d9e75b8b6e5d5"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "pass",
+              "seconds": 83.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 2
+          },
+          "what": "runner path no fork note",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:48:28Z",
+          "head": "d1b5cef1d4d49feca2abd368f0c70b4c8d4d73f9",
+          "tree": "2f4adbe2e7ab569bbdd697a5da51e835cb5e4db4",
+          "contract": "c7359967ff81f3221b416bcc474af413a3d728899af6615ae7983946cbab396c",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "ab23a521b1341fb6384442858959688e025f57faea4ac54679d3172d72e64349"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "fail",
+              "seconds": 141.0
+            }
+          },
+          "strengthened": [
+            "tests/fork-refused.bats"
+          ],
+          "pending": [
+            "tests/fork-refused.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 3
+          },
+          "what": "serial unit keeps going after refusal",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T15:48:32Z",
+          "head": "d1b5cef1d4d49feca2abd368f0c70b4c8d4d73f9",
+          "tree": "2f4adbe2e7ab569bbdd697a5da51e835cb5e4db4",
+          "contract": "c7359967ff81f3221b416bcc474af413a3d728899af6615ae7983946cbab396c",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "587a5d43bb628a9372d37fcc7702dc5bbe7d78e2c311801216ea7cafcee34da8"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "pass",
+              "seconds": 140.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 5
+          },
+          "what": "slots not given back on fork end",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T15:48:35Z",
+          "head": "d1b5cef1d4d49feca2abd368f0c70b4c8d4d73f9",
+          "tree": "2f4adbe2e7ab569bbdd697a5da51e835cb5e4db4",
+          "contract": "c7359967ff81f3221b416bcc474af413a3d728899af6615ae7983946cbab396c",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "374425340c1b6bdaa4cde5513cafc694ab9e5f9904a1f60a0a0d9e75b8b6e5d5"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "pass",
+              "seconds": 140.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 3
+          },
+          "what": "serial refusal never noted: the run does not end on it",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:53:06Z",
+          "head": "d1b5cef1d4d49feca2abd368f0c70b4c8d4d73f9",
+          "tree": "2f4adbe2e7ab569bbdd697a5da51e835cb5e4db4",
+          "contract": "c7359967ff81f3221b416bcc474af413a3d728899af6615ae7983946cbab396c",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "d68b9d60e932e215f6ad7162fb4d504c3c5f6f81a009b61c3060f252d2f70ff6"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "fail",
+              "seconds": 237.5
+            }
+          },
+          "pending": [
+            "tests/fork-refused.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 5
+          },
+          "what": "refused unit keeps its gate place",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C833": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T15:53:10Z",
+          "head": "d1b5cef1d4d49feca2abd368f0c70b4c8d4d73f9",
+          "tree": "2f4adbe2e7ab569bbdd697a5da51e835cb5e4db4",
+          "contract": "c7359967ff81f3221b416bcc474af413a3d728899af6615ae7983946cbab396c",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "95db9cd8095dbd7e37ff833daf7dc622226e7d18c40349ebf5b4a8b603f22312"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "pass",
+              "seconds": 136.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R351",
+            "k": 5
+          },
+          "what": "no give-back of the run's slots after a refusal (unit, fork end and exit trap)",
+          "files": [
+            "plugin/lib/checks.sh",
+            "plugin/lib/slots.sh"
+          ],
+          "checks": {
+            "C833": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T16:01:57Z",
+          "head": "d1b5cef1d4d49feca2abd368f0c70b4c8d4d73f9",
+          "tree": "2f4adbe2e7ab569bbdd697a5da51e835cb5e4db4",
+          "contract": "c7359967ff81f3221b416bcc474af413a3d728899af6615ae7983946cbab396c",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "7f48fc482789e676e31e776a3a95e68a97c573d0ebfab39b9c9456bf4d7764c1"
+            },
+            {
+              "file": "plugin/lib/slots.sh",
+              "sha256": "132bacc0b00527fe9eeef20244c2987ffa179cfb100b680ee095ed8c1ac6b434"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "fail",
+              "seconds": 136.1
+            }
+          },
+          "pending": [
+            "tests/fork-refused.bats"
+          ]
+        },
+        {
+          "task": 1,
+          "what": "the wait line goes to the unit's log, not the terminal",
+          "files": [
+            "plugin/lib/slots.sh"
+          ],
+          "checks": {
+            "C833": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T16:04:34Z",
+          "head": "d1b5cef1d4d49feca2abd368f0c70b4c8d4d73f9",
+          "tree": "2f4adbe2e7ab569bbdd697a5da51e835cb5e4db4",
+          "contract": "c7359967ff81f3221b416bcc474af413a3d728899af6615ae7983946cbab396c",
+          "digests": [
+            {
+              "file": "plugin/lib/slots.sh",
+              "sha256": "0278e753d5a6f4615f2d2320d34a1525219ae6d79e6bbd87fc4fc9c9ec78570d"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "pass",
+              "seconds": 138.8
+            }
+          }
+        },
+        {
+          "task": 1,
+          "what": "the wait line goes to the unit's log, not the terminal",
+          "files": [
+            "plugin/lib/slots.sh"
+          ],
+          "checks": {
+            "C833": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T16:10:04Z",
+          "head": "cd33d2ab337be2f1e6424ff9f4aa684a2f7376db",
+          "tree": "6ec43ce1865538b3de8158b6c04236183ac73c16",
+          "contract": "5f6fb8fbcb01d08bc7035de36b230ae3a3af720b555e4acbc8f48be313c1a02d",
+          "digests": [
+            {
+              "file": "plugin/lib/slots.sh",
+              "sha256": "0278e753d5a6f4615f2d2320d34a1525219ae6d79e6bbd87fc4fc9c9ec78570d"
+            }
+          ],
+          "runs": {
+            "C833": {
+              "status": "fail",
+              "seconds": 145.8
+            }
+          },
+          "strengthened": [
+            "tests/fork-refused.bats"
+          ],
+          "pending": [
+            "tests/fork-refused.bats"
+          ]
         }
       ]
     },
@@ -137500,6 +137917,17 @@
         "ended": "2026-12-16T15:20:03Z",
         "cost": {
           "usd": 1.025551
+        }
+      },
+      {
+        "id": "build-20261216T152611Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T15:26:11Z",
+        "ended": "2026-12-16T16:13:05Z",
+        "cost": {
+          "usd": 1.432042
         }
       }
     ],
