@@ -32,6 +32,12 @@ VBW_LOADED_SLOTS=1
 # started inside it on the same store takes no slot (the unit's covers it, D340).
 # When the store cannot be used the run goes on under check_jobs alone.
 #
+# A refused process start (R351; the system's process table is full): every step here
+# starts jq, so a step of a runner that cannot fork fails like a store that cannot be read.
+# The runner's error output names the fork, the run ends on it (checks_fork_end) with the
+# cause, never as a lost store, and a wait of this file ends with the run's stop flag: it
+# never waits on after the refusal, and the run's entries are dropped by the command's own shell.
+#
 # A store lost in the middle of a run (SLOTS_STATE lost) leaves the entry of the
 # unit that lost it behind: it is named in the run's folder (left/ID in
 # CHECK_OUT; SLOTS_LEFT once the folder has ended), and the next step of any
@@ -319,7 +325,9 @@ vbw_wait_say() {
   local t msg
   t=$(vbw_hhmm "$2")
   msg="waiting for $1 since $t"
-  printf '%s\n' "$msg" >&2
+  # A unit run on its own (checks_run_units, one at a time) keeps its error output in a log
+  # to tell a refused process start (R351): its wait still reaches the terminal, on SLOTS_WAIT_FD.
+  if [ -n "${SLOTS_WAIT_FD:-}" ]; then printf '%s\n' "$msg" >&"$SLOTS_WAIT_FD"; else printf '%s\n' "$msg" >&2; fi
 }
 
 # slots_hold NAME: wait for a slot of the store and hold it under NAME, without
