@@ -41812,7 +41812,22 @@
           "to": "deep",
           "reason": "Dev blocked P278.3: The docs/proof.md text is committed (4309e90a, without the --task marker). Both test files pass directly under /bin/bash. C835 stays red under vbw check because of the protected test, so I blocked the plan."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "ca375ed6098cc2f411ba7f337048771f493a56ad4e6eecbc4dc6176bf1f02658",
+        "at": "2026-12-16T18:58:47Z",
+        "note": "22/22 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 3
+      }
     },
     {
       "id": "P279",
