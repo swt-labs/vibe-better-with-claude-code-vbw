@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261216T211440Z",
+    "kind": "qa",
+    "started_at": "2026-12-16T21:14:40Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 616.255089
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -41860,12 +41869,11 @@
       ],
       "predicted": "standard",
       "qa": {
-        "result": "fail",
-        "tier": "standard",
-        "tree": "50bf965c9a74419c2f0102adea931e15fdc4b482ccd425934d19801082231e08",
-        "at": "2026-12-16T20:44:35Z",
-        "note": "9/10 checks",
-        "rounds": 2
+        "result": "pass",
+        "tier": "deep",
+        "tree": "442299d0b98d03eb64f3a05b1374477437a809e7dc7b3f9922477f99487b67c1",
+        "at": "2026-12-16T21:15:44Z",
+        "note": "8/8 checks"
       },
       "escalations": [
         {
@@ -41874,7 +41882,15 @@
           "to": "deep",
           "reason": "QA needs a second round"
         }
-      ]
+      ],
+      "outcome": {
+        "tier": "deep",
+        "predicted": "standard",
+        "held": false,
+        "fix_rounds": 3,
+        "qa_findings": 3,
+        "escalations": 1
+      }
     }
   ],
   "plans": [
@@ -115291,7 +115307,7 @@
       "req": "R354",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "F582 is fixed only for call heads written with a parenthesis. A real write with no parenthesis that shares a line with a stray '#' is still hidden as a comment, so the guard allows it (R76 and R219 regress against 2.1.41, which refuses them). Run against plugin/hooks/programs.jq (program_writes and unreadable_calls on the program text): 'my $n = $#a; open F, \">src/other.txt\"' gives no write and no unreadable call; the same with 'open F, \">$f\"', 'open my $fh, \">\", $p', '$s =~ s/#//; open F, \">src/other.txt\"', and a Ruby/Perl 'x = 1 # c; File.write name, s' and 'unlink $f' after any '#'. Without the stray '#' the same texts are caught ('open F, \">src/other.txt\"' is a named write, 'open my $fh, \">\", $p' and 'File.write name, s' are unreadable calls). Cause: in_prose keeps a comment-span match only if it starts '^[\\w$.]+\\s*\\(' (programs.jq in_prose), so a paren-less call head (Perl open FH, ...; open my $fh, ...; Ruby File.write name, s; unlink $f) inside a '#' or '//' span is hidden. Fix: also keep a match in a comment span when it is a call head without parenthesis that the regexes already accept (the match itself begins with the call name followed by its arguments, e.g. open/unlink/mkdir/rmdir/rename/File.write... then whitespace and a non-prose argument), or read comment marks per language so $# and s/#// start no comment. Regression test (tests/guard-interpreters.bats, R354 code case, which today only has the parenthesised forms beside a comment mark): a paren-less Perl 'open F, \">src/other.txt\"', 'open F, \">$f\"' and 'open my $fh, \">\", $p' after '$#a' and after 's/#//', and Ruby 'File.write name, s' after a '# c', must be refused naming the real call.",
       "phase": "P279",
       "files": [
