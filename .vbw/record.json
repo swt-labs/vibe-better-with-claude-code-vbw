@@ -110149,7 +110149,7 @@
         "P278.1",
         "P278.2"
       ],
-      "status": "blocked",
+      "status": "planned",
       "role": "dev",
       "tasks": [
         "The kernel records when a re-check job's finished-unit count last moved, and the job's stall limit: the longest timeout among the checks it runs (300 s for a check without its own)",
@@ -110167,9 +110167,7 @@
             "C836": "red"
           }
         }
-      ],
-      "note": "The docs/proof.md text is committed (4309e90a, without the --task marker). Both test files pass directly under /bin/bash. C835 stays red under vbw check because of the protected test, so I blocked the plan.",
-      "blocked_task": 4
+      ]
     },
     {
       "id": "P279.1",
@@ -122744,6 +122742,12 @@
       "id": "D906",
       "at": "2026-12-16T15:25:50Z",
       "text": "Contract approved: 340 requirements, 810 checks, 807 plans (896cc9fd56b0)",
+      "plans": []
+    },
+    {
+      "id": "D907",
+      "at": "2026-12-16T16:32:59Z",
+      "text": "Contract approved: 340 requirements, 810 checks, 807 plans (0e5fd326741e)",
       "plans": []
     }
   ],

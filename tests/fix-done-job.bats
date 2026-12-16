@@ -334,6 +334,9 @@ check_timeout() {
   cp "$TEST_ROOT/edit.json" .vbw/record.json
   vbw_consent_contract
 }
+# side_by_side: three units at a time, so C2 and C3 finish while C1 is held, even inside another
+# proof's unit (where the default is one at a time).
+side_by_side() { "$VBW" config set check_jobs 3 > /dev/null; }
 # settled: ANSWER is JOB's answer once every unit but the held C1 has finished (at most 60 s), so
 # its count no longer moves.
 settled() {
@@ -353,6 +356,7 @@ plus() { jq -rn --arg t "$1" --argjson s "$2" '$t | fromdate + $s | todate'; }
 
 @test "R353 limit: a running job's answer gives the longest timeout among its checks as its stall limit and when its count last moved" {
   check_timeout C3 1200
+  side_by_side
   held_start
   settled
   printf '%s' "$ANSWER" | jq -e '.stall.limit == 1200 and (.stall.moved_at | fromdate | type == "number")' > /dev/null \
@@ -360,6 +364,7 @@ plus() { jq -rn --arg t "$1" --argjson s "$2" '$t | fromdate + $s | todate'; }
 }
 
 @test "R353 stalled: a job whose count has not moved for longer than its limit (300, the default, for checks without their own) is answered stalled with the time it last moved and the command to run by hand; within the limit it is running" {
+  side_by_side
   held_start
   settled
   local moved
