@@ -115291,7 +115291,7 @@
       "req": "R354",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "F582 is fixed only for call heads written with a parenthesis. A real write with no parenthesis that shares a line with a stray '#' is still hidden as a comment, so the guard allows it (R76 and R219 regress against 2.1.41, which refuses them). Run against plugin/hooks/programs.jq (program_writes and unreadable_calls on the program text): 'my $n = $#a; open F, \">src/other.txt\"' gives no write and no unreadable call; the same with 'open F, \">$f\"', 'open my $fh, \">\", $p', '$s =~ s/#//; open F, \">src/other.txt\"', and a Ruby/Perl 'x = 1 # c; File.write name, s' and 'unlink $f' after any '#'. Without the stray '#' the same texts are caught ('open F, \">src/other.txt\"' is a named write, 'open my $fh, \">\", $p' and 'File.write name, s' are unreadable calls). Cause: in_prose keeps a comment-span match only if it starts '^[\\w$.]+\\s*\\(' (programs.jq in_prose), so a paren-less call head (Perl open FH, ...; open my $fh, ...; Ruby File.write name, s; unlink $f) inside a '#' or '//' span is hidden. Fix: also keep a match in a comment span when it is a call head without parenthesis that the regexes already accept (the match itself begins with the call name followed by its arguments, e.g. open/unlink/mkdir/rmdir/rename/File.write... then whitespace and a non-prose argument), or read comment marks per language so $# and s/#// start no comment. Regression test (tests/guard-interpreters.bats, R354 code case, which today only has the parenthesised forms beside a comment mark): a paren-less Perl 'open F, \">src/other.txt\"', 'open F, \">$f\"' and 'open my $fh, \">\", $p' after '$#a' and after 's/#//', and Ruby 'File.write name, s' after a '# c', must be refused naming the real call.",
       "phase": "P279",
       "files": [
@@ -138507,6 +138507,17 @@
         "ended": "2026-12-16T20:54:18Z",
         "cost": {
           "usd": 0.521967
+        }
+      },
+      {
+        "id": "fix-20261216T210534Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T21:05:34Z",
+        "ended": "2026-12-16T21:07:40Z",
+        "cost": {
+          "usd": 0.313415
         }
       }
     ],
