@@ -161,6 +161,8 @@ refused_wait() {
   run refused_wait
   [ "$status" -ne 0 ] && [ "$status" -ne 142 ] || { echo "status $status: $output"; false; }
   [[ "$output" == *"cannot start a process (the system refused a fork)"* ]] || { echo "the cause is not named: $output"; false; }
+  # The unit's wait for the slot was told on the terminal, though its own error output is kept in a log.
+  [[ "$output" == *"waiting for a free slot"* ]] || { echo "the wait was not told: $output"; false; }
   jq -e --argjson x "$HOLDER" '[.held[], .waiting[]] | all(.run == $x)' "$SLOTS" > /dev/null || { echo "the run left entries in the slot store: $(cat "$SLOTS")"; false; }
 }
 
