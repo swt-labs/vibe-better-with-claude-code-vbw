@@ -385,7 +385,9 @@ step_status() {
   local live
   live=$(step_live_note "$1")
   if [ -z "$live" ]; then echo null; return 0; fi
-  printf '%s' "$live" | jq -c "$VBW_STEP_DEFS"'. + {minutes_late: (if .parts == null and .first_end != null
+  # While a fix step's re-check runs, its own estimate (proof.est, proofsteps_begin) is the step's end.
+  printf '%s' "$live" | jq -c "$VBW_STEP_DEFS"'(if (.proof | type) == "object" and (.proof.est | type) == "object" then . + .proof.est + {late: false} else . end)
+    | . + {minutes_late: (if .parts == null and .first_end != null
       then (((vbw_now | floor) - (.first_end | fromdateiso8601)) / 60 | floor | if . >= 1 then . else null end) else null end)}' 2> /dev/null || echo null
 }
 
