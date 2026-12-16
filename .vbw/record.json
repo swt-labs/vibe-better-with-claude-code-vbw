@@ -137,6 +137,7 @@
     "tests/fixtures/records/future.json",
     "tests/fixtures/records/v1.json",
     "tests/fixtures/records/v4.json",
+    "tests/fork-refused.bats",
     "tests/gate-race.bats",
     "tests/glance-docs.bats",
     "tests/glance-guards.bats",
@@ -11100,6 +11101,147 @@
         "tests/approve-auto-mode.bats"
       ],
       "main": true
+    },
+    {
+      "id": "C829",
+      "req": "R350",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R350 answer",
+        "tests/next-step-failure.bats"
+      ],
+      "files": [
+        "tests/next-step-failure.bats"
+      ]
+    },
+    {
+      "id": "C830",
+      "req": "R350",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R350 result",
+        "tests/next-step-failure.bats"
+      ],
+      "files": [
+        "tests/next-step-failure.bats"
+      ]
+    },
+    {
+      "id": "C831",
+      "req": "R348",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R348",
+        "tests/plan-run-once.bats"
+      ],
+      "files": [
+        "tests/plan-run-once.bats"
+      ]
+    },
+    {
+      "id": "C832",
+      "req": "R349",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R349",
+        "tests/plan-run-once.bats"
+      ],
+      "files": [
+        "tests/plan-run-once.bats"
+      ]
+    },
+    {
+      "id": "C833",
+      "req": "R351",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R351",
+        "tests/fork-refused.bats"
+      ],
+      "files": [
+        "tests/fork-refused.bats"
+      ],
+      "timeout": 900
+    },
+    {
+      "id": "C834",
+      "req": "R352",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R352",
+        "tests/fix-done-job.bats"
+      ],
+      "files": [
+        "tests/fix-done-job.bats"
+      ]
+    },
+    {
+      "id": "C835",
+      "req": "R353",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R353",
+        "tests/fix-done-job.bats"
+      ],
+      "files": [
+        "tests/fix-done-job.bats"
+      ]
+    },
+    {
+      "id": "C836",
+      "req": "R353",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R353",
+        "tests/fix-round-once.bats"
+      ],
+      "files": [
+        "tests/fix-round-once.bats"
+      ]
+    },
+    {
+      "id": "C837",
+      "req": "R354",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R354",
+        "tests/guard-interpreters.bats"
+      ],
+      "files": [
+        "tests/guard-interpreters.bats"
+      ]
+    },
+    {
+      "id": "C838",
+      "req": "R355",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R355",
+        "tests/guard-folders.bats"
+      ],
+      "files": [
+        "tests/guard-folders.bats"
+      ]
     }
   ],
   "project": {
@@ -27112,6 +27254,230 @@
           "main": true
         }
       ]
+    },
+    {
+      "id": "R348",
+      "text": "vbw plan done never ends in silence: every run prints its outcome (the plan done, or the refusal and why, or the check that stopped it), and a plan done that is ended from outside leaves the plan as it was and the next vbw next or vbw status says it did not finish (T339)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "a refusal of vbw plan done (uncommitted changes, an unknown plan) names the plan, says why and ends with a Next: line, and leaves no unfinished report",
+          "check": "C831"
+        },
+        {
+          "text": "a plan done whose own step fails stops non-zero with a refusal naming the plan and a Next: line, never only the failing step's error, and the plan's status is unchanged",
+          "check": "C831"
+        },
+        {
+          "text": "a plan done told to stop by TERM, INT or HUP prints that it was stopped and that the plan is unchanged, exits non-zero and leaves the plan's status as it was",
+          "check": "C831"
+        },
+        {
+          "text": "a plan done killed outright (KILL) leaves the plan's status unchanged, and the next vbw status and vbw next name the plan, say its plan done did not finish and give vbw plan done ID to run it again; a later plan done that passes removes that report",
+          "check": "C831"
+        },
+        {
+          "text": "a plan done still running is reported as running, never as unfinished, and one that finished leaves no report",
+          "check": "C831"
+        }
+      ]
+    },
+    {
+      "id": "R349",
+      "text": "vbw plan done reuses a check's fresh result as a proof does: a check whose read files are unchanged since it last passed is not run again, so closing a plan costs only the checks its change can reach (T339)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "vbw plan done does not run again a check whose command and read files are unchanged since it last passed, also right after a proof, and says how many it reused and ran (checks: N ran, M reused), naming each reused check",
+          "check": "C832"
+        },
+        {
+          "text": "a check that failed last time, or whose read files changed since it passed, runs again",
+          "check": "C832"
+        },
+        {
+          "text": "the results plan done ran are kept where vbw prove and vbw fix done look for reusable results (runs.json), so the next proof reuses them under the same rules",
+          "check": "C832"
+        },
+        {
+          "text": "plan done judges and keeps reuse through lib/proofreuse.sh (proofreuse_judge, proofreuse_save), with no reuse rule of its own",
+          "check": "C832"
+        }
+      ]
+    },
+    {
+      "id": "R350",
+      "text": "A failed internal step never yields an answer built from empty values: when QA's fingerprints or any value the answer is built from cannot be computed, vbw next, vbw status, vbw prove, vbw req accept, vbw show phase and vbw qa record stop with the reason and a nonzero exit, and a standards test checks each such assignment on its own (T297, T299, T304)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "every value-capturing assignment (NAME=$(...)) in cmd-next.sh, cmd-status.sh, cmd-qa.sh, qa-inputs.sh and commit-failure.sh carries its own failure check on its own statement (an if, elif, while or until condition, or || return, exit, vbw_die, continue, break or a stated fallback NAME=); a later line's check never covers it, local NAME=$(...) never counts, and a fingerprint or commit-failure value is never read through \"$(...)\" inside another command's arguments",
+          "check": "C829",
+          "plan": "P276.1"
+        },
+        {
+          "text": "the standards scan names an assignment without its own failure check even when a later line checks a status, and passes one with its own check (shown on a sample with one deliberately unguarded assignment)",
+          "check": "C829",
+          "plan": "P276.1"
+        },
+        {
+          "text": "when QA's current fingerprints (qa_combined) cannot be worked out, vbw qa record exits non-zero with the reason on stderr, prints nothing on stdout and records nothing",
+          "check": "C829",
+          "plan": "P276.1"
+        },
+        {
+          "text": "a value vbw next's answer is built from (commit_failure_json, vbw_session) that cannot be worked out stops vbw next non-zero with that value's name on stderr, never a jq complaint about an empty argument, and no answer on stdout",
+          "check": "C829",
+          "plan": "P276.1"
+        },
+        {
+          "text": "every value-capturing assignment in cmd-prove.sh, cmd-req.sh and cmd-show.sh carries its own failure check on its own statement, by the same scan",
+          "check": "C830",
+          "plan": "P276.2"
+        },
+        {
+          "text": "when QA's current fingerprints cannot be worked out, vbw prove exits non-zero with the reason on stderr, prints no proof result and records no evidence",
+          "check": "C830",
+          "plan": "P276.2"
+        },
+        {
+          "text": "when QA's current fingerprints cannot be worked out, vbw req accept exits non-zero with the reason on stderr, prints nothing on stdout and accepts nothing",
+          "check": "C830",
+          "plan": "P276.2"
+        },
+        {
+          "text": "when QA's current fingerprints cannot be worked out, vbw show phase exits non-zero with the reason on stderr and prints nothing on stdout",
+          "check": "C830",
+          "plan": "P276.2"
+        }
+      ]
+    },
+    {
+      "id": "R351",
+      "text": "A proof or fix done that cannot start a process (the system refuses a fork) fails the unit it was starting and ends the run with that cause named, instead of waiting; a test injects the failure (T311)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "a refused process start in a proof worker fails that unit and ends vbw prove non-zero naming 'cannot start a process (the system refused a fork)'; units that finished keep their results in runs.json and no proof result is recorded",
+          "check": "C833"
+        },
+        {
+          "text": "a refused process start in a slot-store step (taking the unit's slot) fails that unit and ends vbw prove the same way",
+          "check": "C833"
+        },
+        {
+          "text": "a unit waiting for a slot whose look at the store is refused ends the run with the cause instead of waiting, and the run leaves no entry in the slot store",
+          "check": "C833"
+        },
+        {
+          "text": "under vbw fix done the refusal ends the re-check with the same named cause; the fix stays open and nothing is recorded",
+          "check": "C833"
+        },
+        {
+          "text": "after such a failure the run holds no slot and the next vbw prove on a healthy system runs normally",
+          "check": "C833"
+        }
+      ]
+    },
+    {
+      "id": "R352",
+      "text": "While vbw fix done runs, vbw status's now line shows the running re-check's own estimate, not the estimate of the step that opened the fix lease (T312)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "while vbw fix done's re-check runs, vbw status --json's step end is the re-check's own estimate and the now line shows its finish time, never the fix step's",
+          "check": "C834"
+        },
+        {
+          "text": "once the re-check has ended, vbw status shows the fix step's estimate again",
+          "check": "C834"
+        }
+      ]
+    },
+    {
+      "id": "R353",
+      "text": "The fixing workflow stops waiting on a re-check job whose finished-unit count has not moved for longer than its slowest check's timeout, and says which job and since when; a job that keeps making progress is waited on however long it takes (T316)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "a running re-check job's vbw fix done --wait answer gives stall.limit, the longest timeout among the checks the job runs (300, the default, for a check without its own), and stall.moved_at, when its finished-unit count last moved as the kernel recorded it",
+          "check": "C835"
+        },
+        {
+          "text": "a job whose count has not moved for longer than its limit is answered state stalled with the job, the time it last moved and a command to run by hand; within the limit it is answered running; the kernel judges it on its own clock against its recorded time, so every caller gets the same answer",
+          "check": "C835"
+        },
+        {
+          "text": "on a stalled answer the fixing workflow stops waiting, logs the job, the time its count last moved and the command to run by hand, and the round is not complete",
+          "check": "C836"
+        },
+        {
+          "text": "a job that keeps making progress is waited on however many waits it takes: the workflow has no cap on the number of waits",
+          "check": "C836"
+        }
+      ]
+    },
+    {
+      "id": "R354",
+      "text": "The guard never takes prose for a file write: words inside a script's strings or comments, such as 'open questions 2 and 3 (D239)' or 'a position open and no bill', are not an open() call, so a script that only holds such text runs (T341, T349)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "a Python script whose string (on one line or over several) or # comment holds 'open questions 2 and 3 ... (D239)' runs during a plan run, by name and inline",
+          "check": "C837"
+        },
+        {
+          "text": "'a position open and no bill for it' in a Python string and in a JavaScript string, template, // comment or /* */ comment runs",
+          "check": "C837"
+        },
+        {
+          "text": "a write the guard cannot name in the code beside such prose is still refused, naming the real call as written",
+          "check": "C837"
+        },
+        {
+          "text": "tools/bench-hooks.sh measures the guard on a long script run by name that holds many strings and comments (the strings input)",
+          "check": "C837"
+        }
+      ]
+    },
+    {
+      "id": "R355",
+      "text": "A guard refusal for a write it cannot place says exactly why: a path through a shell or loop variable names the variable and asks for the plain path, even inside the project (never 'outside the project'), and a temporary file outside the project names a TMPDIR inside the project as the way (T341, T349)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M69",
+      "rules": [
+        {
+          "text": "a write through a shell or loop variable ($OUT, ${dir}/x, \"$f\" in a for loop, touch src/$name.txt) is refused naming the variable as written, saying the guard cannot work out where it lands and asking for the plain path (from the project root or absolute); never 'outside the project', also when the variable sits inside a project path",
+          "check": "C838"
+        },
+        {
+          "text": "a write to a temporary file outside the project (a /tmp path, mktemp with no TMPDIR set) is refused with a Next: line naming TMPDIR set to a folder in .vbw/runtime/scratch/, and TMPDIR=.vbw/runtime/scratch/ mktemp passes",
+          "check": "C838"
+        },
+        {
+          "text": "a write outside the project is still refused as outside it, and R322's words for a change of folder the guard cannot place are unchanged",
+          "check": "C838"
+        },
+        {
+          "text": "docs/guards.md says a write through a variable is refused because the guard cannot work out where it lands, and names TMPDIR in .vbw/runtime/scratch/ for temporary files",
+          "check": "C838"
+        }
+      ]
     }
   ],
   "phases": [
@@ -41290,6 +41656,134 @@
           "reason": "proven requirement R347 failed"
         }
       ]
+    },
+    {
+      "id": "P276",
+      "title": "A failed internal step stops the command with its reason",
+      "reqs": [
+        "R350"
+      ],
+      "milestone": "M69",
+      "goal": "When VBW cannot work out a value it needs (such as QA's fingerprints, the short codes that show whether files changed), the command stops and says why, instead of quietly giving an answer built from blanks.",
+      "criteria": [
+        "With QA's fingerprint step (qa_digests or qa_combined) forced to fail, each of vbw next, vbw status, vbw prove, vbw req accept, vbw show phase and vbw qa record exits with a nonzero code, prints the reason on the error output, and prints no answer (no JSON, no road, no proof result) on the normal output.",
+        "vbw prove, vbw req accept and vbw show phase no longer compute fingerprints inside a \"$(...)\" argument of another command, where a failure is lost: the value is computed first, checked, and only then passed on (cmd-prove.sh:201, cmd-req.sh:33, cmd-show.sh:39).",
+        "vbw qa record stops on a failed digests or qa_combined step (cmd-qa.sh:97 and :117) with the reason and a nonzero exit, and records nothing.",
+        "The values vbw next builds inside its last jq command (commit_failure_json, vbw_session, next_manifests) are computed and checked before that command; a forced failure of any one of them stops vbw next with that value's name in the reason, not with a jq parse error.",
+        "qa_digests runs under macOS /bin/bash 3.2 with set -u and an empty name list without an 'unbound variable' failure (its names array expansion is guarded), and still gives the same fingerprints as before for a normal project.",
+        "The standards test in tests/next-step-failure.bats checks every value-capturing assignment in the files it covers on its own: an assignment without its own failure check fails the test even when a later line has '|| return'; the test is shown to fail on one deliberately unguarded assignment before the fix.",
+        "The existing R310 check (C707) is edited to the wider rule, not duplicated: one test file holds the cases for all six commands.",
+        "On a healthy project every one of the six commands gives exactly the answer it gave before (their existing test files pass unchanged)."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 8 (157391 bytes)",
+        "files: more than 2 in a repository tracking 1397 files",
+        "risk: none",
+        "breaks: R310, R316, R318",
+        "guarded: R11 (C10), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R24 (C23), R25 (C24), R26 (C22), R28 (C25), R31 (C27), R32 (C28), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R45 (C39, C40, C41), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R65 (C86, C87, C88, C89, C90), R69 (C110, C120, C122), R71 (C115, C121), R79 (C107), R81 (C109, C111, C112, C113), R93 (C140, C141, C142, C143, C144), R98 (C154), R102 (C158, C159), R103 (C160), R104 (C161, C162), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R113 (C177), R115 (C181), R118 (C184), R123 (C190, C191), R132 (C199), R144 (C208, C209), R149 (C217, C218, C219, C220, C221, C222), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R195 (C420, C421, C422), R196 (C415, C416), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R221 (C504), R229 (C526, C527, C528, C529), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R261 (C598, C599, C600), R264 (C613, C614, C615, C616), R268 (C622, C623, C624, C625), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R287 (C655, C656, C657), R292 (C670, C671, C672), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R313 (C709), R315 (C712, C713, C714, C715, C716), R317 (C724, C725, C726, C727, C728, C729), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R327 (C781), R329 (C782), R332 (C785, C786), R335 (C799, C800), R337 (C810), R338 (C811, C812, C813, C814, C815, C816)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P277",
+      "title": "vbw plan done always says how it ended, and reuses fresh check results",
+      "reqs": [
+        "R348",
+        "R349"
+      ],
+      "milestone": "M69",
+      "goal": "Closing a plan always ends with a visible outcome, an interrupted close is reported afterwards, and closing costs only the checks the plan's change can affect.",
+      "criteria": [
+        "Every run of vbw plan done prints exactly one outcome: 'ID done', 'ID built, waiting for the main-session checks ...', or a refusal with its reason and a Next line, or the name of the check that failed; no path exits 0 with empty output (a test drives each exit path and asserts non-empty output and the matching exit code).",
+        "A vbw plan done stopped from outside (sent TERM, INT or HUP) prints that it was stopped and that the plan is unchanged, exits nonzero, and leaves the plan's status in the record exactly as it was before the run.",
+        "A vbw plan done killed outright (KILL, which no program can catch) leaves the plan's record status unchanged, and the next vbw next and vbw status both name the plan and say its plan done did not finish, with the command to run it again.",
+        "That 'did not finish' report is shown only while the run's marker is left by a process that is gone: a plan done still running is reported as running, a plan done that finished or was refused leaves no report, and a later successful plan done of the same plan removes the report.",
+        "vbw plan done does not run again a check whose command and read files are unchanged since it last passed (the same freshness rule vbw prove uses); it runs a check that failed last time, never ran, has no read list, or whose read files changed.",
+        "The output of vbw plan done says how many checks it reused and how many it ran, and names the reused ones.",
+        "Results of checks vbw plan done ran are saved where vbw prove and vbw fix done look for reusable results, so a proof after a plan done reuses them under the same rules.",
+        "Reuse in vbw plan done uses the same code as proof and fix done reuse (plugin/lib/proofreuse.sh), not a third copy of the rules.",
+        "The red-first note, the main-session wait (R324), the add-only file checks (R323) and the run-once rule (R293) behave as before: their existing test files (tests/plan-run-once.bats, tests/plan-done-committed.bats, tests/mutate-plan-done.bats) pass."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 8 (238759 bytes)",
+        "files: more than 2 in a repository tracking 1397 files",
+        "risk: none",
+        "breaks: R76, R182, R219, R293, R310, R316, R318",
+        "guarded: R1 (C1), R2 (C2), R13 (C12), R14 (C13), R22 (C19), R24 (C23), R25 (C24), R26 (C22), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R44 (C44, C45), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R58 (C62, C63, C64, C67), R60 (C72, C94), R65 (C86, C87, C88, C89, C90), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R103 (C160), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R116 (C182, C183), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R145 (C210), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R171 (C270), R175 (C274, C275), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R216 (C491, C493), R220 (C500, C502, C503), R223 (C507, C508, C509), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R264 (C613, C614, C615, C616), R265 (C605, C606, C609, C610, C611, C612), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R274 (C643, C644, C645), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R282 (C681), R284 (C673, C674), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R297 (C687), R299 (C689, C690), R304 (C697, C698, C699), R306 (C701, C702, C705), R309 (C706), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R317 (C724, C725, C726, C727, C728, C729), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R327 (C781), R329 (C782), R333 (C789, C790, C791, C792), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R340 (C801), R342 (C818, C819, C820, C821), R343 (C822, C823), R345 (C826)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P278",
+      "title": "Proofs and fixes never hang: a refused process start fails fast, a stuck re-check is noticed, status shows the right time",
+      "reqs": [
+        "R351",
+        "R352",
+        "R353"
+      ],
+      "milestone": "M69",
+      "goal": "A proof or fix whose computer refuses to start new processes ends with that cause named, the fixing workflow stops waiting on a re-check that has stopped moving, and vbw status shows the running re-check's own finish estimate.",
+      "criteria": [
+        "With a failed process start (fork refused, as when the process table is full) injected by a test into a proof worker and into a slot-store step (plugin/lib/slots.sh wait loops), vbw prove ends within seconds with a nonzero exit, marks the unit it was starting as failed, and names the cause as 'cannot start a process (the system refused a fork)'.",
+        "The same injected failure under vbw fix done ends the re-check with the same named cause; the fix stays open and nothing is recorded as proven.",
+        "After such a failure, units already finished keep their results, every slot the run held is released, and a following proof on a healthy system runs normally.",
+        "No wait loop in plugin/lib/slots.sh or the proof workers retries forever after a refused process start (a test shows the loop exits instead of spinning).",
+        "While vbw fix done is running, vbw status's now line and vbw status --json show the re-check's own estimated finish time; the estimate of the step that opened the fix lease is not shown during that time; once the re-check finishes, status shows the step's estimate again.",
+        "vbw fix done --wait tells the workflow how long the job may go without progress: the longest timeout among the checks the job runs (the project's default check timeout for a check without its own).",
+        "When a re-check job's finished-unit count has not moved for longer than that limit, the fixing workflow stops waiting, and its message names the job and the time the count last moved, plus the command to run by hand.",
+        "A re-check job whose finished-unit count keeps moving is waited on however long it takes, with no cap on the number of waits (a test with many slow but progressing waits shows no stop).",
+        "The stall is judged from the time the kernel recorded for the last progress, so a stall is reported the same way whichever agent asks."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 3",
+        "files: 11 (412424 bytes)",
+        "files: more than 2 in a repository tracking 1397 files",
+        "risk: none",
+        "breaks: R125, R182, R293, R310, R316",
+        "guarded: R12 (C11), R25 (C24), R26 (C22), R31 (C27), R32 (C28), R38 (C33, C34), R39 (C36), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R51 (C52, C53, C66), R52 (C58, C91), R53 (C54, C55), R55 (C56, C57), R56 (C61, C65), R57 (C59, C70, C71), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R82 (C117), R83 (C119), R85 (C125), R86 (C124), R87 (C126, C127), R88 (C129), R89 (C128), R91 (C130), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R123 (C190, C191), R124 (C192, C193), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R183 (C327), R184 (C328, C329, C330, C331, C332, C333), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R227 (C520, C521), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R232 (C534), R235 (C538, C539), R236 (C537), R238 (C545), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R270 (C631, C633), R274 (C643, C644, C645), R279 (C678, C679, C680), R284 (C673, C674), R287 (C655, C656, C657), R288 (C667, C668, C669), R291 (C675, C676, C677), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R317 (C724, C725, C726, C727, C728, C729), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R329 (C782), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R345 (C826)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P279",
+      "title": "The guard reads words as words and says exactly why it refuses a write",
+      "reqs": [
+        "R354",
+        "R355"
+      ],
+      "milestone": "M69",
+      "goal": "The guard (VBW's safety check on what agents run) stops mistaking ordinary sentences for file writes, and when it refuses a write it cannot place, it names the real reason and the way to fix it.",
+      "criteria": [
+        "A Python script in .vbw/runtime/scratch/ whose string text holds 'open questions 2 and 3 are marked decided ... (D239)' runs during a plan run; the same text in a # comment runs too.",
+        "A Python script whose string holds 'a position open and no bill for it' runs; the same in a JavaScript string and in // and /* */ comments runs.",
+        "Real writes the guard cannot name are still refused as before (R219): open(path_var, 'w') in code, Perl 'open FH, \">$file\"' in code, fs.writeFileSync(name, ...) in code; their existing tests pass.",
+        "A write to a path that holds a shell or loop variable ($OUT, ${dir}/x, \"$f\" in a for loop) is refused with a message that names the variable as written, says the guard cannot work out where it lands, and asks for the plain path (from the project root or absolute).",
+        "That refusal never says 'outside the project', including when the variable sits inside a project path such as .vbw/runtime/scratch/$d/out.txt.",
+        "A write to a temporary file outside the project (a /tmp path, or mktemp with no TMPDIR set) is refused with a Next line naming TMPDIR set to a folder inside the project (.vbw/runtime/scratch/) as the way, and running the command that way passes the guard.",
+        "Writes outside the project are still refused (nothing outside the project), and the R322 wording for a change of folder the guard cannot place is unchanged.",
+        "Each new or changed refusal text has a test pinning it, and no hook answer becomes an allow.",
+        "The guard stays within its speed budget (hook CPU at most 25 ms per call on the nominal machine) on the hook benchmark, including a long script with many strings.",
+        "The user docs describing guard refusals (docs/) show the new wording."
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 2",
+        "files: 5 (176899 bytes)",
+        "files: more than 2 in a repository tracking 1397 files",
+        "risk: none",
+        "breaks: R76, R219, R322",
+        "guarded: R15 (C14), R61 (C73, C74, C75, C76, C77), R75 (C101), R77 (C104), R83 (C119), R120 (C185), R128 (C200), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R151 (C231, C232), R160 (C247, C263, C264), R162 (C249), R165 (C252), R166 (C253, C254, C255, C256, C267), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R198 (C423), R210 (C474, C475, C476), R222 (C505), R224 (C512, C513, C514, C515, C516), R231 (C532, C533), R233 (C540, C541, C542, C543), R234 (C535, C536), R235 (C538, C539), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R243 (C558, C559, C561), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R254 (C583), R255 (C584), R269 (C626, C627, C628, C629, C630), R273 (C639, C640, C641), R275 (C646, C647), R276 (C642, C652), R285 (C662, C663, C664), R289 (C658, C659), R290 (C660, C661), R296 (C685, C686), R302 (C693), R308 (C704), R317 (C724, C725, C726, C727, C728, C729), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
     }
   ],
   "plans": [
@@ -108383,6 +108877,218 @@
         "approve-ask.sh header: cite that passage and the Claude Code version it was read at; the answer stays ask with updatedInput, never allow",
         "tools/l3-suite.sh writes claude_version (claude --version) and permission_mode into every result, so a scenario's result says what it ran on; the main session then runs bash tools/l3-suite.sh approval and vbw check --main"
       ]
+    },
+    {
+      "id": "P276.1",
+      "phase": "P276",
+      "title": "vbw next, vbw status and vbw qa record stop when a value they need cannot be worked out",
+      "reqs": [
+        "R350"
+      ],
+      "files": [
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/cmd-status.sh",
+        "plugin/lib/cmd-qa.sh",
+        "plugin/lib/qa-inputs.sh",
+        "plugin/lib/commit-failure.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Give every line that captures a value (NAME=$(...)) in cmd-next.sh, cmd-status.sh, cmd-qa.sh, qa-inputs.sh and commit-failure.sh its own failure check on that same statement (|| return, || vbw_die with the reason, or an if condition), as the R350 scan in tests/next-step-failure.bats reads it; next_road_input keeps its designed fallback to {} through an '|| out=' form so the R310 road case still lists it",
+        "vbw next: work out commit_failure_json and the session before the last jq run, check each, and stop naming the value that failed (never a jq complaint about an empty argument)",
+        "vbw qa record: compute QA's current fingerprints (qa_combined) before the record write, check them, and stop with the reason and nothing recorded",
+        "Run tests/next-step-failure.bats and the test files of vbw next, vbw status and vbw qa under /bin/bash; a healthy project's answers stay exactly as before"
+      ]
+    },
+    {
+      "id": "P276.2",
+      "phase": "P276",
+      "title": "vbw prove, vbw req accept and vbw show phase stop when the fingerprints cannot be worked out",
+      "reqs": [
+        "R350"
+      ],
+      "files": [
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/cmd-req.sh",
+        "plugin/lib/cmd-show.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Compute QA's current fingerprints (qa_combined) first in cmd-prove.sh, cmd-req.sh and cmd-show.sh, check them, and stop with the reason before anything is printed or recorded",
+        "Give every other line that captures a value in cmd-prove.sh, cmd-req.sh and cmd-show.sh its own failure check, as the R350 scan reads it",
+        "Run the prove, req and show test files under /bin/bash; a healthy project's answers stay exactly as before"
+      ]
+    },
+    {
+      "id": "P277.1",
+      "phase": "P277",
+      "title": "vbw plan done always says how it ended, and an interrupted one is reported afterwards",
+      "reqs": [
+        "R348"
+      ],
+      "files": [
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/plan-run.sh",
+        "plugin/lib/core.sh",
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/next.jq",
+        "plugin/lib/cmd-status.sh",
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P276.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Every refusal of vbw plan done names the plan, says why and ends with a Next: line; a step of its own that fails stops as such a refusal, never silently or with only the step's error",
+        "A plan done told to stop (TERM, INT or HUP) prints that it was stopped and that the plan is unchanged, and exits non-zero (the guard's signal traps in core.sh carry the message)",
+        "vbw status and vbw next report a plan done whose marker (.vbw/runtime/plan-done.ID.pid) was left by a process that is gone: the plan, 'did not finish' and vbw plan done ID; a live one as running; nothing once it finished, was refused, or a later plan done passed",
+        "Describe the outcomes and the unfinished report in docs/workflows.md; run plan-run-once, plan-done-committed and mutate-plan-done under /bin/bash"
+      ]
+    },
+    {
+      "id": "P277.2",
+      "phase": "P277",
+      "title": "vbw plan done reuses fresh check results as a proof does",
+      "reqs": [
+        "R349"
+      ],
+      "files": [
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/proofreuse.sh",
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P277.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Judge each check's reuse in plan done through lib/proofreuse.sh (proofreuse_fps_need, proofreuse_judge, proofreuse_unpack) as vbw fix done does, the nothing-committed cause excepted as there",
+        "Run only the checks left, the way vbw fix done runs them (clean copies with read lists), and keep their results with proofreuse_save so vbw prove and vbw fix done reuse them",
+        "Print 'checks: N ran, M reused' and each reused check before the done line (R299 keeps the done line right before a waited line)",
+        "Describe reuse in plan done in docs/workflows.md; run plan-run-once, plan-done-committed, mutate-plan-done, red-first and main-checks under /bin/bash"
+      ]
+    },
+    {
+      "id": "P278.1",
+      "phase": "P278",
+      "title": "A refused process start ends a proof or fix done with the cause named",
+      "reqs": [
+        "R351"
+      ],
+      "files": [
+        "plugin/lib/checks.sh",
+        "plugin/lib/slots.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/cmd-fix.sh",
+        "docs/proof.md"
+      ],
+      "after": [
+        "P276.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Find the root cause with tests/fork-refused.bats: a refused fork ends a runner at once (bash 3.2) or after its retries (bash 5), so its unit is lost and the run goes on or waits on a slot",
+        "Tell a refused process start apart (the runner's own error output names the fork), fail that unit with 'cannot start a process (the system refused a fork)' and end the run as a stop does: finished results kept in runs.json, every slot given back",
+        "vbw prove and vbw fix done end non-zero naming that cause; no proof result is recorded and no fix is closed",
+        "No wait loop of slots.sh or the proof workers waits on after such a refusal; describe it in docs/proof.md (Stopping a proof)"
+      ]
+    },
+    {
+      "id": "P278.2",
+      "phase": "P278",
+      "title": "vbw status shows the running re-check's own finish time",
+      "reqs": [
+        "R352"
+      ],
+      "files": [
+        "plugin/lib/proofsteps.sh",
+        "plugin/lib/steps.sh",
+        "docs/panel.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "While vbw fix done's re-check runs inside a fix step, keep the re-check's own estimate (the proof history's, for its units) in the step note",
+        "step_status (lib/steps.sh), which vbw status and vbw status --json read, gives that estimate as the step's end while the re-check runs, and the fix step's own again once it ends",
+        "Describe it in docs/panel.md; run the step, panel and fix-done-job test files under /bin/bash"
+      ]
+    },
+    {
+      "id": "P278.3",
+      "phase": "P278",
+      "title": "The fixing workflow stops waiting on a re-check that stopped moving",
+      "reqs": [
+        "R353"
+      ],
+      "files": [
+        "plugin/lib/fixjob.sh",
+        "plugin/lib/cmd-fix.sh",
+        "plugin/lib/proofsteps.sh",
+        "plugin/workflows/fixing.js",
+        "docs/proof.md"
+      ],
+      "after": [
+        "P278.1",
+        "P278.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "The kernel records when a re-check job's finished-unit count last moved, and the job's stall limit: the longest timeout among the checks it runs (300 s for a check without its own)",
+        "vbw fix done --wait answers stall {limit, moved_at}, and state stalled (with the command to run by hand) once the count has not moved for longer than the limit, judged on the kernel's clock",
+        "fixing.js stops waiting on a stalled answer and logs the job, the time its count last moved and that command; a job that keeps moving is waited on with no cap",
+        "Describe the stall in docs/proof.md; run fix-done-job and fix-round-once under /bin/bash"
+      ]
+    },
+    {
+      "id": "P279.1",
+      "phase": "P279",
+      "title": "The guard reads the words in a script's strings and comments as words, not as file writes",
+      "reqs": [
+        "R354"
+      ],
+      "files": [
+        "plugin/hooks/programs.jq",
+        "tools/bench-hooks.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Before looking for file-writing calls, hide the inside of strings (also over several lines: triple quotes, templates) and of comments (#, //, /* */), so 'open questions ...' or 'a position open and ...' is never read as open()",
+        "Keep every real call found and named exactly as written, so writes the guard cannot name are still refused (R219)",
+        "Add a long script with many strings and comments, run by name, to tools/bench-hooks.sh as the strings input, and keep the guard within its 25 ms budget"
+      ]
+    },
+    {
+      "id": "P279.2",
+      "phase": "P279",
+      "title": "The guard says exactly why it refuses a write it cannot place",
+      "reqs": [
+        "R355"
+      ],
+      "files": [
+        "plugin/hooks/common.jq",
+        "plugin/hooks/guard-bash.jq",
+        "docs/guards.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "A write to a path through a shell or loop variable: name the variable as written, say the guard cannot work out where it lands and ask for the plain path (from the project root or absolute); never 'outside the project'",
+        "A temporary file outside the project (a /tmp path, mktemp with no TMPDIR set): a Next: line naming TMPDIR=.vbw/runtime/scratch/, and that form passes",
+        "Update the refusal wording in docs/guards.md; run guard-folders, guard-interpreters and the hook tests under /bin/bash"
+      ]
     }
   ],
   "fixes": [
@@ -135770,6 +136476,17 @@
         "ended": "2026-12-15T19:41:11Z",
         "cost": {
           "usd": 0.644385
+        }
+      },
+      {
+        "id": "plan-20261216T130353Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T13:03:53Z",
+        "ended": "2026-12-16T13:53:41Z",
+        "cost": {
+          "usd": 13.769737
         }
       }
     ],

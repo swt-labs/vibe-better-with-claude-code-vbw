@@ -139,8 +139,8 @@ no_marker_of() {
   wait "$RUN1" || { cat "$TEST_ROOT/run1.out"; false; }
   RUN1=
   no_marker_of "$pid"
-  # Failed.
-  rm -f "$R293_BAR/go" "$R293_BAR/started"
+  # Failed. Without the kept results C1 runs again: its passing result would be reused (R349).
+  rm -f "$R293_BAR/go" "$R293_BAR/started" "$(git rev-parse --git-common-dir)/vbw/runs.json"
   touch "$R293_BAR/red"
   held_start plan "done" P1.1
   pid=$RUN1
@@ -206,4 +206,151 @@ queue_one() {
   run "$VBW" mutate P1.1 --run < /dev/null
   [[ "$output" != *"still running"* ]] || { echo "$output"; false; }
   [[ "$output" == *"R1.1 red: prints unpaid"* ]] || { echo "$output"; false; }
+}
+
+# R348 (T339): vbw plan done never ends in silence. Every run prints one outcome: the plan
+# done (or waiting), a refusal with its reason and a Next: line, or the check that stopped it.
+# A run told to stop (TERM, INT, HUP) says it was stopped and that the plan is unchanged; a run
+# killed outright leaves its marker, and while that marker's process is gone vbw status and vbw
+# next name the plan, say its plan done did not finish and give the command to run it again.
+
+# held_start_signals ARGS...: held_start with INT and HUP at their defaults (bats starts
+# background jobs with INT ignored, and a signal ignored at entry cannot be trapped).
+held_start_signals() {
+  touch "$R293_BAR/hold"
+  perl -e '$SIG{INT} = $SIG{HUP} = "DEFAULT"; exec { $ARGV[0] } @ARGV' "$VBW" "$@" > "$TEST_ROOT/run1.out" 2>&1 < /dev/null 3>&- &
+  RUN1=$!
+  wait_for "$R293_BAR/started" || { cat "$TEST_ROOT/run1.out"; return 1; }
+}
+plan_status() { jq -r --arg p "$1" '.plans[] | select(.id == $p) | .status' .vbw/record.json; }
+# says_unfinished OUTPUT: OUTPUT names P1.1, says its plan done did not finish and gives the
+# command to run it again.
+says_unfinished() {
+  [[ "$1" == *"P1.1"* && "$1" == *"did not finish"* && "$1" == *"vbw plan done P1.1"* ]]
+}
+
+@test "R348 refusal: a refusal of plan done names the plan, says why and ends with a Next: line, and leaves no unfinished report" {
+  echo "# not committed" >> src/pay.sh
+  run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -ne 0 ] || { echo "$output"; false; }
+  [[ "$output" == "vbw: P1.1 "* ]] || { echo "no reason naming P1.1: $output"; false; }
+  printf '%s\n' "$output" | grep -q '^Next: ' || { echo "no Next: line: $output"; false; }
+  run "$VBW" plan "done" P9.9 < /dev/null
+  [ "$status" -ne 0 ] && [[ "$output" == *"P9.9"* ]] || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -q '^Next: ' || { echo "no Next: line: $output"; false; }
+  run "$VBW" status < /dev/null
+  ! says_unfinished "$output" || { echo "a refused plan done is reported as unfinished: $output"; false; }
+}
+
+@test "R348 failure: a plan done whose own step fails stops with a refusal naming the plan and a Next: line, never only the step's error, and the plan is unchanged" {
+  local jq
+  jq=$(command -v jq)
+  mkdir -p "$TEST_ROOT/shim"
+  # A jq that refuses plan done's red-first program, a step after the checks passed.
+  printf '#!/bin/sh\nfor a; do case "$a" in *"red_ran_first("*"Red first"*) echo "jq: forced failure" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "$jq" > "$TEST_ROOT/shim/jq"
+  chmod +x "$TEST_ROOT/shim/jq"
+  PATH="$TEST_ROOT/shim:$PATH" run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -ne 0 ] || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -q '^vbw: .*P1\.1' || { echo "no refusal naming P1.1: $output"; false; }
+  printf '%s\n' "$output" | grep -q '^Next: ' || { echo "no Next: line: $output"; false; }
+  [ "$(plan_status P1.1)" = planned ] || { echo "P1.1 is $(plan_status P1.1)"; false; }
+}
+
+@test "R348 stop: a plan done told to stop (TERM, INT, HUP) says it was stopped and the plan is unchanged, exits non-zero and leaves the plan's status as it was" {
+  local sig rc
+  for sig in TERM INT HUP; do
+    rm -f "$R293_BAR/started"
+    held_start_signals plan "done" P1.1
+    kill -"$sig" "$RUN1"
+    rc=0
+    wait "$RUN1" || rc=$?
+    RUN1=
+    [ "$rc" -ne 0 ] || { echo "$sig: exit 0: $(cat "$TEST_ROOT/run1.out")"; false; }
+    grep -q 'P1\.1.*stopped' "$TEST_ROOT/run1.out" || { echo "$sig: not said stopped: $(cat "$TEST_ROOT/run1.out")"; false; }
+    grep -q 'unchanged' "$TEST_ROOT/run1.out" || { echo "$sig: not said unchanged: $(cat "$TEST_ROOT/run1.out")"; false; }
+    [ "$(plan_status P1.1)" = planned ] || { echo "$sig: P1.1 is $(plan_status P1.1)"; false; }
+  done
+}
+
+@test "R348 killed: a plan done killed outright leaves the plan unchanged; vbw status and vbw next say it did not finish, and a later plan done that passes removes that" {
+  held_start_signals plan "done" P1.1
+  kill -KILL "$RUN1"
+  wait "$RUN1" 2> /dev/null || true
+  RUN1=
+  touch "$R293_BAR/go"
+  rm -f "$R293_BAR/hold"
+  [ "$(plan_status P1.1)" = planned ] || { echo "P1.1 is $(plan_status P1.1)"; false; }
+  run "$VBW" status < /dev/null
+  [ "$status" -eq 0 ] && says_unfinished "$output" || { echo "vbw status: $output"; false; }
+  run "$VBW" next --json < /dev/null
+  [ "$status" -eq 0 ] && says_unfinished "$output" || { echo "vbw next: $output"; false; }
+  run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  run "$VBW" status < /dev/null
+  ! says_unfinished "$output" || { echo "still reported after a plan done that passed: $output"; false; }
+  run "$VBW" next --json < /dev/null
+  ! says_unfinished "$output" || { echo "still reported after a plan done that passed: $output"; false; }
+}
+
+@test "R348 running: a plan done still running is reported as running, not as unfinished, and a finished one leaves no report" {
+  held_start_signals plan "done" P1.1
+  run "$VBW" status < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -q 'P1\.1.*running' || { echo "not reported as running: $output"; false; }
+  ! says_unfinished "$output" || { echo "a running plan done is reported as unfinished: $output"; false; }
+  touch "$R293_BAR/go"
+  wait "$RUN1" || { cat "$TEST_ROOT/run1.out"; false; }
+  RUN1=
+  run "$VBW" status < /dev/null
+  ! printf '%s\n' "$output" | grep -q 'P1\.1.*running' || { echo "still reported as running: $output"; false; }
+  ! says_unfinished "$output" || { echo "a finished plan done is reported as unfinished: $output"; false; }
+}
+
+# R349 (T339): vbw plan done reuses a check's fresh result as a proof does, through the
+# proof's own reuse rules (lib/proofreuse.sh), says what it reused and ran, and keeps the
+# results it ran where vbw prove and vbw fix done look for them. C1's runs are counted in
+# R293_BAR/runs.
+
+@test "R349 reuse: after a proof passed C1, plan done runs no check again, says it reused one (C1) and ran none" {
+  "$VBW" prove < /dev/null > /dev/null
+  [ "$(runs)" -eq 1 ]
+  run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -eq 0 ] && [[ "$output" == *"P1.1 done"* ]] || { echo "$output"; false; }
+  [ "$(runs)" -eq 1 ] || { echo "C1 ran again: $(runs) runs: $output"; false; }
+  [[ "$output" == *"checks: 0 ran, 1 reused"* ]] || { echo "no counts: $output"; false; }
+  printf '%s\n' "$output" | grep -q 'C1 .*reused' || { echo "the reused check is not named: $output"; false; }
+}
+
+@test "R349 rerun: a check that failed last time, or whose read file changed since it passed, runs again" {
+  touch "$R293_BAR/red"
+  "$VBW" prove < /dev/null > /dev/null || true
+  rm -f "$R293_BAR/red"
+  [ "$(runs)" -eq 1 ]
+  run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$(runs)" -eq 2 ] || { echo "C1 that failed last time did not run: $(runs) runs: $output"; false; }
+  [[ "$output" == *"checks: 1 ran, 0 reused"* ]] || { echo "$output"; false; }
+  # A read file of C1 changes: C1 runs again.
+  printf 'echo paid\n# second\n' > src/pay.sh
+  "$VBW" commit P1.1 "fix(pay): second" > /dev/null
+  run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$(runs)" -eq 3 ] || { echo "C1 whose read file changed did not run: $(runs) runs: $output"; false; }
+}
+
+@test "R349 kept: the results plan done ran are kept where vbw prove looks, so the next proof reuses them" {
+  run "$VBW" plan "done" P1.1 < /dev/null
+  [ "$status" -eq 0 ] && [ "$(runs)" -eq 1 ] || { echo "$(runs) runs: $output"; false; }
+  run "$VBW" prove < /dev/null
+  [ "$(runs)" -eq 1 ] || { echo "the proof ran C1 again: $(runs) runs: $output"; false; }
+  printf '%s\n' "$output" | grep -q 'C1 pass .*reused' || { echo "$output"; false; }
+}
+
+@test "R349 shared: plan done judges and keeps reuse through lib/proofreuse.sh, with no fingerprint rule of its own" {
+  local body
+  body=$(sed -n '/^cmd_plan() {/,/^}/p' "$PLUGIN_ROOT/lib/cmd-plan.sh")
+  for f in "$PLUGIN_ROOT"/lib/plan-*.sh; do [ -f "$f" ] && body="$body"$'\n'"$(cat "$f")"; done
+  printf '%s\n' "$body" | grep -q 'proofreuse_judge' || { echo "plan done does not judge reuse through proofreuse_judge"; false; }
+  printf '%s\n' "$body" | grep -q 'proofreuse_save' || { echo "plan done does not keep its results through proofreuse_save"; false; }
+  ! printf '%s\n' "$body" | grep -qE 'proofreuse_(diffs|tree_diff|rule)([^A-Za-z_]|$)' || { echo "plan done applies reuse rules of its own"; false; }
 }
