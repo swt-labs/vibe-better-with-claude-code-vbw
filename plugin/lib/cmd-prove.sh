@@ -35,7 +35,7 @@ cmd_prove() {
   esac
   vbw_require_project
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
-  local causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited left
+  local cur causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited left
   # This session's Stop hook waits while the mark names a live process (R98).
   if [ -n "$(vbw_session)" ]; then
     mark="$VBW_RUNTIME/proving.$(vbw_session)"
@@ -44,11 +44,13 @@ cmd_prove() {
   VBW_DIE_HOOK=proofcopy_warn_stale
   prooftime_begin
   record_warm
-  record=$(record_read)
+  record=$(record_read) || return $?
+  # QA's current fingerprints first: when they cannot be worked out nothing below runs or is recorded (R350).
+  cur=$(qa_combined "$record") || return $?
   checks_begin "$record" strict
   checks_timer
   # A check another plan builds waits, unrun, until that plan is built (R250).
-  awaited=$(prove_awaited "$record")
+  awaited=$(prove_awaited "$record") || return $?
   [ -z "$awaited" ] || CHECK_HELD="${CHECK_HELD:+$CHECK_HELD$'\n'}$awaited"
   # The file-system test first: where reads cannot be recorded nothing is reused.
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
@@ -71,7 +73,7 @@ cmd_prove() {
   proofreuse_plan "$record" "$full"
   # Any cause (R168) runs every check, test file and command, and the summary names it.
   vbw_head_tree_into head 2> /dev/null || head=
-  causes=$(proofcauses_find "$record" "$full" "$head")
+  causes=$(proofcauses_find "$record" "$full" "$head") || return $?
   if [ -n "$causes" ]; then alln=1; fi
   # With an approved single-file form the test files run in place of the test command.
   testfiles_plan "$record" "$alln"
@@ -81,10 +83,10 @@ cmd_prove() {
   # Inside an agent's run (a run lease) a main-session check never runs (R324): it is held,
   # reported as left to the main session and recorded not run. An earlier result on the
   # current code that the reuse vouches for still stands.
-  left=$(prove_left "$record")
+  left=$(prove_left "$record") || return $?
   [ -z "$left" ] || CHECK_HELD="${CHECK_HELD:+$CHECK_HELD$'\n'}$left"
   slots_release vbw:plan
-  at=$(vbw_now)
+  at=$(vbw_now) || return $?
   vbw_head_tree_into head || vbw_die "cannot fingerprint the committed code"
   prooftime_step planning
   # What is about to run and why, before the first unit starts (R202).
@@ -131,50 +133,50 @@ cmd_prove() {
   slots_release vbw:save
   checks_capture_end
   checks_end
-  checks=$(prove_stamp "$record" check "$checks" "$at" "$WHY_CHECKS")
+  checks=$(prove_stamp "$record" check "$checks" "$at" "$WHY_CHECKS") || return $?
   # Nothing awaited and nothing left to the main session: no check to mark, no pass over the results (R326).
   if [ -n "$awaited" ]; then
     vbw_arg awaited "$awaited"$'\n'
     checks=$(printf '%s' "$checks" | jq -c --rawfile a "$VBW_ARGDIR/awaited" '($a | split("\n")) as $ids
-    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)')
+    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", awaiting: true, tail: "not run: it awaits the plan that builds it"} else . end)') || return $?
   fi
   if [ -n "$left" ]; then
     vbw_arg left "$left"$'\n'
     checks=$(printf '%s' "$checks" | jq -c --rawfile l "$VBW_ARGDIR/left" '($l | split("\n")) as $ids
-    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)')
+    | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)') || return $?
   fi
-  commands=$(prove_stamp "$record" command "$commands" "$at" "$WHY_COMMANDS")
+  commands=$(prove_stamp "$record" command "$commands" "$at" "$WHY_COMMANDS") || return $?
   # A reused pass ended as the check expects: its exit status is the expected one.
   vbw_arg record "$record"
   checks=$(proofreuse_join "$(printf '%s' "$record" | jq -c '[.checks[].id]')" "$REUSE_CHECKS" "$checks" \
     | jq -c --slurpfile r "$VBW_ARGDIR/record" 'to_entries | map(.key as $id | .value |= (del(.reads, .kernel_reads, .dirs, .git)
-        | if .reused and .status == "pass" then .exit = ($r[0].checks[] | select(.id == $id) | .exit // 0) else . end)) | from_entries')
+        | if .reused and .status == "pass" then .exit = ($r[0].checks[] | select(.id == $id) | .exit // 0) else . end)) | from_entries') || return $?
   # A check judged with the approved content of an added-to file (R269), run now or reused,
   # says which content it judged and how many added lines wait for approval.
   if [ -n "${CHECK_JUDGED:-}" ]; then
     vbw_arg judged "$CHECK_JUDGED"
     checks=$(printf '%s' "$checks" | jq -c --slurpfile j "$VBW_ARGDIR/judged" '
     with_entries(if $j[0][.key] != null and (.value.status | IN("waiting", "skipped") | not)
-      then .value += {judged: ($j[0][.key] | map_values(.sha)), added_lines: ([$j[0][.key][].n] | add)} else . end)')
+      then .value += {judged: ($j[0][.key] | map_values(.sha)), added_lines: ([$j[0][.key][].n] | add)} else . end)') || return $?
   fi
   commands=$(proofreuse_join "$PROVE_NAMES" "$REUSE_COMMANDS" "$commands" \
-    | jq -c 'map_values(del(.reads, .kernel_reads, .dirs, .git) | if .reused and .status == "pass" then .exit = 0 else . end)')
+    | jq -c 'map_values(del(.reads, .kernel_reads, .dirs, .git) | if .reused and .status == "pass" then .exit = 0 else . end)') || return $?
   if testfiles_on "$record"; then
-    tfs=$(testfiles_finish "$record" "$files" "$at")
-    tfsum=$(testfiles_command "$record" "$tfs")
-    commands=$(printf '%s' "$commands" | jq -c --argjson t "$tfsum" '. + {test: $t}')
+    tfs=$(testfiles_finish "$record" "$files" "$at") || return $?
+    tfsum=$(testfiles_command "$record" "$tfs") || return $?
+    commands=$(printf '%s' "$commands" | jq -c --argjson t "$tfsum" '. + {test: $t}') || return $?
   fi
   prooftime_step record
-  scope=$(prove_scope "$record")
+  scope=$(prove_scope "$record") || return $?
   if [ "$scope" = '{"scope":[],"undone":[]}' ]; then
     undone='[]'
     scope='[]'
   else
-    undone=$(printf '%s' "$scope" | jq -c '.undone')
-    scope=$(printf '%s' "$scope" | jq -c '.scope')
+    undone=$(printf '%s' "$scope" | jq -c '.undone') || return $?
+    scope=$(printf '%s' "$scope" | jq -c '.scope') || return $?
   fi
   # The files the plans delivered that HEAD no longer holds as VBW left them: QA's to judge.
-  deviations=$(delivered_deviations "$record")
+  deviations=$(delivered_deviations "$record") || return $?
   vbw_code_tree_into tree || vbw_die "cannot fingerprint the project files"
   # The scope check, the delivered files and the working folder's tree are planning, as the committed code's is.
   prooftime_step planning
@@ -196,9 +198,9 @@ cmd_prove() {
       causes: ($causes | split("\n") | map(select(length > 0))),
       full: (($standin | not) and all($c[]; (.reused // false) | not) and all($m[]; (.reused // false) | not) and all($t[]; (.reused // false) | not)
              and all($m | to_entries[] | select(.key != "quick"); .value.status != "skipped")),
-      passed: (all($c[]; .status == "pass") and all($m[]; .status == "pass" or .status == "skipped") and all($t[]; .status == "pass") and ($s | length) == 0)}')
+      passed: (all($c[]; .status == "pass") and all($m[]; .status == "pass" or .status == "skipped") and all($t[]; .status == "pass") and ($s | length) == 0)}') || return $?
   vbw_scratch_json evf "$ev"
-  vbw_scratch_json curf "$(qa_combined "$record")"
+  vbw_scratch_json curf "$cur"
   # The evidence alone is judged before the record write (R335): a refusal names the failing part,
   # keeps the evidence for diagnosis (a long run is not lost in silence) and writes nothing.
   local bad
@@ -212,11 +214,11 @@ cmd_prove() {
   # The record as this proof leaves it, without the evidence or the schema (D296): the
   # next prove's "nothing committed" cause fires only while this fingerprint still holds
   # (R175, R103). The write of own below can raise the schema (copy_slots).
-  fp=$(proofreuse_record_fp < "$VBW_RECORD")
+  fp=$(proofreuse_record_fp < "$VBW_RECORD") || return $?
   prooftime_step record
   # The split, its wall time read after the record step: the wall covers every step but
   # the units' own tracking; the write of the split, the commit and the summary follow it.
-  own=$(prooftime_total)
+  own=$(prooftime_total) || return $?
   record_update '.evidence.record = $fp | .evidence.own = $own' --arg fp "$fp" --argjson own "$own"
   vbw_guard_drop "$evf"
   vbw_guard_drop "$curf"
@@ -285,7 +287,7 @@ prove_stopped() {
 prove_command_units() {
   local name argv a limit
   PCU_UNITS='[]' PCU_SKIPPED='{}'
-  limit=$(printf '%s' "$1" | jq -r --argjson d "$VBW_COMMAND_TIMEOUT" '.settings.command_timeout // $d')
+  limit=$(printf '%s' "$1" | jq -r --argjson d "$VBW_COMMAND_TIMEOUT" '.settings.command_timeout // $d') || return $?
   while IFS= read -r -d '' name; do
     argv=()
     while IFS= read -r -d '' a; do argv+=("$a"); done \
@@ -293,9 +295,9 @@ prove_command_units() {
     if consent_has command "$(vbw_sha256_argv "${argv[@]}")"; then
       PCU_UNITS=$(printf '%s' "$PCU_UNITS" | jq -c --arg n "cmd-$name" --argjson t "$limit" \
         --slurpfile a <(printf '%s\0' "${argv[@]}" | jq -Rsc 'split("\u0000")[:-1]') \
-        '. + [{name: $n, out: "\($n).out", argv: $a[0], timeout: $t, exit: 0, output: "", alone: true}]')
+        '. + [{name: $n, out: "\($n).out", argv: $a[0], timeout: $t, exit: 0, output: "", alone: true}]') || return $?
     else
-      PCU_SKIPPED=$(printf '%s' "$PCU_SKIPPED" | jq -c --arg n "$name" '. + {($n): {status: "skipped", exit: null, seconds: 0, tail: "not approved"}}')
+      PCU_SKIPPED=$(printf '%s' "$PCU_SKIPPED" | jq -c --arg n "$name" '. + {($n): {status: "skipped", exit: null, seconds: 0, tail: "not approved"}}') || return $?
     fi
   done < <(printf '%s' "$1" | jq -j --argjson t "$2" '.commands | keys[] | select(. as $k | $t | index($k)) | . + "\u0000"')
 }
@@ -310,12 +312,12 @@ prove_pool() {
   local PCU_UNITS PCU_SKIPPED TF_UNITS TF_IDS
   if [ ${#TODO_CHECKS[@]} -gt 0 ]; then
     checks_plan "$1" "${TODO_CHECKS[@]}"
-    cu=$(printf '%s' "$CHECKS_PLAN" | jq -c '.units')
+    cu=$(printf '%s' "$CHECKS_PLAN" | jq -c '.units') || return $?
   fi
   testfiles_units "$1"
   prove_command_units "$1" "$TODO_COMMANDS"
-  units=$(jq -sc 'add' <(printf '%s' "$cu") <(printf '%s' "$TF_UNITS") <(printf '%s' "$PCU_UNITS"))
-  res=$(checks_run_units "$units")
+  units=$(jq -sc 'add' <(printf '%s' "$cu") <(printf '%s' "$TF_UNITS") <(printf '%s' "$PCU_UNITS")) || return $?
+  res=$(checks_run_units "$units") || return $?
   jq -nc --slurpfile s <(printf '%s' "$PCU_SKIPPED") --slurpfile r <(printf '%s' "$res") \
     --slurpfile c <(if [ ${#TODO_CHECKS[@]} -gt 0 ]; then checks_plan_results "$res"; else printf '{}'; fi) \
     --slurpfile f <(testfiles_results "$res") \
@@ -552,7 +554,7 @@ prove_scope_adds() {
   : > "$dir/keep"
   while IFS= read -r -d '' h && IFS= read -r -d '' f; do
     ns=$(git -C "$VBW_ROOT" diff-tree --root --no-commit-id --no-renames --numstat -z -r "$h" -- "$f" 2> /dev/null | tr '\0' '\n') || ns=""
-    ok=$(printf '%s\n' "$ns" | awk -F'\t' 'NF >= 3 { if ($1 ~ /^[0-9]+$/ && $2 == "0") g = 1; else b = 1 } END { print (g && !b) ? "ok" : "no" }')
+    ok=$(printf '%s\n' "$ns" | awk -F'\t' 'NF >= 3 { if ($1 ~ /^[0-9]+$/ && $2 == "0") g = 1; else b = 1 } END { print (g && !b) ? "ok" : "no" }') || return $?
     [ "$ok" = ok ] && printf '%s %s\n' "$h" "$f" >> "$dir/keep"
   done < <(jq -j '.cand[] | select(.a) | .h, "\u0000", .f, "\u0000"' "$dir/out")
   jq -R -s -c 'split("\n") | map(select(length > 0)) | map({key: ., value: true}) | from_entries' "$dir/keep" > "$dir/keep.json"

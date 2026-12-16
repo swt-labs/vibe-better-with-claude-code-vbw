@@ -17,8 +17,8 @@ cmd_req() {
   vbw_require_project
   # shellcheck source=cmd-next.sh
   . "$VBW_LIB/cmd-next.sh"
-  local proof curf
-  proof=$(record_read | jq -r --arg q "$id" '[.requirements[] | select(.id == $q) | .proof][0] // empty')
+  local proof curf cur
+  proof=$(record_read | jq -r --arg q "$id" '[.requirements[] | select(.id == $q) | .proof][0] // empty') || return $?
   [ -n "$proof" ] || vbw_die "unknown requirement $id"
   [ "$proof" = human ] || vbw_die "$id is proved by its checks (vbw prove), not by acceptance"
   if [ "$sub" = skip ]; then
@@ -30,7 +30,8 @@ cmd_req() {
     printf '%s skipped: you can judge it in the next milestone\n' "$id"
   elif [ "$sub" = accept ]; then
     # The user's word settles their own rejections; a fix QA opened stays open until QA passes.
-    vbw_scratch_json curf "$(qa_combined "$(record_read)")"
+    cur=$(qa_combined "$(record_read)") || return $?
+    vbw_scratch_json curf "$cur"
     record_update "$VBW_JQ_DEFS"'$cf[0] as $cur | (.requirements[] | select(.id == $q)).status = "accepted"
       | del(.requirements[] | select(.id == $q) | .skipped)
       | (.fixes[] | select(.req == $q and .source != "qa" and (.status | IN("open", "fixed", "escalated")))).status = "closed"

@@ -5,7 +5,7 @@
 # context a Dev works from.
 
 cmd_show() {
-  local view="${1:-}" record cf
+  local view="${1:-}" record cf cur
   [ $# -gt 0 ] && shift
   case "$view" in roadmap|phase|req|plan|fix|contract|unverified|evidence|decisions|requirements|rigor|qa|costs) ;; *) vbw_usage_error "usage: vbw show roadmap | phase ID | req ID | plan ID [--json] | fix ID [--json] | contract [--changes] | unverified [MILESTONE] | evidence | decisions [--since-approval [PLAN|FIX...]] | requirements | rigor | qa | costs [--json | --ceiling USD]" ;; esac
   vbw_require_project
@@ -17,7 +17,7 @@ cmd_show() {
   . "$VBW_LIB/cmd-next.sh"
   # shellcheck source=mutate-output.sh
   . "$VBW_LIB/mutate-output.sh"
-  record=$(record_read)
+  record=$(record_read) || return $?
   case "$view" in
     roadmap)
       printf '%s' "$record" | jq -r "$SHOW_JQ_DEFS"'
@@ -36,7 +36,8 @@ cmd_show() {
     phase)
       [ $# -eq 1 ] || vbw_usage_error "usage: vbw show phase ID"
       printf '%s' "$record" | jq -e --arg p "$1" 'any(.phases[]; .id == $p)' > /dev/null || vbw_die "unknown phase $1"
-      vbw_scratch_json cf "$(qa_combined "$record")"
+      cur=$(qa_combined "$record") || return $?
+      vbw_scratch_json cf "$cur"
       # shellcheck source=delivered.sh
       . "$VBW_LIB/delivered.sh"
       printf '%s' "$record" | jq -r --arg p "$1" --slurpfile cf "$cf" --slurpfile dv <(qa_deviations "$record") "$SHOW_JQ_DEFS$DELIVERED_DEFS"'
@@ -89,9 +90,9 @@ cmd_show() {
       fi
       [ $# -eq 0 ] || vbw_usage_error "usage: vbw show contract [--changes]"
       local hash state fp ws
-      hash=$(contract_hash "$record")
-      state=$(contract_state "$record" "$hash")
-      fp=$(contract_fingerprint "$record" "$hash")
+      hash=$(contract_hash "$record") || return $?
+      state=$(contract_state "$record" "$hash") || return $?
+      fp=$(contract_fingerprint "$record" "$hash") || return $?
       ws=$(printf '%s' "$record" | workspace_input) || return $?
       printf 'contract %s (%s)\n' "${fp:0:12}" "$state"
       printf '%s' "$record" | jq -r --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
@@ -161,10 +162,10 @@ cmd_show() {
         [ "$1" = --since-approval ] || vbw_usage_error "usage: vbw show decisions [--since-approval [PLAN|FIX...]]"
         since=yes
         shift
-        ids=$(jq -nc '$ARGS.positional' --args "$@")
+        ids=$(jq -nc '$ARGS.positional' --args "$@") || return $?
         printf '%s' "$record" | jq -e 'any(.decisions[]; .text | startswith("Contract approved"))' > /dev/null \
           || vbw_die "the contract has not been approved yet: no decision follows an approval"
-        unknown=$(printf '%s' "$record" | jq -r --argjson ids "$ids" '$ids - [.plans[].id, .fixes[].id] | join(", ")')
+        unknown=$(printf '%s' "$record" | jq -r --argjson ids "$ids" '$ids - [.plans[].id, .fixes[].id] | join(", ")') || return $?
         [ -z "$unknown" ] || vbw_die "no plan or fix $unknown (vbw show roadmap)"
       fi
       printf '%s' "$record" | jq -r --arg since "$since" --argjson ids "$ids" '
@@ -228,10 +229,10 @@ show_costs() {
   esac
   # shellcheck source=costs.sh
   . "$VBW_LIB/costs.sh"
-  ids=$(jq -r '[(.shipped[].id), ((.parked // [])[].id), .milestone.id] | unique[]' "$VBW_RECORD")
+  ids=$(jq -r '[(.shipped[].id), ((.parked // [])[].id), .milestone.id] | unique[]' "$VBW_RECORD") || return $?
   for m in $ids; do
-    t=$(costs_milestone_total "$VBW_RECORD" "$m")
-    totals=$(printf '%s' "$totals" | jq -c --arg m "$m" --argjson t "$t" '.[$m] = $t')
+    t=$(costs_milestone_total "$VBW_RECORD" "$m") || return $?
+    totals=$(printf '%s' "$totals" | jq -c --arg m "$m" --argjson t "$t" '.[$m] = $t') || return $?
   done
   doc=$(jq -c --argjson totals "$totals" --arg remedy "$(costs_remedy)" '
     . as $r
@@ -241,7 +242,7 @@ show_costs() {
     | {milestones: $ms,
        runs: [(.costs.runs // [])[] | {id, kind, milestone, session: (.session // null), started, ended, cost: (if .cost == null then null else {usd: .cost.usd} end)}],
        remedy: $remedy}
-    | .unknown = {runs: [.runs[] | select(.cost == null) | .id], milestones: [.milestones[] | select(.usd == null) | .id]}' "$VBW_RECORD")
+    | .unknown = {runs: [.runs[] | select(.cost == null) | .id], milestones: [.milestones[] | select(.usd == null) | .id]}' "$VBW_RECORD") || return $?
   case "$mode" in
     json) printf '%s\n' "$doc" | jq '{milestones, runs, unknown, remedy}' ;;
     ceiling)
@@ -275,8 +276,8 @@ contract_question_counts() {
     return 0
   fi
   local n a
-  n=$(contract_change_lines "$1" | jq 'length')
-  a=$(printf '%s' "$1" | jq '[(.plans[], .checks[]) | (.amendments // [])[]] | length')
+  n=$(contract_change_lines "$1" | jq 'length') || return $?
+  a=$(printf '%s' "$1" | jq '[(.plans[], .checks[]) | (.amendments // [])[]] | length') || return $?
   jq -nr --argjson n "$n" --argjson a "$a" '[(if $n > 0 then "\($n) change\(if $n == 1 then "" else "s" end)" else empty end),
       (if $a > 0 then "\($a) amendment\(if $a == 1 then "" else "s" end)" else empty end)]
     | if length == 0 then "" else " " + join(", ") + " since the last approval" end'
@@ -291,7 +292,7 @@ show_contract_changes() {
     return 0
   fi
   local lines
-  lines=$(contract_change_lines "$1" | jq -r 'if length == 0 then "no changes since the last approval" else "changes since the last approval:", (.[] | "  " + .) end')
+  lines=$(contract_change_lines "$1" | jq -r 'if length == 0 then "no changes since the last approval" else "changes since the last approval:", (.[] | "  " + .) end') || return $?
   show_contract_changes_rest "$1" "$lines" "$before"
 }
 
@@ -403,7 +404,7 @@ show_contract_changes_rest() {
         # The added lines: the unified diff from the snapshot's blob to the file as it is.
         f=${line#"  test file "}
         f=${f%%: *}
-        c=$(jq -r --arg f "$f" '.blobs[$f] // empty' "$before")
+        c=$(jq -r --arg f "$f" '.blobs[$f] // empty' "$before") || return $?
         if [ -n "$c" ]; then
           rc=0
           diff=$(git -C "$VBW_ROOT" cat-file blob "$c" 2> /dev/null | diff -u --label "a/$f" --label "b/$f" - "$VBW_ROOT/$f") || rc=$?
@@ -413,7 +414,7 @@ show_contract_changes_rest() {
         ;;
       *) continue ;;
     esac
-    want=$(jq -r --arg f "$f" '.files[$f]' "$before")
+    want=$(jq -r --arg f "$f" '.files[$f]' "$before") || return $?
     # In the repository that tracks it (a submodule's file in the submodule).
     vbw_repos "$f"
     g="$VBW_ROOT${VBW_REPO_OF[0]:+/${VBW_REPO_OF[0]}}"
@@ -429,7 +430,7 @@ show_contract_changes_rest() {
     if [ -z "$c" ]; then
       printf "    the approved content of %s is not in the project's git history, so no diff can be shown\n" "$f"
     else
-      diff=$(git -C "$g" -c color.ui=never diff --no-ext-diff "$c" -- "$rel")
+      diff=$(git -C "$g" -c color.ui=never diff --no-ext-diff "$c" -- "$rel") || return $?
       printf '%s\n' "$diff" | sed 's/^/    /'
     fi
   done <<< "$lines"
@@ -520,16 +521,16 @@ show_work() {
     . "$VBW_LIB/testfiles.sh"
     # A test file's kept file is named by its path's id, which the evidence does not carry.
     while IFS= read -r -d '' f; do
-      fids=$(printf '%s' "$fids" | jq -c --arg p "$f" --arg i "$(testfiles_id "$f")" '.[$p] = $i')
+      fids=$(printf '%s' "$fids" | jq -c --arg p "$f" --arg i "$(testfiles_id "$f")" '.[$p] = $i') || return $?
     done < <(printf '%s' "$1" | jq -j '(.evidence.test_files // {}) | keys[] + "\u0000"')
-    dir=$(checks_kept check _)
+    dir=$(checks_kept check _) || return $?
     dir=${dir%/*}
     if [ -d "$VBW_ROOT/$dir" ]; then
       have=$(find "$VBW_ROOT/$dir" -maxdepth 1 -type f -name '*.log' -print0 \
-        | jq -Rsc 'split("\u0000") | map(select(length > 0) | sub("^.*/"; ""))')
+        | jq -Rsc 'split("\u0000") | map(select(length > 0) | sub("^.*/"; ""))') || return $?
       # The failing test names are read here and nowhere else (R195.9).
       for f in $(printf '%s' "$have" | jq -r '.[]'); do
-        names=$(printf '%s' "$names" | jq -c --arg f "$f" --argjson n "$(jq -Rs -c -f "$VBW_LIB/failing-tests.jq" < "$VBW_ROOT/$dir/$f")" '.[$f] = $n')
+        names=$(printf '%s' "$names" | jq -c --arg f "$f" --argjson n "$(jq -Rs -c -f "$VBW_LIB/failing-tests.jq" < "$VBW_ROOT/$dir/$f")" '.[$f] = $n') || return $?
       done
     fi
   fi
@@ -548,7 +549,7 @@ show_work() {
       if $kind == "plan" then
         [.plans[] | select(.id == $id)][0] as $p
         | if $p == null then null else
-          # A retired rule (T168) is not the plan'"'"'s: it is left out, the others keep their addresses.
+          # A retired rule (T168) is left out of the rules, the others keep their addresses.
           [$p.reqs[] as $q | $r.requirements[] | select(.id == $q and .proof == "auto") | (.rules // []) | to_entries[]
              | select(.value | has("retired") | not)
              | {n: "\($q).\(.key + 1)", text: .value.text, check: .value.check, plan: (.value.plan // null), q: $q, k: (.key + 1)}
@@ -603,7 +604,7 @@ show_work() {
            editable: ((if $f.req == null then [] else
                [$r.checks[] | select(.req == $f.req) | (.files // [])[]] - [$r.checks[] | select(.req != $f.req) | (.files // [])[]] end)
              + [($f.files // [])[] | select(. as $p | (($r.protected // []) | index($p)) != null)] | unique)} end
-      end')
+      end') || return $?
   [ "$json" != null ] || vbw_die "unknown $2 $3"
   if [ "${4:-}" = --json ]; then
     printf '%s\n' "$json"
