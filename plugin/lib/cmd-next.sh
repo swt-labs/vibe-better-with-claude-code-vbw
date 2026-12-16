@@ -177,7 +177,7 @@ next_answer() {
 next_road_input() {
   local out
   out=$(next_decide 2> /dev/null) && out=$(printf '%s' "$out" | jq -c '.next' 2> /dev/null) || out='{}'
-  printf '%s\n' "$out"
+  vbw_out '%s\n' "$out"
 }
 
 # next_fixdone: the state of the round's re-check job (R316), answered without waiting: the
