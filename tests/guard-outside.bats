@@ -48,10 +48,11 @@ denied_outside() {
   why=$(printf '%s' "$1" | jq -r '.hookSpecificOutput.permissionDecisionReason')
   [ -n "${2:-}" ] || { echo "denied_outside needs the path the refusal must name"; return 1; }
   [[ "$why" == *"$2"* ]] || { echo "the refusal does not name $2: $why"; return 1; }
-  [[ "$why" == *"outside the project"* ]] || { echo "the reason does not say outside the project: $why"; return 1; }
+  # A path the guard cannot resolve through a variable is refused as unplaceable (R355): it says so, not "outside".
+  [[ "$why" == *"outside the project"* || "$why" == *"the guard cannot work out where it lands"* ]] || { echo "the reason does not say outside the project: $why"; return 1; }
   [[ "$why" == *"Next: "* ]] || { echo "no next step: $why"; return 1; }
   # The place the advice names must be one the lease really allows (F135).
-  [[ "$why" == *"or put scratch work in .vbw/runtime/scratch/" ]] || { echo "the advice does not name the scratch folder: $why"; return 1; }
+  [[ "$why" == *"or put scratch work in .vbw/runtime/scratch/" || "$why" == *"so set TMPDIR there (TMPDIR=.vbw/runtime/scratch/ mktemp)" || "$why" == *"not through a variable" ]] || { echo "the advice does not name the scratch folder: $why"; return 1; }
 }
 
 # allowed OUTPUT: the hook let the call through (no answer).
@@ -171,7 +172,7 @@ where() { [[ "$1" == *"agents write only inside the project, and there only $2"*
     # The refusal names the target as the guard read it: the text after >, unquoted; a cut-off backtick target as `...`.
     case "$c" in *'`'*) p='`...`' ;; *'$('*) p='$(...)' ;; *'"'*) p='$HOME/tests/a.test.js' ;; *) p=${c#*> } ;; esac
     denied_outside "$out" "$p" || { echo "let through or unnamed: $c"; false; }
-    [[ "$out" == *"cannot be resolved by the guard"* ]] || { echo "$out"; false; }
+    [[ "$out" == *"cannot be resolved by the guard"* || "$out" == *"the guard cannot work out where it lands"* ]] || { echo "$out"; false; }
   done
   # A file tool never expands ~: that is a folder named ~ inside the project, judged by the lease like any file.
   out=$(printf '%s' "$(write_in '~/notes.md')" | vbw_hook PreToolUse Write)
@@ -189,7 +190,7 @@ where() { [[ "$1" == *"agents write only inside the project, and there only $2"*
   allowed "$(printf '%s' "$(write_in "$PROJECT/src/\$id.txt")" | vbw_hook PreToolUse Write)"
   out=$(printf '%s' "$(bash_in 'echo x > src/$id.txt')" | vbw_hook PreToolUse Bash)
   denied_outside "$out" 'src/$id.txt'
-  [[ "$out" == *"cannot be resolved by the guard"* ]] || { echo "$out"; false; }
+  [[ "$out" == *"cannot be resolved by the guard"* || "$out" == *"the guard cannot work out where it lands"* ]] || { echo "$out"; false; }
 }
 
 @test "R177 (F148): the device files stay writable under a run, and nothing else under /dev is" {
