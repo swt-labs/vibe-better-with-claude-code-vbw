@@ -142,6 +142,10 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
           [ -z "$pd_fail" ] || vbw_die "$pd_what: $pd_fail"
         fi
       done
+      if [ $((pd_ran + pd_reused)) -gt 0 ]; then
+        printf 'checks: %s ran, %s reused\n' "$pd_ran" "$pd_reused"
+        printf '%s' "$pd_say" | sed '/^$/d'
+      fi
       # A plan built in an open build run, at standard or deep, also waits for the
       # mutation check (R188): every rule it completes shown to be caught.
       local missing queued e
@@ -230,23 +234,6 @@ $missing"
       printf '%s planned\n' "$id"
       ;;
   esac
-}
-
-# plan_done_run RECORD CHECK...: runs the checks the way vbw fix done runs them (clean copies,
-# read lists collected, their failures' output kept) and sets PD_RESULTS: {check: result} in
-# the form proofreuse_save takes. The stop is the caller's (CHECKS_STOP_HOOK); the caller
-# saves, then ends the capture (checks_capture_end). Called directly, never in $(...).
-plan_done_run() {
-  local record="$1" noreads res
-  shift
-  checks_begin "$record"
-  noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
-  proofcopy_create_slots "$(proofcopy_slots $#)"
-  checks_run_all_stoppable res "$record" "$@"
-  proofcopy_release
-  checks_keep "$res" '{}' '{}'
-  checks_end
-  PD_RESULTS=$(printf '%s' "$res" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
 }
 
 # plan_done_run RECORD CHECK...: runs the checks the way vbw fix done runs them (clean copies,
