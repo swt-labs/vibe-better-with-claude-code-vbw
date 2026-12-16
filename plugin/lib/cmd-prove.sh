@@ -45,6 +45,8 @@ cmd_prove() {
   prooftime_begin
   record_warm
   record=$(record_read) || return $?
+  # QA's listing of the commit is read once, here in this shell, before the fingerprints below ask for it from a command substitution (R326).
+  qa_tree_prime_record "$record"
   # QA's current fingerprints first: when they cannot be worked out nothing below runs or is recorded (R350).
   cur=$(qa_combined "$record") || return $?
   checks_begin "$record" strict
@@ -68,7 +70,6 @@ cmd_prove() {
   # every step below that asks again (each in a command substitution) answers from them (R326).
   vbw_head_tree_into head 2> /dev/null || head=
   vbw_code_tree_into tree 2> /dev/null || tree=
-  qa_tree_prime_record "$record"
   history_args
   proofreuse_plan "$record" "$full"
   # Any cause (R168) runs every check, test file and command, and the summary names it.
