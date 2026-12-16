@@ -41750,7 +41750,15 @@
         "guarded: R12 (C11), R25 (C24), R26 (C22), R31 (C27), R32 (C28), R38 (C33, C34), R39 (C36), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R51 (C52, C53, C66), R52 (C58, C91), R53 (C54, C55), R55 (C56, C57), R56 (C61, C65), R57 (C59, C70, C71), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R82 (C117), R83 (C119), R85 (C125), R86 (C124), R87 (C126, C127), R88 (C129), R89 (C128), R91 (C130), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R123 (C190, C191), R124 (C192, C193), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R183 (C327), R184 (C328, C329, C330, C331, C332, C333), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R199 (C424, C425, C430), R200 (C426, C427, C431), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R227 (C520, C521), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R232 (C534), R235 (C538, C539), R236 (C537), R238 (C545), R246 (C566, C567), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R270 (C631, C633), R274 (C643, C644, C645), R279 (C678, C679, C680), R284 (C673, C674), R287 (C655, C656, C657), R288 (C667, C668, C669), R291 (C675, C676, C677), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R317 (C724, C725, C726, C727, C728, C729), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R329 (C782), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R345 (C826)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-16T14:42:03Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P278.1: C833 case 'R351 wait' (tests/fork-refused.bats, protected check file) cannot pass as written: it holds the machine's only slot (limit 1) with a foreign run, so vbw prove's own first bookkeeping step (slots_hold vbw:plan, cmd-prove.sh:65, in the main shell, before any unit runs) waits for it forever; the wrapper refuses a look only when CHECKS_UNIT_NAME is C1, which is never set in that main shell, so the refused look the test injects is never reached (only the line 'waiting for a free slot' prints, no plan line; killed by within at 120 s, status 142). Cases worker, slot and fix done pass (3 of 4; implemented in checks.sh/slots.sh comment/cmd-prove/cmd-fix comments/docs/proof.md, tasks 1-4 committed; 49 neighbouring bats cases green under /bin/bash). The test needs a fix: let the held slot leave one free for vbw:plan (e.g. limit 2 with X1 and a second foreign hold, or hold made only once C1 waits), a check-file change I may not make. Mutation not run since C833 cannot go green."
+        }
+      ]
     },
     {
       "id": "P279",
@@ -109206,13 +109214,205 @@
       "after": [
         "P276.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Every refusal of vbw plan done names the plan, says why and ends with a Next: line; a step of its own that fails stops as such a refusal, never silently or with only the step's error",
         "A plan done told to stop (TERM, INT or HUP) prints that it was stopped and that the plan is unchanged, and exits non-zero (the guard's signal traps in core.sh carry the message)",
         "vbw status and vbw next report a plan done whose marker (.vbw/runtime/plan-done.ID.pid) was left by a process that is gone: the plan, 'did not finish' and vbw plan done ID; a live one as running; nothing once it finished, was refused, or a later plan done passed",
         "Describe the outcomes and the unfinished report in docs/workflows.md; run plan-run-once, plan-done-committed and mutate-plan-done under /bin/bash"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T14:25:51Z",
+          "head": "fea7b9843c27d4222b047537d32d16e77f96a0e2",
+          "first": true,
+          "checks": {
+            "C831": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R348",
+            "k": 1
+          },
+          "what": "unknown plan refusal loses its Next line",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C831": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:57:41Z",
+          "head": "81cbb6eaf62cc2f2b02afee968d702f0cd4548ba",
+          "tree": "0b2b63aae701857e97db41118a88e37d74471e36",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "4cf8b5ba348d4fd8261d8aa7482d7f0a5e88b6ea559fcf61cbe5ec0d80e6e664"
+            }
+          ],
+          "runs": {
+            "C831": {
+              "status": "fail",
+              "seconds": 114.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R348",
+            "k": 2
+          },
+          "what": "no exit note when a step fails",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C831": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:57:45Z",
+          "head": "81cbb6eaf62cc2f2b02afee968d702f0cd4548ba",
+          "tree": "0b2b63aae701857e97db41118a88e37d74471e36",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "15d65fb4ba81112438cdf31d4fd1b87af46069ebc91da181d8f4f58af1095f0b"
+            }
+          ],
+          "runs": {
+            "C831": {
+              "status": "fail",
+              "seconds": 115.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R348",
+            "k": 3
+          },
+          "what": "stop during checks does not say the plan is unchanged",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C831": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-16T14:57:48Z",
+          "head": "81cbb6eaf62cc2f2b02afee968d702f0cd4548ba",
+          "tree": "0b2b63aae701857e97db41118a88e37d74471e36",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "6a16f417ac2eac8448dc22b3eebbd26f40282a92227f6eab7f9dbe2fdaa074e2"
+            }
+          ],
+          "runs": {
+            "C831": {
+              "status": "pass",
+              "seconds": 114.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R348",
+            "k": 4
+          },
+          "what": "a dead plan done marker reports nothing",
+          "files": [
+            "plugin/lib/plan-run.sh"
+          ],
+          "checks": {
+            "C831": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:57:52Z",
+          "head": "81cbb6eaf62cc2f2b02afee968d702f0cd4548ba",
+          "tree": "0b2b63aae701857e97db41118a88e37d74471e36",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/plan-run.sh",
+              "sha256": "57d12eb11a6c499761d6ee7698b4f32a83ff2496464add4d90b872de723d37b7"
+            }
+          ],
+          "runs": {
+            "C831": {
+              "status": "fail",
+              "seconds": 112.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R348",
+            "k": 5
+          },
+          "what": "a running plan done is reported as unfinished",
+          "files": [
+            "plugin/lib/plan-run.sh"
+          ],
+          "checks": {
+            "C831": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:57:56Z",
+          "head": "81cbb6eaf62cc2f2b02afee968d702f0cd4548ba",
+          "tree": "0b2b63aae701857e97db41118a88e37d74471e36",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/plan-run.sh",
+              "sha256": "62acd4dd25d9c3f8ea47ff6faf0de6efda0b4a11f496fc1b66c28d1f9145a26e"
+            }
+          ],
+          "runs": {
+            "C831": {
+              "status": "fail",
+              "seconds": 112.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R348",
+            "k": 3
+          },
+          "what": "stop note does not say the plan is unchanged",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C831": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:03:28Z",
+          "head": "81cbb6eaf62cc2f2b02afee968d702f0cd4548ba",
+          "tree": "0b2b63aae701857e97db41118a88e37d74471e36",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "701301ac59a264a355e58568b4c1f65866ed8b03b3a51d14c6b7a25b86bb0fe7"
+            }
+          ],
+          "runs": {
+            "C831": {
+              "status": "fail",
+              "seconds": 46.7
+            }
+          }
+        }
       ]
     },
     {
@@ -109256,14 +109456,25 @@
       "after": [
         "P276.2"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "Find the root cause with tests/fork-refused.bats: a refused fork ends a runner at once (bash 3.2) or after its retries (bash 5), so its unit is lost and the run goes on or waits on a slot",
         "Tell a refused process start apart (the runner's own error output names the fork), fail that unit with 'cannot start a process (the system refused a fork)' and end the run as a stop does: finished results kept in runs.json, every slot given back",
         "vbw prove and vbw fix done end non-zero naming that cause; no proof result is recorded and no fix is closed",
         "No wait loop of slots.sh or the proof workers waits on after such a refusal; describe it in docs/proof.md (Stopping a proof)"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T14:28:09Z",
+          "head": "fea7b9843c27d4222b047537d32d16e77f96a0e2",
+          "first": true,
+          "checks": {
+            "C833": "red"
+          }
+        }
+      ],
+      "note": "C833 case 'R351 wait' (tests/fork-refused.bats, protected check file) cannot pass as written: it holds the machine's only slot (limit 1) with a foreign run, so vbw prove's own first bookkeeping step (slots_hold vbw:plan, cmd-prove.sh:65, in the main shell, before any unit runs) waits for it forever; the wrapper refuses a look only when CHECKS_UNIT_NAME is C1, which is never set in that main shell, so the refused look the test injects is never reached (only the line 'waiting for a free slot' prints, no plan line; killed by within at 120 s, status 142). Cases worker, slot and fix done pass (3 of 4; implemented in checks.sh/slots.sh comment/cmd-prove/cmd-fix comments/docs/proof.md, tasks 1-4 committed; 49 neighbouring bats cases green under /bin/bash). The test needs a fix: let the held slot leave one free for vbw:plan (e.g. limit 2 with X1 and a second foreign hold, or hold made only once C1 waits), a check-file change I may not make. Mutation not run since C833 cannot go green."
     },
     {
       "id": "P278.2",
@@ -137121,6 +137332,17 @@
         "ended": "2026-12-16T14:23:58Z",
         "cost": {
           "usd": 4.084008
+        }
+      },
+      {
+        "id": "build-20261216T142447Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T14:24:47Z",
+        "ended": "2026-12-16T15:05:56Z",
+        "cost": {
+          "usd": 2.500344
         }
       }
     ],
