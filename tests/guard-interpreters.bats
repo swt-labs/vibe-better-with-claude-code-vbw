@@ -324,6 +324,24 @@ scratch_script() {
   denied || { echo "not refused: $output"; false; }
 }
 
+@test "R354 code: a paren-less Perl or Ruby write after a stray comment mark is still refused, naming the real call" {
+  local c
+  lease plan '["src/a.txt"]'
+  for c in "perl -e 'my \$n = \$#a; open F, \">src/other.txt\"'" \
+           "perl -e 'my \$n = \$#a; open F, \">\$f\"'" \
+           "perl -e 'my \$n = \$#a; open my \$fh, \">\", \$p'" \
+           "perl -e '\$s =~ s/#//; open F, \">src/other.txt\"'" \
+           "perl -e '\$s =~ s/#//; open my \$fh, \">\", \$p'" \
+           "perl -e '\$s =~ s/#//; unlink \$f'" \
+           "ruby -e 'x = 1 # c; File.write name, s'"; do
+    run dev_shell "$c"
+    denied || { echo "not refused: $c -> $output"; false; }
+  done
+  run dev_shell "ruby -e 'x = 1 # c; File.write name, s'"
+  unreadable "ruby File.write"
+  [[ "$(reason)" == *"File.write name, s"* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+}
+
 @test "R354 code: every shape of a Perl or Ruby open whose path is not a literal is still refused, beside prose (F583's cheaper matching keeps them)" {
   local c
   lease plan '["src/a.txt"]'
