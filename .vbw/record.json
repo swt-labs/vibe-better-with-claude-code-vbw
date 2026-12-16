@@ -115926,6 +115926,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T361",
+      "text": "Find what stops qa_digests on GitHub's macOS runner (T297's open half, M69 planning note): once R350 makes the failure name itself, read its reason from a CI run where next-processes.bats R282 counts git 12, jq 46, sha256sum 4, and fix the cause",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
