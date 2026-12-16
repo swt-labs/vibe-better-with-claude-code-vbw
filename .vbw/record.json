@@ -11263,7 +11263,7 @@
   "milestone": {
     "id": "M69",
     "title": "No silent stops and guard misreads (T339, T297, T299, T304, T311, T312, T316, T341, T349)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -11600,6 +11600,11 @@
       "id": "M68",
       "title": "Rust stays warm on Linux, docs plans finish on their own (T359, T231, T240, T300, T318, T324, T323, T319, T326, T327, T328)",
       "at": "2026-12-15T19:41:35Z"
+    },
+    {
+      "id": "M69",
+      "title": "No silent stops and guard misreads (T339, T297, T299, T304, T311, T312, T316, T341, T349)",
+      "at": "2026-12-16T21:16:31Z"
     }
   ],
   "requirements": [
@@ -123101,6 +123106,11 @@
       "at": "2026-12-16T20:56:35Z",
       "text": "Contract approved: 340 requirements, 810 checks, 807 plans (1135dae925e6)",
       "plans": []
+    },
+    {
+      "id": "D912",
+      "at": "2026-12-16T21:16:31Z",
+      "text": "Shipped M69 No silent stops and guard misreads (T339, T297, T299, T304, T311, T312, T316, T341, T349): 8 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -145628,6 +145638,10 @@
             "usd": 1.2,
             "at": "2026-12-16T13:00:41Z"
           }
+        },
+        "total": {
+          "usd": 45.584687,
+          "sessions": 49
         }
       }
     }
