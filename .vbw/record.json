@@ -41759,6 +41759,18 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P278.1: C833 case 'R351 wait' (tests/fork-refused.bats, protected check file) cannot pass as written: it holds the machine's only slot (limit 1) with a foreign run, so vbw prove's own first bookkeeping step (slots_hold vbw:plan, cmd-prove.sh:65, in the main shell, before any unit runs) waits for it forever; the wrapper refuses a look only when CHECKS_UNIT_NAME is C1, which is never set in that main shell, so the refused look the test injects is never reached (only the line 'waiting for a free slot' prints, no plan line; killed by within at 120 s, status 142). Cases worker, slot and fix done pass (3 of 4; implemented in checks.sh/slots.sh comment/cmd-prove/cmd-fix comments/docs/proof.md, tasks 1-4 committed; 49 neighbouring bats cases green under /bin/bash). The test needs a fix: let the held slot leave one free for vbw:plan (e.g. limit 2 with X1 and a second foreign hold, or hold made only once C1 waits), a check-file change I may not make. Mutation not run since C833 cannot go green."
+        },
+        {
+          "at": "2026-12-16T16:30:12Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P278.3: C835 (tests/fix-done-job.bats, protected) passes under bats (bash 5 and /bin/bash 3.2, run directly) but fails under vbw check after 250 s: its settled helper waits for every unit but the held C1 to finish, and inside vbw check's own unit vbw_check_jobs answers 1 (core.sh, VBW_PROOF_UNIT), so the held C1 keeps C2 and C3 from running and the count stays 0. The fix is one line in the test, before held_start in the two R353 tests: vbw config set check_jobs 3 (the R316 tests set check_jobs 1 the same way). I cannot edit the protected file (guard); the main session needs to apply it with vbw apply --patch and the user approve it. C836 passes; all code tasks are committed; the mutation step waits for C835 to be green."
+        },
+        {
+          "at": "2026-12-16T16:30:31Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P278.3: The docs/proof.md text is committed (4309e90a, without the --task marker). Both test files pass directly under /bin/bash. C835 stays red under vbw check because of the protected test, so I blocked the plan."
         }
       ]
     },
@@ -110137,14 +110149,27 @@
         "P278.1",
         "P278.2"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "The kernel records when a re-check job's finished-unit count last moved, and the job's stall limit: the longest timeout among the checks it runs (300 s for a check without its own)",
         "vbw fix done --wait answers stall {limit, moved_at}, and state stalled (with the command to run by hand) once the count has not moved for longer than the limit, judged on the kernel's clock",
         "fixing.js stops waiting on a stalled answer and logs the job, the time its count last moved and that command; a job that keeps moving is waited on with no cap",
         "Describe the stall in docs/proof.md; run fix-done-job and fix-round-once under /bin/bash"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T16:17:58Z",
+          "head": "8613c539cae1707f12b32d437e792274e8ff5dba",
+          "first": false,
+          "checks": {
+            "C835": "red",
+            "C836": "red"
+          }
+        }
+      ],
+      "note": "The docs/proof.md text is committed (4309e90a, without the --task marker). Both test files pass directly under /bin/bash. C835 stays red under vbw check because of the protected test, so I blocked the plan.",
+      "blocked_task": 4
     },
     {
       "id": "P279.1",
@@ -137928,6 +137953,17 @@
         "ended": "2026-12-16T16:13:05Z",
         "cost": {
           "usd": 1.432042
+        }
+      },
+      {
+        "id": "build-20261216T161328Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T16:13:28Z",
+        "ended": "2026-12-16T16:30:44Z",
+        "cost": {
+          "usd": 0.862181
         }
       }
     ],
