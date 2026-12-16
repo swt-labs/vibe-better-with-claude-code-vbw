@@ -1,28 +1,30 @@
 {
   "scenario": "steptime",
   "fixture": "greet.sh and farewell.sh (two plans, the second after the first), six real checks that wait 5 s each (check_jobs 2), approved; the working tree's status line on, the panel in a wide window; no step history first (a build run started by the scenario with vbw run start build, then ended), then a seeded history of three builds of 2 plans in 10 min and three proofs of 6 checks in 1 min, and the user types /vbw:vibe for the real build",
-  "cost_usd": 1.38,
+  "cost_usd": 1.85,
   "evidence_level": "L3",
-  "at": "2026-11-09T18:39:47Z",
+  "claude_version": "2.1.350",
+  "permission_mode": "auto",
+  "at": "2026-12-16T21:29:02Z",
   "passed": true,
   "facts": {
-    "chat_end": "18:35",
-    "statusline_end": "18:35",
-    "comms_end": "18:35",
-    "note_first_end": "18:35",
+    "chat_end": "21:23",
+    "statusline_end": "21:23",
+    "comms_end": "21:23",
+    "note_first_end": "21:23",
     "same_end": true,
     "proof_counts": [
       0,
       2,
-      4
+      3
     ],
-    "proof_total": 6,
+    "proof_total": 3,
     "proof_counted_up": true,
     "no_history_no_end_time": true,
     "no_history_status_line_without_time": true,
     "no_history_screen_says_no_end_time": true,
     "no_history_next_says_no_end_time": true,
-    "screen_samples": 279
+    "screen_samples": 299
   },
   "not_tested": [
     "a build that ran late: the end moving to this run's pace was not seen in the window (held by tests/step-note.bats, L1)",
