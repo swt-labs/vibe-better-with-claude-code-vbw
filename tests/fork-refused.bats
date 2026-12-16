@@ -43,7 +43,13 @@ fork_project() {
   "$VBW" config set check_jobs 1 > /dev/null
 }
 
-setup_file() { fixture_build fork fork_project; }
+setup_file() {
+  fixture_build fork fork_project
+  # A computer of one core, made once for the file (macOS checks a new executable on its first run).
+  local t
+  mkdir -p "$BATS_FILE_TMPDIR/onecore"
+  for t in getconf nproc sysctl; do printf '#!/bin/sh\necho 1\n' > "$BATS_FILE_TMPDIR/onecore/$t" && chmod +x "$BATS_FILE_TMPDIR/onecore/$t"; done
+}
 setup() {
   [ "$(id -u)" != 0 ] || skip "root is not held to the per-user process limit"
   fixture_copy fork
@@ -107,16 +113,35 @@ kept_c1() {
   [ "$(cksum < .vbw/record.json)" = "$BEFORE" ] || { echo "the record changed"; false; }
 }
 
+# refused_wait: vbw prove --full, where another run (HOLDER) takes the computer's only slot just
+# as C1 asks for its own (after the proof's own planning step has held and given back that slot),
+# so C1 waits, and the runner of C1 refuses every process start from its first look at the store
+# on. Stopped after 120 s.
+refused_wait() {
+  within 120 bash -c 'set -euo pipefail
+    VBW_LIB="$1/lib"; VBW_PLUGIN="$1"; export VBW_LIB VBW_PLUGIN
+    for l in core record consent contract checks slots; do . "$VBW_LIB/$l.sh"; done
+    . "$VBW_LIB/cmd-prove.sh"
+    holder=$2 store=$3
+    eval "fork_refused_$(declare -f slots_take)"
+    eval "fork_refused_$(declare -f slots_look)"
+    slots_take() {
+      if [ "${CHECKS_UNIT_NAME:-}" = C1 ]; then
+        jq -nc --argjson x "$holder" "{held: [{run: \$x, id: \"X1\"}], waiting: [], next: 1}" > "$store"
+      fi
+      fork_refused_slots_take "$@"
+    }
+    slots_look() { if [ "${CHECKS_UNIT_NAME:-}" = C1 ]; then ulimit -u 1; fi; fork_refused_slots_look "$@"; }
+    cmd_prove --full' _ "$PLUGIN_ROOT" "$HOLDER" "$SLOTS"
+}
+
 @test "R351 wait: a unit waiting for a slot whose look at the store is refused ends the run instead of waiting, and gives back what its run held" {
-  # One slot on this computer (one core), held by another run's unit: C1 waits for it.
-  local t
-  mkdir -p "$TEST_ROOT/bin" "$(dirname "$SLOTS")"
-  for t in getconf nproc sysctl; do printf '#!/bin/sh\necho 1\n' > "$TEST_ROOT/bin/$t" && chmod +x "$TEST_ROOT/bin/$t"; done
-  export PATH="$TEST_ROOT/bin:$PATH"
+  # One slot on this computer (one core), taken by another run's unit as C1 asks: C1 waits for it.
+  mkdir -p "$(dirname "$SLOTS")"
+  export PATH="$BATS_FILE_TMPDIR/onecore:$PATH"
   sleep 300 &
   HOLDER=$!
-  jq -nc --argjson x "$HOLDER" '{held: [{run: $x, id: "X1"}], waiting: [], next: 1}' > "$SLOTS"
-  run refused slots_look C1 prove --full
+  run refused_wait
   [ "$status" -ne 0 ] && [ "$status" -ne 142 ] || { echo "status $status: $output"; false; }
   [[ "$output" == *"cannot start a process (the system refused a fork)"* ]] || { echo "the cause is not named: $output"; false; }
   jq -e --argjson x "$HOLDER" '[.held[], .waiting[]] | all(.run == $x)' "$SLOTS" > /dev/null || { echo "the run left entries in the slot store: $(cat "$SLOTS")"; false; }

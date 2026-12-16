@@ -53,7 +53,16 @@ SH
   "$VBW" commit P2.1 "feat(receipt): send" > /dev/null
 }
 
-setup_file() { fixture_build shop shop; }
+setup_file() {
+  fixture_build shop shop
+  # The jq shim is made once for the file (macOS checks a new executable on its first run).
+  local jq
+  jq=$(command -v jq)
+  mkdir -p "$BATS_FILE_TMPDIR/shim"
+  # A jq that refuses plan done's red-first program, a step after the checks passed.
+  printf '#!/bin/sh\nfor a; do case "$a" in *"red_ran_first("*"Red first"*) echo "jq: forced failure" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "$jq" > "$BATS_FILE_TMPDIR/shim/jq"
+  chmod +x "$BATS_FILE_TMPDIR/shim/jq"
+}
 setup() {
   fixture_copy shop
   export TZ=Europe/Lisbon
@@ -243,13 +252,8 @@ says_unfinished() {
 }
 
 @test "R348 failure: a plan done whose own step fails stops with a refusal naming the plan and a Next: line, never only the step's error, and the plan is unchanged" {
-  local jq
-  jq=$(command -v jq)
-  mkdir -p "$TEST_ROOT/shim"
-  # A jq that refuses plan done's red-first program, a step after the checks passed.
-  printf '#!/bin/sh\nfor a; do case "$a" in *"red_ran_first("*"Red first"*) echo "jq: forced failure" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "$jq" > "$TEST_ROOT/shim/jq"
-  chmod +x "$TEST_ROOT/shim/jq"
-  PATH="$TEST_ROOT/shim:$PATH" run "$VBW" plan "done" P1.1 < /dev/null
+  # The shim jq (setup_file) refuses plan done's red-first program, a step after the checks passed.
+  PATH="$BATS_FILE_TMPDIR/shim:$PATH" run "$VBW" plan "done" P1.1 < /dev/null
   [ "$status" -ne 0 ] || { echo "$output"; false; }
   printf '%s\n' "$output" | grep -q '^vbw: .*P1\.1' || { echo "no refusal naming P1.1: $output"; false; }
   printf '%s\n' "$output" | grep -q '^Next: ' || { echo "no Next: line: $output"; false; }

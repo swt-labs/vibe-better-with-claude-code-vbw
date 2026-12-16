@@ -109590,7 +109590,7 @@
       "after": [
         "P276.2"
       ],
-      "status": "blocked",
+      "status": "planned",
       "role": "dev",
       "tasks": [
         "Find the root cause with tests/fork-refused.bats: a refused fork ends a runner at once (bash 3.2) or after its retries (bash 5), so its unit is lost and the run goes on or waits on a slot",
@@ -109607,8 +109607,7 @@
             "C833": "red"
           }
         }
-      ],
-      "note": "C833 case 'R351 wait' (tests/fork-refused.bats, protected check file) cannot pass as written: it holds the machine's only slot (limit 1) with a foreign run, so vbw prove's own first bookkeeping step (slots_hold vbw:plan, cmd-prove.sh:65, in the main shell, before any unit runs) waits for it forever; the wrapper refuses a look only when CHECKS_UNIT_NAME is C1, which is never set in that main shell, so the refused look the test injects is never reached (only the line 'waiting for a free slot' prints, no plan line; killed by within at 120 s, status 142). Cases worker, slot and fix done pass (3 of 4; implemented in checks.sh/slots.sh comment/cmd-prove/cmd-fix comments/docs/proof.md, tasks 1-4 committed; 49 neighbouring bats cases green under /bin/bash). The test needs a fix: let the held slot leave one free for vbw:plan (e.g. limit 2 with X1 and a second foreign hold, or hold made only once C1 waits), a check-file change I may not make. Mutation not run since C833 cannot go green."
+      ]
     },
     {
       "id": "P278.2",
@@ -122298,6 +122297,12 @@
         "P279.1",
         "P279.2"
       ]
+    },
+    {
+      "id": "D906",
+      "at": "2026-12-16T15:25:50Z",
+      "text": "Contract approved: 340 requirements, 810 checks, 807 plans (896cc9fd56b0)",
+      "plans": []
     }
   ],
   "commands": {
