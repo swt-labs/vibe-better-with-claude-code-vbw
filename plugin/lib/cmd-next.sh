@@ -198,7 +198,7 @@ next_fixdone() {
 # are worked out in one run over the working record.
 next_decide() {
   local core shape="" added="[]" effort record slim hash counts approved=false changed=false legacy=false next qa waiting profile problems="" holder prev=/dev/null adoc=/dev/null
-  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE fixdone out digests cache wok=0 mf ws
+  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE fixdone out digests cache wok=0 mf ws commit_failed session
   record=$NP_WORK slim=$NP_SLIM
   # The contract's hash, and its shape while the hash is not approved, from the pass's core lines.
   core=$(sed -n 1p "$NP_PASS") || return $?
@@ -253,8 +253,10 @@ next_decide() {
   runs=""
   [ -z "$hist" ] || runs="$(dirname "$hist")/run-times.json"
   fixdone=$(next_fixdone) || return $?
-  out=$(printf '%s' "$record" | jq -c --argjson fixjob "$fixdone" --argjson commit_failed "$(commit_failure_json)" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson ws "$ws" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
-    --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --slurpfile ch <(printf '%s' "$cache") --argjson fpv "$QA_FP_VERSION" --argjson profile "$profile" --arg session "$(vbw_session)" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(printf '%s' "$mf") \
+  commit_failed=$(commit_failure_json) || vbw_die "commit_failure_json cannot be worked out: the standing commit failure is unreadable"
+  session=$(vbw_session) || vbw_die "vbw_session cannot be worked out"
+  out=$(printf '%s' "$record" | jq -c --argjson fixjob "$fixdone" --argjson commit_failed "$commit_failed" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson ws "$ws" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
+    --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --slurpfile ch <(printf '%s' "$cache") --argjson fpv "$QA_FP_VERSION" --argjson profile "$profile" --arg session "$session" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(printf '%s' "$mf") \
     --argjson want_step "${NP_WANT_STEP:-0}" --argjson want_road "${NP_WANT_ROAD:-0}" --slurpfile note <(printf '%s' "$note") \
     --slurpfile h <(jq -c 'select(type == "object" and (.steps | type) == "array")' "$hist" 2> /dev/null) \
     --slurpfile runs <(jq -c 'select(type == "object" and (.runs | type) == "object")' "$runs" 2> /dev/null) \
@@ -337,7 +339,7 @@ next_with_root() {
 
 cmd_next() {
   vbw_require_project
-  local next record step road hint replan out main=0
+  local next record step road hint replan out main=0 session
   [ "${FUNCNAME[1]:-main}" != main ] || main=1
   # A record commit that failed (R287): one more try through the project's hooks before the answer.
   [ "$main" != 1 ] || commit_failure_retry
@@ -375,7 +377,8 @@ cmd_next() {
       next=$(printf '%s' "$next" | jq -c --arg r "$replan" '.detail.replan = $r') || exit $?
     fi
     # The /rename hint (D444): once per clone, only for the command.
-    hint=$(sessions_rename_hint "$(vbw_session)" "$VBW_ROOT" "$(basename "$VBW_ROOT")") || exit $?
+    session=$(vbw_session) || vbw_die "vbw_session cannot be worked out"
+    hint=$(sessions_rename_hint "$session" "$VBW_ROOT" "$(basename "$VBW_ROOT")") || exit $?
     next=$(printf '%s' "$next" | jq -c --arg hint "$hint" '. + {rename_hint: (if $hint == "" then null else $hint end)}') || exit $?
   else
     road=$(jq -c '.road // empty' "$VBW_RUNTIME/next.json" 2> /dev/null) || road=
