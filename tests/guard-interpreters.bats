@@ -307,6 +307,23 @@ scratch_script() {
   [[ "$(reason)" == *"fs.writeFileSync(name, s) writes a file the guard cannot name"* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
 }
 
+@test "R354 code: a real write on the same line as Python 'a // b', JS 'this.#x' or Perl dollar-hash or s/#//  is still refused, naming the real call" {
+  lease plan '["src/a.txt"]'
+  run dev_shell "python3 -c 'n = a // b; open(out, \"w\")'"
+  unreadable "python //"
+  [[ "$(reason)" == *'open(out, "w")'* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+  run dev_shell "python3 -c 'n = a // b; open(\"src/other.py\", \"w\")'"
+  denied || { echo "not refused: $output"; false; }
+  [[ "$(reason)" == *"src/other.py"* ]] || { echo "the refusal does not name the file: $(reason)"; false; }
+  run dev_shell "node -e 'class A { #x = 1; m() { this.#x++; fs.writeFileSync(name, s) } }'"
+  unreadable "js #x"
+  [[ "$(reason)" == *"fs.writeFileSync(name, s)"* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+  run dev_shell "perl -e 'my \$n = \$#a; open(F, \">\$f\")'"
+  denied || { echo "not refused: $output"; false; }
+  run dev_shell "perl -e '\$s =~ s/#//; open(F, \">\$f\")'"
+  denied || { echo "not refused: $output"; false; }
+}
+
 @test "R354 bench: tools/bench-hooks.sh measures the guard on a long script run by name that holds many strings and comments" {
   local bench="$REPO_ROOT/tools/bench-hooks.sh" line
   grep -qE '^GUARD_INPUTS=.*[" ]strings[" ]' "$bench" || { echo "tools/bench-hooks.sh has no strings input in GUARD_INPUTS"; false; }
