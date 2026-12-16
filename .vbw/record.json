@@ -108893,13 +108893,145 @@
         "plugin/lib/commit-failure.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Give every line that captures a value (NAME=$(...)) in cmd-next.sh, cmd-status.sh, cmd-qa.sh, qa-inputs.sh and commit-failure.sh its own failure check on that same statement (|| return, || vbw_die with the reason, or an if condition), as the R350 scan in tests/next-step-failure.bats reads it; next_road_input keeps its designed fallback to {} through an '|| out=' form so the R310 road case still lists it",
         "vbw next: work out commit_failure_json and the session before the last jq run, check each, and stop naming the value that failed (never a jq complaint about an empty argument)",
         "vbw qa record: compute QA's current fingerprints (qa_combined) before the record write, check them, and stop with the reason and nothing recorded",
         "Run tests/next-step-failure.bats and the test files of vbw next, vbw status and vbw qa under /bin/bash; a healthy project's answers stay exactly as before"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T13:59:35Z",
+          "head": "694af67c6cdd3ef4d6ee2c952c5fbc8bbff25707",
+          "first": true,
+          "checks": {
+            "C829": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R350",
+            "k": 1
+          },
+          "what": "dropped the failure check of one assignment in commit_failure_say",
+          "files": [
+            "plugin/lib/commit-failure.sh"
+          ],
+          "checks": {
+            "C829": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:14:54Z",
+          "head": "cdad0ace5d3619411808a3e4b0f318f7ec4a36cb",
+          "tree": "ccf2a11cbefa08541074195dba2ecb0ad5dc0728",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/commit-failure.sh",
+              "sha256": "3f3d5ec3131a0cd4878d079d3c59f2fe680f2d6823afa494a0e50d3419936d25"
+            }
+          ],
+          "runs": {
+            "C829": {
+              "status": "fail",
+              "seconds": 12.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R350",
+            "k": 3
+          },
+          "what": "qa record ignores a failed qa_combined",
+          "files": [
+            "plugin/lib/cmd-qa.sh"
+          ],
+          "checks": {
+            "C829": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:14:58Z",
+          "head": "cdad0ace5d3619411808a3e4b0f318f7ec4a36cb",
+          "tree": "ccf2a11cbefa08541074195dba2ecb0ad5dc0728",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-qa.sh",
+              "sha256": "59fe330ede1f2ad71fed08f40399f47f4cc34b8ced9d42164c2bd6902b3fbe8b"
+            }
+          ],
+          "runs": {
+            "C829": {
+              "status": "fail",
+              "seconds": 13.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R350",
+            "k": 4
+          },
+          "what": "next falls back to null when commit_failure_json fails",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C829": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:15:01Z",
+          "head": "cdad0ace5d3619411808a3e4b0f318f7ec4a36cb",
+          "tree": "ccf2a11cbefa08541074195dba2ecb0ad5dc0728",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "96103da39152d367defd56af899dc8f424a718addb463832eb9c9a4640a9e86e"
+            }
+          ],
+          "runs": {
+            "C829": {
+              "status": "fail",
+              "seconds": 12.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R350",
+            "k": 2
+          },
+          "what": "dropped the check of one assignment in qa_pass_commit; the scan must name it",
+          "files": [
+            "plugin/lib/qa-inputs.sh"
+          ],
+          "checks": {
+            "C829": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:15:05Z",
+          "head": "cdad0ace5d3619411808a3e4b0f318f7ec4a36cb",
+          "tree": "ccf2a11cbefa08541074195dba2ecb0ad5dc0728",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/qa-inputs.sh",
+              "sha256": "89fde2566202299167a64a559c203427630c1c7c4ec8a7a6abc755fe0bda5e91"
+            }
+          ],
+          "runs": {
+            "C829": {
+              "status": "fail",
+              "seconds": 13.1
+            }
+          }
+        }
       ]
     },
     {
@@ -108915,12 +109047,144 @@
         "plugin/lib/cmd-show.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Compute QA's current fingerprints (qa_combined) first in cmd-prove.sh, cmd-req.sh and cmd-show.sh, check them, and stop with the reason before anything is printed or recorded",
         "Give every other line that captures a value in cmd-prove.sh, cmd-req.sh and cmd-show.sh its own failure check, as the R350 scan reads it",
         "Run the prove, req and show test files under /bin/bash; a healthy project's answers stay exactly as before"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T13:59:41Z",
+          "head": "694af67c6cdd3ef4d6ee2c952c5fbc8bbff25707",
+          "first": true,
+          "checks": {
+            "C830": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R350",
+            "k": 5
+          },
+          "what": "dropped the failure check of at=$(vbw_now) in cmd-prove.sh",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C830": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:23:05Z",
+          "head": "5626897d6cb3c2fafa287d92b29c5ff1ce3b0d91",
+          "tree": "fd105fbeb2314166b5e11c8e5696bfdd103b95a5",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "6e41938dacbd487d57148ab3d454def4fe9b75d6a93ccf15031a7cee7e45b8b8"
+            }
+          ],
+          "runs": {
+            "C830": {
+              "status": "fail",
+              "seconds": 13.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R350",
+            "k": 6
+          },
+          "what": "prove falls back to a made-up fingerprint value",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C830": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:23:09Z",
+          "head": "5626897d6cb3c2fafa287d92b29c5ff1ce3b0d91",
+          "tree": "fd105fbeb2314166b5e11c8e5696bfdd103b95a5",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "1e872df1f3c6ceb29b73540d129a00dc35fc0646608bf0d9ad29cf402e503e03"
+            }
+          ],
+          "runs": {
+            "C830": {
+              "status": "fail",
+              "seconds": 18.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R350",
+            "k": 7
+          },
+          "what": "req accept falls back to a made-up fingerprint value",
+          "files": [
+            "plugin/lib/cmd-req.sh"
+          ],
+          "checks": {
+            "C830": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:23:13Z",
+          "head": "5626897d6cb3c2fafa287d92b29c5ff1ce3b0d91",
+          "tree": "fd105fbeb2314166b5e11c8e5696bfdd103b95a5",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-req.sh",
+              "sha256": "333643243b2a18ac25db76943c42c364cc089fe8f0cd47376b58fe52efde5c2f"
+            }
+          ],
+          "runs": {
+            "C830": {
+              "status": "fail",
+              "seconds": 13.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R350",
+            "k": 8
+          },
+          "what": "show phase falls back to a made-up fingerprint value",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C830": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:23:16Z",
+          "head": "5626897d6cb3c2fafa287d92b29c5ff1ce3b0d91",
+          "tree": "fd105fbeb2314166b5e11c8e5696bfdd103b95a5",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "42c4efdb8c87c7f25ffdb099c21a3d064f10e7ef3f054e634a591e4cde8d69b5"
+            }
+          ],
+          "runs": {
+            "C830": {
+              "status": "fail",
+              "seconds": 12.8
+            }
+          }
+        }
       ]
     },
     {
@@ -109014,12 +109278,84 @@
         "docs/panel.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "While vbw fix done's re-check runs inside a fix step, keep the re-check's own estimate (the proof history's, for its units) in the step note",
         "step_status (lib/steps.sh), which vbw status and vbw status --json read, gives that estimate as the step's end while the re-check runs, and the fix step's own again once it ends",
         "Describe it in docs/panel.md; run the step, panel and fix-done-job test files under /bin/bash"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T13:59:34Z",
+          "head": "694af67c6cdd3ef4d6ee2c952c5fbc8bbff25707",
+          "first": true,
+          "checks": {
+            "C834": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R352",
+            "k": 1
+          },
+          "what": "step_status no longer overlays the re-check's estimate",
+          "files": [
+            "plugin/lib/steps.sh"
+          ],
+          "checks": {
+            "C834": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:07:24Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/steps.sh",
+              "sha256": "38278876d3457a985aa1fb98e6d166527411608b8e75922bf9433a02656019c1"
+            }
+          ],
+          "runs": {
+            "C834": {
+              "status": "fail",
+              "seconds": 29.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R352",
+            "k": 2
+          },
+          "what": "the re-check's proof (and its estimate) stays in the note after it ends",
+          "files": [
+            "plugin/lib/proofsteps.sh"
+          ],
+          "checks": {
+            "C834": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:07:29Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsteps.sh",
+              "sha256": "3b77a71f4a43eea63f8e9b71be63c510a0507b7f303d2e700c4ab61e389204ab"
+            }
+          ],
+          "runs": {
+            "C834": {
+              "status": "fail",
+              "seconds": 30.6
+            }
+          }
+        }
       ]
     },
     {
@@ -109061,12 +109397,144 @@
         "tools/bench-hooks.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Before looking for file-writing calls, hide the inside of strings (also over several lines: triple quotes, templates) and of comments (#, //, /* */), so 'open questions ...' or 'a position open and ...' is never read as open()",
         "Keep every real call found and named exactly as written, so writes the guard cannot name are still refused (R219)",
         "Add a long script with many strings and comments, run by name, to tools/bench-hooks.sh as the strings input, and keep the guard within its 25 ms budget"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T13:59:27Z",
+          "head": "694af67c6cdd3ef4d6ee2c952c5fbc8bbff25707",
+          "first": true,
+          "checks": {
+            "C837": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R354",
+            "k": 2
+          },
+          "what": "dropped JavaScript templates and // and /* */ comments from the hidden spans",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C837": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:07:10Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "15c594056649d6c68dad34f513856a7f24111cf7415d8b2fa6a88321fe6b8d90"
+            }
+          ],
+          "runs": {
+            "C837": {
+              "status": "fail",
+              "seconds": 9.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R354",
+            "k": 3
+          },
+          "what": "a text that holds prose loses every call found, so a real write beside it is not refused",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C837": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:07:15Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "f533bba3fc892301c77f38f534435225b7c6cc11651aace62ae33c8f52b735ca"
+            }
+          ],
+          "runs": {
+            "C837": {
+              "status": "fail",
+              "seconds": 9.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R354",
+            "k": 4
+          },
+          "what": "took the strings input out of GUARD_INPUTS",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C837": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:07:19Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "744ebe5964cc32fd45545752dc3ddd34390f678bb115c150b6d9c5bdbcac291e"
+            }
+          ],
+          "runs": {
+            "C837": {
+              "status": "fail",
+              "seconds": 8.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R354",
+            "k": 1
+          },
+          "what": "dropped the triple-quoted strings from the hidden spans",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C837": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:08:10Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "010ac27464578deb1f9c28bd2a30e5b397a0c4f3c665021ef1c9e4ed601552f7"
+            }
+          ],
+          "runs": {
+            "C837": {
+              "status": "fail",
+              "seconds": 5.3
+            }
+          }
+        }
       ]
     },
     {
@@ -109082,12 +109550,144 @@
         "docs/guards.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "A write to a path through a shell or loop variable: name the variable as written, say the guard cannot work out where it lands and ask for the plain path (from the project root or absolute); never 'outside the project'",
         "A temporary file outside the project (a /tmp path, mktemp with no TMPDIR set): a Next: line naming TMPDIR=.vbw/runtime/scratch/, and that form passes",
         "Update the refusal wording in docs/guards.md; run guard-folders, guard-interpreters and the hook tests under /bin/bash"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T13:59:31Z",
+          "head": "694af67c6cdd3ef4d6ee2c952c5fbc8bbff25707",
+          "first": true,
+          "checks": {
+            "C838": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R355",
+            "k": 1
+          },
+          "what": "variable branch disabled",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C838": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:10:41Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "3fa1596c3967463b234b76e1d6ce500327a88f8fd90a9c8cff2fe16e89190afa"
+            }
+          ],
+          "runs": {
+            "C838": {
+              "status": "fail",
+              "seconds": 9.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R355",
+            "k": 2
+          },
+          "what": "mktemp refused only with TMPDIR set",
+          "files": [
+            "plugin/hooks/guard-bash.jq"
+          ],
+          "checks": {
+            "C838": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:10:45Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/hooks/guard-bash.jq",
+              "sha256": "071d0c886fd1a0d6951b0369b47a178b6721bc77dd87d2463df9670301816f6e"
+            }
+          ],
+          "runs": {
+            "C838": {
+              "status": "fail",
+              "seconds": 10.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R355",
+            "k": 3
+          },
+          "what": "R322 unplaced wording changed",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C838": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:10:48Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "326d79ebe68114ec0c89126bed28cbf35b522373c19ccaa11bf4cf6c5c10c89d"
+            }
+          ],
+          "runs": {
+            "C838": {
+              "status": "fail",
+              "seconds": 9.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R355",
+            "k": 4
+          },
+          "what": "docs wording changed",
+          "files": [
+            "docs/guards.md"
+          ],
+          "checks": {
+            "C838": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T14:10:52Z",
+          "head": "960a3943f444a2fa09a6cf349a4795fb3835c8a4",
+          "tree": "233908f3d407687da7f25fc53500959fbbc7d078",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "docs/guards.md",
+              "sha256": "6bc410265b1bd3f802a8a9c19a29afef460dfd56a3ae8849902d9df73af3dd4c"
+            }
+          ],
+          "runs": {
+            "C838": {
+              "status": "fail",
+              "seconds": 10.1
+            }
+          }
+        }
       ]
     }
   ],
@@ -136510,6 +137110,17 @@
         "ended": "2026-12-16T13:53:41Z",
         "cost": {
           "usd": 13.769737
+        }
+      },
+      {
+        "id": "build-20261216T135859Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T13:58:59Z",
+        "ended": "2026-12-16T14:23:58Z",
+        "cost": {
+          "usd": 4.084008
         }
       }
     ],
