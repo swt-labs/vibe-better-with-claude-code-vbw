@@ -22,11 +22,11 @@
 # cmd_fix_files RECORD ID: the files the fix may touch, NUL-separated: those of the plans
 # serving its requirement and the files its finding or its proof recorded on it (R317).
 cmd_fix_files() {
-  printf '%s' "$1" | jq -j --arg f "$2" '
+  printf '%s' "$1" | jq -j --arg f "$2" "$VBW_JQ_DEFS"'
     [.fixes[] | select(.id == $f)][0] as $x
     | select($x != null) | ($x.req) as $q
     | select($q != null or ($x.files // []) != [])
-    | ((if $q == null then [] else [.plans[] | select(any(.reqs[]; . == $q)) | (.files + (.adds // []))[]] end) + ($x.files // [])) | unique[] | . + "\u0000"'
+    | ((if $q == null then [] else [.plans[] | select(any(.reqs[]; . == $q)) | plan_files[]] end) + ($x.files // [])) | unique[] | . + "\u0000"'
 }
 
 # cmd_fix_checks RECORD ID: the checks the fix's files serve: those of the finished requirements
@@ -35,11 +35,11 @@ cmd_fix_checks() {
   local files=() f
   while IFS= read -r -d '' f; do files+=("$f"); done < <(cmd_fix_files "$1" "$2")
   printf '%s' "$1" | jq -r --slurpfile files \
-    <(printf '%s\n' ${files[@]+"${files[@]}"} | jq -R . | jq -sc 'map(select(length > 0))') '
+    <(printf '%s\n' ${files[@]+"${files[@]}"} | jq -R . | jq -sc 'map(select(length > 0))') "$VBW_JQ_DEFS"'
     $files[0] as $files | . as $r
     | [.requirements[] | .id as $q | [$r.plans[] | select(any(.reqs[]; . == $q))] as $ps
        | select(($ps | length) > 0 and all($ps[]; .status == "done")
-                and any($ps[] | (.files + (.adds // []))[]; . as $x | any($files[]; . == $x))) | $q] as $reqs
+                and any($ps[] | plan_files[]; . as $x | any($files[]; . == $x))) | $q] as $reqs
     | .checks[] | select((.req as $q | any($reqs[]; . == $q)) or any((.files // [])[]; . as $x | any($files[]; . == $x))) | .id'
 }
 

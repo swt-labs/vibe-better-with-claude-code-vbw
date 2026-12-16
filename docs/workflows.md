@@ -475,6 +475,25 @@ cannot fail, and QA would otherwise find it one round at a time.
   tests whether a plan file exists, without opening it, never reads that file,
   so such a check is not detected and the rule is accepted though deleting the
   file would fail the check.
+- **A docs plan's rules** (`vbw mutate PLAN Rn.k --none`): a docs plan has no code to
+  break, so it records a rule with `--none` and a reason when the kernel can see
+  the rule is covered elsewhere. The accepting line says which case applied:
+  - *a recorded break covers it:* the check reads code that another plan of the
+    requirement owns, and that plan's recorded red break covers the rule. The
+    line names that plan.
+  - *a protected check file:* the check reads only protected check files, and the
+    docs plan lists one of them among its files. The line names the file.
+  - *the plan is done:* the check reads files of a plan of the requirement that
+    is done. The line names the file and its plan.
+
+  While the check reads code of a plan that is not done and whose breaks do not
+  cover the rule, `--none` is refused and nothing is written. The refusal names
+  the plan the docs plan waits for, and its `Next:` line gives the `--none`
+  command to run once that plan has recorded its break. It never says to break the
+  rule in that code. A break of a file outside the docs plan's files gets the same
+  answer: the `--none` command when the rule needs no break of it, the plan it
+  waits for otherwise. A docs plan that waits for a code plan finishes after that
+  plan: its Docs agent commits, runs the `--none`, then `vbw plan done`.
 - **A check that reads through git** (`Rn.k --none REASON`): no read list can
   vouch for it, so the command accepts it on the reason alone. It prints one
   line naming the check, git and the reason, and records the excuse on the rule
@@ -612,7 +631,14 @@ problem when:
   plan, or none does;
 - a check running a bats file with a case filter (`--filter`) that
   matches no case name in the file, naming the check and the file: a new check
-  is red because its cases fail, never because none exist.
+  is red because its cases fail, never because none exist;
+- a docs plan for a requirement that no plan, in the document or already in the
+  record, builds with code, while no check of the requirement names a file or
+  folder the docs plans write. The refusal names the plan, the requirement and
+  that check. Its `Next:` line says to add a plan that changes the code, or a
+  check that reads the documentation. A docs plan beside a code plan of its
+  requirement, or for a requirement whose checks name its file or folder (or that
+  has no check), is accepted.
 
 An accepted document stores each requirement's rules in the record
 (docs/record.md): the requirement's retired rules stay, and the document's
@@ -716,17 +742,20 @@ echo '{"phases": [{"id": "P2", "title": "Shout", "reqs": ["R3"], "tier": "expres
 ```
 
 The router uses this for a small change (docs/rigor.md) in a milestone that
-already has work: the document holds one new phase, for requirements that
-have no phase yet, with its plans, checks and rules, in the same shape as a
-full apply. The milestone's other phases, plans, checks and rules stay as
-they were, started or not. `vbw apply --add` refuses, and writes nothing, a
-phase whose id already exists in any milestone, a requirement that a phase of
-another milestone covers, a requirement that a phase of this milestone covers
-while that phase's work has not started (`R1 is already covered by P1, whose
-work has not started`: change P1 with a full apply instead), or a requirement
-of an earlier milestone (`R2 belongs to milestone M1`). Once a phase's work has
-started, a new phase for further work on a requirement it covers is accepted
-beside it (R157). The other refusals are the ones the full `vbw apply` makes. Every rule of a full apply holds, including the express file limit:
+already has work: the document holds one new phase with its plans, checks and
+rules, in the same shape as a full apply. The milestone's other phases, plans,
+checks and rules stay as they were, started or not. A new phase may cover a
+requirement that a phase of this milestone already covers, whether that phase
+has started or not (R157, R343). When the covering phase has not started, the
+new phase sits beside it with its own goal and criteria, and the unstarted
+phase, its plans and its rules stay exactly as they were. `vbw apply --add`
+refuses, and writes nothing, a phase whose id already exists in any milestone,
+a requirement that a phase of another milestone covers, or a requirement of an
+earlier milestone (`R2 belongs to milestone M1`). A full `vbw apply` accepts a
+plan the record holds as done even when it lists a file that became a protected
+check file after the plan finished, because a finished plan never builds again
+(R343). A plan that is not done, or that only the document marks done, is still
+refused. The other refusals are the ones the full `vbw apply` makes. Every rule of a full apply holds, including the express file limit:
 in a repository tracking more than 30 files, an express phase over more than
 two files is refused (`its signals set the floor at standard`). The new phase
 changes the contract, so you approve it once.
@@ -796,13 +825,14 @@ Each refusal below ends with `Next: ` and the step in the right column
 | `vbw apply`: a document that is not a JSON object, or has no phases, plans and checks arrays | Send one JSON object with those arrays |
 | `vbw apply`: an unknown field, or a tier that is not `express`, `standard` or `deep` | Remove the field, or set a valid tier |
 | `vbw apply`: a phase or plan or check id already in use (`--add`) | Use an unused id, or change the existing one with `--patch` or a full apply |
-| `vbw apply`: a requirement of another milestone, or already covered by a phase | Take it out of the document; for `--add`, when the covering phase of this milestone has not started, change that phase with a full apply instead |
+| `vbw apply`: a requirement of another milestone, or already covered by a phase | Take it out of the document. `--add` accepts a new phase beside a phase of this milestone for the same requirement, started or not |
 | `vbw apply`: a bats check (`tests/x.bats`) whose case filter matches no case name in the file | write the cases the filter names into tests/x.bats (each @test name matching the pattern), see them fail with the runner, then send the document again; or correct the pattern |
 | `vbw apply`: `test_files` that is not one form `{run, files, dir?}` or an array of named forms `{name, run, files, dir?}` | Give `test_files` in one of those shapes, with one form per test runner, or leave it out |
 | `vbw apply`: named test-file forms the spec refuses (`test_files: ...`: a pathspec outside its dir, a dir that is a symbolic link, a name given twice, a committed file two forms match) | Change `test_files` as the message says (docs/proof.md, Test files), or leave it out |
 | `vbw apply`: a started plan or phase changed or dropped | Put it back as the record has it (`vbw show plan ID`) and add a new plan or phase for further work |
 | `vbw apply`: a missing rule, or a rule naming no check of its requirement | Add one rule per condition, each with its check |
 | `vbw apply`: a check whose rules two plans own that build one after the other, or beside each other (a shared wave) | give each plan's rules a check of their own (a separate test file, or the same file with a case filter as a distinct check), or move the rules to one plan |
+| `vbw apply`: a docs plan for a requirement no plan of which changes code, while no check of it names the docs plan's files | add a plan that changes the code, or a check that reads the documentation |
 | `vbw apply`: a requirement whose rules name a plan on only some of them | name a plan on every rule of the requirement, or on none (vbw apply --patch rewords a rule: {"rule": "Rn.k", "plan": "P1.1"}) |
 | `vbw ship`: an uncommitted change to a file of the milestone's work (a plan's file or a protected check file, in the project or in a submodule, named by project path with the plan that names it; your own files never block) | commit it with `vbw commit PLAN "type(scope): description"` (a check file of an open fix with `vbw commit --fix FIX "type(scope): description" FILE`), then `vbw ship` |
 | `vbw apply`: a tier below its floor, or an express phase with two plans | Raise the tier, or merge the plans (a `--patch` raises the touched phase itself) |

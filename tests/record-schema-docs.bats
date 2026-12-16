@@ -8,8 +8,11 @@
 
 load helper
 
-@test "R247 docs: docs/record.md states the rule once, in Versioning: the table's twenty rows, the floor, highest wins, below loads and is raised, above is corrupt, VBW_SCHEMA_MAX 24, no migration command; the key-order note and the schema, decisions and settings rows point to the table" {
-  local doc="$REPO_ROOT/docs/record.md" section row
+@test "R247 docs: docs/record.md states the rule once, in Versioning: one table row per schema from 5 to VBW_SCHEMA_MAX, the floor, highest wins, below loads and is raised, above is corrupt, VBW_SCHEMA_MAX as the kernel sets it, no migration command; the key-order note and the schema, decisions and settings rows point to the table" {
+  local doc="$REPO_ROOT/docs/record.md" section row max n rows=0
+  # R344: the current schema number is the kernel's (plugin/lib/record.sh), never a literal here.
+  max=$(sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh")
+  [ -n "$max" ] || { echo "no VBW_SCHEMA_MAX in plugin/lib/record.sh"; false; }
   section=$(awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc")
   [ -n "$section" ] || { echo "no Versioning section before Consent"; false; }
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`settings\.efforts`[^|]*\| *5 *\|' || { echo "no table row settings.efforts -> 5"; false; }
@@ -29,12 +32,16 @@ load helper
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`checks\[\]\.main`[^|]*\| *22 *\|' || { echo "no table row for a main-session check (checks[].main) -> 22"; false; }
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`runs`[^|]*\| *23 *\|' || { echo "no table row for a break's runs -> 23"; false; }
   printf '%s\n' "$section" | grep -qE '^\|[^|]*`by`[^|]*`judged`[^|]*\| *24 *\|' || { echo "no table row for a task claim's by or judged -> 24"; false; }
-  [ "$(printf '%s\n' "$section" | grep -cE '^\|[^|]*\| *([5-9]|1[0-9]|2[0-4]) *\|')" -eq 20 ] || { echo "the table has more or fewer than twenty rows"; false; }
+  for n in $(seq 5 "$max"); do
+    [ "$(printf '%s\n' "$section" | grep -cE "^\|[^|]*\| *$n *\|")" -eq 1 ] || { echo "the table has no single row for schema $n"; false; }
+    rows=$((rows + 1))
+  done
+  [ "$(printf '%s\n' "$section" | grep -cE '^\|[^|]*\| *[0-9]+ *\|')" -eq "$rows" ] || { echo "the table has rows beyond schemas 5 to $max"; false; }
   printf '%s\n' "$section" | grep -qiE 'floor' || { echo "the floor (4) is not named"; false; }
   printf '%s\n' "$section" | grep -qiE 'highest' || { echo "highest feature wins is not stated"; false; }
   printf '%s\n' "$section" | grep -qiE 'below[^.]*(load|read)[^.]*rais' || { echo "a record below its content loading and being raised is not stated"; false; }
   printf '%s\n' "$section" | grep -qiE 'above[^.]*corrupt' || { echo "a record above its content being corrupt is not stated"; false; }
-  printf '%s\n' "$section" | grep -q '`VBW_SCHEMA_MAX`, currently 24' || { echo "VBW_SCHEMA_MAX, currently 24 is not stated"; false; }
+  printf '%s\n' "$section" | grep -qF "\`VBW_SCHEMA_MAX\`, currently $max" || { echo "VBW_SCHEMA_MAX, currently $max is not stated"; false; }
   printf '%s\n' "$section" | grep -qi 'no migration command' || { echo "the docs no longer say there is no migration command"; false; }
   # The field rows point to the table instead of restating numbers.
   row=$(grep -E '^\| `schema` \|' "$doc")

@@ -149,7 +149,6 @@ apply_next() {
     *"a patch changes each rule once"*) echo "keep one entry per rule address in the patch" ;;
     *"is already a phase"*) echo "give the new phase an unused id, or change the existing phase with a full apply" ;;
     *"is already a plan"* | *"is already a check"*) echo "give it an unused id, or change the existing one with vbw apply --patch" ;;
-    *"whose work has not started"*) echo "change that phase with a full apply (vbw apply); add a phase beside it only once its work has started" ;;
     *"is already covered by"* | *"belongs to milestone"*) echo "take that requirement out of the phases in the document; plan only requirements of this milestone that have no phase yet" ;;
     *"not a phase this --add brings"*) echo "set the plan's phase to one of the phases of this --add, or send the plan with vbw apply --patch" ;;
     *"not a requirement of the phases this --add brings"*) echo "set its req to a requirement of the new phases, or send it with vbw apply --patch" ;;
@@ -165,9 +164,44 @@ apply_next() {
     *"which is not a check of"*) echo "name a check of that requirement in the rule, or add the check to the plan's checks" ;;
     *"lists no rules"*) echo "add one rule per condition, edge and error case to \"rules\", each with the check that tests it" ;;
     *"the Architect may only raise a tier"*) echo "raise the phase's tier to its floor or higher, or leave the tier out" ;;
+    # R342: the docs plan refusal (apply_docs_problem) takes an arm of its own: both ways out.
+    *" is a docs plan for "*"documentation alone can never make"*) echo "add a plan that changes the code the check tests (role dev, on that requirement), or give the requirement a check that reads the documentation (a check that names the files or the folder its docs plans write)" ;;
     *"is express: one plan"*) echo "merge the phase's plans into one, or raise the phase's tier to standard" ;;
     *) echo "fix what the message names in the document, then run vbw apply again (vbw doctor checks the record)" ;;
   esac
+}
+
+# apply_docs_problem MERGED NEW: the first docs plan (role docs) among the plan ids NEW (a JSON array)
+# for a requirement that no plan of the merged record MERGED changes code for (role dev, a plan with no
+# role included), while a check of that requirement names none of the files or folders its docs plans
+# write, in its command or its check files (R342): documentation alone can never make that check pass.
+# In words naming the plan, the requirement and the check; nothing when all is fine.
+apply_docs_problem() {
+  local merged=$1 new=$2 plan req chk docs run cfiles text d dir f hit
+  while IFS=$'\t' read -r plan req chk docs run cfiles; do
+    [ -n "$plan" ] || continue
+    text=$run
+    while IFS= read -r f; do
+      if [ -n "$f" ] && [ -f "$VBW_ROOT/$f" ]; then text="$text"$'\n'"$(cat "$VBW_ROOT/$f" 2> /dev/null)"; fi
+    done < <(printf '%s\n' "$cfiles" | tr '\037' '\n')
+    hit=false
+    while IFS= read -r d; do
+      [ -n "$d" ] || continue
+      dir=${d%/*}
+      if [[ $text == *"$d"* ]]; then hit=true
+      elif [ "$dir" != "$d" ] && [[ $text == *"$dir/"* ]]; then hit=true; fi
+    done < <(printf '%s\n' "$docs" | tr '\037' '\n')
+    if [ "$hit" = false ]; then
+      vbw_out '%s is a docs plan for %s, and no plan of %s changes code, while %s names none of the files its docs plans write: documentation alone can never make %s pass\n' "$plan" "$req" "$req" "$chk" "$chk"
+      return 0
+    fi
+  done < <(jq -r --argjson new "$new" '. as $r | [.plans[] | select(.role == "docs" and (.id as $i | $new | index($i)))] as $dp
+      | [$dp[] | . as $p | .reqs[] | . as $q
+          | select(any($r.plans[]; (.role // "dev") == "dev" and (.reqs | index($q))) | not)
+          | ([$r.plans[] | select(.role == "docs" and (.reqs | index($q))) | .files[]] | unique) as $df
+          | $r.checks[] | select(.req == $q)
+          | [$p.id, $q, .id, ($df | join("\u001f")), (.run | join(" ")), ((.files // []) | join("\u001f"))] | join("\t")] | .[]' "$merged")
+  return 0
 }
 
 # apply_adds_problem MERGED WS: the first add-only entry (plans[].adds, R323) of the milestone's plans in
@@ -408,8 +442,8 @@ cmd_apply() {
       then [.rules[] | objects | select(has("rule")) | .rule | tostring][0] // empty else empty end' 2> /dev/null) || addr=''
   [ -z "$addr" ] || [ "$patch" = true ] \
     || apply_refuse "a rule address ($addr) is for vbw apply --patch: a full apply and --add take rules as {req, text, check, plan?}"
-  # The plans the document itself brings, before a mode merges the record's own into it (R296).
-  brought=$(printf '%s' "$doc" | jq -c '[(.plans? // [])[]? | objects | select((.files? | type) == "array") | .files[]? | strings] | unique' 2> /dev/null) || brought='[]'
+  # The plans the document brings as sent, before a mode merges the record's own into it (R296).
+  brought=$(printf '%s' "$doc" | jq -c '[(.plans? // [])[]? | objects | select((.files? | type) == "array") | {id, files: [.files[]? | strings]}]' 2> /dev/null) || brought='[]'
   if [ "$add" = true ]; then
     # --add: new phases with their plans, checks and rules, appended to the milestone;
     # every existing item stays as it is, its tier included; the rigor floor and the
@@ -422,13 +456,7 @@ cmd_apply() {
     problem=$(record_read | jq -r --slurpfile f_p <(printf '%s' "$pdoc") "$FOREIGN_REQS_JQ"'$f_p[0] as $p | . as $r | .milestone.id as $m
       | ([.phases[] | select(.milestone == $m)]) as $ph | [$p.phases[].id] as $new | [$p.phases[].reqs[]] as $newreqs
       | [($p.phases[] | .id as $i | select(any($r.phases[]; .id == $i)) | "\($i) is already a phase\(if any($ph[]; .id == $i) then " of this milestone" else "" end): --add takes new phases only"),
-         # A new phase may sit beside a started phase that covers the same requirement (R157);
-         # before any work started, the existing phase is the one to change (R116).
-         ($p.phases[] | (.reqs // [])[] | . as $q
-           | ([$ph[] | select(any(.reqs[]; . == $q)) | . as $cp
-                | select((($cp.escalations // []) == []) and (([$r.plans[] | select(.phase == $cp.id and .status != "planned")]) | length) == 0)][0]) as $cover
-           | select($cover != null)
-           | "\($q) is already covered by \($cover.id), whose work has not started: change \($cover.id) with a full apply; a new phase beside it is for work that has started"),
+         # A new phase may sit beside a phase that covers the same requirement, started or not (R157, R343).
          foreign_reqs($r; $m; $p; "add"; "--add")[],
          ($p.plans[] | select(.phase as $x | $new | index($x) | not) | "\(.id // "a plan") is for \(.phase // "no phase"), not a phase this --add brings"),
          ($p.plans[] | select(.id as $i | any(($r.plans // [])[]; .id == $i)) | "\(.id) is already a plan: --add takes new plans only"),
@@ -535,8 +563,13 @@ cmd_apply() {
     > /dev/null || apply_refuse "apply needs phases, plans and checks, each an array, and optionally rules: [{req, text, check, plan?}]"
   # A plan never lists a protected check file: the merged record's (a check of this document
   # included) is the main session's to change with --patch, never a build's (R296).
-  problem=$(record_read | jq -r --slurpfile f_d <(printf '%s' "$doc") --argjson b "$brought" \
-    '([(.protected // [])[]] + [($f_d[0].checks // [])[]? | objects | (.files // [])[]? | strings] | unique) as $prot
+  # A plan the record holds as done never builds again, so it is not judged (R343); the
+  # document's own word for a plan's status is never read. The plans judged are those sent,
+  # before a mode merges the record's into the document (R296).
+  problem=$(record_read | jq -r --slurpfile f_d <(printf '%s' "$doc") --argjson sent "$brought" \
+    '[(.plans // [])[] | select(.status == "done") | .id] as $done
+      | ([$sent[] | select((.id as $i | $done | index($i)) == null) | .files[]] | unique) as $b
+      | ([(.protected // [])[]] + [($f_d[0].checks // [])[]? | objects | (.files // [])[]? | strings] | unique) as $prot
       | [$b[] | select(. as $f | $prot | index($f))][0] // empty') || apply_internal "cannot read the plans' files"
   [ -z "$problem" ] || apply_refuse "$(apply_protected_words "$problem")"
   if [ "$add" = false ] && [ "$patch" = false ]; then
@@ -780,6 +813,11 @@ cmd_apply() {
   [ -n "$problem" ] || problem=$(apply_empty_filter "$df" | head -n 1) || true
   [ -n "$problem" ] || problem=$(record_violation "$merged") || true
   [ -n "$problem" ] || problem=$(apply_adds_problem "$merged" "$ws") || true
+  # A docs plan beside a code plan (document or record), one whose checks name its files or folder, and
+  # one whose requirement has no check pass apply_docs_problem. The docs plans the document brings: with --add and --patch the plans of the change, else every plan of it.
+  one=$(jq -c '[(.plans // [])[]? | .id]' "$df")
+  [ "$add" = false ] && [ "$patch" = false ] || one=$(jq -c '[(.plans // [])[]? | .id]' "$pf")
+  [ -n "$problem" ] || problem=$(apply_docs_problem "$merged" "$one") || true
   rm -f "$merged"
   vbw_guard_drop "$merged"
   [ -z "$problem" ] || apply_refuse "$problem"

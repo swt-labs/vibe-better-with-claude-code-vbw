@@ -1,5 +1,47 @@
 # Changelog
 
+## [2.1.41] - 2026-12-15
+
+Rust builds stay warm on Linux too, and documentation plans finish on their
+own: a plan that only writes docs no longer stops a build to wait for help.
+
+### Faster
+
+- **A Rust project's kept build stays warm on Linux between proofs.** In 2.1.40
+  a kept copy's Cargo build stayed warm only within one proof on Linux; the next
+  proof rebuilt everything. The cause: on Linux, git rewrote every file whose
+  change time had moved, and VBW's own read tracking moves it. VBW now asks git
+  to compare those files by content first, so only files that really differ are
+  rewritten and Cargo keeps its build. macOS was not affected. A file a check
+  changed is still restored.
+
+### Fixed
+
+- **Documentation plans finish on their own.** A plan that only changes docs
+  used to stop at the break test (VBW breaks code on purpose to see a check
+  notice), because a docs plan has no code to break. VBW now works out from what
+  each check reads whether the docs plan needs a break at all: when another
+  plan's break already covers the rule, or the check reads only protected check
+  files or files of a finished plan, the Docs agent records "no break needed"
+  with a reason and closes the plan. When the check reads code another plan has
+  not broken yet, VBW says the docs plan waits for that plan. `vbw apply` refuses
+  a docs plan for a requirement only code can satisfy, and says why.
+- **A new phase can be added beside one not started yet.** `vbw apply --add`
+  places it with its own criteria, and judges protected check files only in the
+  plans you send. A full `vbw apply` no longer refuses a finished plan for a file
+  that became protected after it was done.
+- **`vbw add --under ""`** is refused with "the heading is empty" and writes
+  nothing.
+- **The approval menu keeps working** under Claude Code's announced change to
+  hooks that edit a tool's input after auto mode's safety check. A real-user run
+  in auto mode on Claude Code 2.1.347 recorded the answer.
+
+### Under the hood
+
+- A plan that raises the record's schema must name every test pinned to the
+  schema number (`tools/check-schema-pins.sh` lists them), and the files a plan
+  may touch are defined once in the kernel.
+
 ## [2.1.40] - 2026-12-14
 
 Break tests you can trust, and faster on Rust: a break test (VBW breaks the

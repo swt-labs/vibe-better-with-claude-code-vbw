@@ -12,6 +12,12 @@
 # Code reads "allow" with updatedInput on AskUserQuestion as the hook answering
 # the question itself, so the menu would not be shown (R120). Anything else
 # prints nothing.
+# Auto mode (R347, D897): the hooks reference at code.claude.com/docs/en/hooks
+# ("PreToolUse decision control", "updatedInput in auto mode", "PreToolUse ask
+# decisions in auto mode"), read at Claude Code 2.1.347, says an ask with
+# updatedInput shows the changed question to the user and that in auto mode the
+# classifier does not decide an ask, so the answer stays ask with updatedInput;
+# updatedInput without a decision could be denied as changed after review.
 
 in=$1
 # shellcheck source-path=SCRIPTDIR source=project.sh

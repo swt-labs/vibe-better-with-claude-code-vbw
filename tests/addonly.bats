@@ -346,3 +346,45 @@ EOF"; do
   run "$VBW" next --json < /dev/null
   echo "$output" | jq -e '.action == "fix" and .detail.groups == [["F1", "F2"]]' > /dev/null || { echo "$output" | cut -c1-600; false; }
 }
+
+# R345 (T326): the files a plan may touch, its files and its adds, have one definition in the
+# kernel; vbw fix's files and checks and the fix lease give the same answer for a plan with no
+# adds, with empty adds and with adds that overlap its files: each file once.
+@test "R345 shapes: vbw fix's files and checks and the fix lease name each file of the requirement's plans and their adds once, for no adds, empty adds and adds overlapping the plan's files" {
+  jq '(.plans[] | select(.id == "P1.1")).adds = ["docs/register.md", "src/a.txt"]
+    | (.plans[] | select(.id == "P1.2")).adds = []
+    | (.plans[] | select(.id == "P1.3")) |= del(.adds)
+    | (.plans[]).status = "done"
+    | .fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "a"}]' .vbw/record.json > "$TEST_ROOT/shapes.json"
+  export SHAPES="$TEST_ROOT/shapes.json"
+  # shellcheck disable=SC2016 # expanded by vbw_kernel
+  run vbw_kernel '. "$VBW_LIB/cmd-fix.sh"; cmd_fix_files "$(cat "$SHAPES")" F1 | tr "\0" " "; echo; cmd_fix_checks "$(cat "$SHAPES")" F1'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$(printf '%s\n' "$output" | sed -n 1p)" = "docs/register.md src/a.txt src/b.txt src/c.txt " ] || { echo "files: $output"; false; }
+  [ "$(printf '%s\n' "$output" | sed -n '2,$p')" = C1 ] || { echo "checks: $output"; false; }
+  edit '.fixes = [{id: "F1", req: "R1", attempts: 0, status: "open", note: "a"}]'
+  VBW_SESSION_ID=s1 "$VBW" run start fix F1 > /dev/null
+  jq -e '.lease.files == ["docs/glue.md", "docs/register.md", "src/a.txt", "src/b.txt", "src/c.txt"]' .vbw/record.json || { jq -c .lease.files .vbw/record.json; false; }
+  # The build lease keeps the add-only list alone (not the union of files and adds).
+  VBW_SESSION_ID=s1 "$VBW" run end > /dev/null
+  edit '(.plans[] | select(.id == "P1.1")).status = "planned"'
+  VBW_SESSION_ID=s1 "$VBW" run start build P1.1 > /dev/null
+  jq -e '.lease.adds == ["docs/register.md"]' .vbw/record.json || { jq -c .lease .vbw/record.json; false; }
+}
+
+# R346 (T327): an empty heading is refused, never taken as "at the end of the file".
+@test "R346 heading: vbw add --under \"\" is refused with 'the heading is empty' and a Next: line; the file is byte for byte unchanged and nothing is committed" {
+  building P1.1
+  local sum head
+  sum=$(cksum < docs/register.md)
+  head=$(git rev-parse HEAD)
+  run add P1.1 docs/register.md --under '' 'x'
+  [ "$status" -ne 0 ] || { echo "accepted: $output"; false; }
+  [[ "$output" == *"the heading is empty"* ]] || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -q '^Next: ' || { echo "no Next: line: $output"; false; }
+  [ "$(cksum < docs/register.md)" = "$sum" ] || { echo "the file changed:"; cat docs/register.md; false; }
+  [ "$(git rev-parse HEAD)" = "$head" ] || { echo "a commit was made"; false; }
+  # the usage line names the rule
+  run "$VBW" add P1.1
+  [[ "$output" == *"HEADING is never empty"* ]] || { echo "usage does not name the rule: $output"; false; }
+}

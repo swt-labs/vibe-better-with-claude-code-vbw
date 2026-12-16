@@ -30,12 +30,12 @@ def qa_rank: {quick: 0, standard: 1, deep: 2}[.];
 
 # Builders share one working tree, so work that touches the same file never runs
 # at the same time. "*" stands for any file.
-# covers, overlaps and wave come with VBW_JQ_DEFS (record.sh).
+# covers, overlaps, plan_files and wave come with VBW_JQ_DEFS (record.sh).
 
 # The files a fix may touch (as in vbw run start fix): the files of the plans
 # serving its requirement; any file for a project command.
 def fix_files($r): if .command then ["*"]
-  else ((.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | (.files + (.adds // []))[]]) + (.files // []) | unique)
+  else ((.req as $q | [$r.plans[] | select(any(.reqs[]; . == $q)) | plan_files[]]) + (.files // []) | unique)
        | if length == 0 then ["*"] else . end end;
 
 # Red first (R292, D690), per plan of the phases to verify: the plan's own checks that never ran red

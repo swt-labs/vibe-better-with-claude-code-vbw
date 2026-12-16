@@ -1372,7 +1372,12 @@ exactly what a copy made fresh at that moment would hold:
 
 - the committed code of `HEAD` (each submodule at its own `HEAD`), and nothing
   uncommitted, untracked or staged from the working folder (`git reset --hard`
-  at the project's commit);
+  at the project's commit). The copy's index is first refreshed by content,
+  so only the tracked files whose content differs from the commit are
+  rewritten: a file whose change time moved but whose content did not (read
+  tracking sets access times back, which moves it) keeps its modification
+  date, so a kept Cargo build stays warm on Linux as on macOS. A file a unit
+  changed is found by content and restored. No git setting is changed;
 - the project's tags and branches as they are at this proof: a tag or branch
   added since appears, a moved one names its new commit, a deleted one is gone,
   and one a unit made in the copy is dropped (each submodule's copy gets its

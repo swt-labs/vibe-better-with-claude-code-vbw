@@ -235,7 +235,9 @@ result_write() {
   mkdir -p "$RESULTS"
   jq -n --arg n "$1" --arg fx "$2" --arg cost "${3:-0}" --argjson passed "$4" \
     --argjson facts "$5" --argjson nt "$6" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    --arg cv "$(claude --version 2> /dev/null | awk '{print $1; exit}')" --arg pm "${L3_PERMISSION_MODE:-auto}" \
     '{scenario: $n, fixture: $fx, cost_usd: ($cost | tonumber), evidence_level: "L3",
+      claude_version: $cv, permission_mode: $pm,
       at: $at, passed: $passed, facts: $facts, not_tested: $nt}' \
     | jq --arg root "$ROOT" --arg home "${HOME:-}" -f "$ROOT/tools/mask-paths.jq" > "$RESULTS/$1.json"
   say "result written: tools/l3-results/$1.json"
