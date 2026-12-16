@@ -115237,7 +115237,7 @@
       "req": "R348",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "A vbw plan done told to stop WHILE ITS CHECKS RUN (the long path; the only stop the test drives is during the one-at-a-time hold, before any check) is untested, and its output makes a false promise. checks_stop_run (plugin/lib/checks.sh:369) always prints 'the checks that finished are kept', but plan_done_stopped (plugin/lib/cmd-plan.sh, 'plan_done_stopped() { VBW_EXIT_NOTE=; }') saves nothing: unlike fix_stopped (cmd-fix.sh:205) and prove_stopped (cmd-prove.sh:277) it never reads CHECKS_PARTIAL or calls proofreuse_save, so checks that passed before the stop are lost and the next plan done or proof runs them again, against R349's 'results plan done ran are kept'. The recorded mutation R348.3 'stop during checks does not say the plan is unchanged' survived (C831 stayed green) and was not strengthened, so no test pins this path. Regression test needed: start a plan done with two checks where the first passes and the second blocks, send TERM, assert the output says it was stopped and P is unchanged, the plan status is still planned, and the first check's result is kept (the next plan done or proof reuses it and does not run it again).",
       "phase": "P277",
       "files": [
@@ -138386,6 +138386,17 @@
         "ended": "2026-12-16T19:26:47Z",
         "cost": {
           "usd": 0.743987
+        }
+      },
+      {
+        "id": "fix-20261216T192918Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T19:29:18Z",
+        "ended": "2026-12-16T19:31:44Z",
+        "cost": {
+          "usd": 0.472742
         }
       }
     ],
