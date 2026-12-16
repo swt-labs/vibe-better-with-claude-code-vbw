@@ -115250,7 +115250,7 @@
       "req": "R354",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "The prose pass reads every comment marker (#, //, /* */) in every language, so a real write that shares a line with such a character is hidden and the guard allows it (R76 and R219 regress). Run against plugin/hooks/programs.jq under a lease: python3 -c 'n = a // b; open(\"src/other.py\", \"w\")' is ALLOWED (installed 2.1.41 refuses it: src/other.py cannot be written); python3 -c 'n = a // b; open(out, \"w\")' is ALLOWED (2.1.41 refuses it as a write the guard cannot name); node -e 'class A { #x = 1; m() { this.#x++; fs.writeFileSync(name, s) } }' is ALLOWED (2.1.41 refuses); perl -e 'my $n = $#a; open(F, \">$f\")' and perl -e '$s =~ s/#//; open(F, \">$f\")' are ALLOWED (2.1.41 refuses). Cause: prose_spans treats '#' and '//' as comment starts in all languages (Python floor division //, JS private field #x, Perl $# and s/#//), so the rest of the line, including a real call, counts as prose. Fix: read comment marks per language the program is run by (# only for python/perl/ruby/shell and not after $ or in a regex; // and /* */ only for JS-like), or keep a call whose own arguments are not inside a string, and never hide the call head on a line that only has such a character. Regression test to add in tests/guard-interpreters.bats under R354: a write the guard cannot name, and a write to a file outside the plan, on the same line as Python 'a // b', JS 'this.#x' and Perl '$#a' or 's/#//' must still be refused naming the real call.",
       "phase": "P279",
       "files": [
@@ -115263,7 +115263,7 @@
       "req": "R354",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "The guard is over its time budget and out of proportion with the bench reference (2.1.42 main session, tools/bench-hooks.sh on the M1 Max, load 6, 2026-12-16 19:35): guard (strings) 62.0 ms own CPU per call against its 50 ms budget, measured twice (61.7, 62.0), and the same on the large record; every other guard case is within 25 ms (git 23.3, interp 23.8, folders 23.9), script 44.8 of 50. And C542 (R233, tests/bench-limits.bats) fails: the Bash guard and programs.jq are 56627 bytes, the reference program 50771 bytes, outside 10%. Make the prose masking (prose_spans, in_prose, in_code in plugin/hooks/programs.jq) cheap enough that guard (strings) is within 50 ms with the R354 cases (C837) still passing, e.g. one masking pass per text rather than one per match, and judge each match against sorted spans; then bring the reference back within 10% of the guard: shrink the guard, or grow the reference (tools/bench-hooks.sh reference_files) and measure NOMINAL_MS again on this Mac, recording the new figure, date and load in its comment as R222 asks",
       "phase": "P279",
       "files": [
@@ -138434,6 +138434,17 @@
         "ended": "2026-12-16T20:02:50Z",
         "cost": {
           "usd": 1.756074
+        }
+      },
+      {
+        "id": "fix-20261216T201309Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T20:13:09Z",
+        "ended": "2026-12-16T20:32:42Z",
+        "cost": {
+          "usd": 0.54211
         }
       }
     ],
