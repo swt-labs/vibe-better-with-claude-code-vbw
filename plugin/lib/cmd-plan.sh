@@ -32,17 +32,23 @@ cmd_plan() {
   vbw_require_project
   local record
   record=$(record_read)
-  printf '%s' "$record" | jq -e --arg p "$id" 'any(.plans[]; .id == $p)' > /dev/null || vbw_die "unknown plan $id"
+  printf '%s' "$record" | jq -e --arg p "$id" 'any(.plans[]; .id == $p)' > /dev/null \
+    || vbw_die "unknown plan $id"$'\n'"Next: name a plan the project has (vbw status lists them), then run vbw plan $sub again"
   case "$sub" in
     done)
       local files=() completes=() f dirty trailer=0
+      # Never in silence (R348): every ending says its outcome. A refusal without a Next: line of
+      # its own gets this tail, a step that fails or a run told to stop says so, and the plan is
+      # unchanged until its status is written (below).
+      VBW_DIE_TAIL="vbw: plan done of $id refused; $id is unchanged"$'\n'"Next: fix what is named above, then run vbw plan done $id again"
+      VBW_EXIT_NOTE="vbw plan done $id ended before it finished (the step's own error is above); $id is unchanged"$'\n'"Next: fix what the step names, then run vbw plan done $id again"
       # One plan done of a plan at a time (R293): the first step, before any check or gate registration.
       plan_run_hold "$VBW_RUNTIME/plan-done.$id.pid" "another vbw plan done of $id" "vbw plan done $id" \
         "wait for it to finish, then run vbw plan done $id again only if it is still needed; never start a second one of the same plan"
       while IFS= read -r -d '' f; do files+=("$f"); done \
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | .files[] | . + "\u0000"')
       dirty=$(vbw_dirty_files "${files[@]}")
-      [ -z "$dirty" ] || vbw_die "$id has uncommitted changes in: $dirty"
+      [ -z "$dirty" ] || vbw_die "$id has uncommitted changes in: $dirty"$'\n'"Next: commit them with vbw commit $id \"type(scope): ...\", then run vbw plan done $id again"
       # An add-only file (R323): every line the plan added is in HEAD, and what else differs from HEAD
       # is lines recorded for other building plans (anything else is named, file and line).
       local addfiles=() af
@@ -127,14 +133,17 @@ $missing"
         | [$r.checks[] | select(.main == true and (.req as $q | $pl.reqs | any(. == $q))) | .id] | join(", ")')
       if [ -n "$mainchecks" ]; then
         record_update '(.plans[] | select(.id == $p)) |= (.status = "waiting" | del(.note, .blocked_task))' --arg p "$id"
+        plan_done_recorded "$id"
       else
         record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note, .blocked_task))' --arg p "$id"
+        plan_done_recorded "$id"
         step_plan_done
       fi
       # The plan's kept list of added lines goes (R323).
       if [ ${#addfiles[@]} -gt 0 ]; then adds_lock; adds_forget "$id"; adds_unlock; fi
       [ -z "$red_line" ] || printf '%s\n' "$red_line"
       vbw_guard_drop "$VBW_RUNTIME/plan-done.$id.pid"
+      VBW_DIE_TAIL= VBW_EXIT_NOTE=
       if [ -n "$mainchecks" ]; then
         printf '%s built, waiting for the main-session checks %s (not done until they pass)\nNext: the main session runs vbw check --main\n' "$id" "$mainchecks"
       else
@@ -180,6 +189,13 @@ $missing"
       printf '%s planned\n' "$id"
       ;;
   esac
+}
+
+
+# plan_done_recorded ID: the plan's status is written, so what a later failure says changes (R348).
+plan_done_recorded() {
+  VBW_DIE_TAIL="vbw: plan done of $1 ended after its status was recorded; $1 is no longer unchanged"$'\n'"Next: see vbw status, and run vbw plan done $1 again if it still shows the plan unfinished"
+  VBW_EXIT_NOTE="vbw plan done $1 ended after its status was recorded (the step's own error is above)"$'\n'"Next: see vbw status, and run vbw plan done $1 again if it still shows the plan unfinished"
 }
 
 # plan_missing_breaks ID (record on stdin): the refusal lines for what the
