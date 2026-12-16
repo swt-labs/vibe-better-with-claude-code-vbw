@@ -90,7 +90,7 @@ STATUS_MS="${VBW_STATUSLINE_BUDGET_MS:-60}"
 HANDBACK_MS="${VBW_HANDBACK_BUDGET_MS:-10}"
 RUNS="${VBW_BENCH_RUNS:-100}"
 PLUGIN="${VBW_BENCH_PLUGIN_ROOT:-$ROOT/plugin}"
-GUARD_INPUTS="git npm big interp script folders read answer tools"
+GUARD_INPUTS="git npm big interp script strings folders read answer tools"
 SIZES="51 500 2000"
 # The reference workload's nominal cost (R222): CPU ms per call of the workload in the
 # reference block below, on the two nominal machines, measured NOMINAL_WHEN. This is a
@@ -378,6 +378,9 @@ jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_
 # read.sh's git lookup, and the second pass reading the file.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
   "python3 .vbw/runtime/scratch/x.py"}}' > "$work/script.json"
+# The same by name for a long script that holds many strings and comments (R354): the guard hides their
+# inside before it looks for file-writing calls, so this measures that pass over a script of some size.
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "python3 .vbw/runtime/scratch/y.py"}}' > "$work/strings.json"
 # A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
 # the folder as a stack and reads the git command's paths from its -C folder.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > "$work/folders.json"
@@ -664,11 +667,19 @@ guards() {
     # A script file read by name (R255) pays the second pass, as the cross-project case does, and
     # its git lookup is skipped for scratch files: two passes are two budgets.
     budget=$BUDGET_MS
-    [ "$input" != script ] || budget=$(perl -e 'print $ARGV[0] * 2' -- "$BUDGET_MS")
+    case "$input" in script|strings) budget=$(perl -e 'print $ARGV[0] * 2' -- "$BUDGET_MS") ;; esac
     file="$work/$input.json"
     if [ "$input" = script ]; then
       mkdir -p "$dir/.vbw/runtime/scratch"
       printf 'import json\nwith open("src/pay.py", "w") as f:\n    json.dump({"paid": True}, f)\nprint(open("src/pay.py").read())\n' > "$dir/.vbw/runtime/scratch/x.py"
+    fi
+    if [ "$input" = strings ]; then
+      mkdir -p "$dir/.vbw/runtime/scratch"
+      # 200 lines of prose (strings over one and several lines, # comments, a call between): the text the guard reads.
+      awk 'BEGIN { for (i = 0; i < 40; i++) {
+        printf "note_%d = \"a position open and no bill for it, as agreed (D%d)\"  # open questions %d and 3 stay open\n", i, i, i
+        printf "text_%d = \"\"\"\nopen questions 2 and 3 are marked decided, and Amendment 9 makes the rest final\nso the ledger stays open (D%d)\n\"\"\"\n", i, i
+      } print "print(open(\"src/pay.py\").read())" }' > "$dir/.vbw/runtime/scratch/y.py"
     fi
     if [ "$dir" != "$work" ]; then
       file="$work/$input.large.json"
