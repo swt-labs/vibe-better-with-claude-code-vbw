@@ -42,7 +42,7 @@ cmd_qa() {
   esac
   vbw_require_project
   local record
-  record=$(record_read)
+  record=$(record_read) || exit $?
   if [ "$sub" = finding ]; then
     local fphase="" freq ftext
     if [ $# -eq 4 ]; then fphase=$2; freq=$3; ftext=$4; else freq=$2; ftext=$3; fi
@@ -51,13 +51,13 @@ cmd_qa() {
     local fjson='[]' fmsg froot fabs=() fa fdir fbase
     if [ ${#ffiles[@]} -gt 0 ]; then
       # An absolute path is judged by where it physically is: its nearest existing folder, resolved.
-      froot=$(cd "$VBW_ROOT" && pwd -P)
+      froot=$(cd "$VBW_ROOT" && pwd -P) || exit $?
       for fa in "${ffiles[@]}"; do
         case "$fa" in
           /*)
             fdir=$fa fbase=''
             while [ ! -d "$fdir" ] && [ -n "$fdir" ]; do fbase=/${fdir##*/}$fbase; fdir=${fdir%/*}; done
-            fdir=$(cd "${fdir:-/}" && pwd -P)
+            fdir=$(cd "${fdir:-/}" && pwd -P) || exit $?
             [ "$fdir" != / ] || fdir=''
             fabs+=("$fdir$fbase") ;;
           *) fabs+=("$fa") ;;
@@ -72,10 +72,10 @@ cmd_qa() {
         | [range($h) | . as $i | $ARGS.positional[$h + $i] as $p | ($ARGS.positional[$i] | norm) as $n
           | if $n == null or ($n | length) == 0 then {err: "\($p) is outside the project"}
             elif $n[0] == ".vbw" then {err: "\($p) is inside .vbw/, which only VBW writes"}
-            else {file: ($n | join("/"))} end]' --args "${fabs[@]}" "${ffiles[@]}")
-      fmsg=$(printf '%s' "$fjson" | jq -r '[.[].err // empty][0] // empty')
+            else {file: ($n | join("/"))} end]' --args "${fabs[@]}" "${ffiles[@]}") || exit $?
+      fmsg=$(printf '%s' "$fjson" | jq -r '[.[].err // empty][0] // empty') || exit $?
       [ -z "$fmsg" ] || vbw_die "$fmsg"
-      fjson=$(printf '%s' "$fjson" | jq -c '[.[].file] | reduce .[] as $f ([]; if index($f) then . else . + [$f] end)')
+      fjson=$(printf '%s' "$fjson" | jq -c '[.[].file] | reduce .[] as $f ([]; if index($f) then . else . + [$f] end)') || exit $?
     fi
     printf '%s' "$record" | jq -e --arg q "$freq" 'any(.requirements[]; .id == $q)' > /dev/null || vbw_die "unknown requirement $freq"
     [ -z "$fphase" ] || printf '%s' "$record" | jq -e --arg p "$fphase" --arg q "$freq" 'any(.phases[]; .id == $p and any(.reqs[]; . == $q))' > /dev/null \
@@ -94,8 +94,8 @@ cmd_qa() {
   ! next_code_changed "$record" || vbw_die "the code changed since the last proof: run vbw prove --full, then record the verdict again"
   printf '%s' "$record" | jq -e "$VBW_JQ_DEFS"'proof_complete' > /dev/null || vbw_die "the last proof was partial: run vbw prove --full, then record the verdict again"
   # The pass covers this phase's inputs and those of the phases it builds on (D91).
-  digests=$(qa_digests "$record")
-  tree=$(printf '%s' "$digests" | jq -r --arg p "$phase" '.[$p].combined // empty')
+  digests=$(qa_digests "$record") || exit $?
+  tree=$(printf '%s' "$digests" | jq -r --arg p "$phase" '.[$p].combined // empty') || exit $?
   [ -n "$tree" ] || vbw_die "$phase is not a phase of the active milestone"
   if [ "$result" = fail ]; then
     printf '%s' "$record" | jq -e --arg p "$phase" '. as $r | ([.phases[] | select(.id == $p)][0].reqs) as $q
@@ -106,12 +106,12 @@ cmd_qa() {
     # user's decision for each that is not (docs/proof.md, Delivered files).
     # shellcheck source=delivered.sh
     . "$VBW_LIB/delivered.sh"
-    why=$(printf '%s' "$record" | jq -r --arg p "$phase" --slurpfile dv <(qa_deviations "$record") "$DELIVERED_DEFS"'
+    if ! why=$(printf '%s' "$record" | jq -r --arg p "$phase" --slurpfile dv <(qa_deviations "$record") "$DELIVERED_DEFS"'
       [($dv[0][$p] // [])[] | select(.decision == null)] as $d | select(($d | length) > 0)
       | "\($p) cannot pass while a file its plans delivered is not as they left it: \([$d[] | deviation_line] | join("; ")). "
         + "Record a finding for each (vbw qa finding \($p) REQ TEXT, REQ one of \([.phases[] | select(.id == $p) | .reqs[]] | join(", "))) and a failed verdict, "
         + "so a fix brings the file back through its plan; or, if the user chose the change, record the user'"'"'s decision naming the file (vbw decide TEXT WHY). "
-        + "Then record the verdict again"')
+        + "Then record the verdict again"'); then exit 1; fi
     [ -z "$why" ] || vbw_die "$why"
   fi
   vbw_scratch_json curf "$(qa_combined "$record" "$digests" | jq -c --arg p "$phase" --arg t "$tree" '. + {($p): $t}')"

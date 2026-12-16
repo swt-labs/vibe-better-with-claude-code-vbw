@@ -17,8 +17,8 @@ cmd_status() {
   # and the road is worked out with vbw next's answer in the one run that judges it.
   next_prepare || exit $?
   slim=$NP_SLIM
-  interview=$(interview_effective "$slim")
-  step=$(step_status "$(printf '%s' "$slim" | jq -r '.lease.run // ""')")
+  interview=$(interview_effective "$slim") || exit $?
+  step=$(step_status "$(printf '%s' "$slim" | jq -r '.lease.run // ""')") || exit $?
   road=$(printf '%s' "$step" | jq -c 'select(type == "object") | .road | select(type == "object")' 2> /dev/null) || road=
   if [ -z "$road" ]; then
     # shellcheck disable=SC2034  # read by next_decide
