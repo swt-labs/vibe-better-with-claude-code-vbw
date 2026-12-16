@@ -58,11 +58,21 @@ vbw_guard_add() {
 }
 
 # VBW_DIE_TAIL: lines vbw_die adds after a message without a Next: line of its own.
-# VBW_EXIT_NOTE: what the guard says when the process ends while it is set (a step failed): every
-# ending that has said its outcome (vbw_die, a command's own end) empties it first. Both are the
+# VBW_STOP_NOTE: what INT, TERM and HUP say before the guard's cleanup (the run was stopped, what
+# it left as it was). VBW_EXIT_NOTE: what the guard says when the process ends while it is set
+# (a step failed, or a signal reached a run that holds its own traps): every ending that has said
+# its outcome (vbw_die, the stop note, a command's own end) empties it first. All three are the
 # command's own words, set only by a command that never ends in silence (vbw plan done, R348).
 VBW_DIE_TAIL=
+VBW_STOP_NOTE=
 VBW_EXIT_NOTE=
+
+# vbw_stop_note: say VBW_STOP_NOTE once, a stop having been told.
+vbw_stop_note() {
+  VBW_EXIT_NOTE=
+  [ -z "$VBW_STOP_NOTE" ] || vbw_out 'vbw: %s\n' "$VBW_STOP_NOTE" >&2
+  VBW_STOP_NOTE=
+}
 
 # VBW_TRAPS_HELD: set while a run that can be told to stop (checks_capture, R325) answers
 # INT, TERM and HUP itself, or ignores them: the guard and the slots leave the three alone.
@@ -71,9 +81,9 @@ VBW_TRAPS_HELD=
 # vbw_guard_traps: INT, TERM and HUP remove what is registered and exit (130, 143, 129).
 vbw_guard_traps() {
   [ -z "$VBW_TRAPS_HELD" ] || return 0
-  trap 'vbw_guard_run; exit 130' INT
-  trap 'vbw_guard_run; exit 143' TERM
-  trap 'vbw_guard_run; exit 129' HUP
+  trap 'vbw_stop_note; vbw_guard_run; exit 130' INT
+  trap 'vbw_stop_note; vbw_guard_run; exit 143' TERM
+  trap 'vbw_stop_note; vbw_guard_run; exit 129' HUP
 }
 
 # Forget everything registered (a subshell calls this: it owns none of it).
