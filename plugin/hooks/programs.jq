@@ -223,26 +223,33 @@ def call_at($t; $off; $str):
 # to right, so a quote inside a comment, or a comment mark inside a string, opens nothing.
 def prose_spans:
   [match("\"\"\"(?:\\\\.|[^\\\\])*?\"\"\"|'''(?:\\\\.|[^\\\\])*?'''|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|`(?:\\\\.|[^`\\\\])*`|/\\*(?:.|\\n)*?\\*/|//[^\\n]*|#[^\\n]*"; "g") | [.offset, .offset + .length, (.string | test("^(#|//|/\\*)"))]];
-# A comment mark is read in every language (# is a Python comment but a JavaScript private field,
-# Perl's $# and a regex's s/#//; // is a JavaScript comment but Python floor division), so a
-# match in a "comment" that is a call head with its parenthesis open (open(, fs.writeFileSync()
-# is kept: only paren-less prose such as 'open questions 2 and 3' is hidden there (R354, R219).
-def in_prose($spans; $off; $m): any($spans[]; .[0] <= $off and $off < .[1] and ((.[2] and ($m | test("^[\\w$.]+\\s*\\("))) | not));
-# The matches of a call regex that start in code, not in prose. Only the head of a call is
-# judged: a real call keeps its own strings (its path, its mode), and is found and named as
-# written, so a write the guard cannot name is refused beside any prose (R219).
-def in_code($t): . as $ms | if length == 0 then [] else ($t | prose_spans) as $p | [$ms[] | select(in_prose($p; .offset; .string) | not)] end;
+# A comment mark is read in every language (# is a JavaScript private field, Perl's $# and a
+# regex's s/#//; // is Python floor division), so a match in a "comment" that is a call head with
+# its parenthesis open (open(, fs.writeFileSync() is kept: only paren-less prose such as 'open
+# questions 2 and 3' is hidden there (R354, R219). The spans are sorted and apart: one binary
+# search finds the span starting at or before a match.
+def in_prose($spans; $starts; $off; $m):
+  ($starts | bsearch($off)) as $i
+  | (if $i >= 0 then $i else -2 - $i end) as $k
+  | $k >= 0 and ($spans[$k] as $s | $off < $s[1] and (($s[2] and ($m | test("^[\\w$.]+\\s*\\("))) | not));
+# The spans, read once for every pass over a text (program_findings).
+def prose: prose_spans as $s | {spans: $s, starts: ($s | map(.[0]))};
+# The matches that start in code, not in prose. Only the head of a call is judged: a real call
+# keeps its own strings, and a write the guard cannot name is refused beside any prose (R219).
+def in_code($sp): . as $ms | if length == 0 then [] else [$ms[] | select(in_prose($sp.spans; $sp.starts; .offset; .string) | not)] end;
 
 # The calls of a program's source text that write a file, each as {call, target}: the
 # call as written (call_at) and the path it names as a string literal (a path held in a
 # variable cannot be read). One regex, as the guard's cost is mostly compiling it.
-def program_writes:
+def program_writes($sp):
   . as $t
-  | [([match("(?:\\bopen\\(\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*,\\s*(?:mode\\s*=\\s*)?['\\\"][^'\\\"]*[wax+])|(?:\\bPath\\(\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*\\)\\s*\\.\\s*(?:write_text|write_bytes|unlink|touch|mkdir|rmdir|rename|replace|open\\(\\s*['\\\"][^'\\\"]*[wax+]))|(?:\\bopen\\s*\\(?\\s*\\w+\\s*,\\s*['\\\"]\\s*\\+?>>?\\s*([^'\\\"]+?)\\s*['\\\"])|(?:\\bopen\\s*\\(?\\s*\\w+\\s*,\\s*['\\\"]\\+?>>?['\\\"]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\.(?:writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|unlink|unlinkSync|rmSync|rmdirSync|mkdirSync|makedirs|rmtree|truncate)\\(\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:os|fs|File|FileUtils|shutil|Dir)\\.(?:remove|unlink|rmdir|mkdir|write|binwrite|delete|rm|rm_f|rm_rf|mkdir_p|touch|truncate|chmod)\\(?\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:unlink|mkdir|rmdir|file_put_contents)\\b\\s*\\(?\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:os|fs|File|FileUtils|shutil)\\.(?:rename|renameSync|replace|move|mv)\\(\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\brename\\b\\s*\\(?\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:shutil|FileUtils|fs)\\.(?:copy|copyfile|copy2|copytree|cp|cp_r|copyFile|copyFileSync)\\(\\s*['\"`][^'\"`\\\\]+['\"`]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])"; "g")] | in_code($t))[]
+  | [([match("(?:\\bopen\\(\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*,\\s*(?:mode\\s*=\\s*)?['\\\"][^'\\\"]*[wax+])|(?:\\bPath\\(\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*\\)\\s*\\.\\s*(?:write_text|write_bytes|unlink|touch|mkdir|rmdir|rename|replace|open\\(\\s*['\\\"][^'\\\"]*[wax+]))|(?:\\bopen\\s*\\(?\\s*\\w+\\s*,\\s*['\\\"]\\s*\\+?>>?\\s*([^'\\\"]+?)\\s*['\\\"])|(?:\\bopen\\s*\\(?\\s*\\w+\\s*,\\s*['\\\"]\\+?>>?['\\\"]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\.(?:writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|unlink|unlinkSync|rmSync|rmdirSync|mkdirSync|makedirs|rmtree|truncate)\\(\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:os|fs|File|FileUtils|shutil|Dir)\\.(?:remove|unlink|rmdir|mkdir|write|binwrite|delete|rm|rm_f|rm_rf|mkdir_p|touch|truncate|chmod)\\(?\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:unlink|mkdir|rmdir|file_put_contents)\\b\\s*\\(?\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:os|fs|File|FileUtils|shutil)\\.(?:rename|renameSync|replace|move|mv)\\(\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\brename\\b\\s*\\(?\\s*['\"`]([^'\"`\\\\]+)['\"`]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])|(?:\\b(?:shutil|FileUtils|fs)\\.(?:copy|copyfile|copy2|copytree|cp|cp_r|copyFile|copyFileSync)\\(\\s*['\"`][^'\"`\\\\]+['\"`]\\s*,\\s*['\"`]([^'\"`\\\\]+)['\"`])"; "g")] | in_code($sp))[]
    # A backtick template holding ${ is not a literal path: unreadable_calls refuses it (R219).
    | select(.string | test("`[^`]*\\$\\{") | not)
    | call_at($t; .offset; .string) as $call
    | .captures[].string | select(. != null) | {call: $call, target: .}];
+
+def program_writes: program_writes(prose);
 
 # The calls of a program text that write a file whose target the guard cannot
 # read (R219): a call head program_writes reads as a write whose target
@@ -251,16 +258,16 @@ def program_writes:
 # plain quote), and an open whose mode is not a literal. Each is the call as
 # written, from its head through the closing parenthesis of its arguments. One
 # match pass over the text; the arguments of a call found are read only then.
-def unreadable_calls:
+def unreadable_calls($sp):
   ("(?<i>\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|`(?:\\\\.|[^`\\\\])*`|\\((?:\\g<i>|,)*\\)|\\[(?:\\g<i>|,)*\\]|\\{(?:\\g<i>|,)*\\}|[^,()\\[\\]{}'\"`]){0}"
-   + "(?<![.\\w])(?<n1>open|unlink|mkdir|rmdir|rename|file_put_contents)\\s*\\((?<a1>(?:\\g<i>|,)*)\\)"
+   + "(?<![.\\w])(?<n1>open(?=\\s*\\((?:\\g<i>)+,)|unlink|mkdir|rmdir|rename|file_put_contents)\\s*\\((?<a1>(?:\\g<i>|,)*)\\)"
    + "|\\b(?<p2>os|fs|File|FileUtils|shutil|Dir)(?:\\s*\\.\\s*promises)?\\s*\\.\\s*(?<m2>remove|unlink|unlinkSync|rmdir|rmdirSync|mkdir|mkdirSync|makedirs|write|writeFile|writeFileSync|binwrite|appendFile|appendFileSync|createWriteStream|delete|rm|rmSync|rm_f|rm_rf|rmtree|mkdir_p|touch|truncate|chmod|rename|renameSync|replace|move|mv|copy|copyfile|copy2|copytree|cp|cp_r|copyFile|copyFileSync)\\s*\\((?<a2>(?:\\g<i>|,)*)\\)"
    + "|(?:(?<![.\\w])|(?<=\\bpathlib\\.))Path\\s*\\((?<a3>(?:\\g<i>|,)*)\\)\\s*\\.\\s*(?<m3>write_text|write_bytes|unlink|touch|mkdir|rmdir|rename|replace|open)\\s*\\((?<b3>(?:\\g<i>|,)*)\\)"
    + "|(?<![\\w.)\\]])(?<r4>\\((?:\\g<i>|,)*\\))\\s*\\.\\s*(?:write_text|write_bytes)\\s*\\((?:\\g<i>|,)*\\)"
    + "|\\.\\s*(?<m6>writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|rmSync|rmdirSync|mkdirSync|unlinkSync|makedirs|rmtree)\\s*\\((?<a6>(?:\\g<i>|,)*)\\)"
    + "|(?<![.\\w])(?<m9>writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|rmSync|rmdirSync|mkdirSync|unlinkSync)\\s*\\((?<a9>(?:\\g<i>|,)*)\\)"
    + "|\\b(?<p7>os|fs|File|FileUtils|shutil|Dir)\\s*\\.\\s*(?<m7>remove|unlink|rmdir|mkdir|write|binwrite|delete|rm|rm_f|rm_rf|mkdir_p|touch|truncate|chmod|rename|replace|move|mv|copy|cp|cp_r)[ \\t]+(?<a7>[^(\\s;\\n][^;\\n]*)"
-   + "|(?<![.\\w])(?<n8>open)[ \\t]+(?<a8>[^(\\s;\\n][^;\\n]*)"
+   + "|(?<![.\\w])(?<n8>open)[ \\t]+(?=[^\\s;]*,|(?:my|our|local)[ \\t]|[^\\s;]+[ \\t]*[-+.*/%&|<>=?:~,])(?<a8>[^(\\s;\\n][^;\\n]*)"
    + "|(?<![.\\w])(?<n5>unlink|mkdir|rmdir|rename)[ \\t]+(?<a5>\\$[^;\\n]*)") as $re
   | def args: [match("(?<j>\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|`(?:\\\\.|[^`\\\\])*`|\\((?:\\g<j>|,)*\\)|\\[(?:\\g<j>|,)*\\]|\\{(?:\\g<j>|,)*\\}|[^,()\\[\\]{}'\"`]){0}\\s*((?:\\g<j>)*)(?:,|$)"; "g").captures[] | select(.name == null) | .string | sub("\\s+$"; "") | sub("^\\s+"; "")] | map(select(length > 0));
     def literal: test("^['\"]") or (test("^`") and (contains("${") | not));
@@ -280,7 +287,7 @@ def unreadable_calls:
         end;
     def rename_unreadable: any(.[0:2][]; literal | not);
   . as $t
-  | [([match($re; "g")] | in_code($t))[]
+  | [([match($re; "g")] | in_code($sp))[]
    | (.captures | map(select(.name != null and .string != null) | {(.name): .string}) | add // {}) as $c
    | select(
        if $c.n1 != null then
@@ -306,6 +313,7 @@ def unreadable_calls:
          ($c.a5 | args) as $a | if $c.n5 == "rename" then $a | rename_unreadable else true end
        else $c.r4 != null end)
    | .string | gsub("\\s*\\n\\s*"; " ") | sub("\\s+$"; "")];
+def unreadable_calls: unreadable_calls(prose);
 
 # perl -i and ruby -i edit the files they are given in place.
 def inplace_files:
@@ -475,7 +483,8 @@ def script_call:
 # shell_writes, git_paths, the programs of its interpreters and of its heredocs); any other
 # is the program of its interpreter. A cd inside the text moves the folder of what follows.
 def program_findings($cwd; $un):
-  (program_writes[] | . + {cwd: $cwd, unplaced: $un}), (unreadable_calls[] | {unreadable: ., cwd: $cwd});
+  prose as $sp
+  | (program_writes($sp)[] | . + {cwd: $cwd, unplaced: $un}), (unreadable_calls($sp)[] | {unreadable: ., cwd: $cwd});
 def script_findings($interp; $start; resolve):
   . as $t
   | if $interp | runner then

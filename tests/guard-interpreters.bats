@@ -324,6 +324,22 @@ scratch_script() {
   denied || { echo "not refused: $output"; false; }
 }
 
+@test "R354 code: every shape of a Perl or Ruby open whose path is not a literal is still refused, beside prose (F583's cheaper matching keeps them)" {
+  local c
+  lease plan '["src/a.txt"]'
+  for c in "perl -e 'open my \$fh, \">\", \$p'" \
+           "perl -e 'open(my \$fh, \">\", \$p)'" \
+           "perl -e 'open \$self->{fh}, \">\", \$p'" \
+           "perl -e 'open local FH , \">\", \$p'" \
+           "ruby -e 'open File.join(d, \"x\"), \"w\"'" \
+           "ruby -e 'open dir + \"/x\", \"w\"'" \
+           "python3 -c 'open(f(x, y), \"w\")'" \
+           "python3 -c 'a = \"open questions 2 and 3\"; open (f(x), \"w\")'"; do
+    run dev_shell "$c"
+    unreadable "$c"
+  done
+}
+
 @test "R354 bench: tools/bench-hooks.sh measures the guard on a long script run by name that holds many strings and comments" {
   local bench="$REPO_ROOT/tools/bench-hooks.sh" line
   grep -qE '^GUARD_INPUTS=.*[" ]strings[" ]' "$bench" || { echo "tools/bench-hooks.sh has no strings input in GUARD_INPUTS"; false; }
