@@ -225,13 +225,14 @@ def prose_spans:
   [match("\"\"\"(?:\\\\.|[^\\\\])*?\"\"\"|'''(?:\\\\.|[^\\\\])*?'''|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|`(?:\\\\.|[^`\\\\])*`|/\\*(?:.|\\n)*?\\*/|//[^\\n]*|#[^\\n]*"; "g") | [.offset, .offset + .length, (.string | test("^(#|//|/\\*)"))]];
 # A comment mark is read in every language (# is a JavaScript private field, Perl's $# and a
 # regex's s/#//; // is Python floor division), so a match in a "comment" that is a call head with
-# its parenthesis open (open(, fs.writeFileSync() is kept: only paren-less prose such as 'open
+# its parenthesis open (open(, fs.writeFileSync() or a real argument after a paren-less head
+# (open F, ">x"; open my $fh; unlink $f; File.write name, s) is kept: only paren-less prose such as 'open
 # questions 2 and 3' is hidden there (R354, R219). The spans are sorted and apart: one binary
 # search finds the span starting at or before a match.
 def in_prose($spans; $starts; $off; $m):
   ($starts | bsearch($off)) as $i
   | (if $i >= 0 then $i else -2 - $i end) as $k
-  | $k >= 0 and ($spans[$k] as $s | $off < $s[1] and (($s[2] and ($m | test("^[\\w$.]+\\s*\\("))) | not));
+  | $k >= 0 and ($spans[$k] as $s | $off < $s[1] and (($s[2] and ($m | test("^[\\w$.]+\\s*\\(|^(?:open|unlink|mkdir|rmdir|rename)[ \\t]+(?:[\"'$]|(?:my|our|local)[ \\t]|\\w+[ \\t]*,[ \\t]*[\"'$])|^(?:os|fs|File|FileUtils|shutil|Dir)\\.\\w+[ \\t]+[\\w$\"']"))) | not));
 # The spans, read once for every pass over a text (program_findings).
 def prose: prose_spans as $s | {spans: $s, starts: ($s | map(.[0]))};
 # The matches that start in code, not in prose. Only the head of a call is judged: a real call
