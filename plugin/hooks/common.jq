@@ -168,7 +168,9 @@ def outside_denial($lease; $how):
   | if $lease.files == [] then
       "\(.) \($how): during a \($lease.kind) run agents write nothing\nNext: leave it; report what you needed in your result, this run's agents write nothing"
     else
-      "\(.) \($how): during a \($lease.kind) run agents write only inside the project, and there only \($where)\nNext: write inside the project folder instead, or put scratch work in .vbw/runtime/scratch/"
+      "\(.) \($how): during a \($lease.kind) run agents write only inside the project, and there only \($where)\nNext: " + (
+        if test("^(/private)?/(tmp|var/tmp|var/folders)(/|$)|/mktemp$") then "write inside the project folder instead; a temporary file goes in a folder of .vbw/runtime/scratch/, so set TMPDIR there (TMPDIR=.vbw/runtime/scratch/ mktemp)"
+        else "write inside the project folder instead, or put scratch work in .vbw/runtime/scratch/" end)
     end;
 def outside_denial($lease): outside_denial($lease; "is outside the project");
 # A path the guard cannot resolve: ~ (bash expands it, the guard does not) or a
