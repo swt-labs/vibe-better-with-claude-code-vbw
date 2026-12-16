@@ -86,7 +86,7 @@ cmd_qa() {
     jq -r '.fixes[-1] | "\(.id) opened for \(.req)\(if .phase then " in \(.phase)" else "" end) (qa): \(.note)"' "$VBW_RECORD"
     return 0
   fi
-  local phase="$2" result="$3" tier="$4" note="${5:-}" tree digests curf why
+  local phase="$2" result="$3" tier="$4" note="${5:-}" tree digests curf why comb cur
   printf '%s' "$record" | jq -e --arg p "$phase" 'any(.phases[]; .id == $p)' > /dev/null || vbw_die "unknown phase $phase"
   printf '%s' "$record" | jq -e '.evidence.tree' > /dev/null || vbw_die "no proof yet: QA verifies proven work (vbw prove first)"
   # shellcheck source=cmd-next.sh
@@ -114,7 +114,9 @@ cmd_qa() {
         + "Then record the verdict again"'); then exit 1; fi
     [ -z "$why" ] || vbw_die "$why"
   fi
-  vbw_scratch_json curf "$(qa_combined "$record" "$digests" | jq -c --arg p "$phase" --arg t "$tree" '. + {($p): $t}')"
+  comb=$(qa_combined "$record" "$digests") || exit $?
+  cur=$(printf '%s' "$comb" | jq -c --arg p "$phase" --arg t "$tree" '. + {($p): $t}') || exit $?
+  vbw_scratch_json curf "$cur"
   record_update "$VBW_JQ_DEFS"'$cf[0] as $cur | ([.phases[] | select(.id == $p)][0]) as $ph
     | ($ph.reqs) as $q
     | (if $res == "fail" and ($ph.qa.result // "") == "fail" then ($ph.qa.rounds // 1) + 1 elif $res == "fail" then 1 else 0 end) as $rounds
