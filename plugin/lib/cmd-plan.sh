@@ -253,8 +253,22 @@ plan_done_run() {
   PD_RESULTS=$(printf '%s' "$res" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
 }
 
-# plan_done_stopped: a run of plan done told to stop during its checks has said so (checks_stop_run).
-plan_done_stopped() { VBW_EXIT_NOTE=; }
+# plan_done_stopped SIGNAL: a run of plan done told to stop during its checks has said so
+# (checks_stop_run) and keeps what finished: the units that finished (CHECKS_PARTIAL) are saved
+# to the proof's reuse store, as fix_stopped and prove_stopped do, so the next plan done or proof
+# reuses them (R349). The plan stays as it was. It runs inside cmd_plan and plan_done_run, so
+# their variables (record, noreads, pd_head) are its own; a stop before the checks ran saves nothing.
+plan_done_stopped() {
+  VBW_EXIT_NOTE=
+  local part res off=false
+  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
+  [ -n "$part" ] || return 0
+  res=$(checks_plan_results "$part")
+  checks_keep "$res" '{}' '{}'
+  [ -z "${noreads:-}" ] || off=true
+  res=$(printf '%s' "$res" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  proofreuse_save "$record" "$res" '{}' "${pd_head:-}" "$(vbw_now)"
+}
 
 # plan_done_recorded ID: the plan's status is written, so what a later failure says changes (R348).
 # shellcheck disable=SC2034 # the three are read by vbw_die, the signal traps and the guard (core.sh)
