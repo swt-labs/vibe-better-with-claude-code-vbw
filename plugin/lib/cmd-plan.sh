@@ -94,7 +94,10 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
       # shellcheck source=checks.sh
       . "$VBW_LIB/checks.sh"
       # A stop during the checks says the plan is unchanged (checks_stop_run words it) and is its own outcome.
-      CHECKS_STOP_HOOK=plan_done_stopped CHECKS_STOP_WHAT="vbw plan done $id ($id is unchanged)"
+      # shellcheck disable=SC2034 # read by checks_stop_run
+      CHECKS_STOP_HOOK=plan_done_stopped
+      # shellcheck disable=SC2034
+      CHECKS_STOP_WHAT="vbw plan done $id ($id is unchanged)"
       if [ "$trailer" -eq 0 ]; then
         # Without a trailer, the plan's own requirements need a passing check.
         local own=()
@@ -146,7 +149,7 @@ $missing"
       if [ ${#addfiles[@]} -gt 0 ]; then adds_lock; adds_forget "$id"; adds_unlock; fi
       [ -z "$red_line" ] || printf '%s\n' "$red_line"
       vbw_guard_drop "$VBW_RUNTIME/plan-done.$id.pid"
-      VBW_DIE_TAIL= VBW_STOP_NOTE= VBW_EXIT_NOTE=
+      VBW_DIE_TAIL=""; VBW_STOP_NOTE=""; VBW_EXIT_NOTE=""
       if [ -n "$mainchecks" ]; then
         printf '%s built, waiting for the main-session checks %s (not done until they pass)\nNext: the main session runs vbw check --main\n' "$id" "$mainchecks"
       else
@@ -198,6 +201,7 @@ $missing"
 plan_done_stopped() { VBW_EXIT_NOTE=; }
 
 # plan_done_recorded ID: the plan's status is written, so what a later failure says changes (R348).
+# shellcheck disable=SC2034 # the three are read by vbw_die, the signal traps and the guard (core.sh)
 plan_done_recorded() {
   VBW_DIE_TAIL="vbw: plan done of $1 stopped after its status was recorded; $1 is no longer unchanged"$'\n'"Next: see vbw status, and run vbw plan done $1 again if it still shows the plan unfinished"
   VBW_STOP_NOTE="vbw plan done $1 was stopped after its status was recorded"$'\n'"Next: see vbw status"

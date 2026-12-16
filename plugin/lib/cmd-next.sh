@@ -24,6 +24,8 @@
 . "$VBW_LIB/fixjob.sh"
 # shellcheck source=skills.sh
 . "$VBW_LIB/skills.sh"
+# shellcheck source=plan-run.sh
+. "$VBW_LIB/plan-run.sh"
 
 # next_holder RECORD: the display name of the lease's session, empty without a lease session.
 next_holder() {
@@ -339,7 +341,7 @@ next_with_root() {
 
 cmd_next() {
   vbw_require_project
-  local next record step road hint replan out main=0 session
+  local next record step road hint replan out main=0 session unfinished
   [ "${FUNCNAME[1]:-main}" != main ] || main=1
   # A record commit that failed (R287): one more try through the project's hooks before the answer.
   [ "$main" != 1 ] || commit_failure_retry
@@ -380,6 +382,9 @@ cmd_next() {
     session=$(vbw_session) || vbw_die "vbw_session cannot be worked out"
     hint=$(sessions_rename_hint "$session" "$VBW_ROOT" "$(basename "$VBW_ROOT")") || exit $?
     next=$(printf '%s' "$next" | jq -c --arg hint "$hint" '. + {rename_hint: (if $hint == "" then null else $hint end)}') || exit $?
+    # A plan done that did not finish (R348): its marker, left by a process that is gone, says so; the answer names it and how to run it again.
+    unfinished=$(plan_done_reports unfinished) || exit $?
+    next=$(printf '%s' "$next" | jq -c --arg u "$unfinished" '($u | split("\n") | map(select(length > 0))) as $l | if ($l | length) == 0 then . else . + {unfinished: $l, instruction: (.instruction + " Unfinished: " + ($l | join("; ")) + ".")} end') || exit $?
   else
     road=$(jq -c '.road // empty' "$VBW_RUNTIME/next.json" 2> /dev/null) || road=
     [ -z "$road" ] || next=$(printf '%s' "$next" | jq -c --argjson road "$road" '. + {road: $road}')
