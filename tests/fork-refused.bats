@@ -43,12 +43,29 @@ fork_project() {
   "$VBW" config set check_jobs 1 > /dev/null
 }
 
+# fork_par_project: the same, plus C3 (R2) that runs alone, and two jobs at a time: the runners of C1 and
+# C2 side by side, C3 only once nothing else runs.
+fork_par_project() {
+  fork_project
+  printf 'grep -q paid src/pay.txt\n' > tests/c3.sh
+  jq '.checks +=[{id: "C3", req: "R2", run: ["sh", "tests/c3.sh"], files: ["tests/c3.sh"], alone: true}]
+    | .protected += ["tests/c3.sh"]' .vbw/record.json > "$TEST_ROOT/edit.json"
+  cp "$TEST_ROOT/edit.json" .vbw/record.json
+  git add -A && git commit -q -m "chore(vbw): third check"
+  "$VBW" approve > /dev/null
+  "$VBW" config set check_jobs 2 > /dev/null
+}
+
 setup_file() {
   fixture_build fork fork_project
+  fixture_build forkpar fork_par_project
   # A computer of one core, made once for the file (macOS checks a new executable on its first run).
   local t
   mkdir -p "$BATS_FILE_TMPDIR/onecore"
   for t in getconf nproc sysctl; do printf '#!/bin/sh\necho 1\n' > "$BATS_FILE_TMPDIR/onecore/$t" && chmod +x "$BATS_FILE_TMPDIR/onecore/$t"; done
+  # A computer of eight cores, for the file's parallel case.
+  mkdir -p "$BATS_FILE_TMPDIR/manycores"
+  for t in getconf nproc sysctl; do printf '#!/bin/sh\necho 8\n' > "$BATS_FILE_TMPDIR/manycores/$t" && chmod +x "$BATS_FILE_TMPDIR/manycores/$t"; done
 }
 setup() {
   [ "$(id -u)" != 0 ] || skip "root is not held to the per-user process limit"
@@ -153,4 +170,25 @@ refused_wait() {
   jq -e '.fixes[] | select(.id == "F1") | .status == "open"' .vbw/record.json > /dev/null || { echo "F1 closed: $(jq -c .fixes .vbw/record.json)"; false; }
   [ "$(cksum < .vbw/record.json)" = "$BEFORE" ] || { echo "the record changed"; false; }
   slots_free
+}
+
+@test "R351 slot: a unit run one at a time that cannot start a process ends the run at once; the units after it never start" {
+  run refused checks_exec C1 prove --full
+  ended_on_fork C1
+  slots_free
+  [ ! -f "$STORE" ] || jq -e '(.runs["check:C2"] // null) == null' "$STORE" > /dev/null || { echo "C2 ran after the refusal: $(jq -c '.runs | map_values(.status)' "$STORE")"; false; }
+  [ "$(cksum < .vbw/record.json)" = "$BEFORE" ] || { echo "the record changed"; false; }
+}
+
+@test "R351 worker: a refused process start in one of several runners side by side ends the run at once; the alone unit after them never starts" {
+  fixture_copy forkpar
+  STORE="$(git rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json"
+  SLOTS="$CLAUDE_CONFIG_DIR/vbw/slots.json"
+  BEFORE=$(cksum < .vbw/record.json)
+  export PATH="$BATS_FILE_TMPDIR/manycores:$PATH"
+  run refused checks_exec C1 prove --full
+  ended_on_fork C1
+  slots_free
+  [ ! -f "$STORE" ] || jq -e '(.runs["check:C3"] // null) == null' "$STORE" > /dev/null || { echo "C3 started after the refusal: $(jq -c '.runs | map_values(.status)' "$STORE")"; false; }
+  [ "$(cksum < .vbw/record.json)" = "$BEFORE" ] || { echo "the record changed"; false; }
 }
