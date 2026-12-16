@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261216T204214Z",
+    "kind": "qa",
+    "started_at": "2026-12-16T20:42:14Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 612.946824
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -41744,12 +41753,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
-        "tree": "1413ffb80fd35bcb57899895f899d04e4242abecc7bbe63d16f9f2ef81549a4f",
-        "at": "2026-12-16T18:57:57Z",
-        "note": "19/20 checks",
-        "rounds": 1
+        "tree": "568ffee9b001eb9a651bc713ea63af05de2010de480863514687073b0150d144",
+        "at": "2026-12-16T20:43:46Z",
+        "note": "8/8 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -115237,7 +115253,7 @@
       "req": "R348",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "A vbw plan done told to stop WHILE ITS CHECKS RUN (the long path; the only stop the test drives is during the one-at-a-time hold, before any check) is untested, and its output makes a false promise. checks_stop_run (plugin/lib/checks.sh:369) always prints 'the checks that finished are kept', but plan_done_stopped (plugin/lib/cmd-plan.sh, 'plan_done_stopped() { VBW_EXIT_NOTE=; }') saves nothing: unlike fix_stopped (cmd-fix.sh:205) and prove_stopped (cmd-prove.sh:277) it never reads CHECKS_PARTIAL or calls proofreuse_save, so checks that passed before the stop are lost and the next plan done or proof runs them again, against R349's 'results plan done ran are kept'. The recorded mutation R348.3 'stop during checks does not say the plan is unchanged' survived (C831 stayed green) and was not strengthened, so no test pins this path. Regression test needed: start a plan done with two checks where the first passes and the second blocks, send TERM, assert the output says it was stopped and P is unchanged, the plan status is still planned, and the first check's result is kept (the next plan done or proof reuses it and does not run it again).",
       "phase": "P277",
       "files": [
