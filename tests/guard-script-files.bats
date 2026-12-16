@@ -139,7 +139,7 @@ PY_WRITE='open("tests/c1.sh", "w").write("x")'
   has "$PROTECTED_NEXT"
   call 'sh .vbw/runtime/scratch/v.sh'
   denied "sh FILE redirecting into an expansion"
-  [[ "$FIRST" == 'VBW guard: .vbw/runtime/scratch/v.sh (run by sh): echo x > "$OUT" writes $OUT: $OUT cannot be resolved by the guard (~ or a shell expansion), so it counts as outside the project'* ]] \
+  [[ "$FIRST" == 'VBW guard: .vbw/runtime/scratch/v.sh (run by sh): echo x > "$OUT" writes $OUT: $OUT goes through $OUT, and the guard cannot work out where it lands'* ]] \
     || { echo "the unresolvable refusal has another form: $FIRST"; false; }
   call 'bash .vbw/runtime/scratch/n.sh'
   denied "bash FILE whose script feeds python a heredoc"
