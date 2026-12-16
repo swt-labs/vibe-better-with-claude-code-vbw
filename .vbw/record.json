@@ -109430,13 +109430,145 @@
       "after": [
         "P277.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Judge each check's reuse in plan done through lib/proofreuse.sh (proofreuse_fps_need, proofreuse_judge, proofreuse_unpack) as vbw fix done does, the nothing-committed cause excepted as there",
         "Run only the checks left, the way vbw fix done runs them (clean copies with read lists), and keep their results with proofreuse_save so vbw prove and vbw fix done reuse them",
         "Print 'checks: N ran, M reused' and each reused check before the done line (R299 keeps the done line right before a waited line)",
         "Describe reuse in plan done in docs/workflows.md; run plan-run-once, plan-done-committed, mutate-plan-done, red-first and main-checks under /bin/bash"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-16T15:07:00Z",
+          "head": "a983fe4a02835aca7753064fea6b344a6643c1be",
+          "first": true,
+          "checks": {
+            "C832": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R349",
+            "k": 1
+          },
+          "what": "the counts line says checked: instead of checks:",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C832": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:18:53Z",
+          "head": "9b03b5b76b11cdf2da40ec7d4b0acf83114e8743",
+          "tree": "a91049b9173fdd9587692b8d3e91f5b7d0c42adf",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "a6fe6efe1df37023314cfd1cf907a79d419c546f3661ce7a021091dad0267928"
+            }
+          ],
+          "runs": {
+            "C832": {
+              "status": "fail",
+              "seconds": 40.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R349",
+            "k": 2
+          },
+          "what": "nothing ever runs again",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C832": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:18:56Z",
+          "head": "9b03b5b76b11cdf2da40ec7d4b0acf83114e8743",
+          "tree": "a91049b9173fdd9587692b8d3e91f5b7d0c42adf",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "8b93650f26f9205cb1098d9453bef92b08f4b39afc4825234df73dbb65479af0"
+            }
+          ],
+          "runs": {
+            "C832": {
+              "status": "fail",
+              "seconds": 33.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R349",
+            "k": 3
+          },
+          "what": "results are not saved",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C832": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:19:00Z",
+          "head": "9b03b5b76b11cdf2da40ec7d4b0acf83114e8743",
+          "tree": "a91049b9173fdd9587692b8d3e91f5b7d0c42adf",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "af46129fe6b42e44b900ba6a179fa634a938bc396ffe223c3dbf2bb81c342eec"
+            }
+          ],
+          "runs": {
+            "C832": {
+              "status": "fail",
+              "seconds": 42.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R349",
+            "k": 4
+          },
+          "what": "a rule of its own named in plan done",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C832": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T15:19:04Z",
+          "head": "9b03b5b76b11cdf2da40ec7d4b0acf83114e8743",
+          "tree": "a91049b9173fdd9587692b8d3e91f5b7d0c42adf",
+          "contract": "0c415abe3872e601beaa18ee40fa14a307a396276fa6ab86bc30d9ce3f84973e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "38b280e2d832aa30eaaabacf14648d549b130d1405b1327ea4e7e543736dabb4"
+            }
+          ],
+          "runs": {
+            "C832": {
+              "status": "fail",
+              "seconds": 42.3
+            }
+          }
+        }
       ]
     },
     {
@@ -137343,6 +137475,17 @@
         "ended": "2026-12-16T15:05:56Z",
         "cost": {
           "usd": 2.500344
+        }
+      },
+      {
+        "id": "build-20261216T150617Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T15:06:17Z",
+        "ended": "2026-12-16T15:20:03Z",
+        "cost": {
+          "usd": 1.025551
         }
       }
     ],
