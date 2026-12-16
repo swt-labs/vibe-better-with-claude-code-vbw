@@ -270,7 +270,9 @@ prove_split() {
 # so the next proof reuses them and runs the stopped check and those never started. Nothing
 # is recorded as a proof result, and a unit that was stopped has no result here at all. The
 # proof's copies go with the rest of what the guard holds (an interrupted proof keeps none,
-# #738). It runs inside cmd_prove, so its variables are cmd_prove's own.
+# #738). A proof that cannot start a process (R351, checks_fork_end) ends the same way: SIGNAL
+# is 'fork', and the unit it was starting has no result here. It runs inside cmd_prove, so its
+# variables are cmd_prove's own.
 prove_stopped() {
   local part
   part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
