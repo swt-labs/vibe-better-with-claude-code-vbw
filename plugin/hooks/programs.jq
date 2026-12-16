@@ -224,7 +224,9 @@ def call_at($t; $off; $str):
 def prose_spans:
   [match("\"\"\"(?:\\\\.|[^\\\\])*?\"\"\"|'''(?:\\\\.|[^\\\\])*?'''|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|`(?:\\\\.|[^`\\\\])*`|/\\*(?:.|\\n)*?\\*/|//[^\\n]*|#[^\\n]*"; "g") | [.offset, .offset + .length]];
 def in_prose($spans; $off): any($spans[]; .[0] <= $off and $off < .[1]);
-# The matches of a call regex that start in code, not in prose.
+# The matches of a call regex that start in code, not in prose. Only the head of a call is
+# judged: a real call keeps its own strings (its path, its mode), and is found and named as
+# written, so a write the guard cannot name is refused beside any prose (R219).
 def in_code($t): . as $ms | if length == 0 then [] else ($t | prose_spans) as $p | [$ms[] | select(in_prose($p; .offset) | not)] end;
 
 # The calls of a program's source text that write a file, each as {call, target}: the
