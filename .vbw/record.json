@@ -115257,6 +115257,19 @@
         "tests/guard-interpreters.bats",
         "plugin/hooks/programs.jq"
       ]
+    },
+    {
+      "id": "F583",
+      "req": "R354",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "The guard is over its time budget and out of proportion with the bench reference (2.1.42 main session, tools/bench-hooks.sh on the M1 Max, load 6, 2026-12-16 19:35): guard (strings) 62.0 ms own CPU per call against its 50 ms budget, measured twice (61.7, 62.0), and the same on the large record; every other guard case is within 25 ms (git 23.3, interp 23.8, folders 23.9), script 44.8 of 50. And C542 (R233, tests/bench-limits.bats) fails: the Bash guard and programs.jq are 56627 bytes, the reference program 50771 bytes, outside 10%. Make the prose masking (prose_spans, in_prose, in_code in plugin/hooks/programs.jq) cheap enough that guard (strings) is within 50 ms with the R354 cases (C837) still passing, e.g. one masking pass per text rather than one per match, and judge each match against sorted spans; then bring the reference back within 10% of the guard: shrink the guard, or grow the reference (tools/bench-hooks.sh reference_files) and measure NOMINAL_MS again on this Mac, recording the new figure, date and load in its comment as R222 asks",
+      "phase": "P279",
+      "files": [
+        "plugin/hooks/programs.jq",
+        "tools/bench-hooks.sh"
+      ]
     }
   ],
   "todos": [
@@ -117588,6 +117601,13 @@
     {
       "id": "T362",
       "text": "vbw apply --patch on a check of an earlier milestone (2026-12-16, M69): the patch judges only the active milestone's checks as existing, so a run-only row (as tools/check-suite-dups.sh --patch prints it) is refused as new and lacking req, and a row sent with req then replaces the old check whole, dropping its files and timeout silently. Merge field by field for every check of the record (R266), or refuse with the reason; and make check-suite-dups --patch print a patch apply takes",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
+    },
+    {
+      "id": "T363",
+      "text": "A fix left open by its re-check carries the reason into the next round (2026-12-16, M69 F582): vbw fix done said 'F582 broke finished work: C542 fail', but vbw show fix F582 shows only the original finding, so the next round's Dev saw its own check pass, changed nothing, and the fix stayed open. vbw show fix should name the checks of finished work the fix broke, with their kept output",
       "sort": "next",
       "size": "small",
       "status": "open"
