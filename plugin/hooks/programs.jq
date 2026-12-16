@@ -222,12 +222,16 @@ def call_at($t; $off; $str):
 # templates) and comments (#, //, /* */): words there are prose, never a call (R354). Read left
 # to right, so a quote inside a comment, or a comment mark inside a string, opens nothing.
 def prose_spans:
-  [match("\"\"\"(?:\\\\.|[^\\\\])*?\"\"\"|'''(?:\\\\.|[^\\\\])*?'''|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|`(?:\\\\.|[^`\\\\])*`|/\\*(?:.|\\n)*?\\*/|//[^\\n]*|#[^\\n]*"; "g") | [.offset, .offset + .length]];
-def in_prose($spans; $off): any($spans[]; .[0] <= $off and $off < .[1]);
+  [match("\"\"\"(?:\\\\.|[^\\\\])*?\"\"\"|'''(?:\\\\.|[^\\\\])*?'''|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|`(?:\\\\.|[^`\\\\])*`|/\\*(?:.|\\n)*?\\*/|//[^\\n]*|#[^\\n]*"; "g") | [.offset, .offset + .length, (.string | test("^(#|//|/\\*)"))]];
+# A comment mark is read in every language (# is a Python comment but a JavaScript private field,
+# Perl's $# and a regex's s/#//; // is a JavaScript comment but Python floor division), so a
+# match in a "comment" that is a call head with its parenthesis open (open(, fs.writeFileSync()
+# is kept: only paren-less prose such as 'open questions 2 and 3' is hidden there (R354, R219).
+def in_prose($spans; $off; $m): any($spans[]; .[0] <= $off and $off < .[1] and ((.[2] and ($m | test("^[\\w$.]+\\s*\\("))) | not));
 # The matches of a call regex that start in code, not in prose. Only the head of a call is
 # judged: a real call keeps its own strings (its path, its mode), and is found and named as
 # written, so a write the guard cannot name is refused beside any prose (R219).
-def in_code($t): . as $ms | if length == 0 then [] else ($t | prose_spans) as $p | [$ms[] | select(in_prose($p; .offset) | not)] end;
+def in_code($t): . as $ms | if length == 0 then [] else ($t | prose_spans) as $p | [$ms[] | select(in_prose($p; .offset; .string) | not)] end;
 
 # The calls of a program's source text that write a file, each as {call, target}: the
 # call as written (call_at) and the path it names as a string literal (a path held in a
