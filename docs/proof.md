@@ -2081,6 +2081,15 @@ line. `VBW_FIX_WAIT_SECONDS` can only shorten the wait (a whole number below
 
 - **While it runs:** the answer gives the job, its fixes, its pid, its progress
   as units done of the total, and `next: vbw fix done --wait JOB`.
+- **A job that stopped moving:** the running answer also gives `stall`: `limit`,
+  the longest timeout among the checks the job runs (300 seconds for a check
+  without its own), and `moved_at`, when its count of finished units last moved,
+  as the job recorded it. Once the count has not moved for longer than `limit`,
+  judged on the kernel's clock, the answer's state is `stalled` (the job is still
+  alive; `next` is the wait command to run by hand). The fixing workflow stops
+  waiting on a `stalled` answer and logs the job, the time its count last moved
+  and that command; the round is not complete. A job that keeps finishing units
+  is waited on however long it takes: the workflow caps no number of waits.
 - **When it ends:** the answer gives `exit`, `closed`, `open` (each fix with its
   reason), `approval`, `recorded` per fix and the output file, as the plain
   `vbw fix done` judges each fix. The exit is non-zero when a fix could not close.
