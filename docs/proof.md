@@ -1238,6 +1238,27 @@ Linux have; without it the proof waits for its running checks, then stops.
 
 Evidence: L1, `tests/proof-stop.bats` (R325) and `tests/check-stop.bats` (R334).
 
+#### When the system refuses to start a process
+
+When the system cannot start a process (its process table or per-user limit
+is full, so a fork is refused), the proof ends the way a stop does, with the
+cause named, instead of losing the unit and going on or waiting:
+
+- **The unit fails with the cause.** The runner of a unit that hits the
+  refusal ends, and its own error output names the fork (that is how VBW
+  tells it from a runner that was killed). The proof, `vbw check` or
+  `vbw fix done` prints `vbw: cannot start a process (the system refused a
+  fork): C2 failed` and exits 1.
+- **Nothing waits after it.** The run is told to stop: no unit starts, and no
+  wait for a slot or for a runner goes on. Units already running finish.
+- **Results kept, nothing recorded.** The units that finished keep their
+  results in `runs.json`; the failed unit has none, so the next proof runs it.
+  The record gets no proof result, and a `vbw fix done` leaves its fix open.
+- **Nothing held.** Every slot of the computer-wide store the run held is
+  given back, so the next `vbw prove` on a healthy system runs normally.
+
+Evidence: L1, `tests/fork-refused.bats` (R351).
+
 ### Full and partial proofs: `vbw prove --full`
 
 ```text
