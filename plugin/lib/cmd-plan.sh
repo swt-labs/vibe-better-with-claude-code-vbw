@@ -98,15 +98,46 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
       CHECKS_STOP_HOOK=plan_done_stopped
       # shellcheck disable=SC2034
       CHECKS_STOP_WHAT="vbw plan done $id ($id is unchanged)"
+      local own=()
       if [ "$trailer" -eq 0 ]; then
         # Without a trailer, the plan's own requirements need a passing check.
-        local own=()
         while IFS= read -r f; do [ -n "$f" ] && own+=("$f"); done < <(printf '%s' "$record" | jq -r --arg p "$id" '
           . as $r | (.plans[] | select(.id == $p)) as $pl | $r.checks[] | select(.main != true and (.req as $q | $pl.reqs | any(. == $q))) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
         [ ${#own[@]} -gt 0 ] || vbw_die "$id has no commit with its trailer and no check of its requirements to prove its committed files"
-        checks_must_pass "$record" "$id is committed but its checks do not pass" "${own[@]}"
       fi
-      checks_must_pass "$record" "$id completes requirements whose checks do not pass" ${completes[@]+"${completes[@]}"}
+      # The checks run as a proof runs them (R349): one whose command and read files are unchanged
+      # since it last passed is reused, through the proof's one reuse rule (lib/proofreuse.sh), and
+      # the results that ran are kept where vbw prove and vbw fix done look for them.
+      local pd_pass pd_what pd_ids pd_seen=" " pd_ran=0 pd_reused=0 pd_say='' pd_keys pd_head pd_fail pd_c
+      # shellcheck source=proofcopy.sh
+      . "$VBW_LIB/proofcopy.sh"
+      vbw_head_tree_into pd_head || pd_head=
+      for pd_pass in own completes; do
+        pd_ids=()
+        if [ "$pd_pass" = own ]; then
+          pd_what="$id is committed but its checks do not pass"
+          for pd_c in ${own[@]+"${own[@]}"}; do pd_ids+=("$pd_c"); done
+        else
+          pd_what="$id completes requirements whose checks do not pass"
+          for pd_c in ${completes[@]+"${completes[@]}"}; do
+            case "$pd_seen" in *" $pd_c "*) ;; *) pd_ids+=("$pd_c") ;; esac
+          done
+        fi
+        [ ${#pd_ids[@]} -gt 0 ] || continue
+        for pd_c in "${pd_ids[@]}"; do pd_seen="$pd_seen$pd_c "; done
+        cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        # shellcheck disable=SC2034 # read by proofreuse_judge
+        PROOFREUSE_STORE=$(proofreuse_store_read)
+        pd_keys=$(printf '%s\0' "${pd_ids[@]}" | jq -Rsc 'split("\u0000")[:-1] | map("check:" + .)')
+        proofreuse_fps_need "$record" "$pd_keys"
+        proofreuse_unpack "$(proofreuse_judge "$pd_keys" "$pd_head" "")" "check:"
+        pd_reused=$((pd_reused + $(printf '%s' "$PU_REUSE" | jq 'length')))
+        pd_say="$pd_say$(printf '%s' "$PU_REUSE" | jq -r 'to_entries[] | "  \(.key) reused (passed \(.value.at // "earlier"), its read files unchanged)"')"$'\n'
+        if [ ${#PU_TODO[@]} -gt 0 ]; then
+          pd_ran=$((pd_ran + ${#PU_TODO[@]}))
+          checks_must_pass "$record" "$pd_what" "${PU_TODO[@]}"
+        fi
+      done
       # A plan built in an open build run, at standard or deep, also waits for the
       # mutation check (R188): every rule it completes shown to be caught.
       local missing queued e
@@ -195,6 +226,23 @@ $missing"
       printf '%s planned\n' "$id"
       ;;
   esac
+}
+
+# plan_done_run RECORD CHECK...: runs the checks the way vbw fix done runs them (clean copies,
+# read lists collected, their failures' output kept) and sets PD_RESULTS: {check: result} in
+# the form proofreuse_save takes. The stop is the caller's (CHECKS_STOP_HOOK); the caller
+# saves, then ends the capture (checks_capture_end). Called directly, never in $(...).
+plan_done_run() {
+  local record="$1" noreads res
+  shift
+  checks_begin "$record"
+  noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
+  proofcopy_create_slots "$(proofcopy_slots $#)"
+  checks_run_all_stoppable res "$record" "$@"
+  proofcopy_release
+  checks_keep "$res" '{}' '{}'
+  checks_end
+  PD_RESULTS=$(printf '%s' "$res" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
 }
 
 # plan_done_stopped: a run of plan done told to stop during its checks has said so (checks_stop_run).
