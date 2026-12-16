@@ -110149,7 +110149,7 @@
         "P278.1",
         "P278.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "The kernel records when a re-check job's finished-unit count last moved, and the job's stall limit: the longest timeout among the checks it runs (300 s for a check without its own)",
@@ -110165,6 +110165,137 @@
           "checks": {
             "C835": "red",
             "C836": "red"
+          }
+        },
+        {
+          "at": "2026-12-16T16:33:54Z",
+          "head": "6a39d641544fb0b3b09836f9a24bbf6d70b98630",
+          "first": false,
+          "checks": {
+            "C835": "green",
+            "C836": "green"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R353",
+            "k": 1
+          },
+          "what": "limit takes the shortest timeout",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C835": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T16:37:09Z",
+          "head": "6a39d641544fb0b3b09836f9a24bbf6d70b98630",
+          "tree": "68c4e98a227a036fe9fe89f86fcaf8c27d246047",
+          "contract": "0e5fd326741e6cc8ba531292981c136f513b502e13fe118d7287ee10a93a940d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "dc2e9a4edf977adf2164f6552d1113b230e650f7785b844865d919ce0f87c04c"
+            }
+          ],
+          "runs": {
+            "C835": {
+              "status": "fail",
+              "seconds": 17.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R353",
+            "k": 2
+          },
+          "what": "stall judged only after 100x the limit",
+          "files": [
+            "plugin/lib/fixjob.sh"
+          ],
+          "checks": {
+            "C835": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T16:37:13Z",
+          "head": "6a39d641544fb0b3b09836f9a24bbf6d70b98630",
+          "tree": "68c4e98a227a036fe9fe89f86fcaf8c27d246047",
+          "contract": "0e5fd326741e6cc8ba531292981c136f513b502e13fe118d7287ee10a93a940d",
+          "digests": [
+            {
+              "file": "plugin/lib/fixjob.sh",
+              "sha256": "c3f731f9267805bcc51f79067ee6800d459f48bd911ee37848f6f9f7b7cd50e3"
+            }
+          ],
+          "runs": {
+            "C835": {
+              "status": "fail",
+              "seconds": 17.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R353",
+            "k": 3
+          },
+          "what": "stalled answer no longer logged",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C836": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T16:37:16Z",
+          "head": "6a39d641544fb0b3b09836f9a24bbf6d70b98630",
+          "tree": "68c4e98a227a036fe9fe89f86fcaf8c27d246047",
+          "contract": "0e5fd326741e6cc8ba531292981c136f513b502e13fe118d7287ee10a93a940d",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "dfc8b9cbb7fbdff2bc930242c7084196e77ec1b4c1f619e26d4b5c7b7576ce74"
+            }
+          ],
+          "runs": {
+            "C836": {
+              "status": "fail",
+              "seconds": 1.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R353",
+            "k": 4
+          },
+          "what": "waits capped at 3",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C836": "red"
+          },
+          "result": "red",
+          "at": "2026-12-16T16:37:20Z",
+          "head": "6a39d641544fb0b3b09836f9a24bbf6d70b98630",
+          "tree": "68c4e98a227a036fe9fe89f86fcaf8c27d246047",
+          "contract": "0e5fd326741e6cc8ba531292981c136f513b502e13fe118d7287ee10a93a940d",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "9100954e3966ae8e4ef7dd9c24ebd7a69765e84bf3ad949c9da33e6cb0efcfdd"
+            }
+          ],
+          "runs": {
+            "C836": {
+              "status": "fail",
+              "seconds": 1.2
+            }
           }
         }
       ]
@@ -137968,6 +138099,17 @@
         "ended": "2026-12-16T16:30:44Z",
         "cost": {
           "usd": 0.862181
+        }
+      },
+      {
+        "id": "build-20261216T163318Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M69",
+        "started": "2026-12-16T16:33:18Z",
+        "ended": "2026-12-16T16:38:02Z",
+        "cost": {
+          "usd": 0.422423
         }
       }
     ],
