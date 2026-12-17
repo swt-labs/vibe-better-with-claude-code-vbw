@@ -126016,6 +126016,12 @@
       "text": "P282.2 task 4: Bash guard measured on Apple M1 Max, PATH=/bin:$PATH, 2026-12-17 16:01 Lisbon, load 7.47 (9 users, other builds running), reference 28.7/29.0/28.6 ms (ratio 0.99/1.00/0.99), median of three full bench runs: git 21.7 to 22.1, npm 20.8 to 21.6, big 21.7 to 23.0, interp 22.4 to 22.7, folders 22.8 to 23.1, loop and cross-project at most 21, script 43.2 to 44.4, strings 46.5 to 47.8 ms; every case within 23 and 48 ms except guard (folders, 51 checks) at 23.1 ms (runs 22.7, 23.1, 23.1)",
       "why": "R358 not met by 0.1 ms in one case; D927 forbids lowering the bar again and sends it to the structural split (T292); the 15% goal (21, 42 ms) stays unmet; bench budgets stay 25 and 50 ms",
       "at": "2026-12-17T16:02:25Z"
+    },
+    {
+      "id": "D931",
+      "text": "P282.2 gets one targeted trim of the guard's folders path (cd, pushd, popd handling in programs.jq), the only case over 23 ms (folders at 51 checks, median 23.1 ms); if any case is still over 23 ms after it, R358 leaves M71 for T292's milestone, the 11% already won stays, and R363 never waits for it",
+      "why": "D927 forbids a lower bar, not more trimming; the medians of three bench runs (D930) put every other case within 23 and 48 ms; the user project's read-list fix (R363) is the priority of 2.1.43",
+      "at": "2026-12-17T16:03:45Z"
     }
   ],
   "commands": {
@@ -141593,6 +141599,17 @@
         "ended": "2026-12-17T16:03:06Z",
         "cost": {
           "usd": 2.008835
+        }
+      },
+      {
+        "id": "plan-20261217T160350Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T16:03:50Z",
+        "ended": "2026-12-17T16:08:38Z",
+        "cost": {
+          "usd": 1.749545
         }
       }
     ],
