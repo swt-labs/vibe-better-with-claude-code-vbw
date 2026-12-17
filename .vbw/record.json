@@ -42750,7 +42750,21 @@
         "tests: project test command",
         "raised by the Architect"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-17T16:42:31Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P286.2: R363.1-R363.12 wait for P286.1 to record red breaks (their checks read plugin/lib/reads.sh); R363.13 break caught only by the strengthened C852 test, which waits for one approval"
+        },
+        {
+          "at": "2026-12-17T17:22:37Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P286.2: C852 is green. R363.14 broke red. R363.13 needs the strengthened test approved. R363.1 to R363.12 wait for P286.1."
+        }
+      ]
     }
   ],
   "plans": [
@@ -112697,7 +112711,7 @@
       "after": [
         "P282.1"
       ],
-      "status": "planned",
+      "status": "done",
       "red_runs": [
         {
           "at": "2026-12-17T13:38:02Z",
@@ -112714,6 +112728,14 @@
           "checks": {
             "C845": "red"
           }
+        },
+        {
+          "at": "2026-12-17T16:37:23Z",
+          "head": "37223af2ca7f972d8495947ef2e359c9438f3209",
+          "first": false,
+          "checks": {
+            "C845": "red"
+          }
         }
       ],
       "role": "dev",
@@ -112722,6 +112744,128 @@
         "Cut the guard's per-call cost where the measure points (the compile of definitions a call never needs, work repeated in every call), keeping every refusal, its words and its Next: line; the rewrite of the jq program may be large",
         "Every guard test file passes unchanged (no case deleted, no expected refusal turned into a pass, no message weakened) and C845's answers case holds; if the guard's program size moves past 10% of the bench reference, the reference follows (R233) and NOMINAL_MS is measured again with its provenance",
         "Trim the guard folders path (the cd, pushd and popd handling in plugin/hooks/programs.jq), the only case over its limit (folders at 51 checks, median 23.1 ms, D930, D931), keeping every refusal, its words and its Next: line; then run the full bench three times under PATH=/bin:$PATH on the nominal Mac and record the medians of every case in tools/probes/guard-headroom.json (machine, path, when, load, ratio, cases: each guard case at 23 ms or less, script and strings at 48 ms or less) and in a decision (vbw decide) naming the machine, date, load and figures; a case still over 23 ms blocks the plan (D931: R358 then leaves M71 for T292)"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R358",
+            "k": 1
+          },
+          "what": "folders at 51 checks recorded as 23.4 ms, over 23",
+          "files": [
+            "tools/probes/guard-headroom.json"
+          ],
+          "checks": {
+            "C845": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T17:21:36Z",
+          "head": "218ad39405f84e80899ad9f8c41aaa7354558e70",
+          "tree": "f1b69d71a3bc223243a0e13fc8ac1b0732a8779d",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "tools/probes/guard-headroom.json",
+              "sha256": "dff57a93bfd7c37507a4bcf631c10695acca8cd0da352afda96af7710bf51d7d"
+            }
+          ],
+          "runs": {
+            "C845": {
+              "status": "fail",
+              "seconds": 3.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R358",
+            "k": 2
+          },
+          "what": "strings recorded as 48.6 ms, over 48",
+          "files": [
+            "tools/probes/guard-headroom.json"
+          ],
+          "checks": {
+            "C845": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T17:21:40Z",
+          "head": "218ad39405f84e80899ad9f8c41aaa7354558e70",
+          "tree": "f1b69d71a3bc223243a0e13fc8ac1b0732a8779d",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "tools/probes/guard-headroom.json",
+              "sha256": "43c3ec6f544a475096bcaef1f3c38c65f13ab584278121b21be19974d2c6d5c3"
+            }
+          ],
+          "runs": {
+            "C845": {
+              "status": "fail",
+              "seconds": 3.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R358",
+            "k": 3
+          },
+          "what": "the bench's guard budget raised to 30 ms",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C845": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T17:21:44Z",
+          "head": "218ad39405f84e80899ad9f8c41aaa7354558e70",
+          "tree": "f1b69d71a3bc223243a0e13fc8ac1b0732a8779d",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "ad940117163f27ec5d04e607d27dd560471e30f828f60a52b3d683cbd72e6d4f"
+            }
+          ],
+          "runs": {
+            "C845": {
+              "status": "fail",
+              "seconds": 3.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R358",
+            "k": 4
+          },
+          "what": "the loop refusal's first line says running instead of on",
+          "files": [
+            "plugin/hooks/guard-bash.jq"
+          ],
+          "checks": {
+            "C845": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T17:21:48Z",
+          "head": "218ad39405f84e80899ad9f8c41aaa7354558e70",
+          "tree": "f1b69d71a3bc223243a0e13fc8ac1b0732a8779d",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/hooks/guard-bash.jq",
+              "sha256": "8ddbb7d16569c38cf9e1a022fdee7a00f8d4a69a5ea0bbd893c8b39bc91ec036"
+            }
+          ],
+          "runs": {
+            "C845": {
+              "status": "fail",
+              "seconds": 3.1
+            }
+          }
+        }
       ]
     },
     {
@@ -113622,13 +113766,656 @@
         "plugin/lib/reads.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Find the copy's git folder once per collection, in reads_depinfo after its kept-build-folder test (plugin/lib/reads.sh:553): read DEST/.git ('gitdir: PATH', PATH relative to DEST) and keep both spellings of the folder, the one reached through the copy's own path (cd, '..' folded lexically) and its real path (pwd -P, what git rev-parse --git-dir prints); a .git folder is its own git folder; a missing, unreadable or empty .git file makes reads_depinfo fail, so the unit gets no read list. reads_collect calls it after its .git access-time test (reads.sh:615-617), and it must stay after it: reading .git moves that time",
         "One judgement for every path a dep-info file or a build script's output names (reads.sh:561-590): a relative one is made absolute first (a .d source from the folder of the Cargo.toml that named the build folder, a rerun-if-changed path from each package folder of its script), '.' and '..' folded; then, in this order: under either spelling of the git folder, or inside the copy with a .git part, it is a git read; inside the copy (its path as given or its real path) it is a read of that tracked file, or of every tracked file under that folder (the copy's root included), and nothing when it names no tracked file; anywhere else it is left out. No path is an error any more ('a rerun-if-changed path leads out of its package' and 'a path leads out of the copy' go); an unreadable or unparsable dep-info file or output still fails as today. A prototype that passes C850 and C851 is in .vbw/runtime/scratch/r363-proto.txt (planning-time only; its header comments are not written)",
         "reads_depinfo prints {files, git} instead of a plain list; reads_collect stores it as dep.json ({files: [], git: false} when it fails, still setting depok), adds .files to the run's files and ORs .git into the run's git beside the access-time mark (reads.sh:621, 645-652); both functions' header comments say what each kind of path does and why a git read comes first (a dropped git path would let a result that depends on the commit be reused)",
         "Green under PATH=/bin:$PATH, each test file run on its own: C850 and C851, tests/proofcopy-cargo-keep.bats whole (R339's cases unchanged), and the read-list files tests/reads-lib.bats, reads-fixed-jq.bats, reads-traced.bats, reads-written-store.bats, reads-ignored-writes.bats, proofreuse-rule.bats, mutate-rule-none.bats"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T16:37:50Z",
+          "head": "bb6a7834a8bdaba92a3a8adab6914a127f58abc4",
+          "first": true,
+          "checks": {
+            "C850": "red",
+            "C851": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R363",
+            "k": 1
+          },
+          "what": "file read dropped",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:56:38Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "ba938818ebea9839bc27162b7e6f478ad05b7159ea8531f1407edb1d8b341134"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 32.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 2
+          },
+          "what": "folder read dropped",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:56:43Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "cd0cad1df092ee5e85cfa92e34fdfb7af993d76f5b9123a010b0c11ec8fc9a15"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 32.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 3
+          },
+          "what": "only real path git",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:56:47Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "98c4997d259aae424ac25bb9702c3207ce578f39fb2d1bba1711ae6b1b64c5d6"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 33.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 4
+          },
+          "what": "relative from copy root",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:56:52Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "175e1912b120336f3c4e9889409954d0a795604867fe141ebf5fe67aaba983ad"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 32.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 5
+          },
+          "what": "outside is git",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:56:57Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "1bf8880b403d6e8c13ba66bf911414517a63948e4152115fa6d5425bcf9b9380"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 33.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 6
+          },
+          "what": "dep-info git ignored",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:01Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "44853b8cf2776a330801ceb84a5fd2d24748e05aacaebeb9d66fead3c3b5c82c"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 32.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 8
+          },
+          "what": "missing .git tolerated",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:06Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "195451ae51c6f42d4df7af8dce4fdfca15ea4f85a46d4fa9e7304e4ab53eccf9"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 33.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 9
+          },
+          "what": "unreadable output tolerated",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:11Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "594316e3be7f5d829d9d567298ddab5ee89311cc026330bcf211009d26fca0fa"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 31.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 10
+          },
+          "what": "rerun files dropped",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C851": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:15Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "032e295cb0c2b7d0a9eb6f26ab0563bd569df0e937c78ec67e0d9c3b977b8bd4"
+            }
+          ],
+          "runs": {
+            "C851": {
+              "status": "fail",
+              "seconds": 42.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 11
+          },
+          "what": "git not kept in collection",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C851": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:20Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "95dcd16d74de73a943bd7a8f0b93fc9ebfe59f8f3856dba1d2558dc637f02354"
+            }
+          ],
+          "runs": {
+            "C851": {
+              "status": "fail",
+              "seconds": 35.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 2
+          },
+          "what": "folder read dropped",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:24Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "e4432686f1baf22271432e1ec40b9256d37a85a93f159ab98e220044de35b2a9"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 31.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 3
+          },
+          "what": "only real path git",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:29Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "64e5091c95fd3160540acbd452c0b593ef99b631dbd5e991a54b618c030e2364"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 31.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 4
+          },
+          "what": "relative from copy root",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:34Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "6e09421ed7bfa669e68f4e6295edab415c2d3ebbdde9bd6dfa0265c1304c3dd2"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 30.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 5
+          },
+          "what": "outside is git",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:38Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "7c4f836c3e5cd23f8c36ac2d9c514faedcc26e2ce81e67507df7ea19dde6bc2b"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 31.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 6
+          },
+          "what": "dep-info git ignored",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:43Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "d4d20c55a8bd7b6267e48091e4cee8f64afba1f4864cf3f7e5986c5f06219e4d"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 31.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 7
+          },
+          "what": "git always true",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:48Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "f780b0b8ffdbe6492887c341763e9298c89f7383448faf90176ffde01d44c157"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 31.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 8
+          },
+          "what": "missing .git tolerated",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:52Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "b7b513a7a39b5a319d82419b64d08f88aa21f0ee43c43946fafaf409e6cb36aa"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 32.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 9
+          },
+          "what": "unreadable output tolerated",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C850": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:57:57Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "51839ce6ff8c502d3598a720f843cded45022612d04f148b01cd7851378c00b5"
+            }
+          ],
+          "runs": {
+            "C850": {
+              "status": "fail",
+              "seconds": 32.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 10
+          },
+          "what": "rerun files dropped",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C851": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:58:02Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "66d5b6b7851ff1c1668e41caa688252f21041c3dcde32759a614c7a3acb0db3c"
+            }
+          ],
+          "runs": {
+            "C851": {
+              "status": "fail",
+              "seconds": 43.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 11
+          },
+          "what": "git not kept in collection",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C851": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:58:06Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "ffc4333b75c0ad6aa63eb800ecc015f523a6d71e5d099e86b2f4ed79375fa513"
+            }
+          ],
+          "runs": {
+            "C851": {
+              "status": "fail",
+              "seconds": 39.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 12
+          },
+          "what": "git paths fail",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C851": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:58:11Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "edc90281654894f656e1928e46096632ee6fb878dbab318a2e99f2047002994b"
+            }
+          ],
+          "runs": {
+            "C851": {
+              "status": "fail",
+              "seconds": 39.4
+            }
+          }
+        }
       ]
     },
     {
@@ -113642,13 +114429,113 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "docs",
       "tasks": [
         "docs/proof.md, the 'Reuse of results' paragraph for Rust copies (line 1507): say what each kind of cargo:rerun-if-changed path a build script prints does: inside the project, a read of that tracked file (a folder: of every tracked file in it); in the copy's git folder (git's HEAD, index, refs), a read through git; outside the project, left out; no such path ever drops the read list",
         "Same paragraph, in plain words: a check run in a copy where a crate watching git files was built (a build that stamps the commit into the program) reads the project through git, so it runs again at every proof and vbw mutate --none on it is accepted on its reason; this lasts until VBW can tell which checks use that build",
         "C852 green under PATH=/bin:$PATH; break each of its rules in docs/proof.md with vbw mutate and see C852 go red"
-      ]
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R363",
+            "k": 13
+          },
+          "what": "dropped through git",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C852": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-17T16:38:55Z",
+          "head": "7a9ac4b2786a1fd81e55821f8ee16303b663dd42",
+          "tree": "36819b00c80465f8075958f497bc587a2d1f9e3e",
+          "contract": "df7258bc806cf4887bc7e699c36524b7ec9ff9f6fd38f9c36274ffffb14022fb",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "ac773f241243b73a436b6276f089d216a43ba5f7ea187bc3a68ae3e5f97868e5"
+            }
+          ],
+          "runs": {
+            "C852": {
+              "status": "pass",
+              "seconds": 13.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 14
+          },
+          "what": "dropped every proof",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C852": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:39:35Z",
+          "head": "31f11a2d0ed6d1ffe093e977fe8fab76152a8681",
+          "tree": "fbfeb53591bdf7146b8ad8e8111593ca4032cb68",
+          "contract": "df7258bc806cf4887bc7e699c36524b7ec9ff9f6fd38f9c36274ffffb14022fb",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "6f1b03762b8ad2afed1b6993796105a2184021e150ac4681b7ad6a04cf6d899b"
+            }
+          ],
+          "runs": {
+            "C852": {
+              "status": "fail",
+              "seconds": 14.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R363",
+            "k": 13
+          },
+          "what": "git folder path says index",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C852": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T16:42:25Z",
+          "head": "3515a6e65f89bc09d395c4ab81b1c16adec43d11",
+          "tree": "fa4669102703ba12019c3fae04de9486bf5ce998",
+          "contract": "b3b4cc2b6cc02664db8d49ae023f055f54592a63d7dda87c4d1864a8ea570f85",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "ac773f241243b73a436b6276f089d216a43ba5f7ea187bc3a68ae3e5f97868e5"
+            }
+          ],
+          "runs": {
+            "C852": {
+              "status": "fail",
+              "seconds": 15.4
+            }
+          },
+          "strengthened": [
+            "tests/proofcopy-cargo-keep.bats"
+          ],
+          "pending": [
+            "tests/proofcopy-cargo-keep.bats"
+          ]
+        }
+      ],
+      "note": "C852 is green. R363.14 broke red. R363.13 needs the strengthened test approved. R363.1 to R363.12 wait for P286.1.",
+      "blocked_task": 3
     }
   ],
   "fixes": [
@@ -126238,6 +127125,12 @@
         "P286.1",
         "P286.2"
       ]
+    },
+    {
+      "id": "D934",
+      "text": "R358 headroom measured (P282.2): on an Apple M1 Max under PATH=/bin:$PATH, 2026-12-17 17:20 Lisbon, 1-minute load 13.19 (4.77 before the first run; other builds running), reference ratio 1.00 (28.9 ms), the full bench run three times; the median of every guard case is at most 23 ms and script and strings at most 48 ms: worst folders 22.9 ms, git 22.0, interp 22.8, big 22.0, script 44.6, strings 47.7, loop 20.6, cross-project 18.9. No guard code changed in this measure: trims tried on the folders path (one shared mask of the command, step and git_folder rewritten with object updates, fewer regular expressions per word and path) did not move the cost beyond noise, so none shipped. The margin of folders is 0.1 ms; the 15% goal (21 and 42 ms) still needs the split by kind of call (T292).",
+      "why": "Records the figures D930 and D931 asked for, with the machine, date and load",
+      "at": "2026-12-17T17:20:09Z"
     }
   ],
   "commands": {
@@ -141837,6 +142730,17 @@
         "ended": "2026-12-17T16:31:34Z",
         "cost": {
           "usd": 5.523186
+        }
+      },
+      {
+        "id": "build-20261217T163658Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T16:36:58Z",
+        "ended": "2026-12-17T17:22:50Z",
+        "cost": {
+          "usd": 4.323458
         }
       }
     ],
