@@ -121636,6 +121636,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T369",
+      "text": "A builder whose structured result fails its schema (user project, 2.1.42, 2026-12-17: a Docs builder's status held 'blocked' plus leaked tool-call markup 5 tries running, so the agent returned nothing and the plan showed 'interrupted'): the building and fixing workflows should then read the plan's state from the kernel (vbw run state, vbw show plan) and report it, never lose a finished or blocked plan's outcome to a model formatting slip",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
