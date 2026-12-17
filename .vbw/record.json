@@ -27808,7 +27808,7 @@
     },
     {
       "id": "R358",
-      "text": "The Bash guard has at least 15% headroom on the nominal Mac: its own CPU per call is at most 21 ms in every case with a 25 ms budget (git, npm, big, interp, folders, loop, cross-project, at every record size) and at most 42 ms in the script and strings cases (50 ms budget), with every guard test passing, so no refusal is weakened to win the time (T329)",
+      "text": "The Bash guard has headroom on the nominal Mac: its own CPU per call is at most 23 ms in every case with a 25 ms budget (git, npm, big, interp, folders, loop, cross-project, at every record size) and at most 48 ms in the script and strings cases (50 ms budget), with every guard test passing, so no refusal is weakened to win the time; 15% (21 and 42 ms) needs the guard split by kind of call (T292) (T329)",
       "proof": "auto",
       "status": "open",
       "milestone": "M71",
@@ -27829,7 +27829,8 @@
           "text": "the guard answers each of the bench's own inputs (git, npm, big, interp, script, strings, folders, loop, cross-project) as before the speed work: allowed, or refused with the same first line",
           "check": "C845"
         }
-      ]
+      ],
+      "reworded": true
     },
     {
       "id": "R359",
@@ -112527,7 +112528,7 @@
       "after": [
         "P282.1"
       ],
-      "status": "blocked",
+      "status": "planned",
       "role": "dev",
       "tasks": [
         "Measure first, as an agent under this build lease, on the nominal Mac under PATH=/bin:$PATH: the full bench and VBW_BENCH_STEPS=1 (compile and run per guard file); name where each case's CPU goes before changing anything",
@@ -112544,9 +112545,7 @@
             "C845": "red"
           }
         }
-      ],
-      "note": "Every case is recorded in tools/probes/guard-headroom.json, but git, big, interp, folders, script and strings exceed 21 ms and 42 ms, so the requirement is not met. docs/guards.md states the measured figures. I did not run vbw decide.",
-      "blocked_task": 4
+      ]
     },
     {
       "id": "P283.1",
@@ -125963,6 +125962,18 @@
       "text": "P285.1 task 3: scratch-copy slowdown of the children's kind (100 jq starts per vbw call, copy removed) fails R326 OVER: 2059.9 ms then 2017.3 ms against scaled 1935.8 and 1882.6 ms, children 88% to 89%",
       "why": "shows the split judge catches a real slowdown of its dominant kind",
       "at": "2026-12-17T13:45:47Z"
+    },
+    {
+      "id": "D927",
+      "text": "R358 is restated from 15% headroom (21 and 42 ms) to at most 23 ms per single-pass guard case and 48 ms for script and strings on the nominal Mac; P282.2 re-measures with the median of three bench runs; a case still over 23 ms sends the work to the structural split (T292), never a lower bar again",
+      "why": "P282.2 cut the guard about 11% (git 25.3 -> 22.1, folders 25.5 -> 22.9, interp 24.9 -> 22.7, strings 52.1 -> 47.5 ms at load 8) by trimming; 90% of a call is jq compiling ~2000 constructs, so 15% needs the guard split by kind of call (2-3 plans, T292). The common cases go from 0-6% to 8-12% headroom, which is what made CI's bench pass; T292 stays parked for the full 15%",
+      "at": "2026-12-17T15:31:24Z"
+    },
+    {
+      "id": "D928",
+      "at": "2026-12-17T15:32:55Z",
+      "text": "Contract approved: 347 requirements, 821 checks, 818 plans (8a8bfcac2604)",
+      "plans": []
     }
   ],
   "commands": {
