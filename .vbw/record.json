@@ -119282,7 +119282,7 @@
       "req": "R362",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Criterion 7, criterion 8 and the phase goal are still not met. F588 fixed C184 (evidence.checks.C184.seconds = 141.8, under 150), but in the same latest proof (record evidence at 2026-12-17T22:24:51Z, full false, why: plugin/lib/cmd-fix.sh changed) the record's evidence shows C42 (bats tests/fix-reuse.bats, timeout 300 s, half is 150 s) at 173.4 s. Earlier proof had it at 140.3 s, so its margin is thinner than the recorded alone figure (88 s) suggests: it swings 140 to 173 s with proof load. The criterion says 'inside a proof ... at most 150 s for C42' and 'after the proof the record's evidence shows no bats test file above half its check's timeout'; the evidence now shows one. The new R362 regression test (tests/suite-cost.bats, C849) reads only the recorded alone times in tools/probes/test-file-times.json, so it stays green while a proof's evidence is over the line. Fix: make tests/fix-reuse.bats (and anything else that lands near 150 s in a loaded proof, C184 is at 141.8) cheaper so it has real headroom under a loaded proof, without raising any timeout or deleting cases, and extend the regression test so it also reads .vbw/record.json evidence.checks seconds for every check running 'bats FILE' and fails above half its timeout (or fails when evidence is missing/stale), with a red case showing it fails at 173.4 for C42.",
       "phase": "P285",
       "files": [
@@ -143102,6 +143102,17 @@
         "ended": "2026-12-17T23:00:13Z",
         "cost": {
           "usd": 0.821997
+        }
+      },
+      {
+        "id": "fix-20261217T230339Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T23:03:39Z",
+        "ended": "2026-12-17T23:05:58Z",
+        "cost": {
+          "usd": 0.619713
         }
       }
     ],
