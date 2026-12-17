@@ -84,3 +84,122 @@ exec jq -nc --rawfile glance /dev/null --arg root "$d" --arg dir "$d" --arg open
   -f "$d/reference.jq" - "$d/reference.json" "$d/end.json" < /dev/null
 EOF
 }
+
+# timed_fail MESSAGE: say MESSAGE and fail.
+timed_fail() {
+  printf '%s\n' "$*"
+  return 1
+}
+
+# timed_check_kind: TIMED_KIND and TIMED_UNIT are known; fails naming the one that is not.
+timed_check_kind() {
+  case "${TIMED_KIND:-}" in
+    process | jq) ;;
+    *) timed_fail "TIMED_KIND is '${TIMED_KIND:-}', not process or jq" ;;
+  esac || return 1
+  case "${TIMED_UNIT:-}" in
+    cpu | wall) ;;
+    *) timed_fail "TIMED_UNIT is '${TIMED_UNIT:-}', not cpu or wall" ;;
+  esac
+}
+
+# timed_nominal: the nominal of TIMED_KIND in TIMED_UNIT; fails naming its constant.
+timed_nominal() {
+  local name value
+  if [ "$TIMED_KIND" = jq ] && [ "$TIMED_UNIT" = cpu ]; then
+    value=$(sed -n 's/^NOMINAL_MS=//p' "$TIMED_HELPER_DIR/../tools/bench-hooks.sh")
+    [ -n "$value" ] || timed_fail "no NOMINAL_MS in tools/bench-hooks.sh" || return 1
+  else
+    case "$TIMED_KIND/$TIMED_UNIT" in
+      process/cpu) name=TIMED_PROCESS_CPU_NOMINAL_MS ;;
+      process/wall) name=TIMED_PROCESS_WALL_NOMINAL_MS ;;
+      jq/wall) name=TIMED_JQ_WALL_NOMINAL_MS ;;
+    esac
+    value="${!name:-}"
+    [ -n "$value" ] || timed_fail "$name is missing or empty" || return 1
+  fi
+  printf '%s\n' "$value"
+}
+
+# timed_now: the wall clock in ms.
+timed_now() { perl -MTime::HiRes=time -e 'printf "%.3f\n", time * 1000'; }
+
+# timed_cpu_ms LOG: the children's CPU (user and system) between the two `times` lines
+# LOG holds, in ms.
+timed_cpu_ms() {
+  awk '
+    function sec(s) { sub(/s$/, "", s); split(s, p, "m"); return p[1] * 60 + p[2] }
+    NR % 2 == 0 { t[++k] = sec($1) + sec($2) }
+    END { printf "%.1f\n", (t[2] - t[1]) * 1000 }' "$1"
+}
+
+# timed_mean N CMD...: the mean ms per call, in TIMED_UNIT, of N calls of CMD (no input, no
+# output). The CPU reading is read from bash's `times` once the calls are done.
+timed_mean() {
+  local n=$1 log="${BATS_TEST_TMPDIR:-$BATS_FILE_TMPDIR}/timed.times.$$" i start
+  shift
+  if [ "$TIMED_UNIT" = cpu ]; then
+    : > "$log"
+    times >> "$log"
+    for ((i = 0; i < n; i++)); do "$@" > /dev/null 2>&1 < /dev/null; done
+    times >> "$log"
+    perl -e 'printf "%.1f\n", $ARGV[0] / $ARGV[1]' -- "$(timed_cpu_ms "$log")" "$n"
+  else
+    start=$(timed_now)
+    for ((i = 0; i < n; i++)); do "$@" > /dev/null 2>&1 < /dev/null; done
+    perl -e 'printf "%.1f\n", ($ARGV[1] - $ARGV[0]) / $ARGV[2]' -- "$start" "$(timed_now)" "$n"
+  fi
+}
+
+# timed_beside: one reading of the reference of TIMED_KIND, in TIMED_UNIT, appended to
+# $BATS_TEST_TMPDIR/timed.refs: its figure, or "busy STARTUP" when the startup is above
+# TIMED_BUSY_MS. VBW_TIMED_PROCESS_MS (process) and VBW_BENCH_REFERENCE_MS (jq) stand in
+# for the figure and VBW_TIMED_STARTUP_MS for the startup: with a stand-in figure and no
+# stand-in startup no startup is measured.
+timed_beside() {
+  local dir="$BATS_FILE_TMPDIR/timed-reference" stand startup="" ref total
+  timed_check_kind || return 1
+  case "$TIMED_KIND" in
+    process) stand="${VBW_TIMED_PROCESS_MS:-}" ;;
+    jq) stand="${VBW_BENCH_REFERENCE_MS:-}" ;;
+  esac
+  if [ -n "$stand" ]; then
+    startup="${VBW_TIMED_STARTUP_MS:-}"
+  else
+    [ -f "$dir/process.sh" ] || timed_fail "no reference fixtures: call timed_setup in setup_file" || return 1
+    startup=$(timed_mean "$TIMED_REFERENCE_RUNS" bash "$dir/startup.sh")
+  fi
+  if [ -n "$startup" ] && perl -e 'exit($ARGV[0] > $ARGV[1] ? 0 : 1)' -- "$startup" "$TIMED_BUSY_MS"; then
+    printf 'busy %s\n' "$startup" >> "$BATS_TEST_TMPDIR/timed.refs"
+    return 0
+  fi
+  if [ -n "$stand" ]; then
+    ref="$stand"
+  elif [ "$TIMED_KIND" = process ]; then
+    ref=$(timed_mean "$TIMED_REFERENCE_RUNS" bash "$dir/process.sh")
+  else
+    total=$(timed_mean "$TIMED_REFERENCE_RUNS" bash "$dir/jq.sh")
+    ref=$(perl -e 'printf "%.1f", $ARGV[0] - $ARGV[1]' -- "$total" "$startup")
+  fi
+  printf '%s\n' "$ref" >> "$BATS_TEST_TMPDIR/timed.refs"
+}
+
+# timed_run CMD...: one run of CMD in TIMED_UNIT, then a reference beside it; prints the
+# run's ms (one decimal). CMD's own output is dropped.
+timed_run() {
+  local log="${BATS_TEST_TMPDIR:-$BATS_FILE_TMPDIR}/timed.times.$$" start ms
+  if [ "$TIMED_UNIT" = cpu ]; then
+    : > "$log"
+    times >> "$log"
+    "$@" > /dev/null 2>&1 < /dev/null || true
+    times >> "$log"
+    ms=$(timed_cpu_ms "$log")
+  else
+    start=$(timed_now)
+    "$@" > /dev/null 2>&1 < /dev/null || true
+    ms=$(perl -e 'printf "%.1f", $ARGV[1] - $ARGV[0]' -- "$start" "$(timed_now)")
+  fi
+  timed_beside || return 1
+  printf '%s\n' "$ms"
+}
+
