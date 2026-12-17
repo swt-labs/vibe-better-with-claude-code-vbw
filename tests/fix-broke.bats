@@ -131,6 +131,11 @@ show_json() {
     echo "a closed fix still lists broken checks: $SHOW"
     false
   }
+  # The kept list is removed with the round that closes the fix, not only hidden by its status.
+  [ ! -e .vbw/runtime/broke/F2.json ] || {
+    echo "the closed fix's list is still kept: $(cat .vbw/runtime/broke/F2.json)"
+    false
+  }
   vbw_run show fix F2
   [[ "$output" != *"broke finished work"* ]] || {
     echo "$output"
