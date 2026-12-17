@@ -119239,7 +119239,7 @@
       "req": "R359",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "vbw fix done leaves a stale list of broken checks when the round stops at a failing test file. In plugin/lib/cmd-fix.sh cmd_fix_done_body, the 'these test files still do not pass' branch (line ~460) does 'continue' before fix_broke_keep runs, and the clearing line (fix_broke_keep \"$id\" '[]') is also skipped when check files wait for approval (wait_files) although that round closes the fix. Case: a fix for the test command, round 1 leaves it open because C1 of finished work fails (list [C1] kept); round 2 makes C1 pass but a test file still fails. The list stays [C1], so vbw show fix keeps naming C1 as broken (with its old output, or 'output not available' if the log was cleared) although it passes, which breaks criterion 'a check that passes in the latest re-check is dropped' and the plan's 'replaced at every re-check'. The same branch also never keeps the checks of finished work that fail in that round. The wait_files close leaves .vbw/runtime/broke/FIX.json on disk, against 'removed when the fix closes' (docs/proof.md says so too). Regression test: in tests/fix-broke.bats (or a fix-done test-files case), a test-command fix whose round 1 broke C1 and whose round 2 passes C1 but fails a test file must show no C1 in broke, and a fix closed while check files wait for approval must have no .vbw/runtime/broke/FIX.json. Not executed here: I could not write a probe (QA writes nothing); found by reading the code.",
       "phase": "P283",
       "files": [
@@ -119252,7 +119252,7 @@
       "req": "R362",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Criterion 8 and the phase goal are not met: after the proof the record's evidence shows C184 (bats tests/prove-kept-output.bats, default timeout 300 s, so half is 150 s) at 169.0 s, above half its check's timeout (evidence.checks.C184.seconds = 169.0, run 2026-12-17T18:53:50Z, reused false). It was already over before this phase (156.9 s at the 07:09 proof, 202.2 s at the 17:28 proof, 163.7 s on main), so the criterion's 'today only C42' was wrong, and P285.2 never touched this file: its parallel slot copies cut C42 to 140.3 s but left C184 above the line. Every other check is within half its timeout (C49, C160, C221, C253, C304, C432 and C833 have 600 to 1800 s limits). Fix: make tests/prove-kept-output.bats cheaper (for example build its shop project once per file, as e859411f did before) so it takes 150 s or less inside a proof, without raising C184's timeout or deleting its 11 cases, and record its alone figure in tools/probes/test-file-times.json. A regression test should read the evidence figure or the recorded alone time for tests/prove-kept-output.bats and fail when it is above half of 300 s (and, generally, when any bats file's recorded time is above half its check's timeout).",
       "phase": "P285",
       "files": [
@@ -143011,6 +143011,17 @@
         "ended": "2026-12-17T19:54:38Z",
         "cost": {
           "usd": 2.264383
+        }
+      },
+      {
+        "id": "fix-20261217T195459Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T19:54:59Z",
+        "ended": "2026-12-17T20:04:04Z",
+        "cost": {
+          "usd": 0.757824
         }
       }
     ],
