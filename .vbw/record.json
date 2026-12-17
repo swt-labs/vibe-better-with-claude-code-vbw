@@ -42771,11 +42771,19 @@
       "qa": {
         "result": "fail",
         "tier": "deep",
-        "tree": "4dfc8bcfdda1222c047702d2ea40683658094f0b1c376350d6edce193e04f653",
-        "at": "2026-12-17T19:53:47Z",
-        "note": "20/21 checks",
-        "rounds": 1
-      }
+        "tree": "b2e20c86370dd83abe802af1f3639e68ac917b2e98c8b856f0df5c616eef7ba3",
+        "at": "2026-12-17T22:59:46Z",
+        "note": "10/13 checks",
+        "rounds": 2
+      },
+      "escalations": [
+        {
+          "at": "2026-12-17T22:59:46Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "QA needs a second round"
+        }
+      ]
     },
     {
       "id": "P286",
@@ -119268,13 +119276,27 @@
       "req": "R362",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "Criterion 8 and the phase goal are not met: after the proof the record's evidence shows C184 (bats tests/prove-kept-output.bats, default timeout 300 s, so half is 150 s) at 169.0 s, above half its check's timeout (evidence.checks.C184.seconds = 169.0, run 2026-12-17T18:53:50Z, reused false). It was already over before this phase (156.9 s at the 07:09 proof, 202.2 s at the 17:28 proof, 163.7 s on main), so the criterion's 'today only C42' was wrong, and P285.2 never touched this file: its parallel slot copies cut C42 to 140.3 s but left C184 above the line. Every other check is within half its timeout (C49, C160, C221, C253, C304, C432 and C833 have 600 to 1800 s limits). Fix: make tests/prove-kept-output.bats cheaper (for example build its shop project once per file, as e859411f did before) so it takes 150 s or less inside a proof, without raising C184's timeout or deleting its 11 cases, and record its alone figure in tools/probes/test-file-times.json. A regression test should read the evidence figure or the recorded alone time for tests/prove-kept-output.bats and fail when it is above half of 300 s (and, generally, when any bats file's recorded time is above half its check's timeout).",
       "phase": "P285",
       "files": [
         "tests/prove-kept-output.bats",
         "tools/probes/test-file-times.json",
         "tests/suite-cost.bats"
+      ]
+    },
+    {
+      "id": "F589",
+      "req": "R362",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "Criterion 7, criterion 8 and the phase goal are still not met. F588 fixed C184 (evidence.checks.C184.seconds = 141.8, under 150), but in the same latest proof (record evidence at 2026-12-17T22:24:51Z, full false, why: plugin/lib/cmd-fix.sh changed) the record's evidence shows C42 (bats tests/fix-reuse.bats, timeout 300 s, half is 150 s) at 173.4 s. Earlier proof had it at 140.3 s, so its margin is thinner than the recorded alone figure (88 s) suggests: it swings 140 to 173 s with proof load. The criterion says 'inside a proof ... at most 150 s for C42' and 'after the proof the record's evidence shows no bats test file above half its check's timeout'; the evidence now shows one. The new R362 regression test (tests/suite-cost.bats, C849) reads only the recorded alone times in tools/probes/test-file-times.json, so it stays green while a proof's evidence is over the line. Fix: make tests/fix-reuse.bats (and anything else that lands near 150 s in a loaded proof, C184 is at 141.8) cheaper so it has real headroom under a loaded proof, without raising any timeout or deleting cases, and extend the regression test so it also reads .vbw/record.json evidence.checks seconds for every check running 'bats FILE' and fails above half its timeout (or fails when evidence is missing/stale), with a red case showing it fails at 173.4 for C42.",
+      "phase": "P285",
+      "files": [
+        "tests/fix-reuse.bats",
+        "tests/suite-cost.bats",
+        "tools/probes/test-file-times.json"
       ]
     }
   ],
