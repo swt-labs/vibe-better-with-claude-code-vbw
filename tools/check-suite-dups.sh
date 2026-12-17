@@ -15,7 +15,8 @@
 # belongs to the check of the requirement its name names first (R<number>), else to a
 # check that would be left with no case, else to the oldest check; every other check
 # selecting it gets a negative filter (--negative-filter, --test-skip-pattern). What the
-# patch cannot decide goes to standard error. Bash 3.2; one jq and one awk run.
+# patch cannot decide goes to standard error. The patch merges checks of any milestone field
+# by field (R360), so vbw apply --patch takes it as it is. Bash 3.2; one jq and one awk run.
 set -euo pipefail
 export LC_ALL=C
 
