@@ -474,6 +474,8 @@
     "tests/record-schema.bats",
     "tests/record-v4-compat.bats",
     "tests/red-first.bats",
+    "tests/reference-judge-docs.bats",
+    "tests/reference-judge.bats",
     "tests/refusal-next-step.bats",
     "tests/release-reuse-helper.bash",
     "tests/release-reuse-partial.bats",
@@ -11243,6 +11245,74 @@
       ],
       "files": [
         "tests/guard-folders.bats"
+      ]
+    },
+    {
+      "id": "C839",
+      "req": "R356",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R356 helper",
+        "tests/reference-judge.bats"
+      ],
+      "files": [
+        "tests/reference-judge.bats"
+      ]
+    },
+    {
+      "id": "C840",
+      "req": "R356",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R356 runs",
+        "tests/reference-judge.bats"
+      ],
+      "files": [
+        "tests/reference-judge.bats"
+      ]
+    },
+    {
+      "id": "C841",
+      "req": "R356",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R356 stops",
+        "tests/reference-judge.bats"
+      ],
+      "files": [
+        "tests/reference-judge.bats"
+      ]
+    },
+    {
+      "id": "C842",
+      "req": "R356",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R356 jq kind",
+        "tests/reference-judge.bats"
+      ],
+      "files": [
+        "tests/reference-judge.bats"
+      ]
+    },
+    {
+      "id": "C843",
+      "req": "R356",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "tests/reference-judge-docs.bats"
+      ],
+      "files": [
+        "tests/reference-judge-docs.bats"
       ]
     }
   ],
@@ -27485,6 +27555,130 @@
           "check": "C838"
         }
       ]
+    },
+    {
+      "id": "R356",
+      "text": "A timed check whose cost is mostly starting processes, git calls and file walks (R326's reuse-all proof, R328's ignored entries, R329's vbw next on the plans-heavy twin, the R325 and R334 stops within 5 s) is judged against a reference of its own kind measured beside it, a fixed workload of process starts, git calls and a file walk whose nominal cost is pinned from the nominal Mac, not against the jq reference alone; so unchanged code passes on GitHub's macOS runner (which ran R329's replan case at 1514 to 1906 ms in 7 runs while the nominal Mac takes about 1265 ms) and a real slowdown of the code still fails there (T358)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M70",
+      "rules": [
+        {
+          "text": "the reference workloads, the beside measurement and the judge live in one shared helper, tests/timed-helper.bash",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "the process reference is a fixed workload of process starts, git calls on a small repository and a walk of a fixed tree with git-ignored entries, built once per file under BATS_FILE_TMPDIR, reading nothing of HOME, the network or Claude session variables",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "each kind and unit has its own nominal pinned from the nominal Mac (process CPU, process wall, jq wall; jq CPU is the bench's NOMINAL_MS, read, never copied), with a comment naming the machine, the date, the spread over ten or more runs and that another machine's figure is recorded, never pinned",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "a case is judged only against the reference of its declared kind, in its own unit (CPU or wall)",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "the reference of a case timed as several runs is the median of the readings beside them; a single event's readings before and after are averaged",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "only the budget beyond its fixed part is multiplied by the ratio; a fixed part equal to the whole budget is never scaled",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "a figure within the absolute budget passes whatever the ratio",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "a ratio of 1 or below never changes the budget, and an OVER line never prints a scaled budget below the absolute one",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "above the budget a figure at or within fixed part + (budget - fixed part) x ratio passes marked slow when the ratio is above 1",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "otherwise the case and its reference are measured once more, both anew, and the case fails only when the second measure is over too",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "every verdict prints on one line the figure, the reference, its kind and unit, the nominal, the ratio, the budget, its fixed part and the scaled budget",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "a reference whose startup is above 20 ms reads busy and the case is skipped with that reason, never failed; at 20 ms the case is judged",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "a missing or empty nominal fails the case with a message naming the constant; a missing or unknown kind or unit fails naming it",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "injected figures (VBW_TIMED_PROCESS_MS, VBW_BENCH_REFERENCE_MS, VBW_TIMED_STARTUP_MS) stand in for the measured reference and its startup, so the judge is pinned without a clock",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "the runner figures recorded on unchanged code (R329 1514 and 1906 ms, R326 2191 ms, R328 281 ms extra, stops 5023 and 5060 ms) pass at their ratio, and the same cases slowed beyond their headroom at that ratio fail",
+          "check": "C839",
+          "plan": "P280.1"
+        },
+        {
+          "text": "R329's four cases on the plans-heavy twin are judged by the process kind in wall time, each run beside its reference, against 1500 ms; R249's cases in the same file by the jq kind with their 1500 and 2500 ms budgets",
+          "check": "C840",
+          "plan": "P281.1"
+        },
+        {
+          "text": "R326's reuse-all proof is judged by the process kind in CPU time, each of its 10 proofs beside a reference, against 60% of 2960 ms",
+          "check": "C840",
+          "plan": "P281.1"
+        },
+        {
+          "text": "R328's extra cost with 50,000 ignored entries is judged by the process kind in CPU time against 100 ms",
+          "check": "C840",
+          "plan": "P281.1"
+        },
+        {
+          "text": "the R329, R249, R326 and R328 timed files keep no reference, judge or once-per-file ratio of their own",
+          "check": "C840",
+          "plan": "P281.1"
+        },
+        {
+          "text": "each R325 and R334 stop is judged by the process kind in wall time, its reference read just before the signal and just after the exit",
+          "check": "C841",
+          "plan": "P281.2"
+        },
+        {
+          "text": "the TERM-to-KILL grace (CHECKS_STOP_GRACE in plugin/lib/checks.sh) and the polls are the fixed part of the stop budget, which stays 5000 ms, and the 15 stop cases stay",
+          "check": "C841",
+          "plan": "P281.2"
+        },
+        {
+          "text": "tests/timed-big-milestone.bats, tests/timed-guard-script.bats and tests/timed-loop-next.bats are judged by the jq kind through the shared helper with their budgets unchanged, and keep no reference or judge of their own",
+          "check": "C842",
+          "plan": "P281.3"
+        },
+        {
+          "text": "docs/proof.md's timed speed checks section and CONTRIBUTING.md's Tests section say each timed test is judged against a reference of its own kind measured beside it, and name the process (process starts, git calls, file walk) and jq kinds",
+          "check": "C843",
+          "plan": "P281.4"
+        }
+      ]
     }
   ],
   "phases": [
@@ -41887,6 +42081,75 @@
         "qa_findings": 3,
         "escalations": 1
       }
+    },
+    {
+      "id": "P280",
+      "title": "A yardstick of process starts, git calls and a file walk, with one shared judge",
+      "reqs": [
+        "R356"
+      ],
+      "milestone": "M70",
+      "goal": "VBW's timed tests have a second reference workload (process starts, git calls, a file walk) with a nominal cost pinned from the nominal Mac, and one shared judge that scales a case's budget by the reference measured beside it.",
+      "criteria": [
+        "One shared helper loaded only by tests/timed-*.bats holds the reference workloads, the beside measurement and the judge; no timed file keeps its own copy of reference() or judge() for the cases it moves (the 7 copied reference() functions are gone from the files that load the helper)",
+        "The new reference workload is fixed and self-contained: a set number of process starts (e.g. bash and jq launched with no work), git calls against a small repository built once per file, and a walk of a fixed tree built once per file; it reads nothing from the host HOME, network or Claude session variables and writes only under BATS_FILE_TMPDIR",
+        "Its nominal cost is a pinned constant measured on the nominal Mac (Apple M1 Max), with a comment beside it naming the machine, the date, the spread over at least ten runs, and the rule that a figure from another machine is recorded, never pinned (as tools/bench-hooks.sh:95-117 does for NOMINAL_MS)",
+        "The reference is measured in the same unit as the case it judges: CPU ms (bash times) for a CPU-judged case, wall ms for a wall-judged case; each unit has its own pinned nominal",
+        "Beside: for a case timed as several runs, each run of the case is paired with a run of the reference right next to it and the ratio is the reference's median over its nominal; for a single-event case (a stop), the reference is measured immediately before and immediately after the event and the ratio uses both; a reference measured once per file in setup_file no longer judges any R356 case",
+        "Each case declares its kind (process/git/file-walk, or jq) and is judged only against the reference of that kind",
+        "A budget may name a fixed-wait part (sleeps and poll intervals that machine speed does not change, such as CHECKS_STOP_GRACE's 2.0 s in plugin/lib/checks.sh:193-194 and the 0.1 s / 0.05 s polls); only the rest of the budget is multiplied by the ratio",
+        "A figure within the absolute budget passes whatever the ratio; a ratio below 1 never lowers the budget; above the budget the case passes marked slow only when the ratio is above 1 and the figure is within fixed part + (budget - fixed part) x ratio; otherwise it is measured once more, the case and its reference both anew, and fails only if the second measure is also over",
+        "Every verdict prints the case figure, the reference figure, its nominal, the ratio and the scaled budget on one line, so a CI log alone explains a pass, a slow or a fail; an OVER line never prints a scaled figure below the absolute budget",
+        "A machine too busy to measure (the reference's own startup above its busy threshold) is reported as busy and the case is skipped with that reason, never failed",
+        "Injected figures (an environment variable per reference, as VBW_BENCH_REFERENCE_MS is for the jq reference) stand in for the measured reference so the judge can be pinned without a clock",
+        "L1 cases in the default run (outside tests/timed-*.bats, no clock read, so R152 in tests/release-run.bats still passes) pin the judge with injected figures: the recorded runner figures pass on unchanged code (R329 replan 1514 to 1906 ms against a nominal of about 1265 ms at the runner's process ratio; stop cases 5023 and 5060 ms; R326 2191 ms; R328 281 ms extra) and the same cases with a slowdown above their headroom at the same ratio fail",
+        "L1 cases pin the edge cases: ratio exactly 1, ratio below 1, a figure exactly on the scaled budget, a budget whose fixed part equals the whole budget (never scaled), a missing or empty nominal constant (fails with a message naming it), and a busy reading (skip with reason)"
+      ],
+      "proposed": "standard",
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 1 (0 bytes)",
+        "risk: none",
+        "breaks: none",
+        "tests: project test command",
+        "raised by the Architect"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P281",
+      "title": "The process-heavy timed checks judged by their own kind, passing on GitHub's runners",
+      "reqs": [
+        "R356"
+      ],
+      "milestone": "M70",
+      "goal": "R326's reuse-all proof, R328's ignored entries, R329's vbw next on the plans-heavy twin and the R325 and R334 stops are judged against the process/git/file-walk reference, so unchanged code passes on GitHub's macOS runner and a real slowdown still fails there.",
+      "criteria": [
+        "tests/timed-kernel-git.bats (R326, CPU mean of 10 reuse proofs against 1776 ms) uses the shared judge with the process reference in CPU ms",
+        "tests/timed-reads-ignored.bats (R328, extra CPU with 50,000 ignored entries against 100 ms) uses the shared judge with the process reference in CPU ms, the reference's file walk exercising the same kind of cost (directory entries and git's ignore matching)",
+        "tests/timed-big-record.bats R329 cases (contract, approve, replan, prove; median of 3 wall runs against 1500 ms) use the shared judge with the process reference in wall ms, each run paired with a reference run beside it; the R249 cases in the same file keep the jq kind unless their measured cost shows they are process-heavy too",
+        "tests/timed-proof-stop.bats R325 (7 cases) and R334 (8 cases) use the shared judge with the process reference in wall ms measured just before the signal and just after the exit, and name the 2.0 s TERM-to-KILL grace and the poll intervals as the budget's fixed part in the TERM-ignored cases; the 5000 ms budget is unchanged",
+        "Every budget named in R326, R328, R329, R325 and R334 keeps its value; no budget is widened to make a runner pass",
+        "On the nominal Mac, under PATH=\"/bin:$PATH\", each moved file passes and its verdict lines show a process ratio between 0.9 and 1.1",
+        "Showing a real slowdown fails: a run on the nominal Mac with an added cost in the measured command above the case's headroom (e.g. an extra 400 ms of process work in the R329 path, done in a scratch copy, never committed) fails the case while its reference ratio stays near 1; the result is recorded in the progress log",
+        "On GitHub's CI (tools/test.sh --release in shards), every R326, R328, R329, R325 and R334 case passes or reads slow on macos-latest in at least three separate runs of unchanged code, and on ubuntu-latest and ubuntu-26.04 in the same runs; each verdict line in the shard logs shows the process ratio that let it pass",
+        "If a case on the runner is still over its scaled budget, the log shows its reference ratio and the gap is reported as a finding (with the case's runner figure against its reference), not hidden by a wider budget or a skip",
+        "The three other timed files that copied reference() (timed-big-milestone, timed-guard-script, timed-loop-next) load the shared helper for the jq kind, so no copy of the judging code remains in tests/timed-*.bats",
+        "docs/proof.md (the release-run paragraph near line 1196) and CONTRIBUTING.md line 64 say that the timed tests are judged against a reference of their own kind measured beside each case, and name the two kinds"
+      ],
+      "proposed": "standard",
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 9 (199802 bytes)",
+        "files: more than 2 in a repository tracking 1398 files",
+        "risk: none",
+        "breaks: R268, R273",
+        "guarded: R12 (C11), R21 (C16), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R142 (C204, C205), R143 (C206, C207), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R164 (C251), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R238 (C545), R246 (C566, C567), R249 (C571, C572, C573), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R261 (C598, C599, C600), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R327 (C781), R328 (C783), R329 (C782), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R351 (C833), R353 (C835, C836)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
     }
   ],
   "plans": [
@@ -110685,6 +110948,116 @@
           }
         }
       ]
+    },
+    {
+      "id": "P280.1",
+      "phase": "P280",
+      "title": "One shared timed helper: two yardsticks measured beside each case, and one judge",
+      "reqs": [
+        "R356"
+      ],
+      "files": [
+        "tests/timed-helper.bash"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Reference fixtures built once per file by timed_setup under $BATS_FILE_TMPDIR/timed-reference: a small git repository with a fixed tree that holds git-ignored entries, and the bench's jq reference files (VBW_BENCH_REFERENCE_FILES); nothing read from HOME, the network or Claude session variables",
+        "timed_beside and timed_run: the process yardstick (a fixed number of bash and jq starts with no work, git calls on the small repository, a walk of the fixed tree with git's ignore matching) and the jq yardstick net of its startup, each in CPU ms (bash times) or wall ms as TIMED_UNIT says, sized to tens of ms; a startup above 20 ms appends busy; stand-ins VBW_TIMED_PROCESS_MS, VBW_BENCH_REFERENCE_MS and VBW_TIMED_STARTUP_MS",
+        "timed_verdict and judge exactly as the contract at the top of tests/reference-judge.bats: one verdict line; the fixed part never scaled; a ratio of 1 or less never changes the budget; an OVER measured once more with its reference anew; busy skipped with its reason; a missing nominal, kind or unit named",
+        "Measure and pin TIMED_PROCESS_CPU_NOMINAL_MS, TIMED_PROCESS_WALL_NOMINAL_MS and TIMED_JQ_WALL_NOMINAL_MS on this Mac (Apple M1 Max) under PATH=\"/bin:$PATH\", ten runs or more each; the comment beside them names the machine, the date, the spread and the rule that another machine's figure is recorded, never pinned; record the figures and the per-reference cost with vbw decide"
+      ]
+    },
+    {
+      "id": "P281.1",
+      "phase": "P281",
+      "title": "R329, R249, R326 and R328 timed files on the shared judge",
+      "reqs": [
+        "R356"
+      ],
+      "files": [
+        "tests/timed-big-record.bats",
+        "tests/timed-kernel-git.bats",
+        "tests/timed-reads-ignored.bats"
+      ],
+      "after": [
+        "P280.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tests/timed-big-record.bats: load timed-helper and call timed_setup in setup_file; R329's plans_timed judged by the process kind in wall ms, each of its three runs beside a reference (timed_run); R249's cases by the jq kind in wall ms; budgets 1500 and 2500 ms unchanged; the file's own reference(), judge() and wall_n() removed",
+        "tests/timed-kernel-git.bats: each of R326's 10 reuse proofs beside a process reference in CPU ms, the mean judged by the shared judge against 60% of 2960 ms",
+        "tests/timed-reads-ignored.bats: each of R328's six units beside a process reference in CPU ms, the extra cost judged against 100 ms; never widen the budget or skip the case",
+        "On this Mac under PATH=\"/bin:$PATH\": run the three files and record each verdict line's process ratio (expected 0.9 to 1.1) with vbw decide; show a real slowdown fails: an extra 400 ms of process work in R329's path in a scratch copy under .vbw/runtime/scratch, never committed, fails the case while its ratio stays near 1; record that result with vbw decide"
+      ]
+    },
+    {
+      "id": "P281.2",
+      "phase": "P281",
+      "title": "R325 and R334 stops on the shared judge",
+      "reqs": [
+        "R356"
+      ],
+      "files": [
+        "tests/timed-proof-stop.bats"
+      ],
+      "after": [
+        "P280.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Load timed-helper and call timed_setup in setup_file; remove the file's own reference(); TIMED_KIND=process and TIMED_UNIT=wall",
+        "timed_stop: one process reference just before the signal and one just after the exit (timed_beside), averaged by the judge; the stop runs through judge, so an OVER is measured once more on a fresh project with its reference anew",
+        "The fixed part: CHECKS_STOP_GRACE read from plugin/lib/checks.sh (tenths of a second) plus the poll intervals in the TERM-ignored cases, the polls alone in the others; BUDGET_MS=5000 unchanged",
+        "Run the file on this Mac under PATH=\"/bin:$PATH\" and record the 15 verdict lines' process ratios (expected 0.9 to 1.1) with vbw decide"
+      ]
+    },
+    {
+      "id": "P281.3",
+      "phase": "P281",
+      "title": "The three jq-kind timed files on the shared helper",
+      "reqs": [
+        "R356"
+      ],
+      "files": [
+        "tests/timed-big-milestone.bats",
+        "tests/timed-guard-script.bats",
+        "tests/timed-loop-next.bats"
+      ],
+      "after": [
+        "P280.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tests/timed-big-milestone.bats: the jq kind in CPU ms through the helper, each run beside a reference, judged as judge \"vbw next --json\" 5000 0 MEASURE (the updated R268 timed case in tests/big-milestone.bats pins this shape)",
+        "tests/timed-guard-script.bats: both cases on the jq kind in CPU ms; judge \"the guard on a 264 KB script\" 5000 0 guard_ms 264, then big=$TIMED_MS for the size rule (the updated R273 timed case in tests/guard-script-files.bats pins this shape); the 66 KB inline case the same way",
+        "tests/timed-loop-next.bats: the jq kind in CPU ms through the helper, budget 1922 ms and baseline 2746 ms unchanged",
+        "Run the three files on this Mac under PATH=\"/bin:$PATH\" and record their verdict lines with vbw decide"
+      ]
+    },
+    {
+      "id": "P281.4",
+      "phase": "P281",
+      "title": "Docs: timed tests judged against a yardstick of their own kind",
+      "reqs": [
+        "R356"
+      ],
+      "files": [
+        "docs/proof.md",
+        "CONTRIBUTING.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md, Timed speed checks section: each timed test is judged against a reference of its own kind measured beside it, either process starts, git calls and a file walk, or a jq call",
+        "docs/proof.md, same section: how to read a verdict line (figure, reference, nominal, ratio, scaled budget) and that a busy machine is skipped, not failed",
+        "CONTRIBUTING.md, Tests section: the same two kinds and the beside measurement, in one or two sentences"
+      ]
     }
   ],
   "fixes": [
@@ -138564,6 +138937,17 @@
         "ended": "2026-12-16T21:16:13Z",
         "cost": {
           "usd": 0.525307
+        }
+      },
+      {
+        "id": "plan-20261217T062455Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M70",
+        "started": "2026-12-17T06:24:55Z",
+        "ended": "2026-12-17T06:44:18Z",
+        "cost": {
+          "usd": 5.174031
         }
       }
     ],
