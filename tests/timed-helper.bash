@@ -76,7 +76,9 @@ git ls-files -o -i --exclude-standard > /dev/null
 find . -path ./.git -prune -o -type f -print | git check-ignore --stdin > /dev/null || true
 EOF
   printf 'jq -n empty\n' > "$dir/startup.sh"
-  VBW_BENCH_REFERENCE_FILES="$dir/jq" bash "$TIMED_HELPER_DIR/../tools/bench-hooks.sh" > /dev/null
+  mkdir -p "$dir/jq"
+  VBW_BENCH_REFERENCE=program bash "$TIMED_HELPER_DIR/../tools/bench-hooks.sh" > "$dir/jq/reference.jq"
+  VBW_BENCH_REFERENCE=document bash "$TIMED_HELPER_DIR/../tools/bench-hooks.sh" > "$dir/jq/reference.json"
   printf '{}' > "$dir/jq/end.json"
   cat > "$dir/jq.sh" << 'EOF'
 d="$(dirname "$0")/jq"
