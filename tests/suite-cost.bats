@@ -85,12 +85,12 @@ cases_calling() {
   done
 }
 
-# R362 (T360): no test file of VBW's own suite takes more than half its check's timeout on
-# the nominal Mac inside a proof. tests/fix-reuse.bats (C42, 300 s; 159 s in a proof's
+# R362 (T360, D939): no test file of VBW's own suite takes more than a third of its check's timeout alone on
+# the nominal Mac, nor more than two thirds of it inside a proof (last case). tests/fix-reuse.bats (C42, 300 s; 159 s in a proof's
 # evidence, 190 s once, 131 s alone) is made cheaper, never given a longer timeout and never
 # split away from C42: it keeps its 14 cases, and it runs alone within 100 s under macOS
 # /bin/bash 3.2 in the proof's unit form (a proof ran it about 1.45 times slower than alone,
-# so 100 s alone keeps it within 150 s inside one), recorded in
+# so 100 s alone keeps it well within 200 s inside one), recorded in
 # tools/probes/test-file-times.json by tools/measure-test-files.sh. The proof's own figure is
 # read from its evidence after the proof.
 
@@ -114,7 +114,7 @@ cases_calling() {
   }
 }
 
-@test "R362 prove-kept-output: tests/prove-kept-output.bats keeps its 11 cases and C184 its 300 s timeout, and every recorded test file ran alone within half its whole-file check's timeout, this one within 100 s" {
+@test "R362 prove-kept-output: tests/prove-kept-output.bats keeps its 11 cases and C184 its 300 s timeout, and every recorded test file ran alone within a third of its whole-file check's timeout, this one within 100 s" {
   local f="$REPO_ROOT/tests/prove-kept-output.bats" p="$REPO_ROOT/tools/probes/test-file-times.json" r="$REPO_ROOT/.vbw/record.json"
   [ "$(grep -c '^@test ' "$f")" -eq 11 ] || {
     echo "tests/prove-kept-output.bats holds $(grep -c '^@test ' "$f") cases, not 11"
@@ -128,9 +128,16 @@ cases_calling() {
     echo "tests/prove-kept-output.bats: $(jq -c '.files["tests/prove-kept-output.bats"]' "$p")"
     false
   }
-  # Any recorded file that a check runs whole (bats FILE) stays within half that check's timeout.
+  # Any recorded file that a check runs whole (bats FILE) stays within a third of that check's timeout.
   local over
-  over=$(jq -r --slurpfile t "$p" '[.checks[] | select((.run | length) == 2 and .run[0] == "bats") | {file: .run[1], half: ((.timeout // 300) / 2)}
-    | . as $c | ($t[0].files[$c.file] // null) as $x | select($x != null and ($x.after | type == "number") and $x.after > $c.half) | "\($c.file) \($x.after) s > \($c.half) s"] | join("\n")' "$r")
-  [ -z "$over" ] || { echo "recorded alone time above half the check's timeout: $over"; false; }
+  over=$(jq -r --slurpfile t "$p" '[.checks[] | select((.run | length) == 2 and .run[0] == "bats") | {file: .run[1], third: ((.timeout // 300) / 3)}
+    | . as $c | ($t[0].files[$c.file] // null) as $x | select($x != null and ($x.after | type == "number") and $x.after > $c.third) | "\($c.file) \($x.after) s > \($c.third) s"] | join("\n")' "$r")
+  [ -z "$over" ] || { echo "recorded alone time above a third of the check's timeout: $over"; false; }
+}
+
+@test "R362 in a proof: every check that runs a bats file whole took at most two thirds of its timeout in the last proof's evidence" {
+  local r="$REPO_ROOT/.vbw/record.json" over
+  over=$(jq -r '. as $d | [.checks[] | select((.run | length) == 2 and .run[0] == "bats") | {id, limit: ((.timeout // 300) * 2 / 3)}
+    | . as $c | ($d.evidence.checks[$c.id].seconds // null) as $s | select($s != null and $s > $c.limit) | "\($c.id) \($s) s > \($c.limit) s"] | join("\n")' "$r")
+  [ -z "$over" ] || { echo "evidence above two thirds of the check's timeout: $over"; false; }
 }
