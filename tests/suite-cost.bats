@@ -113,3 +113,24 @@ cases_calling() {
     false
   }
 }
+
+@test "R362 prove-kept-output: tests/prove-kept-output.bats keeps its 11 cases and C184 its 300 s timeout, and every recorded test file ran alone within half its whole-file check's timeout, this one within 100 s" {
+  local f="$REPO_ROOT/tests/prove-kept-output.bats" p="$REPO_ROOT/tools/probes/test-file-times.json" r="$REPO_ROOT/.vbw/record.json"
+  [ "$(grep -c '^@test ' "$f")" -eq 11 ] || {
+    echo "tests/prove-kept-output.bats holds $(grep -c '^@test ' "$f") cases, not 11"
+    false
+  }
+  jq -e '[.checks[] | select(.id == "C184")] | length == 1 and (.[0].run == ["bats", "tests/prove-kept-output.bats"]) and ((.[0].timeout // 300) == 300)' "$r" > /dev/null || {
+    echo "C184 changed: $(jq -c '[.checks[] | select(.id == "C184")]' "$r")"
+    false
+  }
+  jq -e '.files["tests/prove-kept-output.bats"] | (.before | type == "number") and (.after | type == "number") and .after <= 100 and .status == "pass"' "$p" > /dev/null || {
+    echo "tests/prove-kept-output.bats: $(jq -c '.files["tests/prove-kept-output.bats"]' "$p")"
+    false
+  }
+  # Any recorded file that a check runs whole (bats FILE) stays within half that check's timeout.
+  local over
+  over=$(jq -r --slurpfile t "$p" '[.checks[] | select((.run | length) == 2 and .run[0] == "bats") | {file: .run[1], half: ((.timeout // 300) / 2)}
+    | . as $c | ($t[0].files[$c.file] // null) as $x | select($x != null and ($x.after | type == "number") and $x.after > $c.half) | "\($c.file) \($x.after) s > \($c.half) s"] | join("\n")' "$r")
+  [ -z "$over" ] || { echo "recorded alone time above half the check's timeout: $over"; false; }
+}

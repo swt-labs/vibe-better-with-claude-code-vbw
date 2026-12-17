@@ -62,6 +62,11 @@
       "before": 131,
       "status": "pass",
       "after": 88
+    },
+    "tests/prove-kept-output.bats": {
+      "before": 67,
+      "after": 51,
+      "status": "pass"
     }
   },
   "form": "bats --print-output-on-failure FILE"
