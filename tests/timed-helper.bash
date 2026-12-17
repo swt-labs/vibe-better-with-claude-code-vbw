@@ -203,3 +203,54 @@ timed_run() {
   printf '%s\n' "$ms"
 }
 
+# timed_verdict LABEL MS BUDGET FIXED REF NOMINAL: the one verdict line. The ratio is REF
+# over NOMINAL; only the budget beyond its fixed part is multiplied by it, and never by
+# less than 1. Status 1 when over.
+timed_verdict() {
+  local label=$1 ms=$2 budget=$3 fixed=$4 ref=$5 nominal=$6 ratio scaled word=OVER
+  ratio=$(perl -e 'printf "%.2f", $ARGV[0] / $ARGV[1]' -- "$ref" "$nominal")
+  scaled=$(perl -e '$r = $ARGV[3] > 1 ? $ARGV[3] : 1; printf "%.1f", $ARGV[1] + ($ARGV[0] - $ARGV[1]) * $r' -- "$budget" "$fixed" "$ms" "$ratio")
+  if perl -e 'exit($ARGV[0] <= $ARGV[1] ? 0 : 1)' -- "$ms" "$budget"; then
+    word=pass
+  elif perl -e 'exit($ARGV[0] > 1 && $ARGV[1] <= $ARGV[2] ? 0 : 1)' -- "$ratio" "$ms" "$scaled"; then
+    word=slow
+  fi
+  printf '%s: %s ms %s; reference %s ms %s %s, nominal %s ms, ratio %s; budget %s ms, fixed %s ms, scaled %s ms\n' \
+    "$label" "$ms" "$word" "$ref" "$TIMED_KIND" "$TIMED_UNIT" "$nominal" "$ratio" "$budget" "$fixed" "$scaled"
+  [ "$word" != OVER ]
+}
+
+# timed_median: the median of the numbers on standard input, one decimal; two are averaged.
+timed_median() {
+  sort -n | perl -e '@v = <STDIN>; chomp @v; $n = @v; printf "%.1f", $n % 2 ? $v[($n - 1) / 2] : ($v[$n / 2 - 1] + $v[$n / 2]) / 2'
+}
+
+# judge LABEL BUDGET FIXED MEASURE [ARGS...]: run MEASURE (it prints the case's ms last and
+# calls timed_beside beside each run), take the median of the readings, and judge. A case
+# whose reference read busy is skipped with its reason; an OVER is measured once more, the
+# case and its reference anew, and fails only when the second is over too. TIMED_MS holds
+# the figure last judged.
+judge() {
+  local label=$1 budget=$2 fixed=$3 nominal ref attempt
+  shift 3
+  timed_check_kind || return 1
+  nominal=$(timed_nominal) || {
+    printf '%s\n' "$nominal"
+    return 1
+  }
+  for attempt in 1 2; do
+    : > "$BATS_TEST_TMPDIR/timed.refs"
+    TIMED_MS=$("$@" | tail -n 1)
+    [ -n "$TIMED_MS" ] || timed_fail "$label: the measure printed no figure" || return 1
+    if grep -q '^busy ' "$BATS_TEST_TMPDIR/timed.refs"; then
+      skip "$label: the machine was busy: the reference's startup took $(sed -n 's/^busy //p' "$BATS_TEST_TMPDIR/timed.refs" | head -n 1) ms, above $TIMED_BUSY_MS ms; nothing judged"
+    fi
+    [ -s "$BATS_TEST_TMPDIR/timed.refs" ] || timed_fail "$label: no reference was measured beside the case" || return 1
+    ref=$(timed_median < "$BATS_TEST_TMPDIR/timed.refs")
+    if timed_verdict "$label" "$TIMED_MS" "$budget" "$fixed" "$ref" "$nominal"; then
+      return 0
+    fi
+    [ "$attempt" -eq 2 ] || printf '%s: measured once more, the case and its reference anew\n' "$label"
+  done
+  return 1
+}
