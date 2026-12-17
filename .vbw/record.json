@@ -127131,6 +127131,12 @@
       "text": "R358 headroom measured (P282.2): on an Apple M1 Max under PATH=/bin:$PATH, 2026-12-17 17:20 Lisbon, 1-minute load 13.19 (4.77 before the first run; other builds running), reference ratio 1.00 (28.9 ms), the full bench run three times; the median of every guard case is at most 23 ms and script and strings at most 48 ms: worst folders 22.9 ms, git 22.0, interp 22.8, big 22.0, script 44.6, strings 47.7, loop 20.6, cross-project 18.9. No guard code changed in this measure: trims tried on the folders path (one shared mask of the command, step and git_folder rewritten with object updates, fewer regular expressions per word and path) did not move the cost beyond noise, so none shipped. The margin of folders is 0.1 ms; the 15% goal (21 and 42 ms) still needs the split by kind of call (T292).",
       "why": "Records the figures D930 and D931 asked for, with the machine, date and load",
       "at": "2026-12-17T17:20:09Z"
+    },
+    {
+      "id": "D935",
+      "at": "2026-12-17T17:24:11Z",
+      "text": "Contract approved: 348 requirements, 824 checks, 820 plans (b3b4cc2b6cc0)",
+      "plans": []
     }
   ],
   "commands": {
