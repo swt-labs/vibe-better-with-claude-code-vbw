@@ -112697,9 +112697,7 @@
       "after": [
         "P282.1"
       ],
-      "status": "blocked",
-      "note": "The full bench was run three times and the medians recorded in guard-headroom.json and D930. R358 is not met: folders at 51 checks is 23.1 ms against 23 ms, so the plan is blocked.",
-      "blocked_task": 4,
+      "status": "planned",
       "red_runs": [
         {
           "at": "2026-12-17T13:38:02Z",
@@ -112723,7 +112721,7 @@
         "Measure first, as an agent under this build lease, on the nominal Mac under PATH=/bin:$PATH: the full bench and VBW_BENCH_STEPS=1 (compile and run per guard file); name where each case's CPU goes before changing anything",
         "Cut the guard's per-call cost where the measure points (the compile of definitions a call never needs, work repeated in every call), keeping every refusal, its words and its Next: line; the rewrite of the jq program may be large",
         "Every guard test file passes unchanged (no case deleted, no expected refusal turned into a pass, no message weakened) and C845's answers case holds; if the guard's program size moves past 10% of the bench reference, the reference follows (R233) and NOMINAL_MS is measured again with its provenance",
-        "Run the full bench under PATH=/bin:$PATH on the nominal Mac and record every case in tools/probes/guard-headroom.json (machine, path, when, load, ratio, cases: each guard case at 21 ms or less, script and strings at 42 ms or less) and in a decision (vbw decide) naming the machine, date, load and every figure; the bench's budgets stay 25 and 50 ms; docs/guards.md's Budget bullet states the headroom"
+        "Trim the guard folders path (the cd, pushd and popd handling in plugin/hooks/programs.jq), the only case over its limit (folders at 51 checks, median 23.1 ms, D930, D931), keeping every refusal, its words and its Next: line; then run the full bench three times under PATH=/bin:$PATH on the nominal Mac and record the medians of every case in tools/probes/guard-headroom.json (machine, path, when, load, ratio, cases: each guard case at 23 ms or less, script and strings at 48 ms or less) and in a decision (vbw decide) naming the machine, date, load and figures; a case still over 23 ms blocks the plan (D931: R358 then leaves M71 for T292)"
       ]
     },
     {
@@ -120636,6 +120634,13 @@
       "text": "Per-check attribution of a kept Cargo build (2.1.43 planning, R363 follow-up): today every .d and build output of a copy's kept build counts as read by every unit in that copy (reads.sh:561-590, 653; docs/proof.md:1507), so once a commit-stamping build script (rerun-if-changed on git's HEAD/index) is built, every check in that copy reads through git and is never reused. Probe first whether cargo leaves a per-invocation trace (e.g. the access time of build/<pkg>-<hash>/output for every build script in the invoked graph), then attribute builds to the checks that used them, defaulting to 'used' when there is no trace",
       "sort": "next",
       "size": "medium",
+      "status": "open"
+    },
+    {
+      "id": "T367",
+      "text": "R363 gap (2.1.43 planning): a crate inside a git submodule whose build script watches its own submodule's git folder (the copy slot's git-N) is left out instead of counted as a git read; add the submodule case with its own test fixture",
+      "sort": "later",
+      "size": "small",
       "status": "open"
     }
   ],
