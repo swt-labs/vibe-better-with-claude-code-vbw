@@ -42476,7 +42476,21 @@
         "guarded: R15 (C14), R51 (C52, C53, C66), R53 (C54, C55), R55 (C56, C57), R61 (C73, C74, C75, C76, C77), R75 (C101), R76 (C102, C103), R77 (C104), R83 (C119), R114 (C178), R120 (C185), R128 (C200), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R160 (C247, C263, C264), R162 (C249), R165 (C252), R166 (C253, C254, C255, C256, C267), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R198 (C423), R210 (C474, C475, C476), R219 (C497, C498), R224 (C512, C513, C514, C515, C516), R235 (C538, C539), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R254 (C583), R255 (C584), R269 (C626, C627, C628, C629, C630), R273 (C639, C640, C641), R276 (C642, C652), R285 (C662, C663, C664), R289 (C658, C659), R290 (C660, C661), R296 (C685, C686), R308 (C704), R317 (C724, C725, C726, C727, C728, C729), R322 (C744, C745, C746, C747), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R354 (C837), R355 (C838)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-17T15:29:08Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P282.2: R358.1 and R358.2 are not met, and no further compile cut I found is cheap. The user decides: relax the limits, or fund a larger rewrite. Measured on the M1 Max under PATH=/bin:$PATH (full bench, ratio 1.00, tools/probes/guard-headroom.json): before the work git 25.3, npm 24.0, big 24.6, interp 24.9, folders 25.5, loop 23.2, script 48.4, strings 52.1 ms; after it git 22.1, npm 20.5, big 21.9, interp 22.7, folders 22.9, loop 20.9, cross-project 19.2, script 44.3, strings 47.5 ms. Still over 21 ms: git, big, interp, folders (1 to 2 ms). Still over 42 ms: script (2.3 ms), strings (5.5 ms). Cause found: about 90% of a call is jq compiling guard-bash.jq (about 65 million cycles), spread over 2,000 small constructs, not one hot spot; the strings case pays that twice plus a 5 ms read of the script. Done and committed (tests of 60 guard and hook files pass under /bin/bash, no refusal changed): J (array join) instead of string interpolation (about 6.5 M cycles), the loop's commands as a text table (about 2 M), one vbw_call instead of three copies (2.4 M), the lease rules' repeated tests made once (1.7 M). Tried without gain: reordering definitions, inlining single-use definitions, select-to-if, any-helper. Options: (1) accept the measured headroom (about 10%) and set R358 to about 23 ms and 48 ms; recommended. (2) a rewrite that gives each kind of call its own smaller program (shell picks it, the guard escalates when it meets something it lacks), plus a split of guard-read.jq: about 2 to 3 plans, and interp and strings would still need further trimming. (3) keep trimming by hand: about 1 M cycles (0.3 ms) per change, 10 or more changes for git alone."
+        },
+        {
+          "at": "2026-12-17T15:29:33Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P282.2: Every case is recorded in tools/probes/guard-headroom.json, but git, big, interp, folders, script and strings exceed 21 ms and 42 ms, so the requirement is not met. docs/guards.md states the measured figures. I did not run vbw decide."
+        }
+      ]
     },
     {
       "id": "P283",
@@ -112513,14 +112527,26 @@
       "after": [
         "P282.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "Measure first, as an agent under this build lease, on the nominal Mac under PATH=/bin:$PATH: the full bench and VBW_BENCH_STEPS=1 (compile and run per guard file); name where each case's CPU goes before changing anything",
         "Cut the guard's per-call cost where the measure points (the compile of definitions a call never needs, work repeated in every call), keeping every refusal, its words and its Next: line; the rewrite of the jq program may be large",
         "Every guard test file passes unchanged (no case deleted, no expected refusal turned into a pass, no message weakened) and C845's answers case holds; if the guard's program size moves past 10% of the bench reference, the reference follows (R233) and NOMINAL_MS is measured again with its provenance",
         "Run the full bench under PATH=/bin:$PATH on the nominal Mac and record every case in tools/probes/guard-headroom.json (machine, path, when, load, ratio, cases: each guard case at 21 ms or less, script and strings at 42 ms or less) and in a decision (vbw decide) naming the machine, date, load and every figure; the bench's budgets stay 25 and 50 ms; docs/guards.md's Budget bullet states the headroom"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:38:02Z",
+          "head": "bb5a254d2f3573950d1d36b455ba15dd920fe79c",
+          "first": true,
+          "checks": {
+            "C845": "red"
+          }
+        }
+      ],
+      "note": "Every case is recorded in tools/probes/guard-headroom.json, but git, big, interp, folders, script and strings exceed 21 ms and 42 ms, so the requirement is not met. docs/guards.md states the measured figures. I did not run vbw decide.",
+      "blocked_task": 4
     },
     {
       "id": "P283.1",
@@ -113066,13 +113092,216 @@
         "P282.1",
         "P283.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Kernel: VBW_TIMES_FILE is read once at the start and not passed on to child processes; when the vbw process exits it appends one line 'SHELL CHILDREN' (its own shell's CPU and its children's, in ms, from bash's times) through the kernel's exit guard, so no caller's EXIT trap is lost",
         "Helper: the shell kind (shell.sh, a fixed workload of shell builtins that starts no process, built by timed_setup; stand-in VBW_TIMED_SHELL_MS) and TIMED_KIND=split (both references beside each run, the figure judged against the reference of the larger share, the shares on the verdict line); TIMED_SHELL_CPU_NOMINAL_MS measured on the nominal Mac under PATH=/bin:$PATH, median of 10 runs or more, its spread and date in the comment",
         "tests/timed-kernel-git.bats: R326 judged by split in CPU time from VBW_TIMES_FILE, BASELINE_MS 2960, RUNS 10, budget 1776 ms unchanged; run it on the nominal Mac under PATH=/bin:$PATH, then a scratch-copy slowdown of its dominant kind (removed after) that fails it OVER; record both as decisions",
         "docs/proof.md's timed section names the shell kind and the split; C848 and the R356 cases (C839 to C843) green under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:38:02Z",
+          "head": "bb5a254d2f3573950d1d36b455ba15dd920fe79c",
+          "first": true,
+          "checks": {
+            "C848": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R361",
+            "k": 1
+          },
+          "what": "the kernel's times line separates its two figures with a comma",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C848": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:47:46Z",
+          "head": "8eddd08c0a146da114a0b8d3b7743a9b12bd026c",
+          "tree": "e572b2bd2376e12020a83f987f631105477d2d31",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "60b3c3722d37aa9835dbe70d2f9433efb8b12919f73ba03e2353b6be40484956"
+            }
+          ],
+          "runs": {
+            "C848": {
+              "status": "fail",
+              "seconds": 3.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R361",
+            "k": 2
+          },
+          "what": "the verdict line no longer names the two shares",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C848": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:47:50Z",
+          "head": "8eddd08c0a146da114a0b8d3b7743a9b12bd026c",
+          "tree": "e572b2bd2376e12020a83f987f631105477d2d31",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "e375a59a058f89c033f922b9401139d8d9565a354ab9e5e35b62e924a011d42a"
+            }
+          ],
+          "runs": {
+            "C848": {
+              "status": "fail",
+              "seconds": 4.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R361",
+            "k": 3
+          },
+          "what": "the larger share picks the smaller one's reference",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C848": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:47:54Z",
+          "head": "8eddd08c0a146da114a0b8d3b7743a9b12bd026c",
+          "tree": "e572b2bd2376e12020a83f987f631105477d2d31",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "3feeab062b2d0807536e0d9807f7ba2c79b9e5fd193b9f1aecdb254ad5eeb025"
+            }
+          ],
+          "runs": {
+            "C848": {
+              "status": "fail",
+              "seconds": 4.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R361",
+            "k": 4
+          },
+          "what": "the shell workload starts a process (date)",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C848": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:47:58Z",
+          "head": "8eddd08c0a146da114a0b8d3b7743a9b12bd026c",
+          "tree": "e572b2bd2376e12020a83f987f631105477d2d31",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "454e3d4c7a2260f167394d59ef20556f5a7545387cc25c7eae016a7bf1bbe264"
+            }
+          ],
+          "runs": {
+            "C848": {
+              "status": "fail",
+              "seconds": 3.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R361",
+            "k": 5
+          },
+          "what": "R326 is judged by the process kind again",
+          "files": [
+            "tests/timed-kernel-git.bats"
+          ],
+          "checks": {
+            "C848": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:48:02Z",
+          "head": "8eddd08c0a146da114a0b8d3b7743a9b12bd026c",
+          "tree": "e572b2bd2376e12020a83f987f631105477d2d31",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tests/timed-kernel-git.bats",
+              "sha256": "43956654f3a1e839ece020a24b8d995b9cfebcdba0afc10c999e32b4cfa08232"
+            }
+          ],
+          "runs": {
+            "C848": {
+              "status": "fail",
+              "seconds": 4.6
+            }
+          }
+        },
+        {
+          "task": 4,
+          "none": "no check reads docs/proof.md",
+          "judged": {
+            "files": [
+              "docs/proof.md"
+            ],
+            "head": "8eddd08c0a146da114a0b8d3b7743a9b12bd026c"
+          },
+          "at": "2026-12-17T13:49:19Z"
+        },
+        {
+          "task": 3,
+          "none": "caught by P285.1 R361.5 (recorded 2026-12-17T13:48:02Z)",
+          "by": {
+            "plan": "P285.1",
+            "target": "R361.5",
+            "at": "2026-12-17T13:48:02Z"
+          },
+          "at": "2026-12-17T13:49:23Z"
+        },
+        {
+          "task": 1,
+          "none": "caught by P285.1 R361.1 (recorded 2026-12-17T13:47:46Z)",
+          "by": {
+            "plan": "P285.1",
+            "target": "R361.1",
+            "at": "2026-12-17T13:47:46Z"
+          },
+          "at": "2026-12-17T13:49:27Z"
+        },
+        {
+          "task": 2,
+          "none": "caught by P285.1 R361.3 (recorded 2026-12-17T13:47:54Z)",
+          "by": {
+            "plan": "P285.1",
+            "target": "R361.3",
+            "at": "2026-12-17T13:47:54Z"
+          },
+          "at": "2026-12-17T13:49:31Z"
+        }
       ]
     },
     {
@@ -113096,12 +113325,114 @@
       "after": [
         "P283.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Measure tests/fix-reuse.bats alone with tools/measure-test-files.sh --phase after (before: 131 s; planning moved its plan, commit and approval into the once-per-file fixture: 104 s with bash 5), and split its vbw fix done and vbw prove runs by step (planning, copies, tracking, saving, record)",
         "Cut the largest fixed cost those small-project runs of vbw fix done and vbw prove pay, without changing what any case asserts, C42's run or its timeout",
         "Record the after figure (100 s or less alone under macOS /bin/bash 3.2) in tools/probes/test-file-times.json; C849, C42 and the kernel's proof and fix test files green under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:38:00Z",
+          "head": "bb5a254d2f3573950d1d36b455ba15dd920fe79c",
+          "first": true,
+          "checks": {
+            "C849": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R362",
+            "k": 2
+          },
+          "what": "recorded after figure 101 s, over the 100 s limit",
+          "files": [
+            "tools/probes/test-file-times.json"
+          ],
+          "checks": {
+            "C849": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T14:07:56Z",
+          "head": "658a38dc69aac72ca132e2ea7e66e4476370aa77",
+          "tree": "800095d97439549b200f96ac171be0b64d2192e5",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/probes/test-file-times.json",
+              "sha256": "22cf0e413424acf9d08bbb1f029af5804302ec90ba497779fd0988d533ce0022"
+            }
+          ],
+          "runs": {
+            "C849": {
+              "status": "fail",
+              "seconds": 0.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R362",
+            "k": 1
+          },
+          "what": "recorded status fail for the file",
+          "files": [
+            "tools/probes/test-file-times.json"
+          ],
+          "checks": {
+            "C849": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T14:08:47Z",
+          "head": "658a38dc69aac72ca132e2ea7e66e4476370aa77",
+          "tree": "800095d97439549b200f96ac171be0b64d2192e5",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/probes/test-file-times.json",
+              "sha256": "a96e1104a49f13c84ffa93ff2ac644f9dde7ea561d2802528adc5e4c552aacf3"
+            }
+          ],
+          "runs": {
+            "C849": {
+              "status": "fail",
+              "seconds": 0.4
+            }
+          }
+        },
+        {
+          "task": 1,
+          "none": "caught by P285.2 R362.2 (recorded 2026-12-17T14:07:56Z)",
+          "by": {
+            "plan": "P285.2",
+            "target": "R362.2",
+            "at": "2026-12-17T14:07:56Z"
+          },
+          "at": "2026-12-17T14:08:56Z"
+        },
+        {
+          "task": 2,
+          "none": "caught by P285.2 R362.2 (recorded 2026-12-17T14:07:56Z)",
+          "by": {
+            "plan": "P285.2",
+            "target": "R362.2",
+            "at": "2026-12-17T14:07:56Z"
+          },
+          "at": "2026-12-17T14:09:00Z"
+        },
+        {
+          "task": 3,
+          "none": "caught by P285.2 R362.2 (recorded 2026-12-17T14:07:56Z)",
+          "by": {
+            "plan": "P285.2",
+            "target": "R362.2",
+            "at": "2026-12-17T14:07:56Z"
+          },
+          "at": "2026-12-17T14:09:04Z"
+        }
       ]
     }
   ],
@@ -125620,6 +125951,18 @@
         "P285.1",
         "P285.2"
       ]
+    },
+    {
+      "id": "D925",
+      "text": "P285.1 task 3: R326 judged by split in CPU time on the nominal Mac (M1 Max, PATH=/bin:$PATH): two runs gave 1485.2 and 1501.0 ms pass, reference 95.2 and 95.8 ms process cpu, shell 11% and children 89%",
+      "why": "budget 1776 ms unchanged, baseline 2960, 10 runs",
+      "at": "2026-12-17T13:45:45Z"
+    },
+    {
+      "id": "D926",
+      "text": "P285.1 task 3: scratch-copy slowdown of the children's kind (100 jq starts per vbw call, copy removed) fails R326 OVER: 2059.9 ms then 2017.3 ms against scaled 1935.8 and 1882.6 ms, children 88% to 89%",
+      "why": "shows the split judge catches a real slowdown of its dominant kind",
+      "at": "2026-12-17T13:45:47Z"
     }
   ],
   "commands": {
@@ -141175,6 +141518,17 @@
         "ended": "2026-12-17T13:37:12Z",
         "cost": {
           "usd": 5.303603
+        }
+      },
+      {
+        "id": "build-20261217T133735Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T13:37:35Z",
+        "ended": "2026-12-17T15:29:45Z",
+        "cost": {
+          "usd": 20.956362
         }
       }
     ],
