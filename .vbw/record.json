@@ -27947,6 +27947,14 @@
           "check": "C849"
         }
       ]
+    },
+    {
+      "id": "R363",
+      "text": "A Cargo build script's rerun-if-changed path outside its own package never drops a run's read list: a path that stays inside the project is a read of that file (a folder: of its tracked files), one into the copy's git folder (HEAD, logs/HEAD, index) marks the run as reading the project through git, and one outside the project is left out as a .d path outside it is; so a reproducible-build crate that watches Cargo.lock, git's HEAD and index and every tracked source keeps read lists, vbw mutate --none and proof reuse work again (field report from a user project on 2.1.42, 2026-12-17)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M71",
+      "rules": []
     }
   ],
   "phases": [
@@ -42490,6 +42498,18 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P282.2: Every case is recorded in tools/probes/guard-headroom.json, but git, big, interp, folders, script and strings exceed 21 ms and 42 ms, so the requirement is not met. docs/guards.md states the measured figures. I did not run vbw decide."
+        },
+        {
+          "at": "2026-12-17T16:02:37Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P282.2: R358.1/C845: guard (folders, 51 checks) measures 23.1 ms (median of three full bench runs: 22.7, 23.1, 23.1) against the 23 ms limit; every other case is within 23 ms (48 ms script/strings). D927 forbids lowering the bar and sends a case still over 23 ms to the structural split (T292). Recorded in tools/probes/guard-headroom.json and D930; mutation not run since C845 is red."
+        },
+        {
+          "at": "2026-12-17T16:02:54Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P282.2: The full bench was run three times and the medians recorded in guard-headroom.json and D930. R358 is not met: folders at 51 checks is 23.1 ms against 23 ms, so the plan is blocked."
         }
       ]
     },
@@ -112528,7 +112548,7 @@
       "after": [
         "P282.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "Measure first, as an agent under this build lease, on the nominal Mac under PATH=/bin:$PATH: the full bench and VBW_BENCH_STEPS=1 (compile and run per guard file); name where each case's CPU goes before changing anything",
@@ -112544,8 +112564,18 @@
           "checks": {
             "C845": "red"
           }
+        },
+        {
+          "at": "2026-12-17T15:34:58Z",
+          "head": "14570e86d377fe0a68480145cd1daff0bf6ddf7e",
+          "first": false,
+          "checks": {
+            "C845": "red"
+          }
         }
-      ]
+      ],
+      "note": "The full bench was run three times and the medians recorded in guard-headroom.json and D930. R358 is not met: folders at 51 checks is 23.1 ms against 23 ms, so the plan is blocked.",
+      "blocked_task": 4
     },
     {
       "id": "P283.1",
@@ -125974,6 +126004,18 @@
       "at": "2026-12-17T15:32:55Z",
       "text": "Contract approved: 347 requirements, 821 checks, 818 plans (8a8bfcac2604)",
       "plans": []
+    },
+    {
+      "id": "D929",
+      "text": "Adopt, generalised: a build script's rerun-if-changed path outside its package is a read of what it names (inside the project), a git read (the copy's git folder), or left out (outside the project); never a failure of the whole collection",
+      "why": "Field report (user project, 2.1.42): a build-identity crate stamping commit, dirty flag and lockfile hash watches Cargo.lock, git HEAD/logs/index and every tracked source; reads_depinfo's 'a rerun-if-changed path leads out of its package' error dropped every run's read list, so every vbw mutate --none refused and reuse fell back. The crate is right by its own rule; VBW's per-package attribution was too narrow. Not adopted: any per-project switch",
+      "at": "2026-12-17T15:36:20Z"
+    },
+    {
+      "id": "D930",
+      "text": "P282.2 task 4: Bash guard measured on Apple M1 Max, PATH=/bin:$PATH, 2026-12-17 16:01 Lisbon, load 7.47 (9 users, other builds running), reference 28.7/29.0/28.6 ms (ratio 0.99/1.00/0.99), median of three full bench runs: git 21.7 to 22.1, npm 20.8 to 21.6, big 21.7 to 23.0, interp 22.4 to 22.7, folders 22.8 to 23.1, loop and cross-project at most 21, script 43.2 to 44.4, strings 46.5 to 47.8 ms; every case within 23 and 48 ms except guard (folders, 51 checks) at 23.1 ms (runs 22.7, 23.1, 23.1)",
+      "why": "R358 not met by 0.1 ms in one case; D927 forbids lowering the bar again and sends it to the structural split (T292); the 15% goal (21, 42 ms) stays unmet; bench budgets stay 25 and 50 ms",
+      "at": "2026-12-17T16:02:25Z"
     }
   ],
   "commands": {
@@ -141540,6 +141582,17 @@
         "ended": "2026-12-17T15:29:45Z",
         "cost": {
           "usd": 20.956362
+        }
+      },
+      {
+        "id": "build-20261217T153430Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T15:34:30Z",
+        "ended": "2026-12-17T16:03:06Z",
+        "cost": {
+          "usd": 2.008835
         }
       }
     ],
