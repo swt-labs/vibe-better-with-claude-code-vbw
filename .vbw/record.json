@@ -42632,7 +42632,22 @@
           "to": "deep",
           "reason": "Dev blocked P282.2: The full bench was run three times and the medians recorded in guard-headroom.json and D930. R358 is not met: folders at 51 checks is 23.1 ms against 23 ms, so the plan is blocked."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "05d6e2ce7b27a52cba2fcbfa3380a16a5426e5aceefa6dee4854278df44adfb8",
+        "at": "2026-12-17T19:53:55Z",
+        "note": "28/28 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 4
+      }
     },
     {
       "id": "P283",
