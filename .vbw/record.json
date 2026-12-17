@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261217T225724Z",
+    "kind": "qa",
+    "started_at": "2026-12-17T22:57:24Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 741.976581
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -42669,12 +42678,19 @@
       ],
       "predicted": "standard",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
-        "tree": "97290542ac1225289da2402c965fd7d5e625552b368799bc8bce5938f797df11",
-        "at": "2026-12-17T19:53:14Z",
-        "note": "11/12 checks",
-        "rounds": 1
+        "tree": "bb157f26f32734f46ed554dda1cb139595947102ea4d2f025afe0c6d835922f3",
+        "at": "2026-12-17T22:58:44Z",
+        "note": "7/7 checks"
+      },
+      "outcome": {
+        "tier": "standard",
+        "predicted": "standard",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -119239,7 +119255,7 @@
       "req": "R359",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "vbw fix done leaves a stale list of broken checks when the round stops at a failing test file. In plugin/lib/cmd-fix.sh cmd_fix_done_body, the 'these test files still do not pass' branch (line ~460) does 'continue' before fix_broke_keep runs, and the clearing line (fix_broke_keep \"$id\" '[]') is also skipped when check files wait for approval (wait_files) although that round closes the fix. Case: a fix for the test command, round 1 leaves it open because C1 of finished work fails (list [C1] kept); round 2 makes C1 pass but a test file still fails. The list stays [C1], so vbw show fix keeps naming C1 as broken (with its old output, or 'output not available' if the log was cleared) although it passes, which breaks criterion 'a check that passes in the latest re-check is dropped' and the plan's 'replaced at every re-check'. The same branch also never keeps the checks of finished work that fail in that round. The wait_files close leaves .vbw/runtime/broke/FIX.json on disk, against 'removed when the fix closes' (docs/proof.md says so too). Regression test: in tests/fix-broke.bats (or a fix-done test-files case), a test-command fix whose round 1 broke C1 and whose round 2 passes C1 but fails a test file must show no C1 in broke, and a fix closed while check files wait for approval must have no .vbw/runtime/broke/FIX.json. Not executed here: I could not write a probe (QA writes nothing); found by reading the code.",
       "phase": "P283",
       "files": [
