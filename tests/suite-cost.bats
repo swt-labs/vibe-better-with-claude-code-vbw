@@ -84,3 +84,32 @@ cases_calling() {
       || { echo "tests/$n.bats: $(jq -c --arg f "tests/$n.bats" '.files[$f]' "$p")"; false; }
   done
 }
+
+# R362 (T360): no test file of VBW's own suite takes more than half its check's timeout on
+# the nominal Mac inside a proof. tests/fix-reuse.bats (C42, 300 s; 159 s in a proof's
+# evidence, 190 s once, 131 s alone) is made cheaper, never given a longer timeout and never
+# split away from C42: it keeps its 14 cases, and it runs alone within 100 s under macOS
+# /bin/bash 3.2 in the proof's unit form (a proof ran it about 1.45 times slower than alone,
+# so 100 s alone keeps it within 150 s inside one), recorded in
+# tools/probes/test-file-times.json by tools/measure-test-files.sh. The proof's own figure is
+# read from its evidence after the proof.
+
+@test "R362 fix-reuse: tests/fix-reuse.bats keeps its 14 cases and C42 its run and 300 s timeout, and the file ran alone within 100 s under macOS /bin/bash 3.2" {
+  local f="$REPO_ROOT/tests/fix-reuse.bats" p="$REPO_ROOT/tools/probes/test-file-times.json"
+  [ "$(grep -c '^@test ' "$f")" -eq 14 ] || {
+    echo "tests/fix-reuse.bats holds $(grep -c '^@test ' "$f") cases, not 14"
+    false
+  }
+  jq -e '[.checks[] | select(.id == "C42")] == [{id: "C42", req: "R43", run: ["bats", "tests/fix-reuse.bats"], files: ["tests/fix-reuse.bats"], timeout: 300}]' "$REPO_ROOT/.vbw/record.json" > /dev/null || {
+    echo "C42 changed: $(jq -c '[.checks[] | select(.id == "C42")]' "$REPO_ROOT/.vbw/record.json")"
+    false
+  }
+  jq -e '(.bash | startswith("3.2")) and (.system | test("Darwin")) and .form == "bats --print-output-on-failure FILE"' "$p" > /dev/null || {
+    echo "not measured under macOS /bin/bash 3.2 in the proof's unit form: $(jq -c '{system, bash, form}' "$p")"
+    false
+  }
+  jq -e '.files["tests/fix-reuse.bats"] | (.before | type == "number") and (.after | type == "number") and .after <= 100 and .status == "pass"' "$p" > /dev/null || {
+    echo "tests/fix-reuse.bats: $(jq -c '.files["tests/fix-reuse.bats"]' "$p")"
+    false
+  }
+}

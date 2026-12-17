@@ -45,6 +45,7 @@
     "tests/baseline-cases.bats",
     "tests/baseline-results.bats",
     "tests/bench-guard-steps.bats",
+    "tests/bench-lease.bats",
     "tests/bench-limits-docs.bats",
     "tests/bench-limits.bats",
     "tests/bench-linux-step-docs.bats",
@@ -113,6 +114,7 @@
     "tests/docs-workflows-count.bats",
     "tests/effort-profile.bats",
     "tests/effort-workflows.bats",
+    "tests/fix-broke.bats",
     "tests/fix-check-refusals.bats",
     "tests/fix-commit-own-checks-docs.bats",
     "tests/fix-commit-own-checks.bats",
@@ -148,6 +150,7 @@
     "tests/guard-cross-project.bats",
     "tests/guard-fail-closed.bats",
     "tests/guard-folders.bats",
+    "tests/guard-headroom.bats",
     "tests/guard-interpreters.bats",
     "tests/guard-lead-apply.bats",
     "tests/guard-outside.bats",
@@ -11314,6 +11317,90 @@
       "files": [
         "tests/reference-judge-docs.bats"
       ]
+    },
+    {
+      "id": "C844",
+      "req": "R357",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R357",
+        "tests/bench-lease.bats"
+      ],
+      "files": [
+        "tests/bench-lease.bats"
+      ]
+    },
+    {
+      "id": "C845",
+      "req": "R358",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R358",
+        "tests/guard-headroom.bats"
+      ],
+      "files": [
+        "tests/guard-headroom.bats"
+      ]
+    },
+    {
+      "id": "C846",
+      "req": "R359",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R359",
+        "tests/fix-broke.bats"
+      ],
+      "files": [
+        "tests/fix-broke.bats"
+      ]
+    },
+    {
+      "id": "C847",
+      "req": "R360",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R360",
+        "tests/apply-check-remove.bats"
+      ],
+      "files": [
+        "tests/apply-check-remove.bats"
+      ]
+    },
+    {
+      "id": "C848",
+      "req": "R361",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R361",
+        "tests/reference-judge.bats"
+      ],
+      "files": [
+        "tests/reference-judge.bats"
+      ]
+    },
+    {
+      "id": "C849",
+      "req": "R362",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R362",
+        "tests/suite-cost.bats"
+      ],
+      "files": [
+        "tests/suite-cost.bats"
+      ]
     }
   ],
   "project": {
@@ -21903,7 +21990,7 @@
           "check": "C532"
         },
         {
-          "text": "the reference program and document are deterministic and of the sizes the provenance states (their proportion to the shipped guard is R233's rule): the document a JSON object of at least 50 KB, the guard-shaped call runs on them, and VBW_BENCH_REFERENCE_FILES=DIR writes them for inspection",
+          "text": "the reference program and document are deterministic and of the sizes the provenance states (their proportion to the shipped guard is R233's rule): the document a JSON object of at least 50 KB, the guard-shaped call runs on them, and VBW_BENCH_REFERENCE=program and document print them for inspection",
           "check": "C532"
         },
         {
@@ -27651,7 +27738,8 @@
         {
           "text": "R326's reuse-all proof is judged by the process kind in CPU time, each of its 10 proofs beside a reference, against 60% of 2960 ms",
           "check": "C840",
-          "plan": "P281.1"
+          "plan": "P281.1",
+          "retired": "R361 judges R326 by the kind of its larger CPU share (split), not always by the process kind"
         },
         {
           "text": "R328's extra cost with 50,000 ignored entries is judged by the process kind in CPU time against 100 ms",
@@ -27682,6 +27770,180 @@
           "text": "docs/proof.md's timed speed checks section and CONTRIBUTING.md's Tests section say each timed test is judged against a reference of its own kind measured beside it, and name the process (process starts, git calls, file walk) and jq kinds",
           "check": "C843",
           "plan": "P281.4"
+        }
+      ]
+    },
+    {
+      "id": "R357",
+      "text": "An agent in a build or fix run can run tools/bench-hooks.sh: the bench writes its reference files only to paths the guard can place inside the project, so a Dev fixing the guard's speed measures it itself; a test runs the bench under a build lease as an agent does (T364)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M71",
+      "rules": [
+        {
+          "text": "under a build lease, the Bash guard reading tools/bench-hooks.sh as changed since the run started refuses none of its writes for a workflow-subagent, with or without VBW_BENCH_ONLY and VBW_BENCH_RUNS set",
+          "check": "C844"
+        },
+        {
+          "text": "the bench writes its work folder and its reference program and document only under .vbw/runtime/scratch/bench-hooks/ of the folder it runs in, calls no mktemp and writes nothing to TMPDIR, from a project path holding a space",
+          "check": "C844"
+        },
+        {
+          "text": "a bench that ends, fails or is stopped (TERM) leaves nothing under .vbw/runtime/scratch/",
+          "check": "C844"
+        },
+        {
+          "text": "a second bench in the same project waits for the one running, naming its process, and writes nothing in its folder; a folder whose bench is gone is taken over",
+          "check": "C844"
+        },
+        {
+          "text": "VBW_BENCH_REFERENCE=program and document print the reference program and document and write nothing",
+          "check": "C844"
+        },
+        {
+          "text": "VBW_BENCH_REFERENCE_FILES=DIR is refused naming .vbw/runtime/scratch/, and DIR is not written",
+          "check": "C844"
+        }
+      ]
+    },
+    {
+      "id": "R358",
+      "text": "The Bash guard has at least 15% headroom on the nominal Mac: its own CPU per call is at most 21 ms in every case with a 25 ms budget (git, npm, big, interp, folders, loop, cross-project, at every record size) and at most 42 ms in the script and strings cases (50 ms budget), with every guard test passing, so no refusal is weakened to win the time (T329)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M71",
+      "rules": [
+        {
+          "text": "on the nominal Mac (Apple M1 Max, PATH=/bin:$PATH) the guard's own CPU per call is at most 21 ms in each git, npm, big, interp, folders, loop and cross-project case at every record size, recorded with the date, the load and the reference ratio in tools/probes/guard-headroom.json",
+          "check": "C845"
+        },
+        {
+          "text": "the script and strings cases are at most 42 ms at every record size",
+          "check": "C845"
+        },
+        {
+          "text": "the bench's budgets stay 25 ms, and 50 ms for the script and strings cases",
+          "check": "C845"
+        },
+        {
+          "text": "the guard answers each of the bench's own inputs (git, npm, big, interp, script, strings, folders, loop, cross-project) as before the speed work: allowed, or refused with the same first line",
+          "check": "C845"
+        }
+      ]
+    },
+    {
+      "id": "R359",
+      "text": "vbw show fix names, for a fix its last re-check left open, the checks of finished work it broke with their kept output, and the fixing workflow's Dev reads them, so a round never ends with a fix that passed its own check and changed nothing while another check stays broken (T363)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M71",
+      "rules": [
+        {
+          "text": "after vbw fix done's re-check finds checks of finished work failing, the fix stays open and vbw show fix (text, and broke in --json) names each: its id, its requirement, its command and the end of its kept output",
+          "check": "C846"
+        },
+        {
+          "text": "the broken checks are kept where the next round reads them, after a plain vbw fix done with no job too, and their output never enters .vbw/record.json",
+          "check": "C846"
+        },
+        {
+          "text": "a fix whose last re-check broke nothing lists no broken check, and a fix a later round closed lists none",
+          "check": "C846"
+        },
+        {
+          "text": "each re-check replaces the list: a check that passes again drops out, and one still failing shows its latest output",
+          "check": "C846"
+        },
+        {
+          "text": "with the kept output missing or damaged, vbw show fix still names the broken checks and says their output is not available",
+          "check": "C846"
+        },
+        {
+          "text": "every Dev of a fix round is told that the checks of finished work its fix broke, as vbw show fix names them, must pass",
+          "check": "C846"
+        }
+      ]
+    },
+    {
+      "id": "R360",
+      "text": "vbw apply --patch changes a check of any milestone field by field: a row with only its id and run changes only the run, and no field it does not name is dropped; tools/check-suite-dups.sh --patch prints a patch vbw apply --patch takes as it is (T362)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M71",
+      "rules": [
+        {
+          "text": "a patch row with only {id, run} for a check of an earlier milestone changes only its run; its req, files, timeout and alone stay",
+          "check": "C847"
+        },
+        {
+          "text": "a row with only {id, timeout} or {id, files} for an earlier milestone's check changes only that field, and the active milestone's check rows merge as before",
+          "check": "C847"
+        },
+        {
+          "text": "an explicit null removes an optional field of any milestone's check; null on req or run is refused in R266's words, the record unchanged",
+          "check": "C847"
+        },
+        {
+          "text": "a row whose id names no check of the record is new and refused when it lacks req",
+          "check": "C847"
+        },
+        {
+          "text": "earlier milestones' phases, plans and requirements are untouched by such a patch, and the record still reads after the write",
+          "check": "C847"
+        },
+        {
+          "text": "removal rows keep their rules for checks of any milestone, beside field rows in the same patch",
+          "check": "C847"
+        },
+        {
+          "text": "tools/check-suite-dups.sh --patch on an earlier milestone's checks that select one case twice prints a patch vbw apply --patch takes as it is, and a second run finds nothing to patch",
+          "check": "C847"
+        }
+      ]
+    },
+    {
+      "id": "R361",
+      "text": "R326's timed case says where its CPU goes (the shell's own work and its child processes, each with its share) and is judged against a reference of the kind its cost is mostly made of, so unchanged code passes on GitHub's macOS runner, where the reuse-all proof took 1928 to 2191 ms against this Mac's 1375 ms while both existing references read normal speed (T365)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M71",
+      "rules": [
+        {
+          "text": "with VBW_TIMES_FILE set, a vbw command writes one line as it exits: its own shell's CPU and its children's CPU in ms; unset, nothing is written",
+          "check": "C848"
+        },
+        {
+          "text": "a split case's verdict line names the shell's own CPU and its children's, each with its share of the total",
+          "check": "C848"
+        },
+        {
+          "text": "a split case is judged against the shell reference when the shell's share is larger, and against the process reference when the children's is",
+          "check": "C848"
+        },
+        {
+          "text": "the shell reference is a fixed workload of the shell's own work that starts no process, its CPU nominal pinned from the nominal Mac with the date and a spread over ten or more runs",
+          "check": "C848"
+        },
+        {
+          "text": "tests/timed-kernel-git.bats judges R326 by the split kind in CPU time from the kernel's own split, 10 proofs, against 60% of 2960 ms",
+          "check": "C848"
+        }
+      ]
+    },
+    {
+      "id": "R362",
+      "text": "No test file of VBW's own suite takes more than half its check's timeout on the nominal Mac inside a proof: tests/fix-reuse.bats (131 s alone, 190 s in a proof, against C42's 300 s, and once timed out) is split by area or its cases made cheaper, never given a longer timeout alone (T360)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M71",
+      "rules": [
+        {
+          "text": "tests/fix-reuse.bats keeps its 14 cases, and C42 its run and its 300 s timeout",
+          "check": "C849"
+        },
+        {
+          "text": "tests/fix-reuse.bats runs alone within 100 s under macOS /bin/bash 3.2 in the proof's unit form, recorded in tools/probes/test-file-times.json, so it stays within 150 s inside a proof",
+          "check": "C849"
         }
       ]
     }
@@ -42183,6 +42445,128 @@
         "qa_findings": 0,
         "escalations": 0
       }
+    },
+    {
+      "id": "P282",
+      "title": "Agents can measure the guard, and the guard has room to spare",
+      "reqs": [
+        "R357",
+        "R358"
+      ],
+      "milestone": "M71",
+      "goal": "A Dev in a build or fix run can run tools/bench-hooks.sh itself, and the Bash guard (the safety check VBW runs before every shell command) uses at most 21 ms of its 25 ms budget (42 of 50 in the script and strings cases) on the nominal Mac, without refusing less.",
+      "criteria": [
+        "R357 lands first, in its own plan, before any plan that changes the guard's speed: the R358 plans list it in their 'after'",
+        "tools/bench-hooks.sh writes its work folder, reference.jq and reference.json only under the project's .vbw/runtime/scratch/ (the one place plugin/hooks/common.jq:79-82,126 lets a build or fix agent write); no mktemp -d in TMPDIR remains (lines 183 and 804 today)",
+        "VBW_BENCH_REFERENCE_FILES=DIR with DIR outside the scratch folder is refused with a message naming the scratch folder, or resolved under it; it never writes through a path the guard cannot place",
+        "A test runs the bench (at least its reference-files step and one guard case) under a build lease with agent_type workflow-subagent through the real Bash guard, and the guard refuses nothing; the same test shows the pre-change bench being refused (fails without the fix)",
+        "The bench still runs with no VBW lease and from a checkout path containing a space (as CI's shards run it), and leaves nothing behind under .vbw/runtime/scratch/ when it ends, fails or is interrupted (its EXIT trap removes its folder); two benches run at once do not share a folder",
+        "On the nominal Mac (Apple M1 Max, PATH=/bin:$PATH), tools/bench-hooks.sh reports the guard's own CPU per call at most 21 ms in each of the git, npm, big, interp, folders, loop, loop (large record) and cross-project cases, and at most 42 ms in the script and strings cases; the budgets in the bench stay 25 and 50 ms (only the measured cost drops)",
+        "The figures are measured by the build's Dev under the build lease with the bench and recorded as a decision naming the machine, date, load and every case's figure",
+        "Every guard test file (tests/guard-*.bats and the other files that pin guard refusals) passes unchanged in what it expects: no case deleted, no expected refusal turned into a pass, no refusal message weakened; any test file edited by these plans is listed with the reason in the plan",
+        "The guard's refusal results on the bench's own inputs are identical before and after the speed work (same allow/refuse answer for each case)"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 11 (214993 bytes)",
+        "files: more than 2 in a repository tracking 1401 files",
+        "risk: none",
+        "breaks: R151, R222, R231, R233, R234, R243, R275, R302, R356",
+        "guarded: R15 (C14), R51 (C52, C53, C66), R53 (C54, C55), R55 (C56, C57), R61 (C73, C74, C75, C76, C77), R75 (C101), R76 (C102, C103), R77 (C104), R83 (C119), R114 (C178), R120 (C185), R128 (C200), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R160 (C247, C263, C264), R162 (C249), R165 (C252), R166 (C253, C254, C255, C256, C267), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R198 (C423), R210 (C474, C475, C476), R219 (C497, C498), R224 (C512, C513, C514, C515, C516), R235 (C538, C539), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R254 (C583), R255 (C584), R269 (C626, C627, C628, C629, C630), R273 (C639, C640, C641), R276 (C642, C652), R285 (C662, C663, C664), R289 (C658, C659), R290 (C660, C661), R296 (C685, C686), R308 (C704), R317 (C724, C725, C726, C727, C728, C729), R322 (C744, C745, C746, C747), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R354 (C837), R355 (C838)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P283",
+      "title": "A fix round sees the finished work it broke",
+      "reqs": [
+        "R359"
+      ],
+      "milestone": "M71",
+      "goal": "When a fix's last re-check left checks of finished work failing, vbw show fix names those checks with their kept output and the fixing workflow's Dev works from them, so no round ends with a fix that passed only its own check.",
+      "criteria": [
+        "When vbw fix done's re-check finds checks of finished work failing (the 'broke finished work' reason, plugin/lib/cmd-fix.sh:452-456), the check ids and the end of each one's output are kept where the next round reads them, not only in the job's result file ($FJ_DIR/result, plugin/lib/fixjob.sh:224-231)",
+        "vbw show fix <F> for such a fix lists each broken check of finished work: its id, its requirement, its command and the end of its kept output; the output itself stays outside .vbw/record.json (run store, as D880 keeps red-check output)",
+        "vbw show fix for a fix whose last re-check broke nothing shows no such section; a fix closed by a later round no longer lists the checks that round made pass",
+        "A check that failed in an earlier round and passes in the latest re-check is dropped from the list; a check that still fails shows the latest output, not the old one",
+        "The fixing workflow's Dev is given, or told to read, the broken checks for its fix (pinned by a workflow test on the Dev's prompt or args), and its definition of done includes making them pass",
+        "A test drives the case end to end at the kernel: a fix whose own check passes while it breaks another finished check; after vbw fix done the fix stays open and vbw show fix names the broken check with its output; the test fails on the current code",
+        "If the store of kept output is missing or damaged, vbw show fix still names the broken checks and says the output is not available, instead of failing"
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (247919 bytes)",
+        "files: more than 2 in a repository tracking 1401 files",
+        "risk: none",
+        "breaks: R43, R356",
+        "guarded: R12 (C11), R22 (C19), R24 (C23), R25 (C24), R26 (C22), R28 (C25), R31 (C27), R32 (C28), R39 (C36), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R95 (C149, C150), R96 (C151, C152), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R177 (C287, C288), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R219 (C497, C498), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R230 (C530, C531), R232 (C534), R238 (C545), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R265 (C605, C606, C609, C610, C611, C612), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R345 (C826), R350 (C829, C830), R351 (C833), R353 (C835, C836)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P284",
+      "title": "A patch changes any milestone's check field by field",
+      "reqs": [
+        "R360"
+      ],
+      "milestone": "M71",
+      "goal": "vbw apply --patch changes a check of any milestone, shipped ones included, field by field, and tools/check-suite-dups.sh --patch prints a patch that vbw apply --patch takes as it is.",
+      "criteria": [
+        "A patch row with only {id, run} for a check of an earlier milestone changes only its run; its req, files, timeout and every other field stay as they were (today refused as 'a new check and lacks req', plugin/lib/cmd-apply.sh:527-536)",
+        "A row with only {id, timeout} or {id, files} for an earlier milestone's check changes only that field; the same rows for the active milestone's checks keep working as before",
+        "An explicit null on an optional field of any milestone's check removes that field; a null on a required field (req, run) is refused with the existing R266 message",
+        "A row whose id names no existing check is still judged as new and refused when it lacks req or run",
+        "Earlier milestones' phases, plans and requirements are not changed by such a patch; only the named check's named fields change, and the record passes its validation after the write",
+        "Removal rows ({id, remove, into?}, R333) keep their current rules for checks of any milestone",
+        "On a fixture whose suite has duplicate cases across checks of an earlier milestone, piping tools/check-suite-dups.sh --patch into vbw apply --patch applies with no hand edit, and a second run of check-suite-dups.sh finds nothing to patch",
+        "A test pins each rule above and fails on the current code for the run-only row and the field-keeping cases"
+      ],
+      "tier": "standard",
+      "reasons": [
+        "requirements: 1",
+        "files: 3 (176259 bytes)",
+        "files: more than 2 in a repository tracking 1401 files",
+        "risk: none",
+        "breaks: R43, R333",
+        "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R39 (C36), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R50 (C51), R60 (C72, C94), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R106 (C164, C165), R107 (C166, C167), R116 (C182, C183), R118 (C184), R123 (C190, C191), R129 (C196), R130 (C197), R134 (C201), R135 (C202), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R163 (C250), R167 (C257, C258, C259, C260), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R203 (C448, C449, C450), R207 (C461, C462, C463), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R216 (C491, C493), R219 (C497, C498), R220 (C500, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R264 (C613, C614, C615, C616), R265 (C605, C606, C609, C610, C611, C612), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R340 (C801), R342 (C818, C819, C820, C821), R343 (C822, C823), R348 (C831), R349 (C832)",
+        "tests: project test command"
+      ],
+      "predicted": "standard"
+    },
+    {
+      "id": "P285",
+      "title": "VBW's own slow tests pass on unchanged code, within their limits",
+      "reqs": [
+        "R361",
+        "R362"
+      ],
+      "milestone": "M71",
+      "goal": "R326's timed case says where its CPU goes and is judged against a reference of the kind its cost is mostly made of, and no test file of VBW's suite takes more than half its check's timeout inside a proof on the nominal Mac.",
+      "criteria": [
+        "R326's timed case (tests/timed-kernel-git.bats) prints the shell's own CPU and its child processes' CPU separately, each with its share of the total, in its verdict line",
+        "The case is judged against the reference whose kind matches the larger share; the judge contract in tests/reference-judge.bats is extended with the new kind or split and its pinned rules, and every other timed file keeps its current kind",
+        "Any new reference's nominal is pinned from the nominal Mac (median of at least 10 runs, spread, machine and date in a comment beside it, as D918 did); a runner's figures are recorded, never pinned",
+        "Unchanged code passes R326 on the nominal Mac under PATH=/bin:$PATH, and a scratch-copy slowdown proof (an added cost of the case's dominant kind) still fails it OVER, as D922 showed for R329; both results recorded as decisions",
+        "No budget is widened to make R326 pass: its absolute budget stays 1776 ms",
+        "Every case of tests/fix-reuse.bats still runs in VBW's suite (14 today), none deleted unless shown to duplicate another case",
+        "Inside a proof on the nominal Mac, each file holding those cases takes at most half its check's timeout (at most 150 s for C42's 300 s); no check's timeout is raised to reach it",
+        "After the proof, the record's evidence shows no bats test file of VBW's suite above half its check's timeout (today only C42 at 159.1 s of 300)"
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 14 (491599 bytes)",
+        "files: more than 2 in a repository tracking 1401 files",
+        "risk: none",
+        "breaks: R43, R331, R356",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R12 (C11), R13 (C12), R14 (C13), R24 (C23), R25 (C24), R27 (C21), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R40 (C37), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R123 (C190, C191), R127 (C194), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R218 (C496), R220 (C500, C502, C503), R221 (C504), R223 (C507, C508, C509), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R274 (C643, C644, C645), R279 (C678, C679, C680), R284 (C673, C674), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R319 (C731, C732, C733, C734, C735), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R328 (C783), R329 (C782), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R345 (C826), R348 (C831), R349 (C832), R350 (C829, C830), R351 (C833), R353 (C835, C836)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -111821,6 +112205,161 @@
           }
         }
       ]
+    },
+    {
+      "id": "P282.1",
+      "phase": "P282",
+      "title": "The hook bench runs inside a build or fix run",
+      "reqs": [
+        "R357"
+      ],
+      "files": [
+        "tools/bench-hooks.sh",
+        "tests/timed-helper.bash",
+        "docs/guards.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Work folder: .vbw/runtime/scratch/bench-hooks/ of the folder the bench runs in (the project root). Every write in the bench is a plain path the guard can place: no write through a variable, no cd to a variable, no mktemp anywhere (lines 183 and 804 today); per-input large-record inputs go through process substitution instead of files; the no-project status line case keeps a git folder of its own there",
+        "One bench per project: the folder is taken with mkdir and holds pid (the bench's process id); a second bench waits for a live holder, naming it, and takes over a folder whose bench is gone; INT, TERM and HUP exit through the EXIT trap, which removes the folder",
+        "VBW_BENCH_REFERENCE=program and =document print the reference program and document and write nothing; VBW_BENCH_REFERENCE_FILES is refused (exit 2) naming .vbw/runtime/scratch/ and the print form; tests/timed-helper.bash writes its jq reference files from the printed form",
+        "docs/guards.md (Budget): an agent of a build or fix run runs the bench, where it writes and that it removes its folder. Green under PATH=/bin:$PATH: C844, C532 and C558 (their reference cases now take the printed form), and the bench's other test files (bench-limits, bench-select, guard-cost, big-record-hooks, statusline-off-bench, plugindir-bench, step-bench, loop-outward-guard, guard-cross-project, approve-choice-guard, sessions-statusline)"
+      ]
+    },
+    {
+      "id": "P282.2",
+      "phase": "P282",
+      "title": "The Bash guard keeps 15% headroom",
+      "reqs": [
+        "R358"
+      ],
+      "files": [
+        "plugin/hooks/guard-bash.jq",
+        "plugin/hooks/programs.jq",
+        "plugin/hooks/common.jq",
+        "plugin/hooks/guard-read.jq",
+        "plugin/hooks/read.sh",
+        "plugin/hooks/hooks.json",
+        "plugin/lib/holder.jq",
+        "tools/bench-hooks.sh",
+        "tools/probes/guard-headroom.json",
+        "docs/guards.md"
+      ],
+      "after": [
+        "P282.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Measure first, as an agent under this build lease, on the nominal Mac under PATH=/bin:$PATH: the full bench and VBW_BENCH_STEPS=1 (compile and run per guard file); name where each case's CPU goes before changing anything",
+        "Cut the guard's per-call cost where the measure points (the compile of definitions a call never needs, work repeated in every call), keeping every refusal, its words and its Next: line; the rewrite of the jq program may be large",
+        "Every guard test file passes unchanged (no case deleted, no expected refusal turned into a pass, no message weakened) and C845's answers case holds; if the guard's program size moves past 10% of the bench reference, the reference follows (R233) and NOMINAL_MS is measured again with its provenance",
+        "Run the full bench under PATH=/bin:$PATH on the nominal Mac and record every case in tools/probes/guard-headroom.json (machine, path, when, load, ratio, cases: each guard case at 21 ms or less, script and strings at 42 ms or less) and in a decision (vbw decide) naming the machine, date, load and every figure; the bench's budgets stay 25 and 50 ms; docs/guards.md's Budget bullet states the headroom"
+      ]
+    },
+    {
+      "id": "P283.1",
+      "phase": "P283",
+      "title": "vbw show fix names the finished work a fix broke",
+      "reqs": [
+        "R359"
+      ],
+      "files": [
+        "plugin/lib/cmd-fix.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/workflows/fixing.js",
+        "plugin/agents/dev.md",
+        "docs/proof.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "vbw fix done keeps, for each fix it leaves open because checks of finished work fail, their ids in .vbw/runtime/broke/FIX.json (written atomically, apart from the kept output in .vbw/runtime/output/), replaced at every re-check and removed when the re-check breaks nothing or the fix closes; the same path in a fix done job",
+        "vbw show fix: text and --json (broke: [{id, req, run, tail}]): each broken check's id, requirement, command and the end of its kept output (tail null and 'output not available' when the kept file is missing or unreadable); nothing of the output enters .vbw/record.json",
+        "The fixing workflow's Dev prompt and plugin/agents/dev.md: the checks of finished work the fix broke, as vbw show fix names them, must pass with vbw check before the Dev returns",
+        "docs/proof.md: what vbw show fix shows after a round that broke finished work; C846 and the fix-done and show test files green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P284.1",
+      "phase": "P284",
+      "title": "vbw apply --patch changes any milestone's check field by field",
+      "reqs": [
+        "R360"
+      ],
+      "files": [
+        "plugin/lib/cmd-apply.sh",
+        "tools/check-suite-dups.sh",
+        "docs/workflows.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "The patch judge counts a check of any milestone as existing: a row naming one merges field by field (R266), an explicit null removes an optional field, null on req or run is refused in R266's words; an id no check holds is a new check",
+        "The write lays an earlier milestone's check in its own place with only the named fields changed; earlier phases, plans and requirements stay as they are, and removal rows (R333) keep their rules beside field rows in one patch",
+        "tools/check-suite-dups.sh --patch prints a document vbw apply --patch takes as it is, so a second run finds nothing to patch",
+        "docs/workflows.md's --patch row: a check row of any milestone is merged field by field; C847, C617 and C789 green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P285.1",
+      "phase": "P285",
+      "title": "R326's timed case judged by the kind its CPU is made of",
+      "reqs": [
+        "R361"
+      ],
+      "files": [
+        "plugin/bin/vbw",
+        "plugin/lib/core.sh",
+        "tests/timed-helper.bash",
+        "tests/timed-kernel-git.bats",
+        "docs/proof.md"
+      ],
+      "after": [
+        "P282.1",
+        "P283.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Kernel: VBW_TIMES_FILE is read once at the start and not passed on to child processes; when the vbw process exits it appends one line 'SHELL CHILDREN' (its own shell's CPU and its children's, in ms, from bash's times) through the kernel's exit guard, so no caller's EXIT trap is lost",
+        "Helper: the shell kind (shell.sh, a fixed workload of shell builtins that starts no process, built by timed_setup; stand-in VBW_TIMED_SHELL_MS) and TIMED_KIND=split (both references beside each run, the figure judged against the reference of the larger share, the shares on the verdict line); TIMED_SHELL_CPU_NOMINAL_MS measured on the nominal Mac under PATH=/bin:$PATH, median of 10 runs or more, its spread and date in the comment",
+        "tests/timed-kernel-git.bats: R326 judged by split in CPU time from VBW_TIMES_FILE, BASELINE_MS 2960, RUNS 10, budget 1776 ms unchanged; run it on the nominal Mac under PATH=/bin:$PATH, then a scratch-copy slowdown of its dominant kind (removed after) that fails it OVER; record both as decisions",
+        "docs/proof.md's timed section names the shell kind and the split; C848 and the R356 cases (C839 to C843) green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P285.2",
+      "phase": "P285",
+      "title": "tests/fix-reuse.bats within half its check's timeout",
+      "reqs": [
+        "R362"
+      ],
+      "files": [
+        "plugin/lib/proofcopy.sh",
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/proofsetup.sh",
+        "plugin/lib/reads.sh",
+        "plugin/lib/slots.sh",
+        "plugin/lib/checks.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/cmd-fix.sh",
+        "tools/probes/test-file-times.json"
+      ],
+      "after": [
+        "P283.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Measure tests/fix-reuse.bats alone with tools/measure-test-files.sh --phase after (before: 131 s; planning moved its plan, commit and approval into the once-per-file fixture: 104 s with bash 5), and split its vbw fix done and vbw prove runs by step (planning, copies, tracking, saving, record)",
+        "Cut the largest fixed cost those small-project runs of vbw fix done and vbw prove pay, without changing what any case asserts, C42's run or its timeout",
+        "Record the after figure (100 s or less alone under macOS /bin/bash 3.2) in tools/probes/test-file-times.json; C849, C42 and the kernel's proof and fix test files green under PATH=/bin:$PATH"
+      ]
     }
   ],
   "fixes": [
@@ -139858,6 +140397,17 @@
         "ended": "2026-12-17T07:29:32Z",
         "cost": {
           "usd": 1.07693
+        }
+      },
+      {
+        "id": "plan-20261217T121717Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T12:17:17Z",
+        "ended": "2026-12-17T13:05:31Z",
+        "cost": {
+          "usd": 12.981293
         }
       }
     ],

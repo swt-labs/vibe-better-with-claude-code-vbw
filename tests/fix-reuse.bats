@@ -15,34 +15,33 @@ load fixture-helper
 setup_file() { fixture_build shop spec_project; }
 teardown_file() { fixture_teardown; }
 
-# spec_project: the synced spec and the two check scripts, built once per file.
-# The plan names a script by its absolute path ($TEST_ROOT/bin/count.sh), so
-# the plan, the commit holding it and its approval are made in setup().
+# plan_doc: the shop's plan. C3 runs a script by its absolute path outside the project
+# ($BATS_FILE_TMPDIR/bin/count.sh, the same for every case of the file), so it declares
+# no files and is judged by what it reads: src/ui.txt of the project it runs in.
+plan_doc() {
+  jq -n --arg c "$BATS_FILE_TMPDIR/bin/count.sh" '{phases: [{id: "P1", title: "Checkout", reqs: ["R1", "R2", "R3"], tier: "standard"}],
+    plans: [{id: "P1.1", phase: "P1", title: "Pay", reqs: ["R1"], files: ["src/pay.txt"]},
+            {id: "P1.2", phase: "P1", title: "Receipt", reqs: ["R2"], files: ["src/receipt.txt", "src/pay.txt"]},
+            {id: "P1.3", phase: "P1", title: "Look", reqs: ["R3"], files: ["src/ui.txt", "src/pay.txt"]}],
+    checks: [{id: "C1", req: "R1", run: ["sh", "tests/pay.sh"], files: ["tests/pay.sh"]},
+             {id: "C2", req: "R2", run: ["sh", "tests/receipt.sh"], files: ["tests/receipt.sh"]},
+             {id: "C3", req: "R1", run: ["sh", $c, "C3"]}]}'
+}
+
+# spec_project: the shop built, planned, committed and approved, with its three open
+# fixes, once per file (R362: the plan, its commit and its approval are no case's cost);
+# every case starts from a copy.
 spec_project() {
   vbw_setup
   vbw_git_project
   "$VBW" init > /dev/null
   printf '# Shop\n\n## Requirements\n\n- R1 [auto] A customer can pay\n- R2 [auto] A customer gets a receipt\n- R3 [human] It feels trustworthy\n' > .vbw/spec.md
   "$VBW" spec sync > /dev/null
-  mkdir -p tests src
+  mkdir -p tests src "$BATS_FILE_TMPDIR/bin"
   printf 'echo run >> "$RUNS/C1"\ngrep -qx paid src/pay.txt\n' > tests/pay.sh
   printf 'echo run >> "$RUNS/C2"\ngrep -qx sent src/receipt.txt\n' > tests/receipt.sh
-}
-
-setup() {
-  fixture_copy shop
-  export RUNS="$TEST_ROOT/runs"
-  mkdir -p "$RUNS" "$TEST_ROOT/bin"
-  # C3 declares no files; it reads src/ui.txt from the project it runs in.
-  printf 'echo run >> "$RUNS/$1"\ncat src/ui.txt > /dev/null\n' > "$TEST_ROOT/bin/count.sh"
-  PLAN=$(jq -n --arg c "$TEST_ROOT/bin/count.sh" '{phases: [{id: "P1", title: "Checkout", reqs: ["R1", "R2", "R3"], tier: "standard"}],
-    plans: [{id: "P1.1", phase: "P1", title: "Pay", reqs: ["R1"], files: ["src/pay.txt"]},
-            {id: "P1.2", phase: "P1", title: "Receipt", reqs: ["R2"], files: ["src/receipt.txt", "src/pay.txt"]},
-            {id: "P1.3", phase: "P1", title: "Look", reqs: ["R3"], files: ["src/ui.txt", "src/pay.txt"]}],
-    checks: [{id: "C1", req: "R1", run: ["sh", "tests/pay.sh"], files: ["tests/pay.sh"]},
-             {id: "C2", req: "R2", run: ["sh", "tests/receipt.sh"], files: ["tests/receipt.sh"]},
-             {id: "C3", req: "R1", run: ["sh", $c, "C3"]}]}')
-  printf '%s' "$PLAN" | "$VBW" apply > /dev/null
+  printf 'echo run >> "$RUNS/$1"\ncat src/ui.txt > /dev/null\n' > "$BATS_FILE_TMPDIR/bin/count.sh"
+  plan_doc | "$VBW" apply > /dev/null
   printf 'paid\n' > src/pay.txt && printf 'sent\n' > src/receipt.txt && printf 'ui\n' > src/ui.txt
   git add -A && git commit -q -m "feat: built"
   edit_record '.plans[].status = "done"
@@ -50,6 +49,13 @@ setup() {
                 {id: "F2", req: "R2", attempts: 0, status: "open", note: "b"},
                 {id: "F3", req: "R3", attempts: 0, status: "open", note: "c"}]'
   "$VBW" approve > /dev/null
+}
+
+setup() {
+  fixture_copy shop
+  export RUNS="$TEST_ROOT/runs"
+  mkdir -p "$RUNS"
+  PLAN=$(plan_doc)
 }
 
 teardown() { vbw_teardown; }
