@@ -453,8 +453,15 @@ never before the call. Mark a server read-only only when its tools really only r
   the budget, the ratio and the scaled budget) and the bench still passes; a
   case above the scaled budget fails. `VBW_BENCH_REFERENCE_MS` stands in for the
   measured reference. CI sets no reference of its own. Measured in October 2026 (an M1 Max Mac and
-  GitHub's macOS runners): the file guard about 4 to 5 ms, the Bash guard about
-  10 to 13 ms, the answer hook about 1 ms. A real slowdown
+  GitHub's macOS runners): the file guard about 4 to 5 ms, the answer hook about 1 ms.
+  The Bash guard, measured in December 2026 on an M1 Max Mac under `PATH=/bin:$PATH`
+  (every case is in `tools/probes/guard-headroom.json`): 20 to 23 ms in a call it judges
+  alone, 44 to 48 ms when a second pass reads a script file. Most of that is jq
+  compiling the guard's program, so the guard is written to keep that small: a
+  message is built by `J` from an array, never by string interpolation (jq compiles
+  each interpolation to many times what an array costs), the commands a loop
+  keeps in are a text table, and a test several branches share is made once. The
+  aim of 15% headroom (21 ms, 42 ms with a script file) is not met yet. A real slowdown
   (an added subprocess costs several ms) still shows. When the machine is too
   busy to measure (starting the shell and jq alone takes longer than 25 ms),
   the benchmark reports that the machine is busy, judges nothing and does not
