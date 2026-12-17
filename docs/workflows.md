@@ -713,8 +713,10 @@ echo '{"checks": [{"id": "C2", "req": "R2", "run": ["sh", "tests/c2.sh", "--stri
 The document may carry `plans`, `checks` and `rules`, in the same shape as a
 full apply, and nothing else. VBW merges them into the record:
 
-- a plan or check with an existing `id` is merged field by field: fields the
-  row leaves out keep their values, so `{"id": "P1.1", "files": [...]}` changes
+- a plan or check with an existing `id` is merged field by field (a check of
+  any milestone, a shipped one included: `{"id": "C2", "run": [...]}` changes
+  only the run, and the shipped phases, plans and requirements stay as they
+  are): fields the row leaves out keep their values, so `{"id": "P1.1", "files": [...]}` changes
   only the files. An explicit `null` removes an optional field (plan: `after`,
   `tasks`, `role`; check: `exit`, `output`, `timeout`, `alone`, `files`). `null`
   on a required field (plan: `phase`, `title`, `reqs`, `files`; check: `req`,
