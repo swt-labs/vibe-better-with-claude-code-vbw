@@ -55,6 +55,10 @@ guard stops mistaking ordinary words in a script for file writes.
 
 ### Under the hood
 
+- VBW's own timing tests judge work that mostly starts programs, runs git and
+  reads folders against a reference of the same kind, measured beside each
+  test, so a slower build machine no longer fails unchanged code while a real
+  slowdown still fails. No time limit was loosened.
 - The hook benchmark has a guard case for a long script full of strings and
   comments, and its reference program follows the guard's size again.
 - Each new failure path above has a test that injects the failure: a forced
