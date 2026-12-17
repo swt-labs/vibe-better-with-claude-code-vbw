@@ -463,6 +463,20 @@ never before the call. Mark a server read-only only when its tools really only r
   difference over its margin is measured once more. CI runs it with the same
   limit as a local run.
 
+  An agent of a build or fix run runs the bench itself (R357), so a Dev who
+  changes a guard's speed measures it without the main session. The bench
+  writes only under `.vbw/runtime/scratch/bench-hooks/` of the folder it runs
+  in, every write a plain path (the Bash guard of a run refuses a write whose
+  path it cannot place: one through a variable, a `mktemp`, a `cd` to a
+  variable), and removes that folder when it ends, fails or is stopped (INT,
+  TERM, HUP). One bench runs per project: the folder is taken with `mkdir` and
+  holds `pid`, the bench's process id; a second bench waits for a live holder,
+  says which process it waits for and writes nothing, and takes over a folder
+  whose bench is gone. The reference program and document are printed, never
+  written to a folder the caller names: `VBW_BENCH_REFERENCE=program` and
+  `VBW_BENCH_REFERENCE=document` print them to standard output and write
+  nothing; `VBW_BENCH_REFERENCE_FILES=DIR` is refused (exit 2).
+
   Why the reference is measured net of startup (R233, measured 2026-10-31 with
   `VBW_BENCH_STEPS=1 bash tools/bench-hooks.sh`, on the Mac and in
   `tools/test-linux.sh`'s containers; CPU ms per call of the git input, 100 runs;
