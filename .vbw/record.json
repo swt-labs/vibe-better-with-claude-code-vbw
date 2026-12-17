@@ -123111,6 +123111,24 @@
       "id": "D912",
       "at": "2026-12-16T21:16:31Z",
       "text": "Shipped M69 No silent stops and guard misreads (T339, T297, T299, T304, T311, T312, T316, T341, T349): 8 requirements proven or accepted"
+    },
+    {
+      "id": "D913",
+      "text": "2.1.42's CI macOS shard 2 failures of the TERM-ignored stop cases (prove 5023 ms, fix done 5060 ms after the signal, budget 5000) are runner timing under T358, not a regression; rerun the shards",
+      "why": "A/B on this Mac, 2.1.41 vs 2.1.42 interleaved, 3 rounds: prove stop 2978 vs 3058 ms mean, fix done 2977 vs 3007, check 2518 vs 2530; the runner's reference read nominal (ratio 1.00) while its wall time was 2 s above this Mac's, so the gap is the runner, not the code",
+      "at": "2026-12-16T22:43:01Z"
+    },
+    {
+      "id": "D914",
+      "text": "2.1.42's CI attempt 2 failures of R326 (reuse-all prove 2191 ms) and R328 (281 ms extra with 50,000 ignored entries) are runner timing under T358, not a regression",
+      "why": "A/B on this Mac, 2.1.41 vs 2.1.42 interleaved, 3 rounds: R326 1349 vs 1375 ms mean (budget 1776), R328 extra 14 vs 18 ms (budget 100); the runner was 1.6x and 15x slower on the same code",
+      "at": "2026-12-17T02:51:26Z"
+    },
+    {
+      "id": "D915",
+      "text": "2.1.42's CI attempt 3 failure of R329 (vbw next on the plans-heavy twin, 1605 and 1504 ms against a budget scaled down to 1335 ms at reference ratio 0.89) is runner timing under T358, not a regression; shard 3's hang in attempt 2 did not recur (attempt 3 passed in 55 min)",
+      "why": "A/B on this Mac, 2.1.41 vs 2.1.42 interleaved, 3 rounds: contract 1214 vs 1199 ms, approve 1231 vs 1245, replan 1269 vs 1262, prove 1293 vs 1315; the jq reference read fast while git- and fork-heavy work ran slow, T358's pattern",
+      "at": "2026-12-17T03:59:06Z"
     }
   ],
   "commands": {
