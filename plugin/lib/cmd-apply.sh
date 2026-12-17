@@ -547,7 +547,7 @@ cmd_apply() {
       {phases: [$ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
           + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)],
        plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills", "adds")))]; $p.plans),
-       checks: mergef([.checks[] | select(.req as $x | any($rq[]; .id == $x))]; $p.checks),
+       checks: mergef([.checks[] | select((.req as $x | any($rq[]; .id == $x)) or (.id as $i | any($p.checks[]; type == "object" and .id == $i)))]; $p.checks),
        rules: merge([$rq[] | .id as $q | (.rules // []) | to_entries[] | .key as $k | .value | rule_edit($ops; "\($q).\($k + 1)")
            | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end) + (if has("main") then {main} else {} end)]; $p.rules; ["req", "text"])}') \
       || apply_internal "cannot merge the patch"
