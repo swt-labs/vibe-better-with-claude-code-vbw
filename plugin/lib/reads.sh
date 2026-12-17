@@ -534,18 +534,26 @@ reads_start_only() {
   [ "$n" -gt 0 ]
 }
 
-# reads_depinfo COPY STATE: what the kept build folders (STATE/kept) vouch for, as a JSON array
-# of the tracked files of COPY. Cargo decides what to rebuild by file dates and opens an
-# unchanged source never, so a run's own reads miss it; rustc's dep-info does name it. Named:
-#   - every source inside the copy that a dep-info file (*.d, makefile form: "TARGET: SOURCE...",
-#     a space in a name escaped with a backslash) of the folder names, a relative one from the
-#     folder of the Cargo.toml that named the build folder;
-#   - every tracked file of the package (the folder of the nearest tracked Cargo.toml) of a
-#     source named by a build script's dep-info (build/*/build_script_build-*.d): the script may
-#     read any file of it.
+# reads_depinfo COPY STATE: what the kept build folders (STATE/kept) vouch for, as one JSON
+# object {files, git}: the tracked files of COPY that the build read, and whether it read the
+# project through git. Cargo decides what to rebuild by file dates and opens an unchanged source
+# never, so a run's own reads miss it; rustc's dep-info does name it. Every path a dep-info file
+# (*.d, makefile form: "TARGET: SOURCE...", a space in a name escaped with a backslash) or a
+# build script's output (cargo:rerun-if-changed=) names is judged the same way: a relative one is
+# made absolute first (a .d source from the folder of the Cargo.toml that named the build
+# folder, a rerun-if-changed path from each package folder of its script), '.' and '..' folded;
+# then, in this order:
+#   - under the copy's git folder (either spelling), or inside the copy with a .git part: a git
+#     read ({git: true}). It comes first because a result that depends on the commit (HEAD,
+#     index, refs) must never be reused after the commit moved: a dropped git path would let it;
+#   - inside the copy: a read of that tracked file, or of every tracked file under that folder
+#     (the copy's root included); nothing when it names no tracked file;
+#   - anywhere else: left out (a path outside the project is no read of it).
+# Also named: every tracked file of the package (the folder of the nearest tracked Cargo.toml)
+# of a source named by a build script's dep-info (build/*/build_script_build-*.d): the script may
+# read any file of it.
 # Fails, so that no read list is vouched for, when a dep-info file or a build script's output
-# cannot be read or parsed, a relative source leads out of the copy, or a rerun-if-changed path
-# of a build script's output (build/*/output) leads out of its package.
+# cannot be read or parsed, or the copy's .git is missing, unreadable or empty.
 reads_depinfo() {
   local copy=$1 st=$2 d b root all='{"files":[],"git":false}' gl gp line=
   root=$(cd "$copy" 2> /dev/null && pwd -P 2> /dev/null) || return 1
@@ -633,8 +641,10 @@ reads_collect() {
   [ -z "$line" ] || git=true
   reads_prune "$st" || return 1
   # What the kept build folders vouch for; when they cannot, this unit has no list, though the
-  # state below stays whole for the units after it.
-  reads_depinfo "$copy" "$st" > "$st/dep.json" || { depok=1; printf '[]\n' > "$st/dep.json"; }
+  # state below stays whole for the units after it. Its files join the run's files; its git (a build
+  # script watched the copy's git folder) joins the access-time mark above: the run reads the project
+  # through git, so its result is never reused on a file list alone.
+  reads_depinfo "$copy" "$st" > "$st/dep.json" || { depok=1; printf '{"files":[],"git":false}\n' > "$st/dep.json"; }
   reads_walk "$copy" "$st/moved" -anewer "$st/ref" || return 1
   # The files written inside ignored folders, by this run or before it: those the run opened moved too.
   reads_ignored_new "$copy" "$st" || return 1
@@ -666,7 +676,7 @@ reads_collect() {
     ($moved | split("\u0000") | map(select(length > 0) | strip)) as $m
     | ($h | split("\n") | map(select(length > 0) | split("  ")[0])) as $fps
     | ($l | split("\n") | map(select(length > 0) | fromjson)) as $ls
-    | {files: ([$m[] | select($k[0].files[.])] + $dp[0]), dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: $g} as $own
+    | {files: ([$m[] | select($k[0].files[.])] + $dp[0].files), dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: ($g or $dp[0].git)} as $own
     | ([$m[] as $p | ($w[0].files[$p] // [])[]] | unique) as $ids
     | reduce $ids[] as $id ($own; ($w[0].lists[$id]) as $l
         | {files: (.files + $l.files), dirs: (.dirs + $l.dirs), git: (.git or $l.git)})
