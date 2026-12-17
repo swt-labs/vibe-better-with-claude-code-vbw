@@ -27950,11 +27950,12 @@
     },
     {
       "id": "R363",
-      "text": "A Cargo build script's rerun-if-changed path outside its own package never drops a run's read list: a path that stays inside the project is a read of that file (a folder: of its tracked files), one into the copy's git folder (HEAD, logs/HEAD, index) marks the run as reading the project through git, and one outside the project is left out as a .d path outside it is; so a reproducible-build crate that watches Cargo.lock, git's HEAD and index and every tracked source keeps read lists, vbw mutate --none and proof reuse work again (field report from a user project on 2.1.42, 2026-12-17)",
+      "text": "A Cargo build script's rerun-if-changed path outside its own package never drops a run's read list: a path that stays inside the project is a read of that file (a folder: of its tracked files), one into the copy's git folder (HEAD, logs/HEAD, index) marks the run as reading the project through git, and one outside the project is left out as a .d path outside it is; and any path under the copy's git folder counts as a git read, before the outside-the-project rule; so a reproducible-build crate that watches Cargo.lock, git's HEAD and index and every tracked source keeps read lists and vbw mutate --none works again, while a run in a copy where such a crate was built reads through git and runs at every proof until a check's own use of the build is tracked (T366) (field report from a user project on 2.1.42, 2026-12-17)",
       "proof": "auto",
       "status": "open",
       "milestone": "M71",
-      "rules": []
+      "rules": [],
+      "reworded": true
     }
   ],
   "phases": [
@@ -120439,6 +120440,13 @@
     {
       "id": "T365",
       "text": "R326 on GitHub's macOS runner (2.1.42 CI run 50002367977, after M70/T358): a reuse-all vbw prove took 1928 and 1972 ms CPU against 1776 while the process reference read ratio 1.05 and 0.96 and the jq one about 1; this Mac gives 1375 ms on 2.1.41 and 2.1.42 alike (D914). Earlier runner figures: 1790 (2.1.41), 2191 (2.1.42 attempt 2). What the runner does slower is neither process starts, git, file walks nor jq: profile the case on the runner (VBW_BENCH_STEPS-style split: bash interpretation, hashing, perl, git) and give R326 the reference of its own kind, never a wider budget",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
+    },
+    {
+      "id": "T366",
+      "text": "Per-check attribution of a kept Cargo build (2.1.43 planning, R363 follow-up): today every .d and build output of a copy's kept build counts as read by every unit in that copy (reads.sh:561-590, 653; docs/proof.md:1507), so once a commit-stamping build script (rerun-if-changed on git's HEAD/index) is built, every check in that copy reads through git and is never reused. Probe first whether cargo leaves a per-invocation trace (e.g. the access time of build/<pkg>-<hash>/output for every build script in the invoked graph), then attribute builds to the checks that used them, defaulting to 'used' when there is no trace",
       "sort": "next",
       "size": "medium",
       "status": "open"
