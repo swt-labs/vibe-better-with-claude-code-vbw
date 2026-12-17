@@ -547,9 +547,20 @@ reads_start_only() {
 # cannot be read or parsed, a relative source leads out of the copy, or a rerun-if-changed path
 # of a build script's output (build/*/output) leads out of its package.
 reads_depinfo() {
-  local copy=$1 st=$2 d b root all='[]'
+  local copy=$1 st=$2 d b root all='[]' gl gp line=
   root=$(cd "$copy" 2> /dev/null && pwd -P 2> /dev/null) || return 1
   [ -f "$st/kept" ] || { printf '[]\n'; return 0; }
+  # The copy's git folder, in both spellings (through the copy's own path, and its real path:
+  # what git rev-parse --git-dir prints). Read once per collection; fails when .git cannot be read.
+  if [ -d "$copy/.git" ]; then gl=$copy/.git; gp=$root/.git
+  else
+    { read -r line < "$copy/.git"; } 2> /dev/null || [ -n "$line" ] || return 1
+    line=${line#gitdir: }
+    [ -n "$line" ] || return 1
+    case $line in /*) gl=$line ;; *) gl=$copy/$line ;; esac
+    gl=$(cd "$gl" 2> /dev/null && pwd) || return 1
+    gp=$(cd "$gl" 2> /dev/null && pwd -P) || return 1
+  fi
   while IFS= read -r -d '' d && IFS= read -r -d '' b; do
     [ -d "$copy/$d" ] || continue
     (cd "$copy" && find "$d" -type f -name '*.d' -print0) > "$st/dep.l" || return 1
