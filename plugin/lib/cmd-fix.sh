@@ -460,6 +460,9 @@ cmd_fix_done_body() {
     if [ -n "$tfbad" ] && printf '%s' "$record" | jq -e --arg f "$id" 'any(.fixes[]; .id == $f and .command == "test")' > /dev/null; then
       ebuf="$ebuf$(printf 'vbw: %s: these test files still do not pass: %s\n' "$id" "$tfbad")"$'\n'
       fixjob_open "$id" "$id: these test files still do not pass: $tfbad"
+      # The kept list follows this round's re-check here too: a check that passes drops out.
+      fix_broke_keep "$id" "$(printf '%s' "$results" | jq -c --slurpfile mine <(cmd_fix_checks "$record" "$id" | jq -R . | jq -sc 'map(select(length > 0))') --argjson all "$served" \
+        '$mine[0] as $mine | [to_entries[] | select(.value.status != "pass" and (.key as $k | ($mine | index($k)) or (($all | index($k)) | not))) | .key]')"
       bad=1
       continue
     fi
@@ -473,7 +476,7 @@ cmd_fix_done_body() {
       bad=1
       continue
     fi
-    [ -n "$wait_files" ] || fix_broke_keep "$id" '[]'
+    fix_broke_keep "$id" '[]'
     human=$(printf '%s' "$record" | jq -r --arg f "$id" '. as $r | [.fixes[] | select(.id == $f)][0] as $x
       | any($r.requirements[]; .id == $x.req and .proof == "human")')
     if [ "$human" = true ]; then
