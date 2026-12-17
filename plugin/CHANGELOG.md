@@ -1,5 +1,45 @@
 # Changelog
 
+## [2.1.43] - 2026-12-18
+
+Rust projects whose builds stamp the current commit keep their read lists
+again, fix rounds see what a fix broke, and VBW's guard is about 11% lighter.
+
+### Fixed
+
+- **A Rust build script that watches files outside its own crate no longer
+  wipes every read list.** A crate that stamps each build with its commit (it
+  tells Cargo to rebuild when `Cargo.lock`, git's `HEAD` and index, or any
+  tracked source change) made VBW drop the list of files every check read, so
+  every `vbw mutate --none` was refused and proofs reused nothing. Now each
+  watched path is judged on its own: a file or folder inside the project is a
+  read of it, a path into git's own folder marks the run as reading the project
+  through git, and a path outside the project is left out. In a copy where such
+  a crate was built, the checks re-run at every proof until VBW can tell which
+  checks used that build (next release); `vbw mutate --none` is accepted on its
+  reason meanwhile.
+- **`vbw show fix` names what a fix broke.** When a fix's re-check leaves it
+  open because a check of finished work now fails, `vbw show fix` lists those
+  checks with their saved output, and the next fix round's Dev reads them, so a
+  round no longer ends with a fix that passed its own check while another stays
+  broken.
+- **`vbw apply --patch` changes a check of any milestone one field at a time.**
+  Patching a check from an earlier milestone used to replace it whole and drop
+  the fields the patch left out.
+
+### Faster
+
+- **A run's proof copies are made at the same time**, not one after another,
+  so small `vbw fix done` and `vbw prove` runs start sooner.
+- **The guard costs about 11% less per command** (22 to 23 ms where it was 24
+  to 25), with every refusal unchanged.
+
+### Under the hood
+
+- An agent can run the hook benchmark itself; VBW's own timed tests say where a
+  case's time goes and judge it by the matching reference; and every test file
+  is kept well inside its time limit.
+
 ## [2.1.42] - 2026-12-16
 
 No silent stops: every VBW command that cannot finish now says why, and the
