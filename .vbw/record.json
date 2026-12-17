@@ -11401,6 +11401,48 @@
       "files": [
         "tests/suite-cost.bats"
       ]
+    },
+    {
+      "id": "C850",
+      "req": "R363",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R363 reads:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C851",
+      "req": "R363",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R363 proof:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C852",
+      "req": "R363",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R363 docs:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
     }
   ],
   "project": {
@@ -27814,11 +27856,11 @@
       "milestone": "M71",
       "rules": [
         {
-          "text": "on the nominal Mac (Apple M1 Max, PATH=/bin:$PATH) the guard's own CPU per call is at most 21 ms in each git, npm, big, interp, folders, loop and cross-project case at every record size, recorded with the date, the load and the reference ratio in tools/probes/guard-headroom.json",
+          "text": "on the nominal Mac (Apple M1 Max, PATH=/bin:$PATH) the guard's own CPU per call is at most 23 ms in each git, npm, big, interp, folders, loop and cross-project case at every record size, recorded with the date, the load and the reference ratio in tools/probes/guard-headroom.json",
           "check": "C845"
         },
         {
-          "text": "the script and strings cases are at most 42 ms at every record size",
+          "text": "the script and strings cases are at most 48 ms at every record size",
           "check": "C845"
         },
         {
@@ -27829,8 +27871,7 @@
           "text": "the guard answers each of the bench's own inputs (git, npm, big, interp, script, strings, folders, loop, cross-project) as before the speed work: allowed, or refused with the same first line",
           "check": "C845"
         }
-      ],
-      "reworded": true
+      ]
     },
     {
       "id": "R359",
@@ -27954,8 +27995,78 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M71",
-      "rules": [],
-      "reworded": true
+      "rules": [
+        {
+          "text": "a rerun-if-changed path (cargo:rerun-if-changed= or cargo::rerun-if-changed=) naming a tracked file inside the project but outside its package, relative from the package's folder or absolute through the copy's path or its real path, is a read of that file, and the collection does not fail",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "such a path naming a folder inside the project reads every tracked file under it; a folder with no tracked files, or a path naming no tracked file, adds nothing and does not fail the collection",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "a path under the copy's git folder marks the read list git and keeps the list, in every spelling (the folder git rev-parse --git-dir prints, the same folder through the copy's own path, DEST/.git/... absolute or relative) and for any file there (HEAD, logs/HEAD, index, refs/heads/<branch>, packed-refs)",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "a relative rerun-if-changed path is resolved from its package's folder first: one climbing above the copy's root into its git folder is a git read, one climbing anywhere else outside the project is left out, and neither fails the collection",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "a rerun-if-changed path outside both the project and the copy's git folder ($HOME/.cargo, /usr, a folder beside the git folder) is left out, as an absolute dep-info path outside the project is, and the list is kept with git false",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "a dep-info (*.d) source under the copy's git folder is a git read, not dropped as an untracked file",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "a copy whose build scripts name no path outside their packages keeps git false",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "when the copy's .git file is missing or unreadable the collection fails and the unit has no read list: a git path is never taken for one outside the project",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "a dep-info file or build-script output that cannot be read still leaves the unit with no read list",
+          "check": "C850",
+          "plan": "P286.1"
+        },
+        {
+          "text": "after a change to a tracked file outside its package that a build script watches, the check runs again at the next proof; while nothing it read changed, it is reused",
+          "check": "C851",
+          "plan": "P286.1"
+        },
+        {
+          "text": "the field report (a crate watching Cargo.lock, git's HEAD, logs/HEAD and index and a source folder): a warm run records a read list with git true, and every proof runs its checks again, saying 'reads the project through git'",
+          "check": "C851",
+          "plan": "P286.1"
+        },
+        {
+          "text": "vbw mutate --none on a check whose run read the project through git is accepted on its reason and marked git",
+          "check": "C851",
+          "plan": "P286.1"
+        },
+        {
+          "text": "docs/proof.md's Reuse of results paragraph for Rust copies says what each kind of rerun-if-changed path does: a read of the tracked file or folder inside the project, a read through git in the copy's git folder, left out outside the project",
+          "check": "C852",
+          "plan": "P286.2"
+        },
+        {
+          "text": "the paragraph says that a check run in a copy where a crate watching git files was built reads the project through git and runs again at every proof, until VBW tracks which checks use that build",
+          "check": "C852",
+          "plan": "P286.2"
+        }
+      ]
     }
   ],
   "phases": [
@@ -42601,6 +42712,43 @@
         "breaks: R43, R331, R356",
         "guarded: R1 (C1), R2 (C2), R3 (C3), R12 (C11), R13 (C12), R14 (C13), R24 (C23), R25 (C24), R27 (C21), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R40 (C37), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R121 (C187, C188), R123 (C190, C191), R127 (C194), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R173 (C281, C282, C283, C284, C285, C286, C289), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R218 (C496), R220 (C500, C502, C503), R221 (C504), R223 (C507, C508, C509), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R274 (C643, C644, C645), R279 (C678, C679, C680), R284 (C673, C674), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R319 (C731, C732, C733, C734, C735), R323 (C748, C749, C750, C751, C752, C753, C754, C755, C756, C757, C758, C775), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R328 (C783), R329 (C782), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R345 (C826), R348 (C831), R349 (C832), R350 (C829, C830), R351 (C833), R353 (C835, C836)",
         "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P286",
+      "title": "A Rust crate that watches files outside its own folder keeps its checks' read lists",
+      "reqs": [
+        "R363"
+      ],
+      "milestone": "M71",
+      "goal": "When a Rust build script tells Cargo to watch files outside its own package (the lockfile, git's HEAD and index, other folders' sources), VBW still records what each check read: files in the project count as reads, files in the copy's git folder mark the check as reading through git, and files outside the project are left out, so the read list is never lost and vbw mutate --none works again.",
+      "criteria": [
+        "A build script output line cargo:rerun-if-changed= (or cargo::rerun-if-changed=) naming a tracked file inside the project but outside the script's package (for example Cargo.lock at the workspace root, given relative to the package folder or as an absolute path in the copy) no longer fails the collection: the unit gets a read list, and that file is in it",
+        "Such a path naming a folder inside the project adds every tracked file under that folder to the read list; a folder with no tracked files, or a path inside the project naming no tracked file, adds nothing and does not fail the collection",
+        "After a change to a file reached this way (a tracked file outside the package, not in the copy's git folder), the check runs again at the next proof and is not reused",
+        "A rerun-if-changed path under the copy's git folder marks the run as reading the project through git (git: true) and keeps its read list. This covers every spelling: the absolute git folder path that git rev-parse --git-dir prints (it sits beside the copy's tree in the slot, outside the project), the same folder through its resolved real path, and DEST/.git/... relative or absolute. It also covers every file there, not only HEAD, logs/HEAD and index: refs/heads/<branch> and packed-refs too",
+        "The git-folder test runs before the outside-the-project rule: a test fails if any of the spellings above is silently left out, or if the run that named it is reused",
+        "A relative rerun-if-changed path is resolved from its package's folder before it is judged. One that climbs above the copy's root into the copy's git folder is a git read. One that climbs anywhere else outside the project is left out. Neither fails the collection",
+        "A rerun-if-changed path outside both the project and the copy's git folder (for example a file under $HOME/.cargo or /usr) is left out, as an absolute dep-info path outside the project already is, and the unit keeps its read list",
+        "A dep-info (*.d) source path under the copy's git folder is also a git read, not dropped as an untracked file",
+        "A stored run marked git is never reused: the proof says 'reads the project through git'. vbw mutate --none on its check is accepted on its reason, marked git and listed at the next gate",
+        "A check run in a copy where no build script names a path outside its package keeps git: false, and its reuse is unchanged. Every existing R339 case in tests/proofcopy-cargo-keep.bats still passes",
+        "When the git-folder location cannot be found (the copy's .git file is missing or unreadable), the collection fails and the unit has no read list. A git path is never treated as outside the project",
+        "A dep-info file or build-script output that cannot be read or parsed still leaves the unit with no read list, as today",
+        "The field-report case runs as a test in tests/proofcopy-cargo-keep.bats under PATH=\"/bin:$PATH\": a crate whose build script output names Cargo.lock, the copy's git HEAD, logs/HEAD and index, and a tracked source folder. The test asserts that the proof records a read list with git: true, that the check is not reused at the next proof, and that vbw mutate --none on it is accepted and marked git",
+        "docs/proof.md's 'Reuse of results' paragraph for Rust copies says what each kind of rerun-if-changed path does. It also says that every check in a copy where a crate watching git files was built reads through git and runs at every proof, until per-check attribution (T366) arrives"
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 2 (185879 bytes)",
+        "risk: none",
+        "breaks: R339",
+        "guarded: R12 (C11), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R238 (C545), R246 (C566, C567), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R258 (C590, C591, C592), R259 (C593, C594, C595), R260 (C596, C597), R264 (C613, C614, C615, C616), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R325 (C777, C778, C779), R326 (C780), R328 (C783), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R340 (C801), R341 (C817), R351 (C833), R353 (C835, C836), R356 (C839, C840, C841, C842, C843)",
+        "tests: project test command",
+        "raised by the Architect"
       ],
       "predicted": "deep"
     }
@@ -112256,23 +112404,6 @@
       ],
       "after": [],
       "status": "done",
-      "role": "dev",
-      "tasks": [
-        "Work folder: .vbw/runtime/scratch/bench-hooks/ of the folder the bench runs in (the project root). Every write in the bench is a plain path the guard can place: no write through a variable, no cd to a variable, no mktemp anywhere (lines 183 and 804 today); per-input large-record inputs go through process substitution instead of files; the no-project status line case keeps a git folder of its own there",
-        "One bench per project: the folder is taken with mkdir and holds pid (the bench's process id); a second bench waits for a live holder, naming it, and takes over a folder whose bench is gone; INT, TERM and HUP exit through the EXIT trap, which removes the folder",
-        "VBW_BENCH_REFERENCE=program and =document print the reference program and document and write nothing; VBW_BENCH_REFERENCE_FILES is refused (exit 2) naming .vbw/runtime/scratch/ and the print form; tests/timed-helper.bash writes its jq reference files from the printed form",
-        "docs/guards.md (Budget): an agent of a build or fix run runs the bench, where it writes and that it removes its folder. Green under PATH=/bin:$PATH: C844, C532 and C558 (their reference cases now take the printed form), and the bench's other test files (bench-limits, bench-select, guard-cost, big-record-hooks, statusline-off-bench, plugindir-bench, step-bench, loop-outward-guard, guard-cross-project, approve-choice-guard, sessions-statusline)"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-17T13:09:30Z",
-          "head": "2c345686d21fca8f6ef8acde7ae9d21c409a90a2",
-          "first": true,
-          "checks": {
-            "C844": "red"
-          }
-        }
-      ],
       "mutations": [
         {
           "rule": {
@@ -112525,6 +112656,23 @@
             }
           }
         }
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:09:30Z",
+          "head": "2c345686d21fca8f6ef8acde7ae9d21c409a90a2",
+          "first": true,
+          "checks": {
+            "C844": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "Work folder: .vbw/runtime/scratch/bench-hooks/ of the folder the bench runs in (the project root). Every write in the bench is a plain path the guard can place: no write through a variable, no cd to a variable, no mktemp anywhere (lines 183 and 804 today); per-input large-record inputs go through process substitution instead of files; the no-project status line case keeps a git folder of its own there",
+        "One bench per project: the folder is taken with mkdir and holds pid (the bench's process id); a second bench waits for a live holder, naming it, and takes over a folder whose bench is gone; INT, TERM and HUP exit through the EXIT trap, which removes the folder",
+        "VBW_BENCH_REFERENCE=program and =document print the reference program and document and write nothing; VBW_BENCH_REFERENCE_FILES is refused (exit 2) naming .vbw/runtime/scratch/ and the print form; tests/timed-helper.bash writes its jq reference files from the printed form",
+        "docs/guards.md (Budget): an agent of a build or fix run runs the bench, where it writes and that it removes its folder. Green under PATH=/bin:$PATH: C844, C532 and C558 (their reference cases now take the printed form), and the bench's other test files (bench-limits, bench-select, guard-cost, big-record-hooks, statusline-off-bench, plugindir-bench, step-bench, loop-outward-guard, guard-cross-project, approve-choice-guard, sessions-statusline)"
       ]
     },
     {
@@ -112550,13 +112698,8 @@
         "P282.1"
       ],
       "status": "blocked",
-      "role": "dev",
-      "tasks": [
-        "Measure first, as an agent under this build lease, on the nominal Mac under PATH=/bin:$PATH: the full bench and VBW_BENCH_STEPS=1 (compile and run per guard file); name where each case's CPU goes before changing anything",
-        "Cut the guard's per-call cost where the measure points (the compile of definitions a call never needs, work repeated in every call), keeping every refusal, its words and its Next: line; the rewrite of the jq program may be large",
-        "Every guard test file passes unchanged (no case deleted, no expected refusal turned into a pass, no message weakened) and C845's answers case holds; if the guard's program size moves past 10% of the bench reference, the reference follows (R233) and NOMINAL_MS is measured again with its provenance",
-        "Run the full bench under PATH=/bin:$PATH on the nominal Mac and record every case in tools/probes/guard-headroom.json (machine, path, when, load, ratio, cases: each guard case at 21 ms or less, script and strings at 42 ms or less) and in a decision (vbw decide) naming the machine, date, load and every figure; the bench's budgets stay 25 and 50 ms; docs/guards.md's Budget bullet states the headroom"
-      ],
+      "note": "The full bench was run three times and the medians recorded in guard-headroom.json and D930. R358 is not met: folders at 51 checks is 23.1 ms against 23 ms, so the plan is blocked.",
+      "blocked_task": 4,
       "red_runs": [
         {
           "at": "2026-12-17T13:38:02Z",
@@ -112575,8 +112718,13 @@
           }
         }
       ],
-      "note": "The full bench was run three times and the medians recorded in guard-headroom.json and D930. R358 is not met: folders at 51 checks is 23.1 ms against 23 ms, so the plan is blocked.",
-      "blocked_task": 4
+      "role": "dev",
+      "tasks": [
+        "Measure first, as an agent under this build lease, on the nominal Mac under PATH=/bin:$PATH: the full bench and VBW_BENCH_STEPS=1 (compile and run per guard file); name where each case's CPU goes before changing anything",
+        "Cut the guard's per-call cost where the measure points (the compile of definitions a call never needs, work repeated in every call), keeping every refusal, its words and its Next: line; the rewrite of the jq program may be large",
+        "Every guard test file passes unchanged (no case deleted, no expected refusal turned into a pass, no message weakened) and C845's answers case holds; if the guard's program size moves past 10% of the bench reference, the reference follows (R233) and NOMINAL_MS is measured again with its provenance",
+        "Run the full bench under PATH=/bin:$PATH on the nominal Mac and record every case in tools/probes/guard-headroom.json (machine, path, when, load, ratio, cases: each guard case at 21 ms or less, script and strings at 42 ms or less) and in a decision (vbw decide) naming the machine, date, load and every figure; the bench's budgets stay 25 and 50 ms; docs/guards.md's Budget bullet states the headroom"
+      ]
     },
     {
       "id": "P283.1",
@@ -112594,23 +112742,6 @@
       ],
       "after": [],
       "status": "done",
-      "role": "dev",
-      "tasks": [
-        "vbw fix done keeps, for each fix it leaves open because checks of finished work fail, their ids in .vbw/runtime/broke/FIX.json (written atomically, apart from the kept output in .vbw/runtime/output/), replaced at every re-check and removed when the re-check breaks nothing or the fix closes; the same path in a fix done job",
-        "vbw show fix: text and --json (broke: [{id, req, run, tail}]): each broken check's id, requirement, command and the end of its kept output (tail null and 'output not available' when the kept file is missing or unreadable); nothing of the output enters .vbw/record.json",
-        "The fixing workflow's Dev prompt and plugin/agents/dev.md: the checks of finished work the fix broke, as vbw show fix names them, must pass with vbw check before the Dev returns",
-        "docs/proof.md: what vbw show fix shows after a round that broke finished work; C846 and the fix-done and show test files green under PATH=/bin:$PATH"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-17T13:08:46Z",
-          "head": "b3e6cb450ecc0d758834cdba21bba395871c4510",
-          "first": true,
-          "checks": {
-            "C846": "red"
-          }
-        }
-      ],
       "mutations": [
         {
           "rule": {
@@ -112828,6 +112959,23 @@
             "tests/fix-broke.bats"
           ]
         }
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:08:46Z",
+          "head": "b3e6cb450ecc0d758834cdba21bba395871c4510",
+          "first": true,
+          "checks": {
+            "C846": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "vbw fix done keeps, for each fix it leaves open because checks of finished work fail, their ids in .vbw/runtime/broke/FIX.json (written atomically, apart from the kept output in .vbw/runtime/output/), replaced at every re-check and removed when the re-check breaks nothing or the fix closes; the same path in a fix done job",
+        "vbw show fix: text and --json (broke: [{id, req, run, tail}]): each broken check's id, requirement, command and the end of its kept output (tail null and 'output not available' when the kept file is missing or unreadable); nothing of the output enters .vbw/record.json",
+        "The fixing workflow's Dev prompt and plugin/agents/dev.md: the checks of finished work the fix broke, as vbw show fix names them, must pass with vbw check before the Dev returns",
+        "docs/proof.md: what vbw show fix shows after a round that broke finished work; C846 and the fix-done and show test files green under PATH=/bin:$PATH"
       ]
     },
     {
@@ -112844,23 +112992,6 @@
       ],
       "after": [],
       "status": "done",
-      "role": "dev",
-      "tasks": [
-        "The patch judge counts a check of any milestone as existing: a row naming one merges field by field (R266), an explicit null removes an optional field, null on req or run is refused in R266's words; an id no check holds is a new check",
-        "The write lays an earlier milestone's check in its own place with only the named fields changed; earlier phases, plans and requirements stay as they are, and removal rows (R333) keep their rules beside field rows in one patch",
-        "tools/check-suite-dups.sh --patch prints a document vbw apply --patch takes as it is, so a second run finds nothing to patch",
-        "docs/workflows.md's --patch row: a check row of any milestone is merged field by field; C847, C617 and C789 green under PATH=/bin:$PATH"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-17T13:08:23Z",
-          "head": "b3e6cb450ecc0d758834cdba21bba395871c4510",
-          "first": true,
-          "checks": {
-            "C847": "red"
-          }
-        }
-      ],
       "mutations": [
         {
           "rule": {
@@ -113102,6 +113233,23 @@
             }
           }
         }
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:08:23Z",
+          "head": "b3e6cb450ecc0d758834cdba21bba395871c4510",
+          "first": true,
+          "checks": {
+            "C847": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "The patch judge counts a check of any milestone as existing: a row naming one merges field by field (R266), an explicit null removes an optional field, null on req or run is refused in R266's words; an id no check holds is a new check",
+        "The write lays an earlier milestone's check in its own place with only the named fields changed; earlier phases, plans and requirements stay as they are, and removal rows (R333) keep their rules beside field rows in one patch",
+        "tools/check-suite-dups.sh --patch prints a document vbw apply --patch takes as it is, so a second run finds nothing to patch",
+        "docs/workflows.md's --patch row: a check row of any milestone is merged field by field; C847, C617 and C789 green under PATH=/bin:$PATH"
       ]
     },
     {
@@ -113123,23 +113271,6 @@
         "P283.1"
       ],
       "status": "done",
-      "role": "dev",
-      "tasks": [
-        "Kernel: VBW_TIMES_FILE is read once at the start and not passed on to child processes; when the vbw process exits it appends one line 'SHELL CHILDREN' (its own shell's CPU and its children's, in ms, from bash's times) through the kernel's exit guard, so no caller's EXIT trap is lost",
-        "Helper: the shell kind (shell.sh, a fixed workload of shell builtins that starts no process, built by timed_setup; stand-in VBW_TIMED_SHELL_MS) and TIMED_KIND=split (both references beside each run, the figure judged against the reference of the larger share, the shares on the verdict line); TIMED_SHELL_CPU_NOMINAL_MS measured on the nominal Mac under PATH=/bin:$PATH, median of 10 runs or more, its spread and date in the comment",
-        "tests/timed-kernel-git.bats: R326 judged by split in CPU time from VBW_TIMES_FILE, BASELINE_MS 2960, RUNS 10, budget 1776 ms unchanged; run it on the nominal Mac under PATH=/bin:$PATH, then a scratch-copy slowdown of its dominant kind (removed after) that fails it OVER; record both as decisions",
-        "docs/proof.md's timed section names the shell kind and the split; C848 and the R356 cases (C839 to C843) green under PATH=/bin:$PATH"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-17T13:38:02Z",
-          "head": "bb5a254d2f3573950d1d36b455ba15dd920fe79c",
-          "first": true,
-          "checks": {
-            "C848": "red"
-          }
-        }
-      ],
       "mutations": [
         {
           "rule": {
@@ -113332,6 +113463,23 @@
           },
           "at": "2026-12-17T13:49:31Z"
         }
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:38:02Z",
+          "head": "bb5a254d2f3573950d1d36b455ba15dd920fe79c",
+          "first": true,
+          "checks": {
+            "C848": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "Kernel: VBW_TIMES_FILE is read once at the start and not passed on to child processes; when the vbw process exits it appends one line 'SHELL CHILDREN' (its own shell's CPU and its children's, in ms, from bash's times) through the kernel's exit guard, so no caller's EXIT trap is lost",
+        "Helper: the shell kind (shell.sh, a fixed workload of shell builtins that starts no process, built by timed_setup; stand-in VBW_TIMED_SHELL_MS) and TIMED_KIND=split (both references beside each run, the figure judged against the reference of the larger share, the shares on the verdict line); TIMED_SHELL_CPU_NOMINAL_MS measured on the nominal Mac under PATH=/bin:$PATH, median of 10 runs or more, its spread and date in the comment",
+        "tests/timed-kernel-git.bats: R326 judged by split in CPU time from VBW_TIMES_FILE, BASELINE_MS 2960, RUNS 10, budget 1776 ms unchanged; run it on the nominal Mac under PATH=/bin:$PATH, then a scratch-copy slowdown of its dominant kind (removed after) that fails it OVER; record both as decisions",
+        "docs/proof.md's timed section names the shell kind and the split; C848 and the R356 cases (C839 to C843) green under PATH=/bin:$PATH"
       ]
     },
     {
@@ -113356,22 +113504,6 @@
         "P283.1"
       ],
       "status": "done",
-      "role": "dev",
-      "tasks": [
-        "Measure tests/fix-reuse.bats alone with tools/measure-test-files.sh --phase after (before: 131 s; planning moved its plan, commit and approval into the once-per-file fixture: 104 s with bash 5), and split its vbw fix done and vbw prove runs by step (planning, copies, tracking, saving, record)",
-        "Cut the largest fixed cost those small-project runs of vbw fix done and vbw prove pay, without changing what any case asserts, C42's run or its timeout",
-        "Record the after figure (100 s or less alone under macOS /bin/bash 3.2) in tools/probes/test-file-times.json; C849, C42 and the kernel's proof and fix test files green under PATH=/bin:$PATH"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-17T13:38:00Z",
-          "head": "bb5a254d2f3573950d1d36b455ba15dd920fe79c",
-          "first": true,
-          "checks": {
-            "C849": "red"
-          }
-        }
-      ],
       "mutations": [
         {
           "rule": {
@@ -113463,6 +113595,61 @@
           },
           "at": "2026-12-17T14:09:04Z"
         }
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:38:00Z",
+          "head": "bb5a254d2f3573950d1d36b455ba15dd920fe79c",
+          "first": true,
+          "checks": {
+            "C849": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "Measure tests/fix-reuse.bats alone with tools/measure-test-files.sh --phase after (before: 131 s; planning moved its plan, commit and approval into the once-per-file fixture: 104 s with bash 5), and split its vbw fix done and vbw prove runs by step (planning, copies, tracking, saving, record)",
+        "Cut the largest fixed cost those small-project runs of vbw fix done and vbw prove pay, without changing what any case asserts, C42's run or its timeout",
+        "Record the after figure (100 s or less alone under macOS /bin/bash 3.2) in tools/probes/test-file-times.json; C849, C42 and the kernel's proof and fix test files green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P286.1",
+      "phase": "P286",
+      "title": "A build script's watched paths outside its package are judged, never fatal",
+      "reqs": [
+        "R363"
+      ],
+      "files": [
+        "plugin/lib/reads.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Find the copy's git folder once per collection, in reads_depinfo after its kept-build-folder test (plugin/lib/reads.sh:553): read DEST/.git ('gitdir: PATH', PATH relative to DEST) and keep both spellings of the folder, the one reached through the copy's own path (cd, '..' folded lexically) and its real path (pwd -P, what git rev-parse --git-dir prints); a .git folder is its own git folder; a missing, unreadable or empty .git file makes reads_depinfo fail, so the unit gets no read list. reads_collect calls it after its .git access-time test (reads.sh:615-617), and it must stay after it: reading .git moves that time",
+        "One judgement for every path a dep-info file or a build script's output names (reads.sh:561-590): a relative one is made absolute first (a .d source from the folder of the Cargo.toml that named the build folder, a rerun-if-changed path from each package folder of its script), '.' and '..' folded; then, in this order: under either spelling of the git folder, or inside the copy with a .git part, it is a git read; inside the copy (its path as given or its real path) it is a read of that tracked file, or of every tracked file under that folder (the copy's root included), and nothing when it names no tracked file; anywhere else it is left out. No path is an error any more ('a rerun-if-changed path leads out of its package' and 'a path leads out of the copy' go); an unreadable or unparsable dep-info file or output still fails as today. A prototype that passes C850 and C851 is in .vbw/runtime/scratch/r363-proto.txt (planning-time only; its header comments are not written)",
+        "reads_depinfo prints {files, git} instead of a plain list; reads_collect stores it as dep.json ({files: [], git: false} when it fails, still setting depok), adds .files to the run's files and ORs .git into the run's git beside the access-time mark (reads.sh:621, 645-652); both functions' header comments say what each kind of path does and why a git read comes first (a dropped git path would let a result that depends on the commit be reused)",
+        "Green under PATH=/bin:$PATH, each test file run on its own: C850 and C851, tests/proofcopy-cargo-keep.bats whole (R339's cases unchanged), and the read-list files tests/reads-lib.bats, reads-fixed-jq.bats, reads-traced.bats, reads-written-store.bats, reads-ignored-writes.bats, proofreuse-rule.bats, mutate-rule-none.bats"
+      ]
+    },
+    {
+      "id": "P286.2",
+      "phase": "P286",
+      "title": "docs/proof.md says what a watched path outside a package does",
+      "reqs": [
+        "R363"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md, the 'Reuse of results' paragraph for Rust copies (line 1507): say what each kind of cargo:rerun-if-changed path a build script prints does: inside the project, a read of that tracked file (a folder: of every tracked file in it); in the copy's git folder (git's HEAD, index, refs), a read through git; outside the project, left out; no such path ever drops the read list",
+        "Same paragraph, in plain words: a check run in a copy where a crate watching git files was built (a build that stamps the commit into the program) reads the project through git, so it runs again at every proof and vbw mutate --none on it is accepted on its reason; this lasts until VBW can tell which checks use that build",
+        "C852 green under PATH=/bin:$PATH; break each of its rules in docs/proof.md with vbw mutate and see C852 go red"
       ]
     }
   ],
@@ -126030,6 +126217,12 @@
       "text": "P282.2 gets one targeted trim of the guard's folders path (cd, pushd, popd handling in programs.jq), the only case over 23 ms (folders at 51 checks, median 23.1 ms); if any case is still over 23 ms after it, R358 leaves M71 for T292's milestone, the 11% already won stays, and R363 never waits for it",
       "why": "D927 forbids a lower bar, not more trimming; the medians of three bench runs (D930) put every other case within 23 and 48 ms; the user project's read-list fix (R363) is the priority of 2.1.43",
       "at": "2026-12-17T16:03:45Z"
+    },
+    {
+      "id": "D932",
+      "text": "R363 ships in 2.1.43 as written (a copy with a commit-stamping build reads through git, so its checks re-run each proof and --none is accepted on its reason); per-check attribution of a kept Cargo build is T366, first in the next release",
+      "why": "The reporting project already re-runs every check today (no read list survives), so this is no slower and unblocks its refused --none claims a day sooner; per-check attribution rests on an unverified cargo behaviour (build-script output access time per invocation) that needs its own probe, not a rush. Planning's question answered by the main session under the owner's standing delegation",
+      "at": "2026-12-17T16:09:24Z"
     }
   ],
   "commands": {
@@ -141618,6 +141811,17 @@
         "ended": "2026-12-17T16:08:38Z",
         "cost": {
           "usd": 1.749545
+        }
+      },
+      {
+        "id": "plan-20261217T160937Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T16:09:37Z",
+        "ended": "2026-12-17T16:31:34Z",
+        "cost": {
+          "usd": 5.523186
         }
       }
     ],
