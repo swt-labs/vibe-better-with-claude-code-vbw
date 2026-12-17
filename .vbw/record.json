@@ -27974,9 +27974,9 @@
     },
     {
       "id": "R362",
-      "text": "No test file of VBW's own suite takes more than half its check's timeout on the nominal Mac inside a proof: tests/fix-reuse.bats (131 s alone, 190 s in a proof, against C42's 300 s, and once timed out) is split by area or its cases made cheaper, never given a longer timeout alone (T360)",
+      "text": "No test file of VBW's own suite comes near its check's timeout: each test file a check runs whole takes at most a third of that check's timeout alone on the nominal Mac, as recorded in tools/probes/test-file-times.json and checked against every such check, and stays within two thirds of it inside a proof; tests/fix-reuse.bats (131 s alone, 190 s in a proof, against C42's 300 s, and once timed out) and tests/prove-kept-output.bats are made cheaper, never given a longer timeout; a split that keeps a file under half in any proof's load is T370 (T360)",
       "proof": "auto",
-      "status": "proven",
+      "status": "open",
       "milestone": "M71",
       "rules": [
         {
@@ -27987,7 +27987,8 @@
           "text": "tests/fix-reuse.bats runs alone within 100 s under macOS /bin/bash 3.2 in the proof's unit form, recorded in tools/probes/test-file-times.json, so it stays within 150 s inside a proof",
           "check": "C849"
         }
-      ]
+      ],
+      "reworded": true
     },
     {
       "id": "R363",
@@ -121669,6 +121670,13 @@
     {
       "id": "T369",
       "text": "A builder whose structured result fails its schema (user project, 2.1.42, 2026-12-17: a Docs builder's status held 'blocked' plus leaked tool-call markup 5 tries running, so the agent returned nothing and the plan showed 'interrupted'): the building and fixing workflows should then read the plan's state from the kernel (vbw run state, vbw show plan) and report it, never lose a finished or blocked plan's outcome to a model formatting slip",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
+    },
+    {
+      "id": "T370",
+      "text": "Split tests/fix-reuse.bats (and any whole-file check over half its timeout under proof load) so it stays under half in any proof (2.1.43 QA, F588 follow-up): alone 88 s, in proofs 140 and 173 s against C42's 300 s, the spread set by how many units run beside it; R43's rules point at C42, so moving cases needs their checks repointed with vbw apply --patch (field by field since R360)",
       "sort": "later",
       "size": "small",
       "status": "open"
