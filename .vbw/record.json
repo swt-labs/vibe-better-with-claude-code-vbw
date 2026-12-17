@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261217T231337Z",
+    "kind": "qa",
+    "started_at": "2026-12-17T23:13:37Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 746.29045
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -42763,10 +42772,10 @@
       "qa": {
         "result": "fail",
         "tier": "deep",
-        "tree": "b2e20c86370dd83abe802af1f3639e68ac917b2e98c8b856f0df5c616eef7ba3",
-        "at": "2026-12-17T22:59:46Z",
-        "note": "10/13 checks",
-        "rounds": 2
+        "tree": "82e29affc96726ed0f99640f933fc313f0cde25ee0597d2fe09af1742dc89197",
+        "at": "2026-12-17T23:16:34Z",
+        "note": "25/27 checks",
+        "rounds": 3
       },
       "escalations": [
         {
@@ -119282,13 +119291,25 @@
       "req": "R362",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "Criterion 7, criterion 8 and the phase goal are still not met. F588 fixed C184 (evidence.checks.C184.seconds = 141.8, under 150), but in the same latest proof (record evidence at 2026-12-17T22:24:51Z, full false, why: plugin/lib/cmd-fix.sh changed) the record's evidence shows C42 (bats tests/fix-reuse.bats, timeout 300 s, half is 150 s) at 173.4 s. Earlier proof had it at 140.3 s, so its margin is thinner than the recorded alone figure (88 s) suggests: it swings 140 to 173 s with proof load. The criterion says 'inside a proof ... at most 150 s for C42' and 'after the proof the record's evidence shows no bats test file above half its check's timeout'; the evidence now shows one. The new R362 regression test (tests/suite-cost.bats, C849) reads only the recorded alone times in tools/probes/test-file-times.json, so it stays green while a proof's evidence is over the line. Fix: make tests/fix-reuse.bats (and anything else that lands near 150 s in a loaded proof, C184 is at 141.8) cheaper so it has real headroom under a loaded proof, without raising any timeout or deleting cases, and extend the regression test so it also reads .vbw/record.json evidence.checks seconds for every check running 'bats FILE' and fails above half its timeout (or fails when evidence is missing/stale), with a red case showing it fails at 173.4 for C42.",
       "phase": "P285",
       "files": [
         "tests/fix-reuse.bats",
         "tests/suite-cost.bats",
         "tools/probes/test-file-times.json"
+      ]
+    },
+    {
+      "id": "F590",
+      "req": "R362",
+      "source": "qa",
+      "attempts": 0,
+      "status": "escalated",
+      "note": "R362 as restated (D939, approved in D940) promises two things C849 (tests/suite-cost.bats) does not pin. (1) 'each test file a check runs whole takes at most a third of that check's timeout alone ... checked against every such check': the generic loop in the case 'R362 prove-kept-output' computes half = timeout/2 (150 s for 300 s) and fails only above that, and its comment block still says 'half'; only tests/fix-reuse.bats and tests/prove-kept-output.bats are pinned at 100 s (a third). A whole-file check recorded at 120 s alone would pass the generic loop and break the requirement. (2) 'stays within two thirds of it inside a proof': no case reads .vbw/record.json evidence.checks seconds; F589 asked for exactly this and D939 dropped it while the requirement text kept the promise. Today the evidence is within it (max C42 173.4 s of 300 = 57%, below 66.7%), so this is a test gap, not a wrong figure. Regression test should: change the generic bound to timeout/3 for recorded alone times (red case: record C184 or C42 at 101 s and see it fail), and for every check running 'bats FILE' fail when evidence.checks.<id>.seconds exceeds two thirds of its timeout (red case: C42 at 201 s); update the stale half wording in the comment block.",
+      "phase": "P285",
+      "files": [
+        "tests/suite-cost.bats"
       ]
     }
   ],
