@@ -292,8 +292,8 @@ export CLAUDE_PLUGIN_ROOT="$PLUGIN" CLAUDE_PROJECT_DIR="$work"
 mkdir .vbw/runtime/scratch/bench-hooks/reference
 reference_program > .vbw/runtime/scratch/bench-hooks/reference/reference.jq
 reference_document > .vbw/runtime/scratch/bench-hooks/reference/reference.json
-printf '{"schema": 4}' > .vbw/runtime/scratch/bench-hooks/glance.json
-printf '{}' > .vbw/runtime/scratch/bench-hooks/end.json
+printf '{"schema": 4}' > ".vbw/runtime/scratch/bench-hooks/glance.json"
+printf '{}' > ".vbw/runtime/scratch/bench-hooks/end.json"
 
 # cpu_means N: the mean CPU time in ms of RUNS runs of each of N `sh -c` commands, read from
 # the arguments after N as INPUT COMMAND pairs, alternating call by call so all see the same
@@ -437,32 +437,32 @@ jq -nc --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
 # Representative calls (the heredoc marker is written \u003c\u003c, a jq escape, so the Bash guard reading this script does not take it for a heredoc of the script, R357): a compound command the guard must read in full (git, a
 # heredoc, quotes, a substitution), one it can skip unread, and a file read, and a build agent's program command.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, tool_input: {command:
-  "git status && npm test -- --watch=false 2>&1 | tail -20; cat \u003c\u003cEOF > notes.md\nhello \"world\" $(date)\nEOF"}}' > .vbw/runtime/scratch/bench-hooks/git.json
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, tool_input: {command: "npm test -- --watch=false 2>&1 | tail -20"}}' > .vbw/runtime/scratch/bench-hooks/npm.json
+  "git status && npm test -- --watch=false 2>&1 | tail -20; cat \u003c\u003cEOF > notes.md\nhello \"world\" $(date)\nEOF"}}' > ".vbw/runtime/scratch/bench-hooks/git.json"
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, tool_input: {command: "npm test -- --watch=false 2>&1 | tail -20"}}' > ".vbw/runtime/scratch/bench-hooks/npm.json"
 big=$(awk 'BEGIN { for (i = 0; i < 400; i++) printf "line %d with \"quotes\" and $(cmd) and git words\n", i }')
-jq -nc --arg d "$work" --arg b "$big" '{tool_name: "Bash", cwd: $d, tool_input: {command: ("git add notes.md && cat > notes.md \u003c\u003c'\''EOF'\''\n" + $b + "EOF")}}' > .vbw/runtime/scratch/bench-hooks/big.json
+jq -nc --arg d "$work" --arg b "$big" '{tool_name: "Bash", cwd: $d, tool_input: {command: ("git add notes.md && cat > notes.md \u003c\u003c'\''EOF'\''\n" + $b + "EOF")}}' > ".vbw/runtime/scratch/bench-hooks/big.json"
 # A build agent running Python from a heredoc on a build lease: the program is read for the files it writes.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
-  "python3 - \u003c\u003c'\''EOF'\''\nimport json\nwith open(\"src/pay.py\", \"w\") as f:\n    json.dump({\"paid\": True}, f)\np = \"src/pay.py\"\nwith open(p, \"w\") as g:\n    g.write(\"x\")\nprint(open(\"src/pay.py\").read())\nEOF"}}' > .vbw/runtime/scratch/bench-hooks/interp.json
+  "python3 - \u003c\u003c'\''EOF'\''\nimport json\nwith open(\"src/pay.py\", \"w\") as f:\n    json.dump({\"paid\": True}, f)\np = \"src/pay.py\"\nwith open(p, \"w\") as g:\n    g.write(\"x\")\nprint(open(\"src/pay.py\").read())\nEOF"}}' > ".vbw/runtime/scratch/bench-hooks/interp.json"
 # A build agent running a Python script file by name (R255): .vbw/runtime/scratch/x.py is untracked and present
 # in every project folder measured (guards writes it), so the call takes the whole path: the guard's request,
 # read.sh's git lookup, and the second pass reading the file.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
-  "python3 .vbw/runtime/scratch/x.py"}}' > .vbw/runtime/scratch/bench-hooks/script.json
+  "python3 .vbw/runtime/scratch/x.py"}}' > ".vbw/runtime/scratch/bench-hooks/script.json"
 # The same by name for a long script that holds many strings and comments (R354): the guard hides their
 # inside before it looks for file-writing calls, so this measures that pass over a script of some size.
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "python3 .vbw/runtime/scratch/y.py"}}' > .vbw/runtime/scratch/bench-hooks/strings.json
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "python3 .vbw/runtime/scratch/y.py"}}' > ".vbw/runtime/scratch/bench-hooks/strings.json"
 # A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
 # the folder as a stack and reads the git command's paths from its -C folder.
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > .vbw/runtime/scratch/bench-hooks/folders.json
-jq -nc --arg d "$work" '{tool_name: "Read", cwd: $d, tool_input: {file_path: ($d + "/src/app.js")}}' > .vbw/runtime/scratch/bench-hooks/read.json
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > ".vbw/runtime/scratch/bench-hooks/folders.json"
+jq -nc --arg d "$work" '{tool_name: "Read", cwd: $d, tool_input: {file_path: ($d + "/src/app.js")}}' > ".vbw/runtime/scratch/bench-hooks/read.json"
 # A VBW QA agent calling an MCP tool the project's setting does not name: the tools guard's refusal path (R242).
-jq -nc --arg d "$work" '{hook_event_name: "PreToolUse", session_id: "bench", tool_name: "mcp__github__get_issue", cwd: $d, tool_input: {}, agent_id: "x2", agent_type: "vbw:qa"}' > .vbw/runtime/scratch/bench-hooks/tools.json
+jq -nc --arg d "$work" '{hook_event_name: "PreToolUse", session_id: "bench", tool_name: "mcp__github__get_issue", cwd: $d, tool_input: {}, agent_id: "x2", agent_type: "vbw:qa"}' > ".vbw/runtime/scratch/bench-hooks/tools.json"
 # An answered question unrelated to approval: the PostToolUse hook runs after
 # every AskUserQuestion and must stay cheap when the answer is not an approval.
 jq -nc --arg d "$work" '{hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", cwd: $d,
   tool_input: {questions: [{question: "Which database should the app use?", options: [{label: "SQLite"}, {label: "Postgres"}]}]},
-  tool_response: {answers: {"Which database should the app use?": "SQLite"}}}' > .vbw/runtime/scratch/bench-hooks/answer.json
+  tool_response: {answers: {"Which database should the app use?": "SQLite"}}}' > ".vbw/runtime/scratch/bench-hooks/answer.json"
 
 # The Bash guard's own files (R302): guard-bash.jq and every file its include lines name, read from
 # those lines (a file a later include adds is picked up), so no row leaves one out. guard_rels holds
@@ -849,7 +849,7 @@ statusline() {
   selected "status line$label" || return 0
   # With the cost fields Claude Code sends, so the side file write (R173) is inside the measure.
   jq -nc --arg d "$dir" '{session_id: "bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > .vbw/runtime/scratch/bench-hooks/statusline.json
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/statusline.json"
   sl_files "$dir" reset
   # A lease is open (R192, .vbw/runtime/run-open) and Claude Code's list of chats
   # is on disk (<config>/sessions/*.json, one of them the lease's session), so the
@@ -907,7 +907,7 @@ handback() {
   CLAUDE_CONFIG_DIR="$cfg" "$PLUGIN/bin/vbw" statusline on > /dev/null
   jq -r '.statusLine.command' "$cfg/settings.json" > .vbw/runtime/scratch/bench-hooks/setting.sh
   jq -nc --arg d "$proj" '{session_id: "bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > .vbw/runtime/scratch/bench-hooks/handback.json
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/handback.json"
   cmd="cd '$proj' && CLAUDE_CONFIG_DIR='$cfg' NO_COLOR=1 sh '$work/setting.sh'"
   out=$(sh -c "$cmd" < "$work/handback.json" 2> /dev/null || true)
   if [ "$out" != "earlier status line (bench)" ]; then
@@ -948,7 +948,7 @@ noproject() {
   CLAUDE_CONFIG_DIR="$cfg" "$PLUGIN/bin/vbw" statusline on > /dev/null
   jq -r '.statusLine.command' "$cfg/settings.json" > .vbw/runtime/scratch/bench-hooks/np-setting.sh
   jq -nc --arg d "/vbw-bench-no-project/folder" '{session_id: "bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > .vbw/runtime/scratch/bench-hooks/noproject.json
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/noproject.json"
   cmd="cd '$proj' && CLAUDE_CONFIG_DIR='$cfg' NO_COLOR=1 sh '$work/np-setting.sh'"
   out=$(sh -c "$cmd" < "$work/noproject.json" 2> /dev/null || true)
   if [ "$out" != "earlier status line (bench)" ]; then
@@ -985,7 +985,7 @@ loaded() {
   CLAUDE_CONFIG_DIR="$cfg" "$PLUGIN/bin/vbw" statusline on > /dev/null
   jq -r '.statusLine.command' "$cfg/settings.json" > .vbw/runtime/scratch/bench-hooks/loaded-setting.sh
   jq -nc --arg d "$work" '{session_id: "loaded-bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > .vbw/runtime/scratch/bench-hooks/loaded.json
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/loaded.json"
   cmd="cd '$work' && CLAUDE_CONFIG_DIR='$cfg' NO_COLOR=1 sh '$work/loaded-setting.sh'"
   ver=$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")
   out=$(sh -c "$cmd" < "$work/loaded.json" 2> /dev/null || true)
@@ -1032,7 +1032,7 @@ if selected 'guard (cross-project)'; then
   jq -nc --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     '{schema: 4, lease: {run: "build-2", kind: "build", session: "bench", started_at: $t, files: ["src/pay.py"]}, protected: ["tests/c1.sh"], checks: []}' > .vbw/runtime/scratch/bench-hooks/other-project/.vbw/record.json
   : > .vbw/runtime/scratch/bench-hooks/other-project/.vbw/runtime/run-open
-  jq -nc --arg d "$work" --arg o "$other" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x3", agent_type: "workflow-subagent", tool_input: {command: ("printf x > " + $o + "/tests/c1.sh")}}' > .vbw/runtime/scratch/bench-hooks/cross.json
+  jq -nc --arg d "$work" --arg o "$other" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x3", agent_type: "workflow-subagent", tool_input: {command: ("printf x > " + $o + "/tests/c1.sh")}}' > ".vbw/runtime/scratch/bench-hooks/cross.json"
   export CLAUDE_PROJECT_DIR="$work"
   hook=$(jq -r '[.hooks.PreToolUse[] | select(.matcher as $m | $m != null and ("Bash" | test("^(" + $m + ")$")))][0].hooks[0].command' "$hooks_json")
   one="jq -nc 'input | empty' - \"$work/.vbw/record.json\" \"$CLAUDE_PLUGIN_ROOT/hooks/end.json\" 2>/dev/null"
@@ -1053,7 +1053,7 @@ if selected 'guard (cross-project)'; then
   refline 'guard (cross-project)' "$BUDGET_MS"
 fi
 # A loop on and no lease: the main session's push, judged like the others.
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", tool_input: {command: "git push origin main"}}' > .vbw/runtime/scratch/bench-hooks/loop.json
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", tool_input: {command: "git push origin main"}}' > ".vbw/runtime/scratch/bench-hooks/loop.json"
 # loopproj small|large: the folder loop-small (the base record) or loop-large (the large record), the
 # record with its lease taken out and a loop on. The large record is rewritten by the kernel (its
 # glance); the small one stands as written, like the other small cases.
