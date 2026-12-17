@@ -110958,13 +110958,475 @@
         "tests/timed-helper.bash"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Reference fixtures built once per file by timed_setup under $BATS_FILE_TMPDIR/timed-reference: a small git repository with a fixed tree that holds git-ignored entries, and the bench's jq reference files (VBW_BENCH_REFERENCE_FILES); nothing read from HOME, the network or Claude session variables",
         "timed_beside and timed_run: the process yardstick (a fixed number of bash and jq starts with no work, git calls on the small repository, a walk of the fixed tree with git's ignore matching) and the jq yardstick net of its startup, each in CPU ms (bash times) or wall ms as TIMED_UNIT says, sized to tens of ms; a startup above 20 ms appends busy; stand-ins VBW_TIMED_PROCESS_MS, VBW_BENCH_REFERENCE_MS and VBW_TIMED_STARTUP_MS",
         "timed_verdict and judge exactly as the contract at the top of tests/reference-judge.bats: one verdict line; the fixed part never scaled; a ratio of 1 or less never changes the budget; an OVER measured once more with its reference anew; busy skipped with its reason; a missing nominal, kind or unit named",
         "Measure and pin TIMED_PROCESS_CPU_NOMINAL_MS, TIMED_PROCESS_WALL_NOMINAL_MS and TIMED_JQ_WALL_NOMINAL_MS on this Mac (Apple M1 Max) under PATH=\"/bin:$PATH\", ten runs or more each; the comment beside them names the machine, the date, the spread and the rule that another machine's figure is recorded, never pinned; record the figures and the per-reference cost with vbw decide"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T06:49:04Z",
+          "head": "fae68306e06e4e0447c263d1786a66d8bb2bd070",
+          "first": true,
+          "checks": {
+            "C839": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R356",
+            "k": 1
+          },
+          "what": "judge's TIMED_MS renamed",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:15Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "ef62e08296f600ec95384100c935d331a9530b10206fc682c9badb5715fb0bdf"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 2
+          },
+          "what": "fixture tree ignores nothing",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:19Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "494c7c2c3df49037c1c26b0de7b23f8bad73be10eed79c331020120e5b83d7cf"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 4.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 3
+          },
+          "what": "pin rule comment dropped",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:22Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "fcfbdc08d46324a64cd75751d17bc290efb730bcf5e7f8eb2fade9d1b939319c"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 4.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 4
+          },
+          "what": "process wall judged against the CPU nominal",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:26Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "9fb37d40373cc932c2fa5526b69415b535caf771cacdd87eab9e3a975029a077"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 5
+          },
+          "what": "median of odd count wrong",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:29Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "90d4703987751fe7a70656bb68244c3e23f9614e681e3808af3cd8b5b07fad18"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 4.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 6
+          },
+          "what": "whole budget scaled",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:33Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "befb25c5aeeb86e811ff3f0cd83cae263b0b9ab50ea1fe3282f8ed943a1ff58e"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 7
+          },
+          "what": "budget edge fails",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:37Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "32224cfd09964dcdc134b66b2102674de07fae8973902b493dc3b0abedad417b"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 4.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 8
+          },
+          "what": "ratio below 1 lowers the budget",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:40Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "cbd595b89f3000058ff79dda57662d55c043ae18b9d7267fbc615be9095bd035"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 9
+          },
+          "what": "slow excludes the scaled edge",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:44Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "e355f70869b533a5512beec394a831905031058abc820c8148105aaae7f13804"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 10
+          },
+          "what": "no second measure",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:47Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "2444dbb7c0ce70526ce643dfa5f2102d4a18b223d9f60c7ba2c83fe10ce962a0"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 11
+          },
+          "what": "ratio word changed in the line",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:51Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "7f65457e7e186053aeec8a6e73cfb14f1b90f4bd81294c6c0a6e6c3780cfcc40"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 12
+          },
+          "what": "busy at 20 ms",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:55Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "78bbbd9bea34da8689efaab801309e2eb5a55d13211b340753d7d6a0131f0db1"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 4.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 13
+          },
+          "what": "empty nominal accepted",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:55:58Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "f6babe2ca2a57aa6348841dd84db7ea33169f276c8f6416697055cd8f3df956b"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 14
+          },
+          "what": "process stand-in ignored",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:56:02Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "e486e7cb920a250f50294768faff90c4bf042de24698b5250cd79854db259e83"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 3.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 15
+          },
+          "what": "ratio rounded to one decimal",
+          "files": [
+            "tests/timed-helper.bash"
+          ],
+          "checks": {
+            "C839": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:56:06Z",
+          "head": "bad0360360019ead58c9d33370dbc2dc8ec897f6",
+          "tree": "424df4ed1d3bcab9fd7adb59c84054cd84f0ebd8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-helper.bash",
+              "sha256": "e041af9554fcfdb8b68b9651ed83ded9cb6707e5cff5806dd66c3bc024a9d4d2"
+            }
+          ],
+          "runs": {
+            "C839": {
+              "status": "fail",
+              "seconds": 2.4
+            }
+          }
+        }
       ]
     },
     {
@@ -111049,12 +111511,44 @@
         "CONTRIBUTING.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md, Timed speed checks section: each timed test is judged against a reference of its own kind measured beside it, either process starts, git calls and a file walk, or a jq call",
         "docs/proof.md, same section: how to read a verdict line (figure, reference, nominal, ratio, scaled budget) and that a busy machine is skipped, not failed",
         "CONTRIBUTING.md, Tests section: the same two kinds and the beside measurement, in one or two sentences"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R356",
+            "k": 23
+          },
+          "what": "proof.md says own sort, not own kind",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C843": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T06:49:31Z",
+          "head": "729a44cd162dfefab3c986ea85943fdedd83c69d",
+          "tree": "f007ac396fd6b370964a530182af321cd5f05346",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "8957bdf15f1f8f6582a553b08245afc6cd0f58118374346efe8e21253416bc56"
+            }
+          ],
+          "runs": {
+            "C843": {
+              "status": "fail",
+              "seconds": 0.3
+            }
+          }
+        }
       ]
     }
   ],
@@ -138964,6 +139458,17 @@
         "ended": "2026-12-17T06:44:18Z",
         "cost": {
           "usd": 5.174031
+        }
+      },
+      {
+        "id": "build-20261217T064836Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M70",
+        "started": "2026-12-17T06:48:36Z",
+        "ended": "2026-12-17T06:56:39Z",
+        "cost": {
+          "usd": 1.215893
         }
       }
     ],
