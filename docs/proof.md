@@ -1210,6 +1210,16 @@ code that did not change. There are two kinds:
   on a small repository and a walk of a fixed tree.
 - **jq:** for tests whose cost is mostly jq calls. The reference is one fixed
   jq call.
+- **shell:** for tests whose cost is mostly the shell interpreting its own
+  script (loops, string work, arithmetic). The reference is a fixed workload of
+  such work that starts no process. CPU time only.
+- **split:** for a test that is neither one nor the other before it runs, such as
+  a `vbw prove`. With `VBW_TIMES_FILE` set, each `vbw` command appends one
+  line as it exits, `SHELL CHILDREN`: the CPU in ms of its own shell and of the
+  child processes it ran. The test is judged against the process reference when
+  the children's share is larger and against the shell reference when the
+  shell's is, and its verdict line ends with both shares (for example
+  `; shell 171.1 ms (11%), children 1329.9 ms (89%)`). CPU time only.
 
 Every verdict prints one line with these parts:
 
