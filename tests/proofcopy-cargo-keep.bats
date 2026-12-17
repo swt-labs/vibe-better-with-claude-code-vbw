@@ -480,6 +480,7 @@ rerun_rounds() {
   printf '%s\n' "$para" | grep -qE 'tracked file' || { echo "a path inside the project (its tracked files) is not said: $para"; false; }
   printf '%s\n' "$para" | grep -qE 'git folder' || { echo "a path into the copy's git folder is not said: $para"; false; }
   printf '%s\n' "$para" | grep -qE 'outside the project[^.]*left out|left out[^.]*outside the project' || { echo "a path outside the project being left out is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qE "git folder[^.]*read through git" || { echo "a path in the git folder being a read through git is not said: $para"; false; }
   printf '%s\n' "$para" | grep -qF 'through git' || { echo "reading through git is not said: $para"; false; }
   printf '%s\n' "$para" | grep -qE 'every (check|proof)[^.]*every proof|runs? again at every proof' || { echo "running at every proof is not said: $para"; false; }
 }
