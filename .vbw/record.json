@@ -112219,13 +112219,276 @@
         "docs/guards.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Work folder: .vbw/runtime/scratch/bench-hooks/ of the folder the bench runs in (the project root). Every write in the bench is a plain path the guard can place: no write through a variable, no cd to a variable, no mktemp anywhere (lines 183 and 804 today); per-input large-record inputs go through process substitution instead of files; the no-project status line case keeps a git folder of its own there",
         "One bench per project: the folder is taken with mkdir and holds pid (the bench's process id); a second bench waits for a live holder, naming it, and takes over a folder whose bench is gone; INT, TERM and HUP exit through the EXIT trap, which removes the folder",
         "VBW_BENCH_REFERENCE=program and =document print the reference program and document and write nothing; VBW_BENCH_REFERENCE_FILES is refused (exit 2) naming .vbw/runtime/scratch/ and the print form; tests/timed-helper.bash writes its jq reference files from the printed form",
         "docs/guards.md (Budget): an agent of a build or fix run runs the bench, where it writes and that it removes its folder. Green under PATH=/bin:$PATH: C844, C532 and C558 (their reference cases now take the printed form), and the bench's other test files (bench-limits, bench-select, guard-cost, big-record-hooks, statusline-off-bench, plugindir-bench, step-bench, loop-outward-guard, guard-cross-project, approve-choice-guard, sessions-statusline)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:09:30Z",
+          "head": "2c345686d21fca8f6ef8acde7ae9d21c409a90a2",
+          "first": true,
+          "checks": {
+            "C844": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R357",
+            "k": 1
+          },
+          "what": "a write through a variable at the end of the bench",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C844": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:33:39Z",
+          "head": "e771af7c27cf4aef7e6182ee9f322a3580972334",
+          "tree": "8acf0c060b0ff36e58c42bfe82923159b9082008",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "9a232e2aece8fe2eb4dcfee26a0df3201d0ee8e804c04990de6322c51927d20c"
+            }
+          ],
+          "runs": {
+            "C844": {
+              "status": "fail",
+              "seconds": 6.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R357",
+            "k": 2
+          },
+          "what": "the bench makes a folder with mktemp again",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C844": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:33:44Z",
+          "head": "e771af7c27cf4aef7e6182ee9f322a3580972334",
+          "tree": "8acf0c060b0ff36e58c42bfe82923159b9082008",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "7885687eeee9f177f27fd9a722539cca2a8e3e196149ab4c90c22b1a4a1acdbf"
+            }
+          ],
+          "runs": {
+            "C844": {
+              "status": "fail",
+              "seconds": 5.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R357",
+            "k": 3
+          },
+          "what": "no TERM trap: a stopped bench dies without removing its folder",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C844": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-17T13:33:48Z",
+          "head": "e771af7c27cf4aef7e6182ee9f322a3580972334",
+          "tree": "8acf0c060b0ff36e58c42bfe82923159b9082008",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "8e224b5a4968f7336fc406fda111593f5efc8a8f86523162c9b4cb48d405416e"
+            }
+          ],
+          "runs": {
+            "C844": {
+              "status": "pass",
+              "seconds": 7.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R357",
+            "k": 4
+          },
+          "what": "a live holder is never waited for: its folder is taken over",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C844": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:33:53Z",
+          "head": "e771af7c27cf4aef7e6182ee9f322a3580972334",
+          "tree": "8acf0c060b0ff36e58c42bfe82923159b9082008",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "46e65a5e14983606f442435196151b0499177e5ff9049fea253c27a6455a4e73"
+            }
+          ],
+          "runs": {
+            "C844": {
+              "status": "fail",
+              "seconds": 44.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R357",
+            "k": 5
+          },
+          "what": "VBW_BENCH_REFERENCE=program prints nothing",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C844": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:33:57Z",
+          "head": "e771af7c27cf4aef7e6182ee9f322a3580972334",
+          "tree": "8acf0c060b0ff36e58c42bfe82923159b9082008",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "268ed9d9ddbd1afd9f0088a4325d19f891ecc2a3f991ed30fc44fd184465b661"
+            }
+          ],
+          "runs": {
+            "C844": {
+              "status": "fail",
+              "seconds": 6.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R357",
+            "k": 6
+          },
+          "what": "VBW_BENCH_REFERENCE_FILES exits 0 instead of being refused",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C844": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:34:02Z",
+          "head": "e771af7c27cf4aef7e6182ee9f322a3580972334",
+          "tree": "8acf0c060b0ff36e58c42bfe82923159b9082008",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "da0ffe600d778f844d555a7f06ad6447b8d5f7496b5580dc33ff3a8dd4b7ddc3"
+            }
+          ],
+          "runs": {
+            "C844": {
+              "status": "fail",
+              "seconds": 6.6
+            }
+          }
+        },
+        {
+          "task": 1,
+          "none": "caught by P282.1 R357.2 (recorded 2026-12-17T13:33:44Z)",
+          "by": {
+            "plan": "P282.1",
+            "target": "R357.2",
+            "at": "2026-12-17T13:33:44Z"
+          },
+          "at": "2026-12-17T13:34:32Z"
+        },
+        {
+          "task": 2,
+          "none": "caught by P282.1 R357.4 (recorded 2026-12-17T13:33:53Z)",
+          "by": {
+            "plan": "P282.1",
+            "target": "R357.4",
+            "at": "2026-12-17T13:33:53Z"
+          },
+          "at": "2026-12-17T13:34:36Z"
+        },
+        {
+          "task": 3,
+          "none": "caught by P282.1 R357.5 (recorded 2026-12-17T13:33:57Z)",
+          "by": {
+            "plan": "P282.1",
+            "target": "R357.5",
+            "at": "2026-12-17T13:33:57Z"
+          },
+          "at": "2026-12-17T13:34:40Z"
+        },
+        {
+          "task": 4,
+          "none": "no check reads docs/guards.md",
+          "judged": {
+            "files": [
+              "docs/guards.md"
+            ],
+            "head": "e771af7c27cf4aef7e6182ee9f322a3580972334"
+          },
+          "at": "2026-12-17T13:35:52Z"
+        },
+        {
+          "rule": {
+            "req": "R357",
+            "k": 3
+          },
+          "what": "the cleanup is not run at exit: the folder stays",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C844": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:36:31Z",
+          "head": "e771af7c27cf4aef7e6182ee9f322a3580972334",
+          "tree": "8acf0c060b0ff36e58c42bfe82923159b9082008",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "23ae300087886f1c1260d1401a51a363a1069d566a3365f46a5a750fd2aec866"
+            }
+          ],
+          "runs": {
+            "C844": {
+              "status": "fail",
+              "seconds": 5.8
+            }
+          }
+        }
       ]
     },
     {
@@ -112274,13 +112537,241 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "vbw fix done keeps, for each fix it leaves open because checks of finished work fail, their ids in .vbw/runtime/broke/FIX.json (written atomically, apart from the kept output in .vbw/runtime/output/), replaced at every re-check and removed when the re-check breaks nothing or the fix closes; the same path in a fix done job",
         "vbw show fix: text and --json (broke: [{id, req, run, tail}]): each broken check's id, requirement, command and the end of its kept output (tail null and 'output not available' when the kept file is missing or unreadable); nothing of the output enters .vbw/record.json",
         "The fixing workflow's Dev prompt and plugin/agents/dev.md: the checks of finished work the fix broke, as vbw show fix names them, must pass with vbw check before the Dev returns",
         "docs/proof.md: what vbw show fix shows after a round that broke finished work; C846 and the fix-done and show test files green under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:08:46Z",
+          "head": "b3e6cb450ecc0d758834cdba21bba395871c4510",
+          "first": true,
+          "checks": {
+            "C846": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R359",
+            "k": 1
+          },
+          "what": "show names the id as the command",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C846": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:17:54Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "4680f9d0e33315faf4a5f11ceac16626fee46ccfa5aab55d5abb8a6df1e9dfe6"
+            }
+          ],
+          "runs": {
+            "C846": {
+              "status": "fail",
+              "seconds": 95.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R359",
+            "k": 5
+          },
+          "what": "missing output gives an empty tail, not null",
+          "files": [
+            "plugin/lib/cmd-show.sh"
+          ],
+          "checks": {
+            "C846": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:17:58Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-show.sh",
+              "sha256": "8d27319fc12871a844e89dc6c96f5a70e766cad8bbe275633c03230e02a5f80f"
+            }
+          ],
+          "runs": {
+            "C846": {
+              "status": "fail",
+              "seconds": 109.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R359",
+            "k": 2
+          },
+          "what": "the broken checks are never kept",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C846": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:18:02Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "5eb9e488aac7fcceecd52038e242d784edc41c55e5d2f7a25e6393e30121ff13"
+            }
+          ],
+          "runs": {
+            "C846": {
+              "status": "fail",
+              "seconds": 94.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R359",
+            "k": 3
+          },
+          "what": "the list is never cleared",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C846": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-17T13:18:06Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "11ddee309dd982820def3946d066b89775014bb75e4f29e3050d49ff92ce6481"
+            }
+          ],
+          "runs": {
+            "C846": {
+              "status": "pass",
+              "seconds": 111.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R359",
+            "k": 4
+          },
+          "what": "re-check merges with the earlier list",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C846": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:18:10Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "1afee07a15db70431599eb4b8935cb272e1001939db6baefa52c867727da0a98"
+            }
+          ],
+          "runs": {
+            "C846": {
+              "status": "fail",
+              "seconds": 110.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R359",
+            "k": 6
+          },
+          "what": "the Dev prompt no longer names the broken checks",
+          "files": [
+            "plugin/workflows/fixing.js"
+          ],
+          "checks": {
+            "C846": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:18:14Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/workflows/fixing.js",
+              "sha256": "274e9581419db45cc57d9334e470aa0bf919d768a0112b2c080a8e4353b05f7b"
+            }
+          ],
+          "runs": {
+            "C846": {
+              "status": "fail",
+              "seconds": 109.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R359",
+            "k": 3
+          },
+          "what": "the list is never cleared",
+          "files": [
+            "plugin/lib/cmd-fix.sh"
+          ],
+          "checks": {
+            "C846": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:20:16Z",
+          "head": "46e65a10747463fe45eb05d5cdf440d1f579c761",
+          "tree": "f15e69fd8a41ae381789e678c5275e921e7ba738",
+          "contract": "045adbede4d70015a5712588847548dfcfffcd8f1766b21c9dc72eed195a5a8a",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-fix.sh",
+              "sha256": "11ddee309dd982820def3946d066b89775014bb75e4f29e3050d49ff92ce6481"
+            }
+          ],
+          "runs": {
+            "C846": {
+              "status": "fail",
+              "seconds": 38.3
+            }
+          },
+          "strengthened": [
+            "tests/fix-broke.bats"
+          ],
+          "pending": [
+            "tests/fix-broke.bats"
+          ]
+        }
       ]
     },
     {
@@ -112296,13 +112787,265 @@
         "docs/workflows.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "The patch judge counts a check of any milestone as existing: a row naming one merges field by field (R266), an explicit null removes an optional field, null on req or run is refused in R266's words; an id no check holds is a new check",
         "The write lays an earlier milestone's check in its own place with only the named fields changed; earlier phases, plans and requirements stay as they are, and removal rows (R333) keep their rules beside field rows in one patch",
         "tools/check-suite-dups.sh --patch prints a document vbw apply --patch takes as it is, so a second run finds nothing to patch",
         "docs/workflows.md's --patch row: a check row of any milestone is merged field by field; C847, C617 and C789 green under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T13:08:23Z",
+          "head": "b3e6cb450ecc0d758834cdba21bba395871c4510",
+          "first": true,
+          "checks": {
+            "C847": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R360",
+            "k": 2
+          },
+          "what": "earlier milestone checks not merged",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C847": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:12:36Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "f35dd393d22e1987dfe8d68cbd6cc64243c9d8da17ebc46e0656289efee9735b"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "fail",
+              "seconds": 10.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R360",
+            "k": 3
+          },
+          "what": "null on required field not refused",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C847": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:12:40Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "33497f68b9b205f9a09ed8a45ea6cd3c487e71781b97b17ace19bed6a1e4ac84"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "fail",
+              "seconds": 14.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R360",
+            "k": 4
+          },
+          "what": "new check lacking req not refused",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C847": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:12:44Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "fe5f8088fc6c54e3e8d19ea4bb420ef60274ec5cb6a2b5c03e40538402376378"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "fail",
+              "seconds": 15.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R360",
+            "k": 5
+          },
+          "what": "shipped phases lose their title",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C847": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:12:47Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "76b74973d8f8dd39d63c35d8014d107e13e6b52f7078c6c95324e348b184c544"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "fail",
+              "seconds": 4.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R360",
+            "k": 6
+          },
+          "what": "removed checks stay",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C847": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:12:51Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "79bd48343f18bbc4706c833d4f69e4935441c2a0e3407958a8b29c48d0bfff8d"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "fail",
+              "seconds": 14.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R360",
+            "k": 7
+          },
+          "what": "suite-dups removal into itself",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C847": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-17T13:12:55Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "10bab25b458ebca3eda03046e4b9f9d9fa70f3518ffc4480cc1b781e5d596906"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "pass",
+              "seconds": 14.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R360",
+            "k": 7
+          },
+          "what": "negative filter names no case",
+          "files": [
+            "tools/check-suite-dups.sh"
+          ],
+          "checks": {
+            "C847": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:13:27Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "tools/check-suite-dups.sh",
+              "sha256": "2dedc78fa7ee9f3a7079a4d3043dc35ac00a9731871d78c75b6ef60889873cd1"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "fail",
+              "seconds": 11.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R360",
+            "k": 1
+          },
+          "what": "merge keeps only the named fields",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C847": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T13:15:03Z",
+          "head": "334f639e25a79e8ba0d453f803ca19c8439065a3",
+          "tree": "72d8a8b7228eec2608f474cdcc02b327a33883d3",
+          "contract": "e692aeafb5c6774b4568be17c79da698a5b206c9c71ad0dee34e41878d2cd28d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "695bc0c7cc5e6425fda30844b449406fc2d57ba0c95c37954478e1b6bd2ed54e"
+            }
+          ],
+          "runs": {
+            "C847": {
+              "status": "fail",
+              "seconds": 15.6
+            }
+          }
+        }
       ]
     },
     {
@@ -140421,6 +141164,17 @@
         "ended": "2026-12-17T13:05:31Z",
         "cost": {
           "usd": 12.981293
+        }
+      },
+      {
+        "id": "build-20261217T130749Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T13:07:49Z",
+        "ended": "2026-12-17T13:37:12Z",
+        "cost": {
+          "usd": 5.303603
         }
       }
     ],
