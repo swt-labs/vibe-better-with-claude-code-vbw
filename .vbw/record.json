@@ -111444,13 +111444,145 @@
       "after": [
         "P280.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tests/timed-big-record.bats: load timed-helper and call timed_setup in setup_file; R329's plans_timed judged by the process kind in wall ms, each of its three runs beside a reference (timed_run); R249's cases by the jq kind in wall ms; budgets 1500 and 2500 ms unchanged; the file's own reference(), judge() and wall_n() removed",
         "tests/timed-kernel-git.bats: each of R326's 10 reuse proofs beside a process reference in CPU ms, the mean judged by the shared judge against 60% of 2960 ms",
         "tests/timed-reads-ignored.bats: each of R328's six units beside a process reference in CPU ms, the extra cost judged against 100 ms; never widen the budget or skip the case",
         "On this Mac under PATH=\"/bin:$PATH\": run the three files and record each verdict line's process ratio (expected 0.9 to 1.1) with vbw decide; show a real slowdown fails: an extra 400 ms of process work in R329's path in a scratch copy under .vbw/runtime/scratch, never committed, fails the case while its ratio stays near 1; record that result with vbw decide"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T06:57:25Z",
+          "head": "4c1ed1df7af8822a1b62868f984a4942d29968d3",
+          "first": true,
+          "checks": {
+            "C840": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R356",
+            "k": 16
+          },
+          "what": "R329's plans_timed judged by the jq kind",
+          "files": [
+            "tests/timed-big-record.bats"
+          ],
+          "checks": {
+            "C840": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T07:07:44Z",
+          "head": "f74c6eb76f4defd9eb9c163712de08de3ab5701d",
+          "tree": "90dd4b49d65bbae135be2c2c4489be76b7cedcc8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-big-record.bats",
+              "sha256": "efdbd8350174e155eaf7e63c0e9163c51748b7ee8e1290c339d9d9a586752de0"
+            }
+          ],
+          "runs": {
+            "C840": {
+              "status": "fail",
+              "seconds": 0.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 17
+          },
+          "what": "R326's baseline changed to 2900",
+          "files": [
+            "tests/timed-kernel-git.bats"
+          ],
+          "checks": {
+            "C840": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T07:07:48Z",
+          "head": "f74c6eb76f4defd9eb9c163712de08de3ab5701d",
+          "tree": "90dd4b49d65bbae135be2c2c4489be76b7cedcc8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-kernel-git.bats",
+              "sha256": "26177bbeb10d9d0fa47f5c38a4892c0b1b3a40fcfb4ba0e62947862742b8d280"
+            }
+          ],
+          "runs": {
+            "C840": {
+              "status": "fail",
+              "seconds": 0.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 18
+          },
+          "what": "R328 judged in wall time",
+          "files": [
+            "tests/timed-reads-ignored.bats"
+          ],
+          "checks": {
+            "C840": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T07:07:51Z",
+          "head": "f74c6eb76f4defd9eb9c163712de08de3ab5701d",
+          "tree": "90dd4b49d65bbae135be2c2c4489be76b7cedcc8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-reads-ignored.bats",
+              "sha256": "c30b5d627eefcc86fa9b73333cf941f3f923108ec865fd6083658f2f7acacf21"
+            }
+          ],
+          "runs": {
+            "C840": {
+              "status": "fail",
+              "seconds": 0.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 19
+          },
+          "what": "R328 file keeps its own reference function",
+          "files": [
+            "tests/timed-reads-ignored.bats"
+          ],
+          "checks": {
+            "C840": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T07:07:55Z",
+          "head": "f74c6eb76f4defd9eb9c163712de08de3ab5701d",
+          "tree": "90dd4b49d65bbae135be2c2c4489be76b7cedcc8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-reads-ignored.bats",
+              "sha256": "f87d5ac40a9867686d4eddd1f926ef73797627d28f9d64c43011097bb4d3bfe5"
+            }
+          ],
+          "runs": {
+            "C840": {
+              "status": "fail",
+              "seconds": 0.6
+            }
+          }
+        }
       ]
     },
     {
@@ -111466,13 +111598,75 @@
       "after": [
         "P280.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Load timed-helper and call timed_setup in setup_file; remove the file's own reference(); TIMED_KIND=process and TIMED_UNIT=wall",
         "timed_stop: one process reference just before the signal and one just after the exit (timed_beside), averaged by the judge; the stop runs through judge, so an OVER is measured once more on a fresh project with its reference anew",
         "The fixed part: CHECKS_STOP_GRACE read from plugin/lib/checks.sh (tenths of a second) plus the poll intervals in the TERM-ignored cases, the polls alone in the others; BUDGET_MS=5000 unchanged",
         "Run the file on this Mac under PATH=\"/bin:$PATH\" and record the 15 verdict lines' process ratios (expected 0.9 to 1.1) with vbw decide"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R356",
+            "k": 20
+          },
+          "what": "dropped the reference read just after the exit",
+          "files": [
+            "tests/timed-proof-stop.bats"
+          ],
+          "checks": {
+            "C841": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T07:06:31Z",
+          "head": "f74c6eb76f4defd9eb9c163712de08de3ab5701d",
+          "tree": "90dd4b49d65bbae135be2c2c4489be76b7cedcc8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-proof-stop.bats",
+              "sha256": "cf7e16e7ecb3f4028cbd086fb7fb9b59239e90b7287868b5d9636d2d4c895ff4"
+            }
+          ],
+          "runs": {
+            "C841": {
+              "status": "fail",
+              "seconds": 0.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R356",
+            "k": 21
+          },
+          "what": "budget 6000 instead of 5000",
+          "files": [
+            "tests/timed-proof-stop.bats"
+          ],
+          "checks": {
+            "C841": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T07:06:34Z",
+          "head": "f74c6eb76f4defd9eb9c163712de08de3ab5701d",
+          "tree": "90dd4b49d65bbae135be2c2c4489be76b7cedcc8",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-proof-stop.bats",
+              "sha256": "a8602ab10be07148eed320826a6b2df28b54f4238f3cd051b2fb4eaa8ff7a354"
+            }
+          ],
+          "runs": {
+            "C841": {
+              "status": "fail",
+              "seconds": 0.4
+            }
+          }
+        }
       ]
     },
     {
@@ -111490,13 +111684,55 @@
       "after": [
         "P280.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tests/timed-big-milestone.bats: the jq kind in CPU ms through the helper, each run beside a reference, judged as judge \"vbw next --json\" 5000 0 MEASURE (the updated R268 timed case in tests/big-milestone.bats pins this shape)",
         "tests/timed-guard-script.bats: both cases on the jq kind in CPU ms; judge \"the guard on a 264 KB script\" 5000 0 guard_ms 264, then big=$TIMED_MS for the size rule (the updated R273 timed case in tests/guard-script-files.bats pins this shape); the 66 KB inline case the same way",
         "tests/timed-loop-next.bats: the jq kind in CPU ms through the helper, budget 1922 ms and baseline 2746 ms unchanged",
         "Run the three files on this Mac under PATH=\"/bin:$PATH\" and record their verdict lines with vbw decide"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-17T06:57:23Z",
+          "head": "4c1ed1df7af8822a1b62868f984a4942d29968d3",
+          "first": true,
+          "checks": {
+            "C842": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R356",
+            "k": 22
+          },
+          "what": "the loop-next file declares the process kind instead of jq",
+          "files": [
+            "tests/timed-loop-next.bats"
+          ],
+          "checks": {
+            "C842": "red"
+          },
+          "result": "red",
+          "at": "2026-12-17T07:00:49Z",
+          "head": "7261447872828209e4b675459644986598653cfb",
+          "tree": "3e612cafd99269f5c67e91423f6717478f392196",
+          "contract": "1fdae96028729e778db5918192175aa8424d612930e9f0e5dc51463a231885e3",
+          "digests": [
+            {
+              "file": "tests/timed-loop-next.bats",
+              "sha256": "e66c0ccd6f169079842807d4872961dfce98c4d5dadafa9fdb3d5e7abee47a37"
+            }
+          ],
+          "runs": {
+            "C842": {
+              "status": "fail",
+              "seconds": 0.4
+            }
+          }
+        }
       ]
     },
     {
@@ -124012,6 +124248,36 @@
         "P281.3",
         "P281.4"
       ]
+    },
+    {
+      "id": "D918",
+      "text": "The timed helper's nominals (tests/timed-helper.bash) are pinned on the nominal Mac (Apple M1 Max) at the median of 20 runs: process CPU 83.7 ms (78.0-93.2), process wall 99.6 ms (95.5-110.3), jq wall 26.5 ms (25.7-28.9); jq CPU stays NOMINAL_MS of tools/bench-hooks.sh",
+      "why": "Measured by P280.1's Dev on 2026-12-17 under PATH=/bin:$PATH at load 4 to 6; one reference reading is 5 calls (about 0.5 s process, 0.15 s jq); a runner's own figures are recorded beside them, never pinned (R222)",
+      "at": "2026-12-17T06:56:54Z"
+    },
+    {
+      "id": "D919",
+      "text": "P281.3 verdict lines on the nominal Mac (M1 Max, PATH=/bin:$PATH, 2026-12-17), jq kind CPU: vbw next --json 3009.0 ms pass, ref 24.8 ms, nominal 28.9, ratio 0.86, budget 5000; guard 264 KB 2092.0 ms pass (80 KB 584.0, limit 2891), 66 KB inline 699.0 ms pass (20 KB 232.0, limit 1148), ratio 0.85-0.86, budget 5000; vbw loop next approve step 1266.0 ms pass, ref 24.6 ms, ratio 0.85, budget 1922",
+      "why": "Task 4 of P281.3: record the three files' verdict lines from the run on this Mac",
+      "at": "2026-12-17T07:00:27Z"
+    },
+    {
+      "id": "D920",
+      "text": "P281.2 stops on this Mac (Apple M1 Max, PATH=/bin:$PATH, 2026-12-17): the 15 stop cases' process wall ratios 1.03 to 1.12 (stops 191 to 619 ms, TERM ignored 2410 to 2879 ms, all pass; 5000 ms budget, fixed 150 ms or 2150 ms with the grace)",
+      "why": "Task 4 expected 0.9 to 1.1; four readings (1.12, 1.10 x2, 1.10) sit at or just above the band from machine load, none judged slow",
+      "at": "2026-12-17T07:05:56Z"
+    },
+    {
+      "id": "D921",
+      "text": "P281.1 verdict ratios on this Mac under PATH=/bin:$PATH: R329 four cases process wall 1.03, 1.11, 1.05, 1.08; R249 five cases jq wall 0.96 to 1.00; R326 process cpu 1.07 (1405.7 ms vs 1776 ms budget); R328 process cpu 1.05 (extra 14.0 ms vs 100 ms)",
+      "why": "one run of each file after the move to the shared judge; process ratios 1.03 to 1.11, one just above the expected 1.1 at load",
+      "at": "2026-12-17T07:06:45Z"
+    },
+    {
+      "id": "D922",
+      "text": "P281.1 slowdown proof: in a scratch copy (removed, never committed) R329's contract case with an extra 400 ms of process work per run measured 1592.2 and 1584.6 ms against budgets scaled to 1590.0 and 1560.0 ms at ratios 1.06 and 1.04, so it failed OVER while the ratio stayed near 1",
+      "why": "shows the judge catches a real slowdown without the ratio absorbing it",
+      "at": "2026-12-17T07:06:48Z"
     }
   ],
   "commands": {
@@ -139469,6 +139735,17 @@
         "ended": "2026-12-17T06:56:39Z",
         "cost": {
           "usd": 1.215893
+        }
+      },
+      {
+        "id": "build-20261217T065703Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M70",
+        "started": "2026-12-17T06:57:03Z",
+        "ended": "2026-12-17T07:08:35Z",
+        "cost": {
+          "usd": 1.695454
         }
       }
     ],
