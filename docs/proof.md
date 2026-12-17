@@ -1201,6 +1201,33 @@ A failed bench never stops the test files: the release run (and CI's first shard
 runs the lint and every test file anyway, then fails, its last lines naming each
 failed bench (`failed: hook bench`, `failed: panel bench`).
 
+Each timed test in `tests/timed-*.bats` is judged against a reference of its own
+kind, measured beside it on the same machine, so a slow runner does not fail
+code that did not change. There are two kinds:
+
+- **process:** for tests whose cost is mostly starting processes, git calls
+  and walking files. The reference is a fixed set of process starts, git calls
+  on a small repository and a walk of a fixed tree.
+- **jq:** for tests whose cost is mostly jq calls. The reference is one fixed
+  jq call.
+
+Every verdict prints one line with these parts:
+
+- the figure: what the test measured;
+- the reference: what its reference measured beside it, with its kind and unit (CPU or wall time);
+- the nominal: the reference's cost on the maintainer's Mac;
+- the ratio: reference divided by nominal;
+- the budget, its fixed part and the scaled budget.
+
+Only the part of the budget beyond its fixed part is multiplied by the ratio. A
+figure within the plain budget passes whatever the ratio. A figure over the
+budget but within the scaled budget passes, marked slow. Above that, the test
+and its reference are measured once more, and the test fails only if the
+second measure is over too. A ratio of 1 or below never changes the budget.
+
+If the reference itself starts slowly (above 20 ms), the machine is busy: the
+test is skipped with that reason, never failed.
+
 ### Stopping a proof
 
 Press Ctrl+C, send `TERM`, or close the terminal (`HUP`), and `vbw prove`

@@ -69,6 +69,8 @@ bash tools/test.sh --shard 2/4 --list # show that share without running it
 
 Before a push, run the test files of the area you changed under macOS `/bin/bash` 3.2 (`PATH="/bin:$PATH" bats tests/...`). The pull request's CI is the gate: it runs the release run, `bash tools/test.sh --release`, in shards under macOS `/bin/bash` 3.2, bash 5 and Linux, on the latest push only: a newer push to the pull request cancels the run it replaces. The release run adds the hook, status line and panel benchmarks and the timed test files, which run alone after the rest; `vbw prove` and plain `bash tools/test.sh` skip them, so a busy machine never fails a proof. When the last proof passed (results it reused count: the read lists still vouch for them), left no command skipped and no quick command standing in, and only the version files and `CHANGELOG.md` changed since, the release run reuses it and runs only the benchmarks and the timed test files; otherwise it runs everything and says why.
 
+Each timed test in `tests/timed-*.bats` is judged against a reference of its own kind, measured beside it: the process kind (process starts, git calls and a file walk) for tests that mostly start processes and walk files, or the jq kind (one jq call) for tests that mostly run jq. A slower machine scales the budget, a real slowdown still fails; `docs/proof.md` explains how to read a verdict line.
+
 A new test file needs no list edit: shares are worked out from `tests/*.bats` on every run.
 
 Write the failing test first. Fixes need a regression test shown to fail without the fix. `tests/standards.bats` encodes the engineering rules, so a change that breaks one fails CI.
