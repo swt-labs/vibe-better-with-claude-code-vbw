@@ -126228,6 +126228,16 @@
       "text": "R363 ships in 2.1.43 as written (a copy with a commit-stamping build reads through git, so its checks re-run each proof and --none is accepted on its reason); per-check attribution of a kept Cargo build is T366, first in the next release",
       "why": "The reporting project already re-runs every check today (no read list survives), so this is no slower and unblocks its refused --none claims a day sooner; per-check attribution rests on an unverified cargo behaviour (build-script output access time per invocation) that needs its own probe, not a rush. Planning's question answered by the main session under the owner's standing delegation",
       "at": "2026-12-17T16:09:24Z"
+    },
+    {
+      "id": "D933",
+      "at": "2026-12-17T16:36:35Z",
+      "text": "Contract approved: 348 requirements, 824 checks, 820 plans (df7258bc806c)",
+      "plans": [
+        "P282.2",
+        "P286.1",
+        "P286.2"
+      ]
     }
   ],
   "commands": {
