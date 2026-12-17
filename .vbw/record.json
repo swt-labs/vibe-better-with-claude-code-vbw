@@ -119296,7 +119296,7 @@
       "req": "R362",
       "source": "qa",
       "attempts": 0,
-      "status": "escalated",
+      "status": "fixed",
       "note": "R362 as restated (D939, approved in D940) promises two things C849 (tests/suite-cost.bats) does not pin. (1) 'each test file a check runs whole takes at most a third of that check's timeout alone ... checked against every such check': the generic loop in the case 'R362 prove-kept-output' computes half = timeout/2 (150 s for 300 s) and fails only above that, and its comment block still says 'half'; only tests/fix-reuse.bats and tests/prove-kept-output.bats are pinned at 100 s (a third). A whole-file check recorded at 120 s alone would pass the generic loop and break the requirement. (2) 'stays within two thirds of it inside a proof': no case reads .vbw/record.json evidence.checks seconds; F589 asked for exactly this and D939 dropped it while the requirement text kept the promise. Today the evidence is within it (max C42 173.4 s of 300 = 57%, below 66.7%), so this is a test gap, not a wrong figure. Regression test should: change the generic bound to timeout/3 for recorded alone times (red case: record C184 or C42 at 101 s and see it fail), and for every check running 'bats FILE' fail when evidence.checks.<id>.seconds exceeds two thirds of its timeout (red case: C42 at 201 s); update the stale half wording in the comment block.",
       "phase": "P285",
       "files": [
@@ -127330,6 +127330,12 @@
       "at": "2026-12-17T23:02:28Z",
       "text": "Contract approved: 348 requirements, 824 checks, 820 plans (e784fd557cff)",
       "plans": []
+    },
+    {
+      "id": "D941",
+      "text": "F590 is retried once: tests/suite-cost.bats R362 judges every whole-file check's recorded alone time against a third of its timeout and the last proof's evidence against two thirds, each with a red case",
+      "why": "QA round 3's recommended option A: a test-only change that makes C849 pin the restated R362 (D939); rewording R362 down to what C849 checks today would weaken an approved promise. Decided under the owner's standing delegation",
+      "at": "2026-12-17T23:17:45Z"
     }
   ],
   "commands": {
@@ -143136,6 +143142,17 @@
         "ended": "2026-12-17T23:17:18Z",
         "cost": {
           "usd": 1.059872
+        }
+      },
+      {
+        "id": "fix-20261217T231754Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T23:17:54Z",
+        "ended": "2026-12-17T23:19:08Z",
+        "cost": {
+          "usd": 0.528804
         }
       }
     ],
