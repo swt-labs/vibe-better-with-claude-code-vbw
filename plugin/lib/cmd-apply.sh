@@ -533,7 +533,7 @@ cmd_apply() {
           | if $o != null then select($n | has($f) and .[$f] == null) | "\($i) cannot lose its \($f): \($f) is a required field of a \($kind), so give it a value instead of null"
             else select(($n | has($f) | not) or $n[$f] == null) | "\($i) is a new \($kind) and lacks \($f), a required field: send every required field of a new \($kind)" end;
       [($p.plans | judge("plan"; [$r.plans[] | select(.phase as $x | $ph | index($x))]; ["phase", "title", "reqs", "files"])),
-       ($p.checks | judge("check"; [$r.checks[] | select(.req as $x | $rq | index($x))]; ["req", "run"]))]
+       ($p.checks | judge("check"; $r.checks; ["req", "run"]))]
       | .[0] // empty' 2> /dev/null) || apply_internal "cannot read the patch rows"
     [ -z "$problem" ] || case "$problem" in *" is a new "*) apply_refuse "$problem" ;; *) vbw_die "--patch refused: $problem"$'\n'"Next: correct that row in the patch document and send it again" ;; esac
     # The milestone's live rules as the addresses leave them, then the rules by words merged in.
