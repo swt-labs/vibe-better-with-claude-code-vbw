@@ -203,19 +203,19 @@ DOCS
 
 @test "R250 amend: vbw ship lists the amendments made since the last approval in the words of vbw show contract --changes: the shop is built, proved and shipped after a file was added to a plan and one to a check" {
   as_main run start build P1.1 > /dev/null
-  amend '{"plans": [{"id": "P1.1", "files": ["src/pay.txt", "src/card.txt"]}]}'
+  # C3 reads the receipt P2.1 writes: P1.1 awaits it (plan done judges committed code only).
+  amend '{"plans": [{"id": "P1.1", "files": ["src/pay.txt", "src/card.txt"], "awaits": ["C3"]}]}'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   amend '{"checks": [{"id": "C1", "files": ["tests/pay.sh", "tests/pay-data.txt"]}]}'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf 'paid\n' > src/pay.txt
   printf 'card\n' > src/card.txt
-  # C3 reads the receipt P2.1 writes: on disk for P1.1's plan done, committed by P2.1.
-  printf 'sent\n' > src/receipt.txt
   as_main commit P1.1 "feat(pay): paid by card" > /dev/null
   as_main plan "done" P1.1 > /dev/null
   as_main run confirm P1.1 > /dev/null
   as_main run end > /dev/null
   as_main run start build P2.1 > /dev/null
+  printf 'sent\n' > src/receipt.txt
   as_main commit P2.1 "feat(receipt): sent" > /dev/null
   as_main plan "done" P2.1 > /dev/null
   as_main run confirm P2.1 > /dev/null
@@ -234,7 +234,7 @@ DOCS
     [[ "$output" == *"$line"* ]] || { echo "the ship does not list: $line"; echo "$output"; false; }
   done <<< "$listing"
   [[ "$output" == *"P1.1"*"src/card.txt"* && "$output" == *"C1"*"tests/pay-data.txt"* ]] || { echo "$output"; false; }
-  jq -e '.milestone.status == "shipped" and (.plans[0].amendments | length == 1) and (.checks[0].amendments | length == 1)' .vbw/record.json
+  jq -e '.milestone.status == "shipped" and (.plans[0].amendments | length == 2) and (.checks[0].amendments | length == 1)' .vbw/record.json
 }
 
 # --- awaiting a check, and the amendment told once (check: R250 awaits) -------------

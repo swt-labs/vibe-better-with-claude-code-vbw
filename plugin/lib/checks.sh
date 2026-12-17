@@ -224,6 +224,59 @@ checks_stop_point() {
   exit 0
 }
 
+# A refused process start (the system's process table or limit is full, so a fork fails): a
+# runner whose shell cannot fork ends at once (bash 3.2) or after its own retries (bash 5)
+# with no result, so its unit would read as "ended without a result" while the run went on
+# starting units or its waiters waited (R351). The shell names the fork on the runner's own
+# error output (CU_DIR/I.err), which tells a refusal apart from a runner that was killed. A
+# run that can be stopped then ends as a stop does, naming the cause (checks_fork_end).
+
+# checks_fork_refused FILE: the error output FILE tells that a process could not be started.
+# The shell alone reads it: a look that forked would be refused too.
+checks_fork_refused() {
+  local line
+  [ -s "$1" ] || return 1
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in *"fork: "*) return 0 ;; esac
+  done < "$1"
+  return 1
+}
+
+# checks_fork_note I: unit I's runner ended on a refused process start. In a run that can
+# be stopped its name is kept in the run's folder and the run is told to stop (the units
+# running finish, nothing new starts, no wait goes on); the command's own shell then ends
+# it (checks_fork_end). Elsewhere the unit fails (checks_run_units).
+checks_fork_note() {
+  : > "$CU_DIR/$1.fork"
+  [ -n "${CHECKS_STOPPABLE:-}" ] || return 0
+  { printf '%s\n' "${CU_NAME[$1]}" >> "$CHECK_OUT/forkrefused"; } 2> /dev/null || true
+  { : > "$CHECK_OUT/stop"; } 2> /dev/null || true
+}
+
+# checks_fork_failed: the result of a unit whose runner ended on a refused process start,
+# written by the shell alone.
+checks_fork_failed() {
+  printf '%s\n' '{"status":"fail","exit":null,"seconds":0,"tail":"cannot start a process (the system refused a fork)"}'
+}
+
+# checks_fork_end RESULTS: after a run stopped by a refused process start, the command's
+# own shell (checks_capture) ends as a stop does: what finished (RESULTS) goes to the
+# command's hook, the units that failed are named with the cause, the places the command
+# holds are given back, and it exits 1. Nothing is recorded as proved.
+checks_fork_end() {
+  local names='' line
+  [ -s "$CHECK_OUT/forkrefused" ] || return 0
+  trap '' INT TERM HUP
+  while IFS= read -r line || [ -n "$line" ]; do names="$names$line "; done < "$CHECK_OUT/forkrefused"
+  # shellcheck disable=SC2034 # read by the command's hook
+  CHECKS_PARTIAL=$1
+  [ -z "$CHECKS_STOP_HOOK" ] || "$CHECKS_STOP_HOOK" fork || true
+  vbw_out 'vbw: cannot start a process (the system refused a fork): %sfailed; the checks that finished are kept, nothing is recorded as proved\n' "$names" >&2
+  slots_gone "${SLOTS_UNIT:-}"
+  vbw_guard_run
+  exit 1
+}
+
 # checks_capture VAR COMMAND...: VAR is what COMMAND prints, like VAR=$(COMMAND ...),
 # with the command's own shell free to answer a stop while it waits. COMMAND and every
 # shell under it ignore INT, TERM and HUP (VBW_TRAPS_HELD keeps it so): a signal sent to
@@ -260,6 +313,7 @@ checks_capture() {
   CHECKS_RUN_PID=
   CHECKS_STOPPABLE=
   printf -v "$cap_var" '%s' "$(cat "$cap_out")"
+  checks_fork_end "${!cap_var}"
   rm -f "$cap_out"
   return "$cap_rc"
 }
@@ -772,7 +826,11 @@ checks_units_parallel() {
             keep+=("$r")
             continue
           fi
-          [ -s "$CU_DIR/$r.res" ] || checks_gate_forget "${CU_NAME[r]}"
+          if [ ! -s "$CU_DIR/$r.res" ]; then
+            checks_gate_forget "${CU_NAME[r]}"
+            # A runner that ended on a refused process start: nothing new starts (R351).
+            ! checks_fork_refused "$CU_DIR/$r.err" || checks_fork_note "$r"
+          fi
         fi
         [ -z "${run_copy[r]:-}" ] || copy_run[${run_copy[r]}]=
       done
@@ -807,6 +865,8 @@ checks_units_parallel() {
         # The unit's run ended without a result (killed or crashed): its places are given back now.
         checks_gate_forget "${CU_NAME[i]}"
         checks_unit_free "$i"
+        # A refused process start (R351) leaves no result: the run ends on it.
+        if checks_fork_refused "$CU_DIR/$i.err"; then checks_fork_note "$i"; exit 0; fi
         # A run told to stop leaves no result for a unit it ended.
         ! checks_stopping || exit 0
         res=$(checks_lost "${CU_NAME[i]}")
@@ -834,7 +894,13 @@ checks_units_parallel() {
   for ((i = 0; i < CU_COUNT; i++)); do
     [ -s "$CU_DIR/$i.res" ] && continue
     checks_gate_forget "${CU_NAME[i]}"
-    checks_stopping || checks_lost "${CU_NAME[i]}" > "$CU_DIR/$i.res"
+    [ -e "$CU_DIR/$i.fork" ] || ! checks_fork_refused "$CU_DIR/$i.err" || checks_fork_note "$i"
+    if [ -e "$CU_DIR/$i.fork" ]; then
+      # In a run that cannot be stopped the unit fails with the cause; otherwise it has no result.
+      [ -n "${CHECKS_STOPPABLE:-}" ] || checks_fork_failed > "$CU_DIR/$i.res"
+    else
+      checks_stopping || checks_lost "${CU_NAME[i]}" > "$CU_DIR/$i.res"
+    fi
   done
 }
 
@@ -909,7 +975,18 @@ checks_run_units() {
     [ "$slots" -eq 0 ] || slot=0
     for i in "${CU_ORDER[@]}"; do
       checks_stopping && break
-      res=$(checks_unit_run "$i" "${CU_PIN[i]:-$slot}") || res=
+      # The unit's own diagnostics go to its log as in a runner; the wait lines still reach
+      # the terminal (fd 7, SLOTS_WAIT_FD) and a refused process start is told from the log.
+      # shellcheck disable=SC2034 # read by vbw_wait_say
+      res=$({ SLOTS_WAIT_FD=7; checks_unit_run "$i" "${CU_PIN[i]:-$slot}"; } 7>&2 2> "$CU_DIR/$i.err") || res=
+      if [ -z "$res" ] && checks_fork_refused "$CU_DIR/$i.err"; then
+        checks_gate_forget "${CU_NAME[i]}"
+        checks_fork_note "$i"
+        if [ -n "${CHECKS_STOPPABLE:-}" ]; then break; fi
+        checks_fork_failed > "$CU_DIR/$i.res"
+        continue
+      fi
+      [ ! -s "$CU_DIR/$i.err" ] || cat "$CU_DIR/$i.err" >&2 || true
       if [ -z "$res" ]; then
         checks_gate_forget "${CU_NAME[i]}"
         # A run told to stop leaves no result for a unit it ended.

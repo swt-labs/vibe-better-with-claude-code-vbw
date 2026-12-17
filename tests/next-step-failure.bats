@@ -42,6 +42,8 @@ setup_file() {
   # Two jqs that refuse any call whose arguments hold a pattern (fail_jq_on).
   printf '#!/bin/sh\nfor a; do case "$a" in *"%s"*) echo "%s" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "tracked: length" "jq: forced failure of the counts" "$jq" > "$SHIMS/jq-counts"
   printf '#!/bin/sh\nfor a; do case "$a" in *"%s"*) echo "%s" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' ".lease.session // empty" "jq: forced failure of the holder" "$jq" > "$SHIMS/jq-holder"
+  # A jq that refuses QA's current fingerprints (qa_combined's last step).
+  printf '#!/bin/sh\nfor a; do case "$a" in *"%s"*) echo "%s" >&2; exit 5 ;; esac; done\nexec "%s" "$@"\n' "map_values(.combined)" "jq: forced failure of the fingerprints" "$jq" > "$SHIMS/jq-combined"
   # A jq that refuses the extraction of QA's listing.
   printf '#!/bin/sh\nif [ "$1" = -r ] && [ "$2" = ".[]" ]; then echo "jq: forced failure of the listing" >&2; exit 5; fi\nexec "%s" "$@"\n' "$jq" > "$SHIMS/jq-listing"
   chmod +x "$SHIMS"/*
@@ -170,22 +172,143 @@ fail_jq_on() {
   next_fails "jq: forced failure of the listing"
 }
 
-@test "R310 structure: every command substitution assignment in next_decide stops the step on a failure" {
-  local body bad
-  body=$(sed -n '/^next_decide() {/,/^}/p' "$PLUGIN_ROOT/lib/cmd-next.sh")
-  [ -n "$body" ]
-  # An assignment of $(...) (an 'if x=$(...)' condition excepted) is closed by a
-  # '|| return' or '|| exit' before the next assignment begins.
-  bad=$(printf '%s\n' "$body" | awk '
-    /^[[:space:]]*#/ { next }
-    /(^|[[:space:];]|\|\| )[A-Za-z_]+=\$\(/ && !/(^|[[:space:]])if [A-Za-z_]+=\$\(/ {
-      if (pending != "") print pending
-      pending = $0
+# R350 (T297, T299, T304): a failed internal step never yields an answer built from empty
+# values. vbw prove, vbw req accept, vbw show phase and vbw qa record stop with the reason
+# when QA's fingerprints (qa_digests, qa_combined) cannot be made, and vbw next when a value
+# its answer is built from cannot be worked out; every value-capturing assignment in the
+# files these commands run carries its own failure check (assign_scan). Cases are named by
+# the plan whose files they judge: 'R350 answer' (vbw next, vbw status, vbw qa record, QA's
+# fingerprint step) and 'R350 result' (vbw prove, vbw req accept, vbw show).
+
+# assign_scan FILE...: every statement of FILE that captures a command's output into a name
+# (NAME=$(...), local NAME=$(...)) and carries no failure check of its own, as FILE:LINE: TEXT.
+# A statement runs from its first line to the line that closes its quotes and continuations; its
+# own check is an 'if', 'elif', 'while' or 'until' condition, or an '|| return', '|| exit',
+# '|| vbw_die', '|| continue', '|| break' or '|| NAME=' (a stated fallback) inside it. A later
+# line's check never covers it. 'local NAME=$(...)' always counts (local hides the status), and so
+# does a fingerprint or commit-failure value read through "$(...)" inside another command's
+# arguments, where its failure is lost.
+assign_scan() {
+  awk '
+    function flush(   ok) {
+      if (stmt == "") return
+      ok = 0
+      if (stmt ~ /^[[:space:]]*(if|elif|while|until)[[:space:]]+(![[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=\$\(/) ok = 1
+      if (stmt ~ /\|\|[[:space:]]*(return|exit|vbw_die|continue|break)([^A-Za-z0-9_]|$)/) ok = 1
+      if (stmt ~ /\|\|[[:space:]]*[A-Za-z_][A-Za-z0-9_]*=/) ok = 1
+      if (stmt ~ /(^|[[:space:];&|(])local[[:space:]]+[^#]*[A-Za-z_][A-Za-z0-9_]*=\$\([^(]/) ok = 0
+      if (stmt ~ /"\$\((qa_combined|qa_digests|commit_failure_json)([^A-Za-z0-9_]|$)/) ok = 0
+      if (!ok) print FILENAME ":" start ": " substr(first, 1, 120)
+      stmt = ""
     }
-    /\|\| *(return|exit)/ { pending = "" }
-    END { if (pending != "") print pending }
-  ' | cut -c1-120)
-  [ -z "$bad" ] || { echo "assignments without '|| return': $bad"; false; }
+    FNR == 1 { flush() }
+    stmt == "" && /^[[:space:]]*#/ { next }
+    {
+      if (stmt == "") {
+        if ($0 !~ /(^|[[:space:];&|(])[A-Za-z_][A-Za-z0-9_]*=\$\([^(]/ && $0 !~ /"\$\((qa_combined|qa_digests|commit_failure_json)([^A-Za-z0-9_]|$)/) next
+        stmt = $0; start = FNR; first = $0
+      } else stmt = stmt "\n" $0
+      q = stmt
+      if ($0 ~ /\\$/ || gsub(/\047/, "", q) % 2 == 1) next
+      flush()
+    }
+    END { flush() }
+  ' "$@"
+}
+
+@test "R350 answer scanner: an assignment without its own failure check is named even when a later line checks a status, and one with its own check is not" {
+  cat > "$TEST_ROOT/sample.sh" <<'SAMPLE'
+f() {
+  a=$(false)
+  b=$(true) || return $?
+  c=$(jq -n '
+    1') || return $?
+  if d=$(true); then :; fi
+  local e=$(true) || return $?
+  g=$(true) || g=fallback
+  h=$((1 + 2))
+  vbw_scratch_json cf "$(qa_combined "$r")" || return $?
+  printf '%s' "$a" || return $?
+}
+SAMPLE
+  run assign_scan "$TEST_ROOT/sample.sh"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "$output" = "$(printf '%s\n' "$TEST_ROOT/sample.sh:2:   a=\$(false)" "$TEST_ROOT/sample.sh:7:   local e=\$(true) || return \$?" "$TEST_ROOT/sample.sh:10:   vbw_scratch_json cf \"\$(qa_combined \"\$r\")\" || return \$?")" ] || { echo "$output"; false; }
+}
+
+@test "R350 answer structure: every value-capturing assignment in the files of vbw next, vbw status, vbw qa and QA's fingerprints carries its own failure check" {
+  run assign_scan "$PLUGIN_ROOT/lib/cmd-next.sh" "$PLUGIN_ROOT/lib/cmd-status.sh" "$PLUGIN_ROOT/lib/cmd-qa.sh" "$PLUGIN_ROOT/lib/qa-inputs.sh" "$PLUGIN_ROOT/lib/commit-failure.sh"
+  [ "$status" -eq 0 ] && [ -z "$output" ] || { echo "assignments without their own failure check:"; echo "$output"; false; }
+}
+
+@test "R350 result structure: every value-capturing assignment in the files of vbw prove, vbw req and vbw show carries its own failure check" {
+  run assign_scan "$PLUGIN_ROOT/lib/cmd-prove.sh" "$PLUGIN_ROOT/lib/cmd-req.sh" "$PLUGIN_ROOT/lib/cmd-show.sh"
+  [ "$status" -eq 0 ] && [ -z "$output" ] || { echo "assignments without their own failure check:"; echo "$output"; false; }
+}
+
+# stops_with CMD...: CMD, with $SHIM first on PATH, exits non-zero with $REASON on stderr,
+# prints nothing on stdout and leaves the record as it was.
+stops_with() {
+  local before rc=0
+  before=$(cksum < .vbw/record.json)
+  PATH="$SHIM:$PATH" "$@" < /dev/null > "$TEST_ROOT/out" 2> "$TEST_ROOT/err" || rc=$?
+  cat "$TEST_ROOT/err"
+  [ "$rc" -ne 0 ] || { echo "$* exited 0 with: $(cat "$TEST_ROOT/out")"; return 1; }
+  [ ! -s "$TEST_ROOT/out" ] || { echo "$* printed an answer: $(cat "$TEST_ROOT/out")"; return 1; }
+  grep -qF -- "$REASON" "$TEST_ROOT/err" || { echo "the reason '$REASON' is not on stderr"; return 1; }
+  [ "$(cksum < .vbw/record.json)" = "$before" ] || { echo "the record changed"; return 1; }
+}
+
+@test "R350 result prove: when QA's current fingerprints (qa_combined) cannot be worked out, vbw prove stops with the reason, prints no proof result and records no evidence" {
+  ln -s "$SHIMS/jq-combined" "$SHIM/jq"
+  local before rc=0
+  before=$(cksum < .vbw/record.json)
+  PATH="$SHIM:$PATH" "$VBW" prove --full < /dev/null > "$TEST_ROOT/out" 2> "$TEST_ROOT/err" || rc=$?
+  cat "$TEST_ROOT/out" "$TEST_ROOT/err"
+  [ "$rc" -ne 0 ] || { echo "vbw prove exited 0"; false; }
+  grep -qF "jq: forced failure of the fingerprints" "$TEST_ROOT/err" || { echo "the reason is not on stderr"; false; }
+  # The units' own lines may come before the stop; the proof's result never does.
+  ! grep -qE '^(proved|not proved)$|^R[0-9]+ (proven|failing)' "$TEST_ROOT/out" || { echo "vbw prove printed a result"; false; }
+  [ "$(cksum < .vbw/record.json)" = "$before" ] || { echo "the record changed"; false; }
+}
+
+@test "R350 result accept: when QA's current fingerprints (qa_combined) cannot be worked out, vbw req accept stops with the reason and accepts nothing" {
+  # R1 becomes a requirement a person judges, with no check of its own.
+  edit_record '(.requirements[] | select(.id == "R1")) |= (.proof = "human" | .status = "open") | .checks |= map(select(.req != "R1")) | .protected = ([.checks[].files[]] | unique)'
+  ln -s "$SHIMS/jq-combined" "$SHIM/jq"
+  REASON="jq: forced failure of the fingerprints"
+  stops_with "$VBW" req accept R1
+}
+
+@test "R350 result show: when QA's current fingerprints (qa_combined) cannot be worked out, vbw show phase stops with the reason and shows nothing" {
+  ln -s "$SHIMS/jq-combined" "$SHIM/jq"
+  REASON="jq: forced failure of the fingerprints"
+  stops_with "$VBW" show phase P1
+}
+
+@test "R350 answer qa: when QA's current fingerprints (qa_combined) cannot be worked out, vbw qa record stops with the reason and records nothing" {
+  ln -s "$SHIMS/jq-combined" "$SHIM/jq"
+  REASON="jq: forced failure of the fingerprints"
+  stops_with "$VBW" qa record P1 pass standard
+}
+
+# next_value_fails NAME: vbw next --json, with the kernel function NAME made to fail, stops:
+# non-zero, nothing on stdout, NAME on stderr and no jq complaint about its argument.
+next_value_fails() {
+  local rc=0
+  # shellcheck disable=SC2016 # expanded by vbw_kernel
+  vbw_kernel '. "$VBW_LIB/cmd-next.sh"; '"$1"'() { echo "forced failure" >&2; return 7; }; cmd_next --json' \
+    < /dev/null > "$TEST_ROOT/out" 2> "$TEST_ROOT/err" || rc=$?
+  cat "$TEST_ROOT/err"
+  [ "$rc" -ne 0 ] || { echo "vbw next exited 0 with: $(cat "$TEST_ROOT/out")"; return 1; }
+  [ ! -s "$TEST_ROOT/out" ] || { echo "vbw next printed an answer: $(cat "$TEST_ROOT/out")"; return 1; }
+  grep -qF -- "$1" "$TEST_ROOT/err" || { echo "the value's name $1 is not on stderr"; return 1; }
+  ! grep -qiE 'invalid JSON|parse error' "$TEST_ROOT/err" || { echo "jq judged the empty value instead"; return 1; }
+}
+
+@test "R350 answer next: a value vbw next builds its answer from (commit_failure_json, vbw_session) that cannot be worked out stops vbw next with that value's name" {
+  next_value_fails commit_failure_json
+  next_value_fails vbw_session
 }
 
 # R318 (T313): every step that reads the stack packs' manifests stops with its reason when a

@@ -58,11 +58,8 @@ same() { diff -u "$EXPECTED/$1" - || { echo "$1 differs from what the program sa
   grep -q '^load big-milestone-helper$' "$f"
   grep -q 'fixture_build .* big_milestone_fixture' "$f"
   grep -q 'next --json' "$f"
-  grep -qE 'TIMEFORMAT|%U|/usr/bin/time|times' "$f" || { echo "the timed test does not measure CPU time (user and system)"; false; }
-  grep -q 'NOMINAL_MS' "$f" || { echo "the timed test does not read the bench's NOMINAL_MS"; false; }
-  grep -qE '^ +judge .* 5000$' "$f" || { echo "the timed test does not judge the median against 5000 ms"; false; }
-  grep -qE '^ +t=\$\(TIMEFORMAT=.%3U %3S.' "$f" || { echo "the timed test does not time user and system CPU"; false; }
-  grep -qi 'busy' "$f" || { echo "the timed test has no busy-machine rule"; false; }
-  grep -qE '\b5000\b|\b5 ?s\b' "$f" || { echo "the timed test names no 5 s budget"; false; }
+  # R356: the reference, its busy rule and the judge are the shared helper's (tests/reference-judge.bats).
+  grep -qE '^ *TIMED_UNIT=cpu' "$f" || { echo "the timed test does not measure CPU time (user and system)"; false; }
+  grep -qE '^ +judge "[^"]*" 5000 0 ' "$f" || { echo "the timed test does not judge the median against 5000 ms"; false; }
   bats --count "$f" > /dev/null
 }

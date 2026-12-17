@@ -196,3 +196,60 @@ EOF' 'printf x | tee %s' 'touch %s' 'cp ../../../src/pay.txt %s' 'sed -i.bak s/a
     [[ "$text" == *"$w"* ]] || { echo "docs/guards.md does not name $w"; false; }
   done
 }
+
+# R355 (T341, T349): a refusal of a write the guard cannot place says exactly why. A path
+# through a shell or loop variable names the variable as written, says the guard cannot work
+# out where it lands and asks for the plain path, even inside the project, never 'outside the
+# project'; a temporary file outside the project (a /tmp path, mktemp with no TMPDIR set) is
+# refused with a Next: line naming a TMPDIR inside the project (.vbw/runtime/scratch/), and
+# the command run that way passes.
+
+# unplaceable OUTPUT VAR WHAT: refused naming VAR as written, saying the guard cannot work out
+# where the write lands, asking for the plain path, and never saying 'outside the project'.
+unplaceable() {
+  local why
+  why=$(reason "$1")
+  [ -n "$why" ] || { echo "$3 was not refused: $1"; return 1; }
+  [[ "$why" == *"$2"* ]] || { echo "$3: the refusal does not name $2: $why"; return 1; }
+  [[ "$why" == *"cannot work out where"* ]] || { echo "$3: the refusal does not say the guard cannot work out where it lands: $why"; return 1; }
+  [[ "$why" == *"Next: "*"plain path (from the project root or absolute)"* ]] || { echo "$3: the refusal does not ask for the plain path: $why"; return 1; }
+  [[ "$why" != *"outside the project"* ]] || { echo "$3: the refusal says outside the project: $why"; return 1; }
+}
+
+@test "R355 variable: a write through a shell or loop variable is refused naming the variable, saying where it lands cannot be worked out and asking for the plain path, never 'outside the project'" {
+  open_run
+  unplaceable "$(dev 'echo x > $OUT')" '$OUT' 'a redirect to $OUT'
+  unplaceable "$(dev 'echo x > ${dir}/x')" '${dir}' 'a redirect to ${dir}/x'
+  unplaceable "$(dev 'for f in a b; do echo x > "$f"; done')" '$f' 'a loop variable'
+  unplaceable "$(dev 'echo x > .vbw/runtime/scratch/$d/out.txt')" '$d' 'a variable inside a project path'
+  unplaceable "$(dev 'touch src/$name.txt')" '$name' 'touch through a variable'
+}
+
+@test "R355 temporary: a temporary file outside the project is refused with a Next: line naming TMPDIR inside the project, and the command run that way passes" {
+  open_run
+  local why next
+  why=$(reason "$(dev 'echo x > /tmp/vbw-r355.txt')")
+  [ -n "$why" ] || { echo "a write to /tmp was not refused"; false; }
+  next=$(printf '%s\n' "$why" | grep '^Next: ' || true)
+  [[ "$next" == *"TMPDIR"* && "$next" == *".vbw/runtime/scratch/"* ]] || { echo "the Next: line does not name TMPDIR inside the project: $why"; false; }
+  # The guard runs with no TMPDIR set, as the command does.
+  why=$(unset TMPDIR && reason "$(dev 'f=$(mktemp) && sh tests/c1.sh "$f"')")
+  [ -n "$why" ] || { echo "mktemp with no TMPDIR set was not refused"; false; }
+  next=$(printf '%s\n' "$why" | grep '^Next: ' || true)
+  [[ "$next" == *"TMPDIR"* && "$next" == *".vbw/runtime/scratch/"* ]] || { echo "the Next: line does not name TMPDIR inside the project: $why"; false; }
+  allowed "$(dev 'TMPDIR=.vbw/runtime/scratch/ mktemp')" 'mktemp with TMPDIR inside the project'
+}
+
+@test "R355 kept: a write outside the project is still refused as outside it, and the R322 words for a change of folder the guard cannot place are unchanged" {
+  open_run
+  local why
+  why=$(reason "$(dev 'echo x > /etc/vbw-r355.txt')")
+  [[ "$why" == *"/etc/vbw-r355.txt is outside the project"* ]] || { echo "not refused as outside the project: $why"; false; }
+  unplaced "$(dev 'cd "$WORK" && echo x > out.txt')" 'a write after cd to a variable'
+}
+
+@test "R355 docs: docs/guards.md says a path through a variable is refused because the guard cannot work out where it lands, and names TMPDIR in .vbw/runtime/scratch/ for temporary files" {
+  local doc="$REPO_ROOT/docs/guards.md"
+  grep -q 'cannot work out where' "$doc" || { echo "docs/guards.md does not say the guard cannot work out where a variable's write lands"; false; }
+  grep 'TMPDIR' "$doc" | grep -qF '.vbw/runtime/scratch/' || { echo "docs/guards.md does not name TMPDIR inside .vbw/runtime/scratch/"; false; }
+}

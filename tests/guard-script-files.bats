@@ -139,7 +139,7 @@ PY_WRITE='open("tests/c1.sh", "w").write("x")'
   has "$PROTECTED_NEXT"
   call 'sh .vbw/runtime/scratch/v.sh'
   denied "sh FILE redirecting into an expansion"
-  [[ "$FIRST" == 'VBW guard: .vbw/runtime/scratch/v.sh (run by sh): echo x > "$OUT" writes $OUT: $OUT cannot be resolved by the guard (~ or a shell expansion), so it counts as outside the project'* ]] \
+  [[ "$FIRST" == 'VBW guard: .vbw/runtime/scratch/v.sh (run by sh): echo x > "$OUT" writes $OUT: $OUT goes through $OUT, and the guard cannot work out where it lands'* ]] \
     || { echo "the unresolvable refusal has another form: $FIRST"; false; }
   call 'bash .vbw/runtime/scratch/n.sh'
   denied "bash FILE whose script feeds python a heredoc"
@@ -293,11 +293,10 @@ bash s.sh'
   [ -f "$f" ] || { echo "no tests/timed-guard-script.bats"; false; }
   grep -qE '\b80\b' "$f" && grep -qE '\b264\b' "$f" || { echo "the timed test does not name the 80 KB and 264 KB scripts"; false; }
   grep -qE '1\.5' "$f" || { echo "the timed test has no 1.5 ratio rule"; false; }
-  grep -qE '\b5000\b|\b5 ?s\b' "$f" || { echo "the timed test names no 5 s budget"; false; }
-  grep -q 'NOMINAL_MS' "$f" || { echo "the timed test does not read the bench's NOMINAL_MS"; false; }
-  grep -qi 'busy' "$f" || { echo "the timed test has no busy-machine rule"; false; }
+  # R356: the reference, its busy rule and the judge are the shared helper's (tests/reference-judge.bats).
   # The numbers sit in the code that judges, not only in the comments.
-  grep -qE '^[[:space:]]*judge .*"\$big" 5000$' "$f" || { echo "the 264 KB time is not judged against 5000 ms"; false; }
+  grep -qE '^[[:space:]]*judge "[^"]*" 5000 0 guard_ms 264$' "$f" || { echo "the 264 KB time is not judged against 5000 ms"; false; }
+  grep -qE '^[[:space:]]*big=\$TIMED_MS$' "$f" || { echo "the size rule does not read the 264 KB figure the judge judged"; false; }
   grep -qE '^[[:space:]]*limit=.*1\.5 \* \(264 / 80\) \* ' "$f" || { echo "the limit is not 1.5 x (264 / 80) x the 80 KB time"; false; }
   grep -qE '^[[:space:]]*(big|small)=\$\(guard_ms (264|80)\)$' "$f" || { echo "the guard is not timed on both script sizes"; false; }
   grep -qE '^[[:space:]]*echo "80 KB: \$small ms CPU; 264 KB: \$big ms CPU; ratio ' "$f" || { echo "the two measures and their ratio are not printed"; false; }

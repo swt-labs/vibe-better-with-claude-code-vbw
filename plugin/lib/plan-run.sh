@@ -32,3 +32,24 @@ plan_run_hold() {
   done
   vbw_die "$what is still running ($cmd)"$'\n'"Next: $next"
 }
+
+# plan_done_reports unfinished|all: one line per marker of a vbw plan done (R348), for vbw status
+# and vbw next. A marker whose holder has ended is a plan done that did not finish (it was killed
+# outright: any other ending removes its marker): the line names the plan, says so and gives the
+# command to run it again. With "all", a holder still running is told as running. A marker that
+# holds no readable id is left out (its holder is still writing it, or it says nothing).
+plan_done_reports() {
+  local m id pid
+  for m in "$VBW_RUNTIME"/plan-done.*.pid; do
+    [ -e "$m" ] || continue
+    id=${m##*/plan-done.}
+    id=${id%.pid}
+    pid=$(vbw_lock_holder "$m")
+    [ -n "$pid" ] || continue
+    if vbw_lock_alive "$pid"; then
+      [ "$1" != all ] || vbw_out '%s: vbw plan done is running (pid %s)\n' "$id" "$pid"
+    else
+      vbw_out '%s: its vbw plan done did not finish (the plan is unchanged); run vbw plan done %s to run it again\n' "$id" "$id"
+    fi
+  done
+}

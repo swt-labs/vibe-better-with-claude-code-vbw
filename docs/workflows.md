@@ -535,6 +535,37 @@ cannot fail, and QA would otherwise find it one round at a time.
   compete for the same slots. A long run can pass Claude Code's 10-minute limit
   for one command, so start it in the background, wait for it and read its
   whole result.
+- **`vbw plan done` never ends in silence (R348):** every run prints how it
+  ended.
+  - Passed: `P done`, or `P built, waiting for the main-session checks ...`.
+  - Refused, for example for uncommitted changes, an unknown plan or a failing
+    check: a line naming the plan and the reason, then a `Next:` line. A step of
+    plan done's own that fails (a program that cannot run, a record that cannot
+    be written) ends the same way: the step's own error, then a line naming the
+    plan and a `Next:` line, never the step's error alone.
+  - Told to stop (TERM, INT or HUP, Ctrl-C included): `vbw plan done P was
+    stopped; P is unchanged` and a `Next:` line, exit code non-zero. The plan's
+    status is as it was; if the stop came after the status was written, the line
+    says so and points to `vbw status`.
+  - Killed outright (KILL, a crashed machine): nothing can be printed. The
+    marker `plan-done.P.pid` stays, holding a pid that no longer runs. `vbw
+    status` and `vbw next` read it: they name the plan, say its `vbw plan done`
+    did not finish (the plan is unchanged) and give `vbw plan done P` to run it
+    again; `vbw next` also adds it to the answer's `instruction` and, in
+    `--json`, to an `unfinished` list, and `vbw status --json` lists the lines
+    as `plan_done`. While the run is still alive, `vbw status` says it is
+    running (with its pid) instead. A run that passed or was refused removes its
+    marker, so it reports nothing; a later `vbw plan done P` that passes takes
+    the old marker over and removes it too.
+- **`vbw plan done` reuses fresh check results (R349):** it judges each check
+  with the same reuse rule `vbw prove` and `vbw fix done` use (`lib/proofreuse.sh`).
+  A check whose command and read files are unchanged since it last passed, also
+  right after a proof, is not run again; a check that failed last time, or
+  whose read files changed, runs. The checks left run on clean copies with
+  their read lists collected, as `vbw fix done` runs them, and their results are
+  kept in the same run store, so the next proof reuses them under the same rules.
+  Before the done line it prints `checks: N ran, M reused` and one line naming
+  each reused check.
 - **Where the time went:** a break that ran ends with three lines, after the
   result lines (and after a survivor's line, which keeps its exit 1):
 

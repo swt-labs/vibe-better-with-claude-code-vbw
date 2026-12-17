@@ -24,6 +24,8 @@
 . "$VBW_LIB/fixjob.sh"
 # shellcheck source=skills.sh
 . "$VBW_LIB/skills.sh"
+# shellcheck source=plan-run.sh
+. "$VBW_LIB/plan-run.sh"
 
 # next_holder RECORD: the display name of the lease's session, empty without a lease session.
 next_holder() {
@@ -143,17 +145,17 @@ next_prepare() {
   vbw_guard_add file "$NP_PASS"
   approve_spec_file
   printf '%s' "$NP_RECORD" | jq -r --argjson fpv "$QA_FP_VERSION" --rawfile spec "$AP_SPEC" --argjson has_spec "$AP_HAS" "$VBW_JQ_DEFS$VBW_QA_DEFS$VBW_CONTRACT_DEFS$APPROVE_DEFS$VBW_NEXT_PASS" > "$NP_PASS" || vbw_die "record is corrupt: the contract cannot be read ($VBW_RECORD)" 3
-  facts=$(sed -n 3p "$NP_PASS")
-  NP_NEXT_PHASE=$(printf '%s' "$facts" | jq -r '.next_phase')
-  NP_FILES=$(printf '%s' "$facts" | jq -c '.files')
-  NP_WORK=$(sed -n 4p "$NP_PASS")
-  NP_SLIM=$(sed -n 5p "$NP_PASS")
-  NP_LISTING=$(sed -n 6p "$NP_PASS")
-  NP_LISTING_RES=$(sed -n 7p "$NP_PASS")
-  NP_CLOSURE=$(sed -n 8p "$NP_PASS")
-  NP_SETTLE=$(sed -n 9p "$NP_PASS")
-  NP_SKILLED=$(sed -n 10p "$NP_PASS")
-  NP_PROBLEMS=$(sed -n 11p "$NP_PASS" | jq -r '.')
+  facts=$(sed -n 3p "$NP_PASS") || return $?
+  NP_NEXT_PHASE=$(printf '%s' "$facts" | jq -r '.next_phase') || return $?
+  NP_FILES=$(printf '%s' "$facts" | jq -c '.files') || return $?
+  NP_WORK=$(sed -n 4p "$NP_PASS") || return $?
+  NP_SLIM=$(sed -n 5p "$NP_PASS") || return $?
+  NP_LISTING=$(sed -n 6p "$NP_PASS") || return $?
+  NP_LISTING_RES=$(sed -n 7p "$NP_PASS") || return $?
+  NP_CLOSURE=$(sed -n 8p "$NP_PASS") || return $?
+  NP_SETTLE=$(sed -n 9p "$NP_PASS") || return $?
+  NP_SKILLED=$(sed -n 10p "$NP_PASS") || return $?
+  NP_PROBLEMS=$(sed -n 11p "$NP_PASS" | jq -r '.') || return $?
 }
 
 # next_answer: vbw next's answer without the step and the road (lib/next.jq), on
@@ -174,7 +176,8 @@ next_answer() {
 # (step_road_status, after next_prepare).
 next_road_input() {
   local out
-  out=$(next_decide 2> /dev/null) && printf '%s' "$out" | jq -c '.next' 2> /dev/null || echo '{}'
+  out=$(next_decide 2> /dev/null) && out=$(printf '%s' "$out" | jq -c '.next' 2> /dev/null) || out='{}'
+  vbw_out '%s\n' "$out"
 }
 
 # next_fixdone: the state of the round's re-check job (R316), answered without waiting: the
@@ -182,7 +185,7 @@ next_road_input() {
 # it finished (a finished job's fixes are recorded, nothing is left to name).
 next_fixdone() {
   local j
-  j=$(fixjob_running)
+  j=$(fixjob_running) || return $?
   [ -n "$j" ] || j=$(fixjob_latest)
   if [ -n "$j" ] && [ "$(fixjob_state "$j")" != finished ]; then
     fixjob_answer "$j" 0
@@ -197,7 +200,7 @@ next_fixdone() {
 # are worked out in one run over the working record.
 next_decide() {
   local core shape="" added="[]" effort record slim hash counts approved=false changed=false legacy=false next qa waiting profile problems="" holder prev=/dev/null adoc=/dev/null
-  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE fixdone out digests cache wok=0 mf ws
+  local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE fixdone out digests cache wok=0 mf ws commit_failed session
   record=$NP_WORK slim=$NP_SLIM
   # The contract's hash, and its shape while the hash is not approved, from the pass's core lines.
   core=$(sed -n 1p "$NP_PASS") || return $?
@@ -252,8 +255,10 @@ next_decide() {
   runs=""
   [ -z "$hist" ] || runs="$(dirname "$hist")/run-times.json"
   fixdone=$(next_fixdone) || return $?
-  out=$(printf '%s' "$record" | jq -c --argjson fixjob "$fixdone" --argjson commit_failed "$(commit_failure_json)" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson ws "$ws" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
-    --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --slurpfile ch <(printf '%s' "$cache") --argjson fpv "$QA_FP_VERSION" --argjson profile "$profile" --arg session "$(vbw_session)" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(printf '%s' "$mf") \
+  commit_failed=$(commit_failure_json) || vbw_die "commit_failure_json cannot be worked out: the standing commit failure is unreadable"
+  session=$(vbw_session) || vbw_die "vbw_session cannot be worked out"
+  out=$(printf '%s' "$record" | jq -c --argjson fixjob "$fixdone" --argjson commit_failed "$commit_failed" --rawfile prev "$prev" --slurpfile approved_doc "$adoc" --argjson effort "$effort" --argjson tracked "$counts" --argjson ws "$ws" --argjson approved "$approved" --arg waiting "$waiting" --argjson added_to "$added" --arg problems "$problems" --arg contract "$hash" \
+    --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --slurpfile ch <(printf '%s' "$cache") --argjson fpv "$QA_FP_VERSION" --argjson profile "$profile" --arg session "$session" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(printf '%s' "$mf") \
     --argjson want_step "${NP_WANT_STEP:-0}" --argjson want_road "${NP_WANT_ROAD:-0}" --slurpfile note <(printf '%s' "$note") \
     --slurpfile h <(jq -c 'select(type == "object" and (.steps | type) == "array")' "$hist" 2> /dev/null) \
     --slurpfile runs <(jq -c 'select(type == "object" and (.runs | type) == "object")' "$runs" 2> /dev/null) \
@@ -336,7 +341,7 @@ next_with_root() {
 
 cmd_next() {
   vbw_require_project
-  local next record step road hint replan out main=0
+  local next record step road hint replan out main=0 session unfinished
   [ "${FUNCNAME[1]:-main}" != main ] || main=1
   # A record commit that failed (R287): one more try through the project's hooks before the answer.
   [ "$main" != 1 ] || commit_failure_retry
@@ -344,11 +349,11 @@ cmd_next() {
   # Only the command asks for the step and the road (below): their size and sums are worked
   # out in the same run that judges the answer, from the live step's note.
   if [ "$main" = 1 ]; then
-    NP_NOTE=$(step_live_note "$(printf '%s' "$NP_SLIM" | jq -r '.lease.run // ""')")
+    NP_NOTE=$(step_live_note "$(printf '%s' "$NP_SLIM" | jq -r '.lease.run // ""')") || exit $?
     NP_WANT_STEP=1 NP_WANT_ROAD=1
   fi
   out=$(next_decide) || exit $?
-  next=$(printf '%s' "$out" | jq -c '.next')
+  next=$(printf '%s' "$out" | jq -c '.next') || exit $?
   # The step to run, with its end time and the sentence to say (R190, D425), and the
   # road, the end of the milestone (R191, D438). Only the command asks for them: a
   # caller inside the kernel (the Stop hook's gate, ship, the loop) never pays for
@@ -358,29 +363,33 @@ cmd_next() {
     # The working record stands for the record in all of it; a proof's reuse plan reads the slim record.
     record=$NP_WORK
     # shellcheck disable=SC2034  # read by step_next
-    NP_STEP_SIZE=$(printf '%s' "$out" | jq -c '.size | select(. != null)')
+    NP_STEP_SIZE=$(printf '%s' "$out" | jq -c '.size | select(. != null)') || exit $?
     # The proof's reuse plan works from the slim record and the contract's hash the answer already has (R329);
     # it reads the record itself only for what the slim form cannot give (steps.sh step_proof_units_plan).
     # shellcheck disable=SC2034  # read by steps.sh
     STEP_PLAN_HASH=
     # shellcheck disable=SC2034  # read by steps.sh
-    case $next in *'"action":"prove"'*) STEP_PLAN_HASH=$(printf '%s' "$out" | jq -r '.hash') ;; esac
-    step=$(step_next "$record" "$next" "$NP_SLIM")
-    road=$(printf '%s' "$out" | jq -c '.road')
-    next=$(printf '%s' "$next" | jq -c --argjson step "$step" --argjson road "${road:-null}" '. + {step: $step, road: $road}')
+    case $next in *'"action":"prove"'*) STEP_PLAN_HASH=$(printf '%s' "$out" | jq -r '.hash') || exit $? ;; esac
+    step=$(step_next "$record" "$next" "$NP_SLIM") || exit $?
+    road=$(printf '%s' "$out" | jq -c '.road') || exit $?
+    next=$(printf '%s' "$next" | jq -c --argjson step "$step" --argjson road "${road:-null}" '. + {step: $step, road: $road}') || exit $?
     # What a yes to a suggestion that adds a requirement costs at the approval (R229).
     if [ "$(printf '%s' "$next" | jq -r '.action')" = approve ]; then
-      replan=$(step_replan_say "$record")
-      next=$(printf '%s' "$next" | jq -c --arg r "$replan" '.detail.replan = $r')
+      replan=$(step_replan_say "$record") || exit $?
+      next=$(printf '%s' "$next" | jq -c --arg r "$replan" '.detail.replan = $r') || exit $?
     fi
     # The /rename hint (D444): once per clone, only for the command.
-    hint=$(sessions_rename_hint "$(vbw_session)" "$VBW_ROOT" "$(basename "$VBW_ROOT")")
-    next=$(printf '%s' "$next" | jq -c --arg hint "$hint" '. + {rename_hint: (if $hint == "" then null else $hint end)}')
+    session=$(vbw_session) || vbw_die "vbw_session cannot be worked out"
+    hint=$(sessions_rename_hint "$session" "$VBW_ROOT" "$(basename "$VBW_ROOT")") || exit $?
+    next=$(printf '%s' "$next" | jq -c --arg hint "$hint" '. + {rename_hint: (if $hint == "" then null else $hint end)}') || exit $?
+    # A plan done that did not finish (R348): its marker, left by a process that is gone, says so; the answer names it and how to run it again.
+    unfinished=$(plan_done_reports unfinished) || exit $?
+    next=$(printf '%s' "$next" | jq -c --arg u "$unfinished" '($u | split("\n") | map(select(length > 0))) as $l | if ($l | length) == 0 then . else . + {unfinished: $l, instruction: (.instruction + " Unfinished: " + ($l | join("; ")) + ".")} end') || exit $?
   else
     road=$(jq -c '.road // empty' "$VBW_RUNTIME/next.json" 2> /dev/null) || road=
     [ -z "$road" ] || next=$(printf '%s' "$next" | jq -c --argjson road "$road" '. + {road: $road}')
     # A caller inside the kernel does not tell the router's amendments: the kept answer holds the ones already told (R250, D586).
-    next=$(printf '%s' "$next" | jq -c --slurpfile p <(cat "$VBW_RUNTIME/next.json" 2> /dev/null || true) '.amendments = [] | .amendments_seen = (($p[0] // {}).amendments_seen // [])')
+    next=$(printf '%s' "$next" | jq -c --slurpfile p <(cat "$VBW_RUNTIME/next.json" 2> /dev/null || true) '.amendments = [] | .amendments_seen = (($p[0] // {}).amendments_seen // [])') || exit $?
   fi
   # The status line shows the last answer (docs/statusline.md).
   printf '%s\n' "$next" > "$VBW_RUNTIME/next.json.$$" && mv "$VBW_RUNTIME/next.json.$$" "$VBW_RUNTIME/next.json"
@@ -407,11 +416,11 @@ cmd_next() {
 # counts as no change: the evidence is already stale for lack of a proof.
 next_code_changed() {
   local proved head now
-  proved=$(printf '%s' "$1" | jq -r '.evidence.tree // empty')
+  proved=$(printf '%s' "$1" | jq -r '.evidence.tree // empty') || return 0
   [ -n "$proved" ] || return 1
   vbw_code_tree_into now || return 0
   [ "$now" = "$proved" ] || return 0
-  head=$(printf '%s' "$1" | jq -r '.evidence.head // empty')
+  head=$(printf '%s' "$1" | jq -r '.evidence.head // empty') || return 0
   [ -n "$head" ] || return 1
   vbw_head_tree_into now || return 0
   [ "$now" != "$head" ]

@@ -259,3 +259,109 @@ paragraph() {
   printf '%s\n' "$line" | grep -q 'literal path' || { echo "the Dev brief's writing rule does not say a program names its file as a literal path"; false; }
   printf '%s\n' "$line" | grep -Eq 'cannot (read|name)' || { echo "the Dev brief's writing rule does not give the reason (the guard cannot read the target)"; false; }
 }
+
+# R354 (T341, T349): the guard never takes prose for a file write. Words inside a script's
+# strings or comments (a Python string over several lines, a # comment, a JavaScript string,
+# template, // or /* */ comment), such as 'open questions 2 and 3 ... (D239)' or 'a position
+# open and no bill for it', are not an open() call, so a script that only holds such text runs;
+# a real write the guard cannot name, in the code beside such text, is still refused (R219).
+
+# scratch_script NAME TEXT: the script .vbw/runtime/scratch/r354/NAME holding TEXT.
+scratch_script() {
+  mkdir -p .vbw/runtime/scratch/r354
+  printf '%s\n' "$2" > ".vbw/runtime/scratch/r354/$1"
+}
+
+@test "R354 prose: a Python script whose string or # comment holds 'open questions 2 and 3 ... (D239)' runs during a plan run" {
+  lease plan null
+  scratch_script story.py $'text = """\nopen questions 2 and 3 are marked decided, and Amendment 9 makes the rest final (D239)\n"""\nprint(text)'
+  allowed "python3 .vbw/runtime/scratch/r354/story.py"
+  scratch_script note.py $'x = 1  # open questions 2 and 3 are marked decided, and Amendment 9 makes the rest final (D239)\nprint(x)'
+  allowed "python3 .vbw/runtime/scratch/r354/note.py"
+  allowed "python3 -c \"print('open questions 2 and 3 are marked decided, and Amendment 9 makes the rest final (D239)')\""
+}
+
+@test "R354 prose: 'a position open and no bill for it' in a Python string and in a JavaScript string, template, // comment and /* */ comment runs" {
+  lease plan null
+  scratch_script ledger.py $'note = """the fund keeps a position open and no bill for it,\nso the ledger stays open, as agreed"""\nprint(note)'
+  allowed "python3 .vbw/runtime/scratch/r354/ledger.py"
+  scratch_script string.js $'const s = "a position open and no bill for it, so it stays";\nconsole.log(s);'
+  allowed "node .vbw/runtime/scratch/r354/string.js"
+  scratch_script template.js $'const s = `a position open and no bill for it,\nso it stays open, as agreed`;\nconsole.log(s);'
+  allowed "node .vbw/runtime/scratch/r354/template.js"
+  scratch_script line.js $'// a position open and no bill for it, so it stays\nconsole.log(1);'
+  allowed "node .vbw/runtime/scratch/r354/line.js"
+  scratch_script block.js $'/* a position open and no bill for it,\n   so it stays open, as agreed */\nconsole.log(1);'
+  allowed "node .vbw/runtime/scratch/r354/block.js"
+}
+
+@test "R354 code: a write the guard cannot name in the code beside such prose is still refused, naming the call as written" {
+  lease plan null
+  scratch_script both.py $'text = """\nopen questions 2 and 3 are marked decided, and Amendment 9 (D239)\n"""\n# a position open and no bill for it, so it stays\nwith open(out, "w") as f:\n    f.write(text)'
+  run dev_shell "python3 .vbw/runtime/scratch/r354/both.py"
+  unreadable "both.py"
+  [[ "$(reason)" == *'open(out, "w") writes a file the guard cannot name'* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+  scratch_script both.js $'/* open questions 2 and 3, and Amendment 9 (D239) */\nconst s = "a position open and no bill for it, so it stays";\nfs.writeFileSync(name, s);'
+  run dev_shell "node .vbw/runtime/scratch/r354/both.js"
+  unreadable "both.js"
+  [[ "$(reason)" == *"fs.writeFileSync(name, s) writes a file the guard cannot name"* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+}
+
+@test "R354 code: a real write on the same line as Python 'a // b', JS 'this.#x' or Perl dollar-hash or s/#//  is still refused, naming the real call" {
+  lease plan '["src/a.txt"]'
+  run dev_shell "python3 -c 'n = a // b; open(out, \"w\")'"
+  unreadable "python //"
+  [[ "$(reason)" == *'open(out, "w")'* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+  run dev_shell "python3 -c 'n = a // b; open(\"src/other.py\", \"w\")'"
+  denied || { echo "not refused: $output"; false; }
+  [[ "$(reason)" == *"src/other.py"* ]] || { echo "the refusal does not name the file: $(reason)"; false; }
+  run dev_shell "node -e 'class A { #x = 1; m() { this.#x++; fs.writeFileSync(name, s) } }'"
+  unreadable "js #x"
+  [[ "$(reason)" == *"fs.writeFileSync(name, s)"* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+  run dev_shell "perl -e 'my \$n = \$#a; open(F, \">\$f\")'"
+  denied || { echo "not refused: $output"; false; }
+  run dev_shell "perl -e '\$s =~ s/#//; open(F, \">\$f\")'"
+  denied || { echo "not refused: $output"; false; }
+}
+
+@test "R354 code: a paren-less Perl or Ruby write after a stray comment mark is still refused, naming the real call" {
+  local c
+  lease plan '["src/a.txt"]'
+  for c in "perl -e 'my \$n = \$#a; open F, \">src/other.txt\"'" \
+           "perl -e 'my \$n = \$#a; open F, \">\$f\"'" \
+           "perl -e 'my \$n = \$#a; open my \$fh, \">\", \$p'" \
+           "perl -e '\$s =~ s/#//; open F, \">src/other.txt\"'" \
+           "perl -e '\$s =~ s/#//; open my \$fh, \">\", \$p'" \
+           "perl -e '\$s =~ s/#//; unlink \$f'" \
+           "ruby -e 'x = 1 # c; File.write name, s'"; do
+    run dev_shell "$c"
+    denied || { echo "not refused: $c -> $output"; false; }
+  done
+  run dev_shell "ruby -e 'x = 1 # c; File.write name, s'"
+  unreadable "ruby File.write"
+  [[ "$(reason)" == *"File.write name, s"* ]] || { echo "the refusal does not name the real call: $(reason)"; false; }
+}
+
+@test "R354 code: every shape of a Perl or Ruby open whose path is not a literal is still refused, beside prose (F583's cheaper matching keeps them)" {
+  local c
+  lease plan '["src/a.txt"]'
+  for c in "perl -e 'open my \$fh, \">\", \$p'" \
+           "perl -e 'open(my \$fh, \">\", \$p)'" \
+           "perl -e 'open \$self->{fh}, \">\", \$p'" \
+           "perl -e 'open local FH , \">\", \$p'" \
+           "ruby -e 'open File.join(d, \"x\"), \"w\"'" \
+           "ruby -e 'open dir + \"/x\", \"w\"'" \
+           "python3 -c 'open(f(x, y), \"w\")'" \
+           "python3 -c 'a = \"open questions 2 and 3\"; open (f(x), \"w\")'"; do
+    run dev_shell "$c"
+    unreadable "$c"
+  done
+}
+
+@test "R354 bench: tools/bench-hooks.sh measures the guard on a long script run by name that holds many strings and comments" {
+  local bench="$REPO_ROOT/tools/bench-hooks.sh" line
+  grep -qE '^GUARD_INPUTS=.*[" ]strings[" ]' "$bench" || { echo "tools/bench-hooks.sh has no strings input in GUARD_INPUTS"; false; }
+  line=$(grep -F '/strings.json"' "$bench" || true)
+  [ -n "$line" ] || { echo "no strings.json case is written"; false; }
+  [[ "$line" == *agent_type* ]] || { echo "the strings case is not an agent's command: $line"; false; }
+}

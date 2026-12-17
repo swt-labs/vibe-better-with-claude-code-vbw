@@ -5,58 +5,26 @@
 # proof with the installed 2.1.37 kernel on the nominal Mac (an M1 Max), measured
 # 2026-12-09 on this same project (three runs, each divided by the bench ratio of its own
 # moment: 3036, 2957 and 2965 ms; one cycle is a vbw decide, which makes the record differ so
-# that the proof reuses, then the vbw prove); the budget is 60% of it (D818). It is scaled as
-# tools/bench-hooks.sh scales its own: the bench's reference workload is measured first
-# (its two files written by the bench, VBW_BENCH_REFERENCE_FILES), NOMINAL_MS is read
-# from the bench so it is defined once, VBW_BENCH_REFERENCE_MS stands in for the measure,
-# a figure over the budget but within budget x ratio passes marked slow, and a machine
-# whose jq startup alone is above the hook limit is reported busy and judged not at all.
-# The time is CPU (user and system, children included), which a busy machine does not stretch.
+# that the proof reuses, then the vbw prove); the budget is 60% of it (D818). It is judged
+# by the shared judge of tests/timed-helper.bash (R356): the process kind (a proof is
+# mostly process starts and git calls) in CPU time (user and system, children included),
+# which a busy machine does not stretch; each of the RUNS cycles is measured beside a
+# reference, the figure is the mean of the cycles and the whole budget scales with the
+# reference's ratio to its nominal.
 
 load helper
+load timed-helper
 
 BASELINE_MS=2960
 RUNS=10
 
-setup_file() { reference; }
-setup() { vbw_setup; }
+setup_file() { timed_setup; }
+setup() {
+  TIMED_KIND=process
+  TIMED_UNIT=cpu
+  vbw_setup
+}
 teardown() { vbw_teardown; }
-
-# cpu_n N CMD...: the mean CPU milliseconds (user and system, the command and everything it
-# starts) per call over N calls, one decimal: bash's times, which a busy machine does not
-# stretch the way a clock does.
-cpu_n() {
-  local n=$1 log="$BATS_FILE_TMPDIR/times.$$.log"
-  shift
-  : > "$log"
-  times >> "$log"
-  for _ in $(seq 1 "$n"); do "$@" > /dev/null 2>&1 < /dev/null; done
-  times >> "$log"
-  awk -v runs="$n" '
-    function sec(s) { sub(/s$/, "", s); split(s, p, "m"); return p[1] * 60 + p[2] }
-    NR % 2 == 0 { t[++k] = sec($1) + sec($2) }
-    END { printf "%.1f\n", (t[2] - t[1]) * 1000 / runs }' "$log"
-}
-
-# reference: the bench's ratio for this machine, into $BATS_FILE_TMPDIR/ratio or the word busy.
-reference() {
-  local bench="$BATS_TEST_DIRNAME/../tools/bench-hooks.sh" dir="$BATS_FILE_TMPDIR/reference" nominal startup total measured ratio
-  nominal=$(sed -n 's/^NOMINAL_MS=//p' "$bench")
-  [ -n "$nominal" ] || { echo "no NOMINAL_MS in tools/bench-hooks.sh"; return 1; }
-  VBW_BENCH_REFERENCE_FILES="$dir" bash "$bench" > /dev/null
-  [ -f "$dir/reference.jq" ] && [ -f "$dir/reference.json" ] || { echo "the bench wrote no reference files"; return 1; }
-  startup=$(cpu_n 20 jq -n empty)
-  if perl -e 'exit($ARGV[0] > 20 ? 0 : 1)' -- "$startup"; then
-    printf 'busy %s\n' "$startup" > "$BATS_FILE_TMPDIR/ratio"
-    return 0
-  fi
-  total=$(cpu_n 20 jq -nc --rawfile glance /dev/null --arg root "$dir" --arg dir "$dir" --arg open 0 \
-    -f "$dir/reference.jq" - "$dir/reference.json" "$PLUGIN_ROOT/hooks/end.json")
-  measured=$(perl -e 'printf "%.1f", $ARGV[0] - $ARGV[1]' -- "$total" "$startup")
-  [ -z "${VBW_BENCH_REFERENCE_MS:-}" ] || measured="$VBW_BENCH_REFERENCE_MS"
-  ratio=$(perl -e 'printf "%.2f", $ARGV[0] / $ARGV[1]' -- "$measured" "$nominal")
-  printf 'ratio %s %s %s\n' "$ratio" "$measured" "$nominal" > "$BATS_FILE_TMPDIR/ratio"
-}
 
 # one_check_project: one requirement, one check, proved once: the next proofs reuse it.
 one_check_project() {
@@ -83,24 +51,23 @@ reuse_proof() {
     "$VBW" prove
 }
 
+# reuse_cycles: RUNS cycles of reuse_proof, each beside a reference; prints the mean of the
+# cycles' CPU ms last.
+reuse_cycles() {
+  local i ms total=0
+  for ((i = 0; i < RUNS; i++)); do
+    ms=$(timed_run reuse_proof) || return 1
+    total=$(perl -e 'printf "%.1f", $ARGV[0] + $ARGV[1]' -- "$total" "$ms")
+  done
+  perl -e 'printf "%.1f\n", $ARGV[0] / $ARGV[1]' -- "$total" "$RUNS"
+}
+
 @test "R326: on a one-check project a vbw prove that reuses every result takes at most 60% of its 2.1.37 time" {
-  local kind ratio measured nominal took budget scaled out
-  read -r kind ratio measured nominal < "$BATS_FILE_TMPDIR/ratio"
-  [ "$kind" != busy ] || skip "the machine was busy: jq startup $ratio ms of CPU, above the 20 ms hook limit"
+  local budget out
   one_check_project
   "$VBW" decide "first decision" "measured" > /dev/null
   out=$("$VBW" prove < /dev/null 2>&1) || { echo "$out"; false; }
-  [[ "$out" == *"reused"* ]] || { echo "the proof reused nothing: $out"; false; }
-  took=$(cpu_n "$RUNS" reuse_proof)
+  [[ "$out" == *"reused"* ]] || { echo "the proof reuses nothing: $out"; false; }
   budget=$(perl -e 'printf "%.1f", $ARGV[0] * 0.6' -- "$BASELINE_MS")
-  echo "reference: $measured ms per call; nominal $nominal ms; ratio $ratio"
-  echo "a proof that reuses every result: $took ms (2.1.37: $BASELINE_MS ms; budget $budget ms)"
-  if perl -e 'exit($ARGV[0] <= $ARGV[1] ? 0 : 1)' -- "$took" "$budget"; then return 0; fi
-  scaled=$(perl -e 'printf "%.1f", $ARGV[0] * $ARGV[1]' -- "$budget" "$ratio")
-  if perl -e 'exit($ARGV[0] > 1 && $ARGV[1] <= $ARGV[2] ? 0 : 1)' -- "$ratio" "$took" "$scaled"; then
-    echo "slow (ratio $ratio, scaled budget $scaled ms)"
-    return 0
-  fi
-  echo "OVER (budget $budget ms, scaled $scaled ms)"
-  false
+  judge "a proof that reuses every result (2.1.37: $BASELINE_MS ms)" "$budget" 0 reuse_cycles
 }

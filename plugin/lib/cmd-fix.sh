@@ -199,7 +199,8 @@ cmd_fix() {
 # fix_stopped SIGNAL: vbw fix done was told to stop (checks_stop_run) after its checks
 # started and before its runs were saved: the units that finished are saved to the proof's
 # reuse store (the next round reuses them), the failed ones' output is kept, and no finding
-# is judged or closed. A unit that was stopped has no result here. It runs inside
+# is judged or closed. A unit that was stopped has no result here; a round that cannot start a
+# process (R351, checks_fork_end; SIGNAL is 'fork') ends the same way, the fix stays open. It runs inside
 # cmd_fix_done_body, so its variables are that command's own.
 fix_stopped() {
   local part res='{}' tf='{}' off=false
@@ -401,6 +402,7 @@ cmd_fix_done_body() {
     fi
     testfiles_units "$record"
     fixunits=$(jq -sc 'add' <(printf '%s' "$fixunits") <(printf '%s' "$TF_UNITS"))
+    fixjob_limit "$(printf '%s' "$fixunits" | jq -r '[.[].timeout // 300] | max // 300')"
     # Told to stop (R334) it saves the runs that finished and judges nothing: the run goes on
     # in the background (checks_capture), so this shell answers TERM, INT and HUP while it waits.
     # shellcheck disable=SC2034 # read by checks_stop_run

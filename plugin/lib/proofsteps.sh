@@ -158,6 +158,10 @@ proofsteps_begin() {
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" 2> /dev/null || true
   printf '0\n' > "$PS_COUNT" 2> /dev/null || true
   vbw_guard_add file "$PS_COUNT"
+  # When the count last moved (R353): the kernel's own record, read by vbw fix done --wait.
+  PS_MOVED="$VBW_RUNTIME/proofsteps.$$.moved"
+  vbw_now > "$PS_MOVED" 2> /dev/null || true
+  vbw_guard_add file "$PS_MOVED"
   me=$(vbw_session)
   record=$(record_read)
   lease=$(printf '%s' "$record" | jq -c '.lease // empty')
@@ -188,7 +192,15 @@ proofsteps_begin() {
     PS_MODE=inside
     PS_RUN=$run
     PS_DOING=$(printf '%s' "$live" | jq -r '.doing')
-    step_note_write "$(printf '%s' "$live" | jq -c --argjson t "$PS_TOTAL" '.proof = {done: 0, total: $t} | .doing = "proving 0 of \($t) checks"')"
+    # A fix step's re-check keeps its own estimate, from the proof history for its units: while it
+    # runs, vbw status gives that estimate as the step's end (step_status); it goes with the proof.
+    est=
+    if [ "$(printf '%s' "$live" | jq -r '.kind')" = fix ]; then
+      est=$(step_estimate proof "$size" | jq -c --arg now "$PS_START" '
+        def at($s): if $s == null then null else ($now | fromdateiso8601) + $s | todateiso8601 end;
+        select(.seconds != null) | {end: at(.seconds), end_low: at(.low), end_high: at(.high), end_typical: at(.typical), rough: (.rough == true), runs: (.runs // 0)}' 2> /dev/null) || est=
+    fi
+    step_note_write "$(printf '%s' "$live" | jq -c --argjson t "$PS_TOTAL" --argjson est "${est:-null}" '.proof = ({done: 0, total: $t} + (if $est == null then {} else {est: $est} end)) | .doing = "proving 0 of \($t) checks"')"
   fi
   proofsteps_unlock
 }
@@ -203,7 +215,7 @@ proofsteps_note_update() {
   [ "$1" -le "$total" ] || total=$1
   out=$(jq -c --argjson d "$1" --argjson t "$total" --arg mode "$PS_MODE" --arg run "$PS_RUN" --argjson pid "$$" "$VBW_STEP_DEFS"'
     if $mode == "own" then select(.kind == "proof" and .pid == $pid) | .parts = {done: $d, total: $t} | step_move(vbw_now | floor)
-    else select(.pid == null and .run == $run and (.proof | type) == "object") | .proof = {done: $d, total: $t} end
+    else select(.pid == null and .run == $run and (.proof | type) == "object") | .proof |= (. + {done: $d, total: $t}) end
     | .doing = "proving \($d) of \($t) checks"' "$note" 2> /dev/null) || return 0
   [ -z "$out" ] || step_note_write "$out"
   # A unit that made the proof late moves the milestone's end with it.
@@ -221,6 +233,7 @@ proofsteps_unit_done() {
   case "$n" in '' | *[!0-9]*) n=0 ;; esac
   n=$((n + 1))
   printf '%s\n' "$n" > "$PS_COUNT" 2> /dev/null || true
+  vbw_now > "$PS_MOVED" 2> /dev/null || true
   proofsteps_note_update "$n"
   proofsteps_unlock
 }
@@ -272,6 +285,7 @@ proofsteps_end() {
     proofsteps_unlock
   fi
   vbw_guard_drop "$PS_COUNT"
+  vbw_guard_drop "$PS_MOVED"
   PROOFSTEPS_ON=0
   [ "$n" -le 0 ] || proofsteps_record "$n" "${PS_UNITS:-}"
   [ -z "${PS_UNITS:-}" ] || vbw_guard_drop "$PS_UNITS"

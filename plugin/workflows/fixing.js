@@ -115,13 +115,22 @@ const runFixDone = async ids => {
   let answer = jobAnswer(r)
   if (!answer) { log(`the fix done agent gave no readable answer: run by hand: ${startCmd}`); return { answer: null, by: startCmd } }
   let n = 0
-  while (answer.state === 'running') {
+  while (answer.state === 'running') { // no cap on the waits: the kernel says stalled when progress stops (R353)
     n += 1
     const waitCmd = sh(`vbw fix done --wait ${answer.job}`)
     r = await jobAgent(waitCmd, `fix done wait ${n}`)
     const next = jobAnswer(r)
     if (!next) { log(`the fix done wait agent gave no readable answer: run by hand: ${waitCmd}`); return { answer, by: waitCmd } }
     answer = next
+  }
+  // R353 (T316): the kernel answers stalled once the job's finished-unit count has not moved for
+  // longer than its slowest check's timeout. A job that keeps moving is waited on with no cap.
+  if (answer.state === 'stalled') {
+    const by = typeof answer.next === 'string' && answer.next ? sh(answer.next) : startCmd
+    const since = answer.stall && typeof answer.stall.moved_at === 'string' ? answer.stall.moved_at : 'an unknown time'
+    const at = /^\d{4}-\d\d-\d\dT/.test(since) && !isNaN(Date.parse(since)) ? new Date(since).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : since
+    log(`the re-check job ${answer.job} stopped making progress: its count last moved at ${at} (${since}), more than ${answer.stall && answer.stall.limit} s ago; the workflow stops waiting: run by hand: ${by}`)
+    return { answer, by }
   }
   if (answer.state === 'finished') return { answer, by: '' }
   const by = typeof answer.next === 'string' && answer.next ? sh(answer.next) : startCmd

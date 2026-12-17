@@ -1201,6 +1201,33 @@ A failed bench never stops the test files: the release run (and CI's first shard
 runs the lint and every test file anyway, then fails, its last lines naming each
 failed bench (`failed: hook bench`, `failed: panel bench`).
 
+Each timed test in `tests/timed-*.bats` is judged against a reference of its own
+kind, measured beside it on the same machine, so a slow runner does not fail
+code that did not change. There are two kinds:
+
+- **process:** for tests whose cost is mostly starting processes, git calls
+  and walking files. The reference is a fixed set of process starts, git calls
+  on a small repository and a walk of a fixed tree.
+- **jq:** for tests whose cost is mostly jq calls. The reference is one fixed
+  jq call.
+
+Every verdict prints one line with these parts:
+
+- the figure: what the test measured;
+- the reference: what its reference measured beside it, with its kind and unit (CPU or wall time);
+- the nominal: the reference's cost on the maintainer's Mac;
+- the ratio: reference divided by nominal;
+- the budget, its fixed part and the scaled budget.
+
+Only the part of the budget beyond its fixed part is multiplied by the ratio. A
+figure within the plain budget passes whatever the ratio. A figure over the
+budget but within the scaled budget passes, marked slow. Above that, the test
+and its reference are measured once more, and the test fails only if the
+second measure is over too. A ratio of 1 or below never changes the budget.
+
+If the reference itself starts slowly (above 20 ms), the machine is busy: the
+test is skipped with that reason, never failed.
+
 ### Stopping a proof
 
 Press Ctrl+C, send `TERM`, or close the terminal (`HUP`), and `vbw prove`
@@ -1237,6 +1264,27 @@ Linux have; without it the proof waits for its running checks, then stops.
   machine-wide slots and the record lock.
 
 Evidence: L1, `tests/proof-stop.bats` (R325) and `tests/check-stop.bats` (R334).
+
+#### When the system refuses to start a process
+
+When the system cannot start a process (its process table or per-user limit
+is full, so a fork is refused), the proof ends the way a stop does, with the
+cause named, instead of losing the unit and going on or waiting:
+
+- **The unit fails with the cause.** The runner of a unit that hits the
+  refusal ends, and its own error output names the fork (that is how VBW
+  tells it from a runner that was killed). The proof, `vbw check` or
+  `vbw fix done` prints `vbw: cannot start a process (the system refused a
+  fork): C2 failed` and exits 1.
+- **Nothing waits after it.** The run is told to stop: no unit starts, and no
+  wait for a slot or for a runner goes on. Units already running finish.
+- **Results kept, nothing recorded.** The units that finished keep their
+  results in `runs.json`; the failed unit has none, so the next proof runs it.
+  The record gets no proof result, and a `vbw fix done` leaves its fix open.
+- **Nothing held.** Every slot of the computer-wide store the run held is
+  given back, so the next `vbw prove` on a healthy system runs normally.
+
+Evidence: L1, `tests/fork-refused.bats` (R351).
 
 ### Full and partial proofs: `vbw prove --full`
 
@@ -2060,6 +2108,15 @@ line. `VBW_FIX_WAIT_SECONDS` can only shorten the wait (a whole number below
 
 - **While it runs:** the answer gives the job, its fixes, its pid, its progress
   as units done of the total, and `next: vbw fix done --wait JOB`.
+- **A job that stopped moving:** the running answer also gives `stall`: `limit`,
+  the longest timeout among the checks the job runs (300 seconds for a check
+  without its own), and `moved_at`, when its count of finished units last moved,
+  as the job recorded it. Once the count has not moved for longer than `limit`,
+  judged on the kernel's clock, the answer's state is `stalled` (the job is still
+  alive; `next` is the wait command to run by hand). The fixing workflow stops
+  waiting on a `stalled` answer and logs the job, the time its count last moved
+  and that command; the round is not complete. A job that keeps finishing units
+  is waited on however long it takes: the workflow caps no number of waits.
 - **When it ends:** the answer gives `exit`, `closed`, `open` (each fix with its
   reason), `approval`, `recorded` per fix and the output file, as the plain
   `vbw fix done` judges each fix. The exit is non-zero when a fix could not close.

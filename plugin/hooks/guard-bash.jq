@@ -175,6 +175,16 @@ def chat_drives($g):
   | select($s | test("^(commit|commit-tree|push|rebase|merge|pull|cherry-pick|revert|am)$"))
   | "git \($s) by VBW's chat while \(if $g.armed then "an autonomous run is armed" else "a loop runs" end): plan work is committed by vbw commit PLAN \"type(scope): description\" inside the run, never by hand\nNext: follow the proof's Next line, or run vbw commit PLAN \"type(scope): description\"; the user commits by hand from their own terminal";
 
+# mktemp makes a file in TMPDIR (else /tmp) unless a template or -p names a folder: with no TMPDIR
+# set on the command (TMPDIR=DIR mktemp) or in the guard's environment, that is a write outside the
+# project, named as /tmp/mktemp (R355). -u only prints a name.
+def mktemp_targets:
+  select(.cmd == "mktemp" and (.args | index("-u") | not))
+  | ([.args[] | select(test("/"))]) as $p
+  | if ($p | length) > 0 then $p[]
+    elif .text | test("(^|[ \t])TMPDIR=") then empty
+    else (($ENV.TMPDIR // "") | rtrimstr("/") | if . == "" then "/tmp" else . end) + "/mktemp" end;
+
 # A subagent during a run (docs/workflows.md): commits go through vbw commit;
 # builders share one working tree, so nothing may move HEAD or other builders'
 # changes; files are restored and written by the shell (shell_writes) only
@@ -269,7 +279,7 @@ def run:
                   // ([$sr[] | .deny | select(. != null)][0]))) // null) as $deny
   | if $deny != null then $deny | deny
     elif $g.project then
-      request_all($g; [($cmds[] | here($g) as $k | write_targets | request_target($k; true)),
+      request_all($g; [($cmds[] | here($g) as $k | (write_targets, mktemp_targets) | request_target($k; true)),
                          ($hds[] | . as $h | ($g | .hook.cwd = $h.cwd) as $k | .text | program_writes[].target | request_target($k; true))];
                   [$sr[] | .request | select(. != null)])
     else empty end;

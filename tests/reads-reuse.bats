@@ -309,13 +309,16 @@ open_fix() {
 
 @test "R166: a reused line keeps the time of the proof that really ran it, across proofs" {
   fixture_copy wiring
-  local first
+  local first stamp
   first=$(jq -r '.evidence.at' .vbw/record.json)
   change src/other.txt
-  "$VBW" prove > /dev/null
+  vbw_run prove
+  # The check ran inside the first proof, so its time is that proof's, up to its end ("at").
+  stamp=$(line C2 | sed -n -E 's/.*reused \(proof of ([^)]*)\).*/\1/p')
+  [ -n "$stamp" ] && [[ "$stamp" < "$first" || "$stamp" == "$first" ]] || { echo "$first"; echo "$output"; false; }
   change src/other.txt
   vbw_run prove
-  line C2 | grep -qF "reused (proof of $first)" || { echo "$first"; echo "$output"; false; }
+  line C2 | grep -qF "reused (proof of $stamp)" || { echo "$stamp"; echo "$output"; false; }
 }
 
 @test "R166: vbw fix done takes the checks of every finished requirement as candidates, reuses the unchanged ones and saves read lists" {

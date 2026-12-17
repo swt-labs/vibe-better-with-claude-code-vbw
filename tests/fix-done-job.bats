@@ -284,3 +284,95 @@ finish() {
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s' "$output" | jq -e '.action == "run" and (.detail | has("fixdone") | not)' > /dev/null || { printf '%s' "$output" | jq -c '{action, detail}'; false; }
 }
+
+# R352 (T312): while vbw fix done's re-check runs, vbw status's now line and vbw status --json
+# show the re-check's own estimated finish, not the estimate of the fix step that opened the
+# lease; once the re-check has ended the fix step's estimate is shown again. Here a fix step
+# has taken 3 hours and a proof of these three checks 10 minutes.
+
+# hhmm ISO: the local clock time (HH:MM) of the ISO time, as the now line words it.
+hhmm() { jq -rn --arg t "$1" '$t | fromdate | localtime | strftime("%H:%M")'; }
+epoch() { jq -rn --arg t "$1" '$t | fromdate'; }
+
+@test "R352 status: while the re-check runs, the now line and --json show its own estimate, not the fix step's; after it ends, the fix step's again" {
+  export TZ=Europe/Lisbon
+  local steps fixend recheck st now
+  steps="$(git rev-parse --path-format=absolute --git-common-dir)/vbw/steps.json"
+  mkdir -p "$(dirname "$steps")"
+  jq -n '{steps: ([range(0; 5) | {kind: "fix", run: "fix-\(.)", started_at: "2026-12-01T00:00:00Z", ended_at: "2026-12-01T03:00:00Z", seconds: 10800, parts: 2}]
+    + [range(0; 5) | {kind: "proof", run: "proof-\(.)", started_at: "2026-12-01T05:00:00Z", ended_at: "2026-12-01T05:10:00Z", seconds: 600, parts: 3,
+        units: [{name: "check:C1", seconds: 200}, {name: "check:C2", seconds: 200}, {name: "check:C3", seconds: 200}]}])}' > "$steps"
+  # The fix step opens again, so its estimate comes from this history.
+  jq '.lease = null' .vbw/record.json > "$TEST_ROOT/edit.json" && cp "$TEST_ROOT/edit.json" .vbw/record.json
+  rm -f .vbw/runtime/step.json
+  "$VBW" run start fix F1 F2 > /dev/null
+  fixend=$("$VBW" status --json < /dev/null | jq -r '.step.end')
+  [ "$fixend" != null ] || { echo "the fix step has no estimate"; false; }
+  held_start
+  st=$("$VBW" status --json < /dev/null)
+  recheck=$(printf '%s' "$st" | jq -r '.step.end')
+  [ "$recheck" != null ] && [ "$(epoch "$recheck")" -lt $(($(epoch "$fixend") - 3600)) ] \
+    || { echo "--json shows the fix step's end ($fixend), not the re-check's: $(printf '%s' "$st" | jq -c .step)"; false; }
+  now=$("$VBW" status < /dev/null | grep '^now: ')
+  [[ "$now" == *"until around $(hhmm "$recheck")"* ]] || { echo "the now line does not show the re-check's end $(hhmm "$recheck"): $now"; false; }
+  [[ "$now" != *"until around $(hhmm "$fixend")"* ]] || { echo "the now line shows the fix step's end: $now"; false; }
+  finish
+  st=$("$VBW" status --json < /dev/null)
+  [ "$(epoch "$(printf '%s' "$st" | jq -r '.step.end')")" -gt $(($(epoch "$recheck") + 3600)) ] \
+    || { echo "after the re-check the fix step's estimate is not shown again: $(printf '%s' "$st" | jq -c .step)"; false; }
+}
+
+# R353 (T316): vbw fix done --wait tells how long the job may go without progress: the longest
+# timeout among the checks the job runs (300 s, the default, for a check without its own), and
+# when its finished-unit count last moved, as the kernel recorded it. A job whose count has not
+# moved for longer than that is answered stalled, with the command to run by hand; one still
+# within it is answered running. The clock of the --wait is injected (VBW_NOW).
+
+# check_timeout ID SECONDS: check ID gets its own timeout, approved.
+check_timeout() {
+  jq --arg c "$1" --argjson t "$2" '(.checks[] | select(.id == $c)).timeout = $t' .vbw/record.json > "$TEST_ROOT/edit.json"
+  cp "$TEST_ROOT/edit.json" .vbw/record.json
+  vbw_consent_contract
+}
+# side_by_side: three units at a time, so C2 and C3 finish while C1 is held, even inside another
+# proof's unit (where the default is one at a time).
+side_by_side() { "$VBW" config set check_jobs 3 > /dev/null; }
+# settled: ANSWER is JOB's answer once every unit but the held C1 has finished (at most 60 s), so
+# its count no longer moves.
+settled() {
+  local i
+  for ((i = 0; i < 600; i++)); do
+    ANSWER=$(VBW_FIX_WAIT_SECONDS=0 "$VBW" fix "done" --wait "$JOB" < /dev/null) || true
+    printf '%s' "$ANSWER" | jq -e '.state == "running" and .units.total > 0 and .units.done == .units.total - 1' > /dev/null && return 0
+    sleep 0.1
+  done
+  echo "the job never had all but the held unit done: $ANSWER"
+  return 1
+}
+# wait_at ISO: one --wait of JOB, judged at the clock time ISO, with no wait of its own.
+wait_at() { VBW_NOW=$1 VBW_FIX_WAIT_SECONDS=0 "$VBW" fix "done" --wait "$JOB" < /dev/null; }
+# plus ISO SECONDS: ISO moved by SECONDS.
+plus() { jq -rn --arg t "$1" --argjson s "$2" '$t | fromdate + $s | todate'; }
+
+@test "R353 limit: a running job's answer gives the longest timeout among its checks as its stall limit and when its count last moved" {
+  check_timeout C3 1200
+  side_by_side
+  held_start
+  settled
+  printf '%s' "$ANSWER" | jq -e '.stall.limit == 1200 and (.stall.moved_at | fromdate | type == "number")' > /dev/null \
+    || { echo "no stall limit 1200 and time of the last move: $ANSWER"; false; }
+}
+
+@test "R353 stalled: a job whose count has not moved for longer than its limit (300, the default, for checks without their own) is answered stalled with the time it last moved and the command to run by hand; within the limit it is running" {
+  side_by_side
+  held_start
+  settled
+  local moved
+  moved=$(printf '%s' "$ANSWER" | jq -r '.stall.moved_at')
+  printf '%s' "$ANSWER" | jq -e '.stall.limit == 300' > /dev/null || { echo "the limit is not the default 300: $ANSWER"; false; }
+  run wait_at "$(plus "$moved" 240)"
+  [ "$status" -eq 0 ] && printf '%s' "$output" | jq -e '.state == "running"' > /dev/null || { echo "within the limit: $output"; false; }
+  run wait_at "$(plus "$moved" 400)"
+  printf '%s' "$output" | jq -e --arg m "$moved" --arg j "$JOB" '.state == "stalled" and .job == $j and .stall.moved_at == $m and .stall.limit == 300
+    and (.next | type == "string" and length > 0)' > /dev/null || { echo "not answered stalled: $output"; false; }
+}

@@ -1,9 +1,11 @@
 {
   "scenario": "fixwait",
   "fixture": "greet.sh built and proven, then broken by a user commit so the proof opened F1; C1's test script counts its runs and holds 25 seconds once the seed is done (its hold kept beside the project, so the clean copy a re-check runs in sees it); the wait is shortened to 10 seconds with VBW_FIX_WAIT_SECONDS; the user types /vbw:vibe",
-  "cost_usd": 0.4699,
+  "cost_usd": 0.73,
   "evidence_level": "L3",
-  "at": "2026-12-06T19:36:03Z",
+  "claude_version": "2.1.350",
+  "permission_mode": "auto",
+  "at": "2026-12-16T21:22:28Z",
   "passed": true,
   "facts": {
     "fixes_recorded": true,

@@ -168,13 +168,17 @@ def outside_denial($lease; $how):
   | if $lease.files == [] then
       "\(.) \($how): during a \($lease.kind) run agents write nothing\nNext: leave it; report what you needed in your result, this run's agents write nothing"
     else
-      "\(.) \($how): during a \($lease.kind) run agents write only inside the project, and there only \($where)\nNext: write inside the project folder instead, or put scratch work in .vbw/runtime/scratch/"
+      "\(.) \($how): during a \($lease.kind) run agents write only inside the project, and there only \($where)\nNext: " + (
+        if test("^(/private)?/(tmp|var/tmp|var/folders)(/|$)|/mktemp$") then "write inside the project folder instead; a temporary file goes in a folder of .vbw/runtime/scratch/, so set TMPDIR there (TMPDIR=.vbw/runtime/scratch/ mktemp)"
+        else "write inside the project folder instead, or put scratch work in .vbw/runtime/scratch/" end)
     end;
 def outside_denial($lease): outside_denial($lease; "is outside the project");
 # A path the guard cannot resolve: ~ (bash expands it, the guard does not) or a
 # shell expansion ($VAR, $(...), backticks). Read as text it would pass for a
 # project path; it counts as outside (D304).
 def unresolved_path: test("^~|[$`]");
+# The first shell variable in a path, as written ($OUT, ${dir}), or null.
+def shell_variable: first(match("\\$\\{[^}]*\\}|\\$[A-Za-z_][A-Za-z0-9_]*|\\$[0-9@*#?!$-]").string) // null;
 
 # Why a subagent may not write ORIGINAL (the path as given) under LEASE: one inside
 # the project goes to the lease rules. One outside it is judged by the project it lands
@@ -202,8 +206,14 @@ def protected_glob($record):
 # words the same refusal for a script, as modules cannot share a definition.
 def unplaced_denial($g):
   "\(.) lands in a folder the guard cannot work out: \($g.unplaced)\nNext: name the file by its plain path (from the project root or absolute), without changing folder first";
+# The variable a refused path goes through, as written. The command splitter cuts a command at the
+# { of ${dir} and leaves the target as $(...): the variable is then read from the command itself.
+def write_variable($g):
+  shell_variable // (select(. == "$(...)") | ($g.hook.tool_input.command // "") | select(test("\\$\\(") | not) | shell_variable) // null;
 def shell_write_denial($g):
   if ($g.unplaced // null) != null and ((startswith("/") or unresolved_path) | not) then unplaced_denial($g)
+  elif write_variable($g) != null then
+    "\(.) goes through \(write_variable($g)), and the guard cannot work out where it lands\nNext: name the file by its plain path (from the project root or absolute), not through a variable"
   elif unresolved_path then outside_denial($g.lease; "cannot be resolved by the guard (~ or a shell expansion), so it counts as outside the project")
   elif test("[*?\\[]") and (($g.lease.kind // "") | test("^(build|fix)$")) then
     ((project_path(session_dir($g); $root) // "") as $p | $p | protected_glob($g.record) | select(. != [])

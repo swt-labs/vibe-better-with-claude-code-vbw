@@ -32,17 +32,24 @@ cmd_plan() {
   vbw_require_project
   local record
   record=$(record_read)
-  printf '%s' "$record" | jq -e --arg p "$id" 'any(.plans[]; .id == $p)' > /dev/null || vbw_die "unknown plan $id"
+  printf '%s' "$record" | jq -e --arg p "$id" 'any(.plans[]; .id == $p)' > /dev/null \
+    || vbw_die "unknown plan $id"$'\n'"Next: name a plan the project has (vbw status lists them), then run vbw plan $sub again"
   case "$sub" in
     done)
       local files=() completes=() f dirty trailer=0
+      # Never in silence (R348): every ending says its outcome. A refusal without a Next: line of
+      # its own gets this tail, a step that fails or a run told to stop says so, and the plan is
+      # unchanged until its status is written (below).
+      VBW_DIE_TAIL="vbw: plan done of $id refused; $id is unchanged"$'\n'"Next: fix what is named above, then run vbw plan done $id again"
+      VBW_STOP_NOTE="vbw plan done $id was stopped; $id is unchanged"$'\n'"Next: run vbw plan done $id again when it is still needed"
+      VBW_EXIT_NOTE="vbw plan done $id ended before it finished (the step's own error is above); $id is unchanged"$'\n'"Next: fix what the step names, then run vbw plan done $id again"
       # One plan done of a plan at a time (R293): the first step, before any check or gate registration.
       plan_run_hold "$VBW_RUNTIME/plan-done.$id.pid" "another vbw plan done of $id" "vbw plan done $id" \
         "wait for it to finish, then run vbw plan done $id again only if it is still needed; never start a second one of the same plan"
       while IFS= read -r -d '' f; do files+=("$f"); done \
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | .files[] | . + "\u0000"')
       dirty=$(vbw_dirty_files "${files[@]}")
-      [ -z "$dirty" ] || vbw_die "$id has uncommitted changes in: $dirty"
+      [ -z "$dirty" ] || vbw_die "$id has uncommitted changes in: $dirty"$'\n'"Next: commit them with vbw commit $id \"type(scope): ...\", then run vbw plan done $id again"
       # An add-only file (R323): every line the plan added is in HEAD, and what else differs from HEAD
       # is lines recorded for other building plans (anything else is named, file and line).
       local addfiles=() af
@@ -86,15 +93,59 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
         | $r.checks[] | select(.req == $q and .main != true) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
       # shellcheck source=checks.sh
       . "$VBW_LIB/checks.sh"
+      # A stop during the checks says the plan is unchanged (checks_stop_run words it) and is its own outcome.
+      # shellcheck disable=SC2034 # read by checks_stop_run
+      CHECKS_STOP_HOOK=plan_done_stopped
+      # shellcheck disable=SC2034
+      CHECKS_STOP_WHAT="vbw plan done $id ($id is unchanged)"
+      local own=()
       if [ "$trailer" -eq 0 ]; then
         # Without a trailer, the plan's own requirements need a passing check.
-        local own=()
         while IFS= read -r f; do [ -n "$f" ] && own+=("$f"); done < <(printf '%s' "$record" | jq -r --arg p "$id" '
           . as $r | (.plans[] | select(.id == $p)) as $pl | $r.checks[] | select(.main != true and (.req as $q | $pl.reqs | any(. == $q))) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
         [ ${#own[@]} -gt 0 ] || vbw_die "$id has no commit with its trailer and no check of its requirements to prove its committed files"
-        checks_must_pass "$record" "$id is committed but its checks do not pass" "${own[@]}"
       fi
-      checks_must_pass "$record" "$id completes requirements whose checks do not pass" ${completes[@]+"${completes[@]}"}
+      # The checks run as a proof runs them (R349): one whose command and read files are unchanged
+      # since it last passed is reused, through the proof's one reuse rule (lib/proofreuse.sh), and
+      # the results that ran are kept where vbw prove and vbw fix done look for them.
+      local pd_pass pd_what pd_ids pd_seen=" " pd_ran=0 pd_reused=0 pd_say='' pd_keys pd_head pd_fail pd_c
+      # shellcheck source=proofcopy.sh
+      . "$VBW_LIB/proofcopy.sh"
+      vbw_head_tree_into pd_head || pd_head=
+      for pd_pass in own completes; do
+        pd_ids=()
+        if [ "$pd_pass" = own ]; then
+          pd_what="$id is committed but its checks do not pass"
+          for pd_c in ${own[@]+"${own[@]}"}; do pd_ids+=("$pd_c"); done
+        else
+          pd_what="$id completes requirements whose checks do not pass"
+          for pd_c in ${completes[@]+"${completes[@]}"}; do
+            case "$pd_seen" in *" $pd_c "*) ;; *) pd_ids+=("$pd_c") ;; esac
+          done
+        fi
+        [ ${#pd_ids[@]} -gt 0 ] || continue
+        for pd_c in "${pd_ids[@]}"; do pd_seen="$pd_seen$pd_c "; done
+        cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        # shellcheck disable=SC2034 # read by proofreuse_judge
+        PROOFREUSE_STORE=$(proofreuse_store_read)
+        pd_keys=$(printf '%s\0' "${pd_ids[@]}" | jq -Rsc 'split("\u0000")[:-1] | map("check:" + .)')
+        proofreuse_fps_need "$record" "$pd_keys"
+        proofreuse_unpack "$(proofreuse_judge "$pd_keys" "$pd_head" "")" "check:"
+        pd_reused=$((pd_reused + $(printf '%s' "$PU_REUSE" | jq 'length')))
+        pd_say="$pd_say$(printf '%s' "$PU_REUSE" | jq -r 'to_entries[] | "  \(.key) reused (passed \(.value.at // "earlier"), its read files unchanged)"')"$'\n'
+        if [ ${#PU_TODO[@]} -gt 0 ]; then
+          pd_ran=$((pd_ran + ${#PU_TODO[@]}))
+          plan_done_run "$record" "${PU_TODO[@]}"
+          proofreuse_save "$record" "$PD_RESULTS" '{}' "$pd_head" "$(vbw_now)"
+          checks_capture_end
+          pd_fail=$(printf '%s' "$PD_RESULTS" | jq -r '[to_entries[] | select(.value.status != "pass") | "\(.key) \(.value.status)"] | join(", ")')
+          [ -z "$pd_fail" ] || vbw_die "$pd_what: $pd_fail"
+        fi
+      done
+      if [ $((pd_ran + pd_reused)) -gt 0 ]; then
+        printf 'checks: %s ran, %s reused\n' "$pd_ran" "$pd_reused"
+        printf '%s' "$pd_say" | sed '/^$/d'
+      fi
       # A plan built in an open build run, at standard or deep, also waits for the
       # mutation check (R188): every rule it completes shown to be caught.
       local missing queued e
@@ -127,14 +178,17 @@ $missing"
         | [$r.checks[] | select(.main == true and (.req as $q | $pl.reqs | any(. == $q))) | .id] | join(", ")')
       if [ -n "$mainchecks" ]; then
         record_update '(.plans[] | select(.id == $p)) |= (.status = "waiting" | del(.note, .blocked_task))' --arg p "$id"
+        plan_done_recorded "$id"
       else
         record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note, .blocked_task))' --arg p "$id"
+        plan_done_recorded "$id"
         step_plan_done
       fi
       # The plan's kept list of added lines goes (R323).
       if [ ${#addfiles[@]} -gt 0 ]; then adds_lock; adds_forget "$id"; adds_unlock; fi
       [ -z "$red_line" ] || printf '%s\n' "$red_line"
       vbw_guard_drop "$VBW_RUNTIME/plan-done.$id.pid"
+      VBW_DIE_TAIL=""; VBW_STOP_NOTE=""; VBW_EXIT_NOTE=""
       if [ -n "$mainchecks" ]; then
         printf '%s built, waiting for the main-session checks %s (not done until they pass)\nNext: the main session runs vbw check --main\n' "$id" "$mainchecks"
       else
@@ -180,6 +234,48 @@ $missing"
       printf '%s planned\n' "$id"
       ;;
   esac
+}
+
+# plan_done_run RECORD CHECK...: runs the checks the way vbw fix done runs them (clean copies,
+# read lists collected, their failures' output kept) and sets PD_RESULTS: {check: result} in
+# the form proofreuse_save takes. The stop is the caller's (CHECKS_STOP_HOOK); the caller
+# saves, then ends the capture (checks_capture_end). Called directly, never in $(...).
+plan_done_run() {
+  local record="$1" noreads res
+  shift
+  checks_begin "$record"
+  noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
+  proofcopy_create_slots "$(proofcopy_slots $#)"
+  checks_run_all_stoppable res "$record" "$@"
+  proofcopy_release
+  checks_keep "$res" '{}' '{}'
+  checks_end
+  PD_RESULTS=$(printf '%s' "$res" | jq -c --argjson off "$([ -n "$noreads" ] && echo true || echo false)" "$PROVE_FLAT")
+}
+
+# plan_done_stopped SIGNAL: a run of plan done told to stop during its checks has said so
+# (checks_stop_run) and keeps what finished: the units that finished (CHECKS_PARTIAL) are saved
+# to the proof's reuse store, as fix_stopped and prove_stopped do, so the next plan done or proof
+# reuses them (R349). The plan stays as it was. It runs inside cmd_plan and plan_done_run, so
+# their variables (record, noreads, pd_head) are its own; a stop before the checks ran saves nothing.
+plan_done_stopped() {
+  VBW_EXIT_NOTE=
+  local part res off=false
+  part=$(printf '%s' "$CHECKS_PARTIAL" | jq -c 'select(type == "object")' 2> /dev/null) || part=
+  [ -n "$part" ] || return 0
+  res=$(checks_plan_results "$part")
+  checks_keep "$res" '{}' '{}'
+  [ -z "${noreads:-}" ] || off=true
+  res=$(printf '%s' "$res" | jq -c --argjson off "$off" "$PROVE_FLAT")
+  proofreuse_save "$record" "$res" '{}' "${pd_head:-}" "$(vbw_now)"
+}
+
+# plan_done_recorded ID: the plan's status is written, so what a later failure says changes (R348).
+# shellcheck disable=SC2034 # the three are read by vbw_die, the signal traps and the guard (core.sh)
+plan_done_recorded() {
+  VBW_DIE_TAIL="vbw: plan done of $1 stopped after its status was recorded; $1 is no longer unchanged"$'\n'"Next: see vbw status, and run vbw plan done $1 again if it still shows the plan unfinished"
+  VBW_STOP_NOTE="vbw plan done $1 was stopped after its status was recorded"$'\n'"Next: see vbw status"
+  VBW_EXIT_NOTE="vbw plan done $1 ended after its status was recorded (the step's own error is above)"$'\n'"Next: see vbw status, and run vbw plan done $1 again if it still shows the plan unfinished"
 }
 
 # plan_missing_breaks ID (record on stdin): the refusal lines for what the

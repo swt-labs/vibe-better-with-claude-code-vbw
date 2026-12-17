@@ -59,8 +59,8 @@ commit_failure_clear() { rm -f "$(commit_failure_file)" "$VBW_ROOT/$COMMIT_FAILE
 # refusal): the hook's own message, at most 20 lines, then where the full text is kept.
 commit_failure_say() {
   local f total
-  f=$(commit_failure_file)
-  total=$(jq -r '.reason | split("\n") | length' "$f")
+  f=$(commit_failure_file) || return $?
+  total=$(jq -r '.reason | split("\n") | length' "$f") || return $?
   printf "VBW's files could not be committed (%s): the project's commit check refused them:\n" "$(jq -r '.files | join(", ")' "$f")"
   jq -r '.reason | split("\n")[:20][]' "$f"
   if [ "$total" -gt 20 ]; then
@@ -89,8 +89,8 @@ commit_failure_retry() {
   local f msg files=() x
   commit_failure_standing || return 0
   [ -n "$(commit_failure_dirty)" ] || return 0
-  f=$(commit_failure_file)
-  msg=$(jq -r '.message' "$f")
+  f=$(commit_failure_file) || return $?
+  msg=$(jq -r '.message' "$f") || return $?
   while IFS= read -r -d '' x; do files+=("$x"); done < <(jq -j '.files[] + "\u0000"' "$f")
   record_commit --strict "$msg" ${files[@]+"${files[@]}"} 2> /dev/null || true
 }

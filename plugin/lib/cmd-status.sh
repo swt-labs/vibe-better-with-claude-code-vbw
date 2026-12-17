@@ -9,16 +9,20 @@
 . "$VBW_LIB/steps.sh"
 # shellcheck source=cmd-next.sh
 . "$VBW_LIB/cmd-next.sh"
+# shellcheck source=plan-run.sh
+. "$VBW_LIB/plan-run.sh"
 
 cmd_status() {
   vbw_require_project
-  local slim interview step road out
+  local slim interview step road out pdone
   # One pass over the record (next_prepare): its slim form holds all that status shows,
   # and the road is worked out with vbw next's answer in the one run that judges it.
   next_prepare || exit $?
   slim=$NP_SLIM
-  interview=$(interview_effective "$slim")
-  step=$(step_status "$(printf '%s' "$slim" | jq -r '.lease.run // ""')")
+  # A plan done still running, or one that did not finish (R348): from its marker, never stored.
+  pdone=$(plan_done_reports all) || exit $?
+  interview=$(interview_effective "$slim") || exit $?
+  step=$(step_status "$(printf '%s' "$slim" | jq -r '.lease.run // ""')") || exit $?
   road=$(printf '%s' "$step" | jq -c 'select(type == "object") | .road | select(type == "object")' 2> /dev/null) || road=
   if [ -z "$road" ]; then
     # shellcheck disable=SC2034  # read by next_decide
@@ -29,7 +33,7 @@ cmd_status() {
     road=$(printf '%s' "$out" | jq -c '.road // null' 2> /dev/null) || road=null
   fi
   if [ "${1:-}" = "--json" ]; then
-    printf '%s\n' "$slim" | jq --argjson iv "$interview" --argjson step "$step" --argjson road "${road:-null}" '.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur | {
+    printf '%s\n' "$slim" | jq --argjson iv "$interview" --arg pdone "$pdone" --argjson step "$step" --argjson road "${road:-null}" '.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur | {
       milestone: .milestone,
       shipped: [.shipped[].id],
       parked: [(.parked // [])[].id],
@@ -40,13 +44,14 @@ cmd_status() {
       open_todos: ([.todos[] | select(.status == "open" or .status == "in_progress")] | length),
       interview: $iv,
       recommendation: (.recommendation // null),
+      plan_done: ($pdone | split("\n") | map(select(length > 0))),
       step: $step,
       road: $road
     }'
     return 0
   fi
   # A blocked plan: its named task (when there is one) and the reason, kept by the slim record.
-  printf '%s\n' "$slim" | jq -r --argjson iv "$interview" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
+  printf '%s\n' "$slim" | jq -r --argjson iv "$interview" --arg pdone "$pdone" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
     "\(.project.name) · \(.milestone.id) \(.milestone.title) (\(.milestone.status))",
     "requirements: \([$cur[] | select(.status == "proven" or .status == "accepted")] | length)/\($cur | length) proven",
     ([.requirements[] | select(.queued) | .id] | if length > 0 then "queued: \(length) requirement\(if length == 1 then "" else "s" end) (\(join(", ")))" else empty end),
@@ -56,6 +61,7 @@ cmd_status() {
       | [(.awaits // [])[] | select(($r.evidence.checks[.].status // "") != "pass")] | select(length > 0)
       | "\($p.id) built, awaiting \(join(", "))"),
     (.blocked // [])[],
+    ($pdone | split("\n") | map(select(length > 0))[]),
     (if $step != null then "now: \(step_sentence($step; vbw_now | floor))" else empty end),
     (if $road != null then $road.say else empty end),
     (if (.shipped | length) > 0 then "shipped: \([.shipped[] | "\(.id) \(.title)"] | join(", "))" else empty end),

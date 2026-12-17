@@ -215,6 +215,11 @@ fixjob_total() {
   [ -z "$FJ_DIR" ] || printf '%s\n' "$1" > "$FJ_DIR/total" 2> /dev/null || true
 }
 
+# fixjob_limit SECONDS: the job's stall limit, the longest timeout among the units it runs (R353).
+fixjob_limit() {
+  [ -z "$FJ_DIR" ] || printf '%s\n' "$1" > "$FJ_DIR/limit" 2> /dev/null || true
+}
+
 # fixjob_finish EXIT: the job's result, written once and atomically.
 fixjob_finish() {
   local tmp="$FJ_DIR/result.tmp"
@@ -234,7 +239,7 @@ fixjob_died() {
 
 # fixjob_answer JOB SLICE: the job's state as one JSON line (running, finished or gone).
 fixjob_answer() {
-  local d state pid fixes ndone=0 total=0 out=null n
+  local d state pid fixes ndone=0 total=0 out=null n limit moved
   d="$(fixjob_root)/$1"
   state=$(fixjob_state "$1")
   fixes=$(cat "$d/fixes")
@@ -246,8 +251,18 @@ fixjob_answer() {
       n=$(cat "$VBW_RUNTIME/proofsteps.$pid.count" 2> /dev/null) || n=0
       case "$n" in '' | *[!0-9]*) n=0 ;; esac
       ndone=$n
-      jq -n -c --arg job "$1" --argjson fixes "$fixes" --argjson pid "$pid" --argjson ndone "$ndone" --argjson total "$total" --argjson slice "$2" '
-        {job: $job, fixes: $fixes, state: "running", pid: $pid, units: {done: $ndone, total: $total}, slice: $slice,
+      # R353: the count's last move as the job recorded it, and the longest timeout among its units
+      # (300 until it is known); stalled once the count has not moved for longer than that, judged
+      # here on the kernel's clock. Stalled or not, the command to run by hand is the same wait.
+      limit=$(cat "$d/limit" 2> /dev/null) || limit=300
+      case "$limit" in '' | *[!0-9]*) limit=300 ;; esac
+      moved=$(cat "$VBW_RUNTIME/proofsteps.$pid.moved" 2> /dev/null) || moved=
+      [ -n "$moved" ] || moved=$(cat "$d/started" 2> /dev/null) || moved=$(vbw_now)
+      jq -n -c --arg job "$1" --argjson fixes "$fixes" --argjson pid "$pid" --argjson ndone "$ndone" --argjson total "$total" --argjson slice "$2" \
+        --argjson limit "$limit" --arg moved "$moved" --arg now "$(vbw_now)" '
+        {job: $job, fixes: $fixes,
+         state: (if (($now | fromdateiso8601) - ($moved | fromdateiso8601)) > $limit then "stalled" else "running" end),
+         pid: $pid, units: {done: $ndone, total: $total}, stall: {limit: $limit, moved_at: $moved}, slice: $slice,
          next: "vbw fix done --wait \($job)"}' ;;
     finished)
       [ ! -f "$d/output" ] || out=$(jq -n -c --arg o "$(fixjob_rel "$d/output")" '$o')

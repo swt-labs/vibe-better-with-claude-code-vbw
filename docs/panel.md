@@ -877,6 +877,11 @@ Milestone end: about 36 min, until around 14:56, counting 2 fix rounds per stand
 - **A proof inside a build or fix** shows as what the build or fix is doing
   ("proving 12 of 40 checks"); the build's own end time stays. A proof that
   reused every result ran nothing and has no time.
+- **The re-check of a fix.** While `vbw fix done` re-checks a fix, `vbw status`
+  (its "now:" line and `--json`'s step end) shows the re-check's own finish time,
+  worked out from the proof history for the units it runs, not the end of the
+  fix step that opened the run. Once the re-check ends, the fix step's own end
+  time is shown again.
 - **It comes from this project's own history, only.** When a step finishes, VBW
   adds it (its kind, start, end, seconds, parts, and for a build each plan's
   tier and tasks) to `steps.json` in your clone's git directory

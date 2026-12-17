@@ -260,3 +260,40 @@ all_done() {
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s' "$output" | jq -e '.result.complete == false and .result.fixdone.closed == [] and .result.fixdone.open[0].fix == "F1"' > /dev/null || { echo "$output"; false; }
 }
+
+# R353 (T316): the workflow stops waiting on a re-check job the kernel answers stalled (its
+# finished-unit count has not moved for longer than its slowest check's timeout, judged by the
+# kernel from the time it recorded for the last move): its log names the job, the time the
+# count last moved and the command to run by hand, and the round is not complete. A job that
+# keeps making progress is waited on however long it takes: no cap on the number of waits.
+
+# stalled: J1 answered stalled, its count last moved at 10:00 (UTC, Lisbon in winter).
+stalled() { jq -nc '{job: "J1", fixes: ["F1"], state: "stalled", pid: 4242, units: {done: 1, total: 3}, stall: {limit: 300, moved_at: "2026-12-16T10:00:00Z"}, slice: 300, next: "vbw fix done --wait J1"} | tojson'; }
+
+@test "R353 stalled: on a stalled answer the workflow stops waiting; its log names the job, the time its count last moved and the command to run by hand, and the round is not complete" {
+  local r
+  r=$(jq -nc --argjson d "$DONE" --argjson s "$(answer "$(running 1 3)")" --argjson w1 "$(answer "$(stalled)")" --argjson k "$(closing '{"F1":false}')" \
+    '{"F1": $d, "fix done": $s, "fix done wait 1": $w1, "close run": $k}')
+  TZ=Europe/Lisbon run wf '{"groups":[["F1"]],"session":"s1"}' "$r"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s' "$output" | jq -e '[.calls[] | .opts.label | select(startswith("fix done"))] == ["fix done", "fix done wait 1"]' > /dev/null \
+    || { echo "the workflow did not stop at the stalled answer:"; printf '%s' "$output" | jq -c '[.calls[] | .opts.label]'; false; }
+  printf '%s' "$output" | jq -e '.logs | any(contains("J1") and contains("10:00") and contains("vbw fix done --wait J1"))' > /dev/null \
+    || { echo "no log line names the job, the time of the last move and the command:"; printf '%s' "$output" | jq -c '.logs'; false; }
+  printf '%s' "$output" | jq -e '.result.complete == false' > /dev/null || { printf '%s' "$output" | jq -c '.result'; false; }
+}
+
+@test "R353 progress: a job that keeps making progress is waited on however many waits it takes, and the round ends when the kernel says finished" {
+  local r n=40
+  r=$(jq -nc --argjson d "$DONE" --argjson n "$n" --argjson f "$(answer "$(fin '["F1"]' '[]')")" --argjson k "$(closing '{"F1":true}')" '
+    def running($i): {state: ({job: "J1", fixes: ["F1"], state: "running", pid: 4242, units: {done: $i, total: ($n + 2)},
+      stall: {limit: 300, moved_at: "2026-12-16T10:00:00Z"}, slice: 300, next: "vbw fix done --wait J1"} | tojson), refused: []};
+    {"F1": $d, "fix done": running(0), "close run": $k}
+    + ([range(1; $n) | {("fix done wait \(.)"): running(.)}] | add)
+    + {("fix done wait \($n)"): $f}')
+  run wf '{"groups":[["F1"]],"session":"s1"}' "$r"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s' "$output" | jq -e --argjson n "$n" '[.calls[] | .opts.label | select(startswith("fix done wait"))] | length == $n' > /dev/null \
+    || { echo "the workflow stopped waiting on a job that made progress:"; printf '%s' "$output" | jq -c '[.calls[] | .opts.label]'; false; }
+  printf '%s' "$output" | jq -e '.result.complete == true' > /dev/null || { printf '%s' "$output" | jq -c '.result, .logs'; false; }
+}

@@ -20,6 +20,11 @@ vbw_out() {
 # anywhere, a loop's body included, so it says it through vbw_out.
 vbw_die() {
   vbw_out 'vbw: %s\n' "$1" >&2
+  # A command that always ends in a refusal of its own wording (vbw plan done, R348) names its
+  # tail in VBW_DIE_TAIL: said after a refusal that has no Next: line of its own. The refusal is
+  # the outcome, so the exit note is not needed any more.
+  VBW_EXIT_NOTE=
+  case "$1" in *$'\nNext: '*) ;; *) [ -z "$VBW_DIE_TAIL" ] || vbw_out '%s\n' "$VBW_DIE_TAIL" >&2 ;; esac
   vbw_guard_run
   if [ -n "${VBW_DIE_HOOK:-}" ]; then local h=$VBW_DIE_HOOK; VBW_DIE_HOOK=; "$h" || true; fi
   exit "${2:-1}"
@@ -52,6 +57,23 @@ vbw_guard_add() {
   fi
 }
 
+# VBW_DIE_TAIL: lines vbw_die adds after a message without a Next: line of its own.
+# VBW_STOP_NOTE: what INT, TERM and HUP say before the guard's cleanup (the run was stopped, what
+# it left as it was). VBW_EXIT_NOTE: what the guard says when the process ends while it is set
+# (a step failed, or a signal reached a run that holds its own traps): every ending that has said
+# its outcome (vbw_die, the stop note, a command's own end) empties it first. All three are the
+# command's own words, set only by a command that never ends in silence (vbw plan done, R348).
+VBW_DIE_TAIL=
+VBW_STOP_NOTE=
+VBW_EXIT_NOTE=
+
+# vbw_stop_note: say VBW_STOP_NOTE once, a stop having been told.
+vbw_stop_note() {
+  VBW_EXIT_NOTE=
+  [ -z "$VBW_STOP_NOTE" ] || vbw_out 'vbw: %s\n' "$VBW_STOP_NOTE" >&2
+  VBW_STOP_NOTE=
+}
+
 # VBW_TRAPS_HELD: set while a run that can be told to stop (checks_capture, R325) answers
 # INT, TERM and HUP itself, or ignores them: the guard and the slots leave the three alone.
 VBW_TRAPS_HELD=
@@ -59,9 +81,9 @@ VBW_TRAPS_HELD=
 # vbw_guard_traps: INT, TERM and HUP remove what is registered and exit (130, 143, 129).
 vbw_guard_traps() {
   [ -z "$VBW_TRAPS_HELD" ] || return 0
-  trap 'vbw_guard_run; exit 130' INT
-  trap 'vbw_guard_run; exit 143' TERM
-  trap 'vbw_guard_run; exit 129' HUP
+  trap 'vbw_stop_note; vbw_guard_run; exit 130' INT
+  trap 'vbw_stop_note; vbw_guard_run; exit 143' TERM
+  trap 'vbw_stop_note; vbw_guard_run; exit 129' HUP
 }
 
 # Forget everything registered (a subshell calls this: it owns none of it).
@@ -75,6 +97,11 @@ vbw_guard_reset() {
 # Remove everything registered (files and locks with rm, an old lock directory with rmdir).
 vbw_guard_run() {
   local p
+  if [ -n "$VBW_EXIT_NOTE" ]; then
+    p=$VBW_EXIT_NOTE
+    VBW_EXIT_NOTE=
+    vbw_out 'vbw: %s\n' "$p" >&2
+  fi
   for p in ${VBW_GUARD_FILES[@]+"${VBW_GUARD_FILES[@]}"}; do rm -f "$p" 2>/dev/null || true; done
   for p in ${VBW_GUARD_LOCKS[@]+"${VBW_GUARD_LOCKS[@]}"}; do rm -f "$p" 2>/dev/null || rmdir "$p" 2>/dev/null || true; done
   for p in ${VBW_GUARD_DIRS[@]+"${VBW_GUARD_DIRS[@]}"}; do chmod -R u+rwx "$p" 2>/dev/null || true; rm -rf "$p" 2>/dev/null || true; done

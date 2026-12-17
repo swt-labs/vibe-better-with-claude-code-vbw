@@ -1,5 +1,69 @@
 # Changelog
 
+## [2.1.42] - 2026-12-16
+
+No silent stops: every VBW command that cannot finish now says why, and the
+guard stops mistaking ordinary words in a script for file writes.
+
+### Faster
+
+- **`vbw plan done` reuses check results that are still fresh**, as a proof
+  does: a check whose command and read files are unchanged since it last passed
+  is not run again. It prints `checks: N ran, M reused` and names each reused
+  check, and the checks it does run are kept for the next proof. On a large
+  project a plan done that re-ran every check took 17 minutes.
+
+### Fixed
+
+- **`vbw plan done` never ends in silence.** A refusal names the plan, says why
+  and ends with a `Next:` line; a failing step or a stop says so too. A plan done
+  stopped while its checks run keeps the checks that finished. One killed from
+  outside leaves the plan as it was, and `vbw status` and `vbw next` say it did
+  not finish (and show one still running as running).
+- **A step that cannot work out a value stops with the reason.** When QA's
+  fingerprints (the short codes that show whether files changed) or another
+  value an answer is built from cannot be computed, `vbw next`, `vbw status`,
+  `vbw prove`, `vbw req accept`, `vbw show phase` and `vbw qa record` stop with
+  the reason and a non-zero exit, instead of answering from empty values.
+- **A proof that cannot start a process ends instead of waiting.** When the
+  system refuses to start a new process (a full process table), `vbw prove`,
+  `vbw check` and `vbw fix done` end with "cannot start a process (the system
+  refused a fork)", keep the results that finished and give back every slot.
+  Before, such a run could wait on a slot for as long as nothing stopped it.
+- **`vbw status` during `vbw fix done`** shows the re-check's own finish time,
+  not the estimate of the fix step that started it.
+- **The fix round stops waiting on a re-check that stopped moving.** When no
+  check of the re-check has finished for longer than its slowest check's time
+  limit, the workflow stops waiting and names the job, when it last moved and
+  the command to run by hand. A re-check that keeps finishing checks is waited
+  on however long it takes.
+- **The guard reads the words in a script's strings and comments as words.** A
+  Python or JavaScript script whose text holds "open questions 2 and 3 (D239)"
+  or "a position open and no bill" is no longer refused as a file write. Real
+  writes stay refused, also on a line that holds a `#` or `//` that is not a
+  comment (Python's `a // b`, JavaScript's `this.#x`, Perl's `$#a`).
+- **The guard says exactly why it refuses a write it cannot place.** A path
+  given through a variable names the variable and asks for the plain path; it
+  is no longer called "outside the project". A temporary file made outside the
+  project names `TMPDIR=.vbw/runtime/scratch/ mktemp` as the way.
+
+### What you may notice
+
+- A comment that reads like a write call with a real argument, such as
+  `# open(x, "w")` or `# unlink $f`, is now refused as a write: the guard would
+  rather refuse than miss a real one. Reword the comment.
+
+### Under the hood
+
+- VBW's own timing tests judge work that mostly starts programs, runs git and
+  reads folders against a reference of the same kind, measured beside each
+  test, so a slower build machine no longer fails unchanged code while a real
+  slowdown still fails. No time limit was loosened.
+- The hook benchmark has a guard case for a long script full of strings and
+  comments, and its reference program follows the guard's size again.
+- Each new failure path above has a test that injects the failure: a forced
+  fingerprint failure, a real refused fork, a held check, a stopped plan done.
+
 ## [2.1.41] - 2026-12-15
 
 Rust builds stay warm on Linux too, and documentation plans finish on their

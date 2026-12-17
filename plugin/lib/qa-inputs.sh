@@ -178,12 +178,12 @@ $2" ]; then
     done < <(vbw_in_repo "$r")
     [ "$size" -le 65536 ] || rels=(.)
     if [ -z "$r" ]; then
-      l=$(git -C "$VBW_ROOT" ls-tree -r "$1" -- "${rels[@]}")
+      l=$(git -C "$VBW_ROOT" ls-tree -r "$1" -- "${rels[@]}") || return $?
     else
       s=HEAD
       [ "$1" = HEAD ] || s=$(git -C "$VBW_ROOT" rev-parse -q --verify "$1:$r" 2> /dev/null) || s=
       l=
-      [ -z "$s" ] || l=$(git -C "$VBW_ROOT/$r" ls-tree -r "$s" -- "${rels[@]}")
+      [ -z "$s" ] || l=$(git -C "$VBW_ROOT/$r" ls-tree -r "$s" -- "${rels[@]}") || return $?
     fi
     QA_TREE_REPOS+=("$r")
     QA_TREE_LISTS+=("$l")
@@ -246,7 +246,7 @@ qa_listing_of() {
     return 0
   fi
   if printf '%s' "$1" | jq -e '(.project.results // []) != []' > /dev/null && contract_waiting "$1" > /dev/null; then
-    res=$(printf '%s' "$1" | jq -c '.project.results')
+    res=$(printf '%s' "$1" | jq -c '.project.results') || return $?
   fi
   printf '%s' "$1" | jq -r --argjson res "$res" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_listing($res)'
 }
@@ -279,7 +279,7 @@ qa_digests() {
   # judged) stands in for the two reads of the record, for the current commit only.
   [ "$rev" = HEAD ] && [ -n "${QA_PRE_CLOSURE:-}" ] && pre=1
   if [ "$pre" = 1 ]; then lst=$QA_PRE_LISTING
-  else lst=$(qa_listing_of "$1"); fi
+  else lst=$(qa_listing_of "$1") || return $?; fi
   if [ -z "$lst" ]; then
     vbw_out '{}\n'
     return 0
@@ -287,7 +287,7 @@ qa_digests() {
   # Each repository's tree of the commit is read once for all the phases (qa_tree_load).
   qa_tree_load "$rev" "$lst"
   if [ "$pre" = 1 ]; then cl=$QA_PRE_CLOSURE
-  else cl=$(printf '%s' "$1" | jq -c --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_prog(null; null) | .closure'); fi
+  else cl=$(printf '%s' "$1" | jq -c --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_prog(null; null) | .closure') || return $?; fi
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   dir=$(mktemp -d "$VBW_RUNTIME/qa.XXXXXX") || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
   vbw_guard_add dir "$dir"
@@ -399,7 +399,7 @@ qa_cache_read() {
 qa_cache_put() {
   local file tmp dg commit="${3:-}"
   [ -n "$commit" ] || commit=$(git -C "$VBW_ROOT" rev-parse HEAD 2> /dev/null) || commit=
-  file=$(qa_cache_file)
+  file=$(qa_cache_file) || return $?
   mkdir -p "${file%/*}" && vbw_lock_take "${file%.json}.lock" "the QA cache"
   tmp=$(mktemp "${file%/*}/qa.XXXXXX") || vbw_die "cannot write ${file%/*}"
   vbw_guard_add file "$tmp"
@@ -422,7 +422,7 @@ qa_pass_commit() {
     printf '%s\n' "$3"
     return 0
   fi
-  tree=$(printf '%s' "$2" | jq -r '.tree // empty')
+  tree=$(printf '%s' "$2" | jq -r '.tree // empty') || return $?
   [ -n "$tree" ] || return 0
   while IFS= read -r c; do
     if git -C "$VBW_ROOT" show "$c:.vbw/record.json" 2> /dev/null | jq -e --arg p "$1" --slurpfile q <(printf '%s' "$2") 'any(.phases[]; .id == $p and .qa == $q[0])' > /dev/null 2>&1; then
@@ -442,12 +442,12 @@ qa_pass_commit() {
 # per pass: after this the entry is current.
 qa_settle() {
   local id cache qa c old rec settle="${QA_PRE_SETTLE:-}"
-  cache=$(qa_cache_read)
+  cache=$(qa_cache_read) || return $?
   # The passed phases, from the caller's pass when it has one (QA_PRE_SETTLE), else from the record.
   [ -n "$settle" ] || settle=$(printf '%s' "$1" | jq -c "$VBW_QA_DEFS"'qa_settle_in')
   while IFS= read -r id; do
-    qa=$(printf '%s' "$settle" | jq -c --arg p "$id" '.[] | select(.id == $p) | .qa')
-    c=$(qa_pass_commit "$id" "$qa" "$(printf '%s' "$cache" | jq -r --arg p "$id" '.[$p].commit // empty')")
+    qa=$(printf '%s' "$settle" | jq -c --arg p "$id" '.[] | select(.id == $p) | .qa') || return $?
+    c=$(qa_pass_commit "$id" "$qa" "$(printf '%s' "$cache" | jq -r --arg p "$id" '.[$p].commit // empty')") || return $?
     [ -n "$c" ] || continue
     rec=$(git -C "$VBW_ROOT" show "$c:.vbw/record.json" 2> /dev/null) || continue
     old=$(qa_digests "$rec" "$c" 2> /dev/null) || continue

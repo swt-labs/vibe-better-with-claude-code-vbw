@@ -90,19 +90,20 @@ STATUS_MS="${VBW_STATUSLINE_BUDGET_MS:-60}"
 HANDBACK_MS="${VBW_HANDBACK_BUDGET_MS:-10}"
 RUNS="${VBW_BENCH_RUNS:-100}"
 PLUGIN="${VBW_BENCH_PLUGIN_ROOT:-$ROOT/plugin}"
-GUARD_INPUTS="git npm big interp script folders read answer tools"
+GUARD_INPUTS="git npm big interp script strings folders read answer tools"
 SIZES="51 500 2000"
 # The reference workload's nominal cost (R222): CPU ms per call of the workload in the
 # reference block below, on the two nominal machines, measured NOMINAL_WHEN. This is a
 # debt: measure it again whenever the workload or the nominal machines change.
 # December 2026. The workload is one jq call of the guard's shape (--rawfile glance, --arg root,
-# --arg dir, --arg open, -f PROGRAM - DOCUMENT END) over a program of 50771 bytes (185
-# definitions) and a document of 86107 bytes, both written by this script; its cost is the
+# --arg dir, --arg open, -f PROGRAM - DOCUMENT END) over a program of 57508 bytes (185
+# definitions, each after a one-line comment, as the guard is commented) and a document of 86107 bytes, both written by this script; its cost is the
 # call's CPU minus the sh -c jq startup beside it, as a guard case's own cost is (R233). The
 # program calls four of every five of its definitions, as the guard calls all of its own (R243:
 # jq drops an uncalled definition before code generation). M1 Max Mac: 28.9 to 29.9 ms over
 # five runs of this script on 2026-12-09 at a load of 6 to 8, and 29.3 to 30.6 ms over five more
-# that day. GitHub's macOS runner: 61.6 ms at the start of the bench shard 1 log of pull request
+# that day; 28.5 to 28.8 ms over five runs of this program on 2026-12-16 at a load of 4 to 5 (the comment
+# lines add bytes, not cost: 28.9 ms stays the pin). GitHub's macOS runner: 61.6 ms at the start of the bench shard 1 log of pull request
 # #765 (2026-12-09), a busy start, and 38.1 to 60.6 ms beside the cases, too noisy to pin; each
 # guard case there kept the proportion to the reference it had in 2.1.36 (git 0.78). ubuntu-latest
 # 33.7 ms, the largest of three runs (jq 1.7.1, ubuntu:24.04 in the container of tools/test-linux.sh
@@ -187,7 +188,7 @@ hooks_json="$PLUGIN/hooks/hooks.json"
 export CLAUDE_PLUGIN_ROOT="$PLUGIN" CLAUDE_PROJECT_DIR="$work"
 
 # reference_files DIR (R231): the reference program and document, written from the bench's
-# own text into DIR: reference.jq (about 51 KB, the size of the shipped Bash guard and the programs.jq it includes, built
+# own text into DIR: reference.jq (about 57 KB, the size of the shipped Bash guard and the programs.jq it includes, built
 # of fixed helper definitions and a body that reads $glance, $root, $dir, $open and its
 # inputs the way a guard does) and reference.json (a fixed object of about 60 KB). The
 # content is deterministic and read from no shipped file and no project file. Four of every
@@ -201,7 +202,7 @@ reference_files() {
   mkdir -p "$1"
   awk 'BEGIN {
     for (i = 1; i <= 185; i++)
-      printf "def h%d($v; $w): if ($v | type) == \"object\" then ($v | keys | map(select(startswith(\"k%d\") or test(\"^c[0-9]+$\"))) | length) + $w elif ($v | type) == \"array\" then ($v | map(tostring | length) | add // 0) + %d else ($v | tostring | ascii_downcase | length) end;\n", i, i % 7, i
+      printf "# helper %d: reads what it is given\ndef h%d($v; $w): if ($v | type) == \"object\" then ($v | keys | map(select(startswith(\"k%d\") or test(\"^c[0-9]+$\"))) | length) + $w elif ($v | type) == \"array\" then ($v | map(tostring | length) | add // 0) + %d else ($v | tostring | ascii_downcase | length) end;\n", i, i, i % 7, i
     print "($glance | fromjson) as $g"
     print "| ([inputs] | .[-2:]) as $in"
     print "| $in[0] as $doc"
@@ -378,6 +379,9 @@ jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_
 # read.sh's git lookup, and the second pass reading the file.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
   "python3 .vbw/runtime/scratch/x.py"}}' > "$work/script.json"
+# The same by name for a long script that holds many strings and comments (R354): the guard hides their
+# inside before it looks for file-writing calls, so this measures that pass over a script of some size.
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "python3 .vbw/runtime/scratch/y.py"}}' > "$work/strings.json"
 # A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
 # the folder as a stack and reads the git command's paths from its -C folder.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > "$work/folders.json"
@@ -664,11 +668,19 @@ guards() {
     # A script file read by name (R255) pays the second pass, as the cross-project case does, and
     # its git lookup is skipped for scratch files: two passes are two budgets.
     budget=$BUDGET_MS
-    [ "$input" != script ] || budget=$(perl -e 'print $ARGV[0] * 2' -- "$BUDGET_MS")
+    case "$input" in script|strings) budget=$(perl -e 'print $ARGV[0] * 2' -- "$BUDGET_MS") ;; esac
     file="$work/$input.json"
     if [ "$input" = script ]; then
       mkdir -p "$dir/.vbw/runtime/scratch"
       printf 'import json\nwith open("src/pay.py", "w") as f:\n    json.dump({"paid": True}, f)\nprint(open("src/pay.py").read())\n' > "$dir/.vbw/runtime/scratch/x.py"
+    fi
+    if [ "$input" = strings ]; then
+      mkdir -p "$dir/.vbw/runtime/scratch"
+      # 200 lines of prose (strings over one and several lines, # comments, a call between): the text the guard reads.
+      awk 'BEGIN { for (i = 0; i < 40; i++) {
+        printf "note_%d = \"a position open and no bill for it, as agreed (D%d)\"  # open questions %d and 3 stay open\n", i, i, i
+        printf "text_%d = \"\"\"\nopen questions 2 and 3 are marked decided, and Amendment 9 makes the rest final\nso the ledger stays open (D%d)\n\"\"\"\n", i, i
+      } print "print(open(\"src/pay.py\").read())" }' > "$dir/.vbw/runtime/scratch/y.py"
     fi
     if [ "$dir" != "$work" ]; then
       file="$work/$input.large.json"
