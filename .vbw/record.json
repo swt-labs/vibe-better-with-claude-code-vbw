@@ -121704,6 +121704,13 @@
       "sort": "later",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T371",
+      "text": "vbw apply --amend that adds a file to a plan's files (user project, 2.1.42, 2026-12-17) answered 'amended' while the builder stayed refused: the run's add-only list is the union of every run plan's adds, so a file another plan of the same run appends to stays add-only, and the amended plan's own adds kept it too. An amend that makes a file a full file should drop it from that plan's adds and refuse, naming the other plans, while another plan of the same run appends to it",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
