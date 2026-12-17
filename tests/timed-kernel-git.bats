@@ -6,8 +6,8 @@
 # 2026-12-09 on this same project (three runs, each divided by the bench ratio of its own
 # moment: 3036, 2957 and 2965 ms; one cycle is a vbw decide, which makes the record differ so
 # that the proof reuses, then the vbw prove); the budget is 60% of it (D818). It is judged
-# by the shared judge of tests/timed-helper.bash (R356): the process kind (a proof is
-# mostly process starts and git calls) in CPU time (user and system, children included),
+# by the shared judge of tests/timed-helper.bash (R356, R361): the split kind (a proof is
+# the shell's own work and its child processes, which the kernel reports itself in VBW_TIMES_FILE) in CPU time,
 # which a busy machine does not stretch; each of the RUNS cycles is measured beside a
 # reference, the figure is the mean of the cycles and the whole budget scales with the
 # reference's ratio to its nominal.
@@ -20,7 +20,7 @@ RUNS=10
 
 setup_file() { timed_setup; }
 setup() {
-  TIMED_KIND=process
+  TIMED_KIND=split
   TIMED_UNIT=cpu
   vbw_setup
 }
@@ -51,15 +51,20 @@ reuse_proof() {
     "$VBW" prove
 }
 
-# reuse_cycles: RUNS cycles of reuse_proof, each beside a reference; prints the mean of the
-# cycles' CPU ms last.
+# reuse_cycles: RUNS cycles of reuse_proof, each beside both references; prints the mean of
+# the cycles' "SHELL CHILDREN" last: the CPU ms the kernel's own vbw processes took in their
+# own shell and in their child processes (VBW_TIMES_FILE, written as each vbw exits).
 reuse_cycles() {
-  local i ms total=0
+  local i cycle shell=0 children=0 times="$BATS_TEST_TMPDIR/vbw.times"
   for ((i = 0; i < RUNS; i++)); do
-    ms=$(timed_run reuse_proof) || return 1
-    total=$(perl -e 'printf "%.1f", $ARGV[0] + $ARGV[1]' -- "$total" "$ms")
+    : > "$times"
+    VBW_TIMES_FILE="$times" reuse_proof > /dev/null 2>&1 < /dev/null || { echo "a cycle failed"; return 1; }
+    timed_beside || return 1
+    cycle=$(timed_times_sum "$times")
+    shell=$(perl -e 'printf "%.1f", $ARGV[0] + $ARGV[1]' -- "$shell" "${cycle% *}")
+    children=$(perl -e 'printf "%.1f", $ARGV[0] + $ARGV[1]' -- "$children" "${cycle#* }")
   done
-  perl -e 'printf "%.1f\n", $ARGV[0] / $ARGV[1]' -- "$total" "$RUNS"
+  perl -e 'printf "%.1f %.1f\n", $ARGV[0] / $ARGV[2], $ARGV[1] / $ARGV[2]' -- "$shell" "$children" "$RUNS"
 }
 
 @test "R326: on a one-check project a vbw prove that reuses every result takes at most 60% of its 2.1.37 time" {
