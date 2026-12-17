@@ -2030,6 +2030,15 @@ A fix that cannot close is named, and the others still close. The cases:
 - a failing check: only the fixes whose requirement that check serves fail
   (`F2 broke finished work`, with the check), the rest close.
 
+A fix left open for broken finished work keeps those checks for the next round:
+`vbw fix done` writes their ids to `.vbw/runtime/broke/F2.json` (outside
+`.vbw/record.json`), replacing the list at every re-check and removing it when a
+re-check breaks nothing or the fix closes. While the fix is open, `vbw show fix F2`
+(and `broke` in `--json`) names each such check with its requirement, its command
+and the end of its kept output, or says the output is not available when the kept
+file is missing or unreadable. The fixing workflow tells every Dev that these
+checks must pass with `vbw check` before it returns.
+
 The exit code is 0 when every fix closed and non-zero when any could not. A fix
 that could not close keeps its status and `attempts`; fix the cause and run
 `vbw fix done` again for it. A fix of an `[auto]` requirement or a project
