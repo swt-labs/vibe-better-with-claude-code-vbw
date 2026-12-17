@@ -11462,7 +11462,7 @@
   "milestone": {
     "id": "M71",
     "title": "Guard headroom and reliable releases (T329, T364, T363, T362, T365, T360)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -11809,6 +11809,11 @@
       "id": "M70",
       "title": "Timed checks judged by a yardstick of their own kind (T358)",
       "at": "2026-12-17T07:29:48Z"
+    },
+    {
+      "id": "M71",
+      "title": "Guard headroom and reliable releases (T329, T364, T363, T362, T365, T360)",
+      "at": "2026-12-17T23:29:43Z"
     }
   ],
   "requirements": [
@@ -127349,6 +127354,11 @@
       "at": "2026-12-17T23:20:26Z",
       "text": "Contract approved: 348 requirements, 824 checks, 820 plans (f8e37e7f70b2)",
       "plans": []
+    },
+    {
+      "id": "D943",
+      "at": "2026-12-17T23:29:43Z",
+      "text": "Shipped M71 Guard headroom and reliable releases (T329, T364, T363, T362, T365, T360): 7 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -150677,6 +150687,10 @@
             "usd": 1.2,
             "at": "2026-12-17T12:15:13Z"
           }
+        },
+        "total": {
+          "usd": 88.011625,
+          "sessions": 49
         }
       }
     }
