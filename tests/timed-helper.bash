@@ -21,9 +21,9 @@
 # log and here, never pinned: a pin above the nominal Mac's own measure judges every slower
 # machine more strictly than the nominal one.
 # Measure these again whenever a workload below or the nominal machine changes.
-TIMED_PROCESS_CPU_NOMINAL_MS=0
-TIMED_PROCESS_WALL_NOMINAL_MS=0
-TIMED_JQ_WALL_NOMINAL_MS=0
+TIMED_PROCESS_CPU_NOMINAL_MS=83.7
+TIMED_PROCESS_WALL_NOMINAL_MS=99.6
+TIMED_JQ_WALL_NOMINAL_MS=26.5
 
 # A reference whose startup (one jq start, in the case's unit) is above this reads busy.
 TIMED_BUSY_MS=20
