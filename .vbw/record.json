@@ -127370,10 +127370,10 @@
     "rigor": "auto"
   },
   "evidence": {
-    "at": "2026-12-17T23:06:56Z",
-    "contract": "e784fd557cff6b83961ab1d03ef89442aa4531556188fa7ab6cb266ca6f017d7",
-    "tree": "21dddda2ac0a10740e601a9b9a8378da664d8c1c",
-    "head": "21dddda2ac0a10740e601a9b9a8378da664d8c1c",
+    "at": "2026-12-17T23:21:13Z",
+    "contract": "f8e37e7f70b2a930fb0ab3ce3267d8f44e21e64fa31bedfb0ef59e1666c6967c",
+    "tree": "b543778d1d5e54343b1e32eb0010eceaab5653c8",
+    "head": "b543778d1d5e54343b1e32eb0010eceaab5653c8",
     "checks": {
       "C1": {
         "status": "pass",
@@ -129160,11 +129160,11 @@
       "C204": {
         "status": "pass",
         "exit": 0,
-        "seconds": 25.0,
+        "seconds": 19.9,
         "tail": "1..8\nok 1 R142: for 1 to 5 shards, together the shards list every tests/*.bats file exactly once\nok 2 R142: the same inputs give the same shares\nok 3 R142: shares are balanced by test count: no shard of 4 holds much more than a quarter of the tests\nok 4 R142: a newly added test file lands in exactly one shard, with no list to edit\nok 5 R142: the tool lint and the hook and panel benchmarks are listed by shard 1 only\nok 6 R142: a shard runs its share in one parallel batch, then its timed files alone, and only shard 1 lints and benchmarks\nok 7 R142: a failing test file in a shard makes the shard fail, in the batch and in the timed files\nok 8 R142: an invalid shard argument exits 2 with the usage line and runs nothing",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "a7a168580dd6010bf07effe9337ea968f9b2d34565451af92b8c3264f462f124",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C205": {
         "status": "pass",
@@ -129412,11 +129412,11 @@
       "C233": {
         "status": "pass",
         "exit": 0,
-        "seconds": 18.7,
+        "seconds": 24.4,
         "tail": "1..9\nok 1 R152: bash tools/test.sh with no option runs the lint and every test file except the timed ones, and neither benchmark\nok 2 R152: bash tools/test.sh --release runs the lint, both benchmarks, the suite in one parallel batch, then the timed files alone\nok 3 R152: the release run fails when a benchmark, the batch or a timed file fails\nok 4 R152: --quick still runs without the benchmarks and without any timed file\nok 5 R152: the CI shards together make one release run: shard 1 runs both benchmarks, each shard runs its timed files alone after its batch\nok 6 R152: tools/test.sh refuses --release with other arguments, naming the release way in its usage line, and runs nothing\nok 7 R152: CI runs the release way: every job runs its shard of the release run\nok 8 R152: the clock rule sees every kind of timer a test file could read, and passes comments and plain words\nok 9 R152: no test file of the default run measures a duration; the timed tests live in tests/timed-*.bats",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "604d636e250f556aaab3fa5e1c9802890220f4731a5bdbf172988f8e23f5efa6",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C234": {
         "status": "pass",
@@ -129646,10 +129646,10 @@
       "C259": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.1,
+        "seconds": 2.0,
         "tail": "1..5\nok 1 R167: VBW's spec declares its single-file form: bats on one file\nok 2 R167: VBW's declared test files are every tracked tests/*.bats except the timed ones\nok 3 R167: VBW's spec names the shell lint as its own project command\nok 4 R167: bash tools/test.sh --lint runs shellcheck on every shell file under tools/ and runs no test file\nok 5 R167: tools/test.sh keeps its usage line and documents --lint in it",
         "fp": "a4c3fc4a1c937f7ed83dbad83a14a23b4a955b4576464496a0b301351ed0b484",
-        "at": "2026-12-17T23:06:56Z",
+        "at": "2026-12-17T23:21:13Z",
         "why": "reads the project through git"
       },
       "C260": {
@@ -129772,11 +129772,11 @@
       "C273": {
         "status": "pass",
         "exit": 0,
-        "seconds": 9.0,
+        "seconds": 14.5,
         "tail": "1..2\nok 1 R172: no test file writes a bats file and also starts the real bats\nok 2 R172: the rule sees the pattern that failed on Linux, and passes the filter form and the stand-in form",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "ab7e91af533b5933eea6fff46b276d511c63f30112f526ece27beda6a441b2d5",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C274": {
         "status": "pass",
@@ -131149,10 +131149,10 @@
       "C434": {
         "status": "pass",
         "exit": 0,
-        "seconds": 72.5,
-        "tail": "1..4\nok 1 R202: --generate builds a stand-in of at least the asked size, approved, with cache-writing and cache-reading units\nok 2 R202: the measurement prints every figure for a proof, a one-file fix round and vbw next\nok 3 R202: the sampler of the written-file lists polls at least five times a second, so a fast proof is still seen\nok 4 R202: nothing of a real user project is in the tool or in what it generates # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.2/a_non_prod_docs/private-words.txt): nothing checked",
+        "seconds": 64.7,
+        "tail": "1..4\nok 1 R202: --generate builds a stand-in of at least the asked size, approved, with cache-writing and cache-reading units\nok 2 R202: the measurement prints every figure for a proof, a one-file fix round and vbw next\nok 3 R202: the sampler of the written-file lists polls at least five times a second, so a fast proof is still seen\nok 4 R202: nothing of a real user project is in the tool or in what it generates # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.5/a_non_prod_docs/private-words.txt): nothing checked",
         "fp": "23729cd8ad38ab6e167a995bfb1b9288496cd3335bae0e6b534d82be4f5e38a7",
-        "at": "2026-12-17T23:06:56Z",
+        "at": "2026-12-17T23:21:13Z",
         "why": "reads the project through git"
       },
       "C435": {
@@ -131761,10 +131761,10 @@
       "C508": {
         "status": "pass",
         "exit": 0,
-        "seconds": 4.5,
+        "seconds": 7.7,
         "tail": "1..3\nok 1 R223 standards: tools/check-jq-builtins.sh refuses a jq program that uses a builtin newer than 1.7.0 unless the file defines the name, naming file and line, and passes the plugin\nok 2 R223 standards: tools/check-jq-builtins.sh refuses a call of one of jq's private builtins (a name starting with _, such as _nwise, which jq 1.8 removed) unless the file defines it; a shell variable named _x passes\nok 3 R223 standards: each CI shard prints jq --version beside bash --version",
         "fp": "d4ee780802f6df0f483f9b8715273cc59c441ec7d3a3d358965da4a52071dfad",
-        "at": "2026-12-17T23:06:56Z",
+        "at": "2026-12-17T23:21:13Z",
         "why": "reads the project through git"
       },
       "C509": {
@@ -132049,10 +132049,10 @@
       "C540": {
         "status": "pass",
         "exit": 0,
-        "seconds": 2.0,
+        "seconds": 3.4,
         "tail": "1..4\nok 1 R233: without arguments the container is ubuntu:24.04 and runs the release run, as before\nok 2 R233: --image ubuntu:26.04 shapes the container after that image and --bench runs only the hook bench\nok 3 R233: a command after -- runs inside the container in place of the release run, its words kept\nok 4 R233: an unknown option or an image the script does not know exits 2 with the usage and builds nothing",
         "fp": "4babb0ea3b7fd899ad23ca30b774bd9248999e3a134b11344a30f5a48780e52d",
-        "at": "2026-12-17T23:06:56Z",
+        "at": "2026-12-17T23:21:13Z",
         "why": "reads the project through git"
       },
       "C541": {
@@ -133345,11 +133345,11 @@
       "C691": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.2,
+        "seconds": 1.4,
         "tail": "1..1\nok 1 R300: no test judges a file by its inode number, whether read by ls, stat or find",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "c04e55a68cbce9595e656e5ef38629b8ba1976f270be42258066e27ff04f606c",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C692": {
         "status": "pass",
@@ -134128,10 +134128,10 @@
       "C779": {
         "status": "pass",
         "exit": 0,
-        "seconds": 52.8,
+        "seconds": 46.0,
         "tail": "1..3\nok 1 R325: never terminates processes but its own checks' process groups, through checks_signal_group (ledger D54, D285–D288, D804)\nok 2 R325: checks_signal_group in plugin/lib/checks.sh is the kernel's one signal sender, and it signals process groups\nok 3 R325: a group signal inside checks_signal_group of lib/checks.sh passes; the same kill elsewhere, a signal to one pid there, or pkill there is caught (D804)",
         "fp": "39b5e9dd2c4cb8bea6c632578c4fc43858db36c578969327f96289eaea7c016a",
-        "at": "2026-12-17T23:06:56Z",
+        "at": "2026-12-17T23:21:13Z",
         "why": "reads the project through git"
       },
       "C780": {
@@ -134236,11 +134236,11 @@
       "C791": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.3,
+        "seconds": 5.8,
         "tail": "1..1\nok 1 R333 suite: no run command of VBW's own spec appears twice and no test case is selected by two checks (tools/check-suite-dups.sh)",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "a196304d568117a00f681de6a80d5ea882ed30d179a8bef6cb1524d5f6b23a1f",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C792": {
         "status": "pass",
@@ -134263,47 +134263,47 @@
       "C794": {
         "status": "pass",
         "exit": 0,
-        "seconds": 5.0,
+        "seconds": 4.3,
         "tail": "1..1\nok 1 R331 exec: no test case makes a new executable of its own outside a named exception (tools/check-case-exec.sh)",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "0459186fdb91973adc2a7723daacced15677dcdfdf25e15d36a14cea96001876",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C795": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.9,
+        "seconds": 0.8,
         "tail": "1..2\nok 1 R331 setup: vbw_setup writes the test git config in one write, with no git config call, and git reads the same five values\nok 2 R331 setup: vbw_git_project still refuses to run in the project its helper belongs to",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "f708ec0c7867dfb6070a7fc2217a46e95bb0a9d897c50538062fc7af46a27a91",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C796": {
         "status": "pass",
         "exit": 0,
-        "seconds": 0.6,
+        "seconds": 0.5,
         "tail": "1..1\nok 1 R331 stages budget: the opening of tests/loop-budget-stop.bats (a started loop with its item planned) is a stage built in setup_file, never in a case",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "4ecaace6395411adc40980241162aa208481a6eb0209c64e797c4eee58319497",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C797": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.0,
+        "seconds": 0.7,
         "tail": "1..3\nok 1 R331 stages park: the opening of tests/loop-retry-park.bats (a started loop, built and broken) is a stage built in setup_file, never in a case\nok 2 R331 stages reuse: the submodule openings of tests/proof-reuse.bats are stages built in setup_file, never in a case\nok 3 R331 stages url: tests/proof-reuse.bats adds its submodules through a relative URL, never file://$TEST_ROOT",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "ec04685461d21efc08add1ffdb516692f7ffcff125ea66968ff9f3a40f3d0b46",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C798": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.0,
+        "seconds": 0.5,
         "tail": "1..1\nok 1 R331 times: each of the ten slowest test files ran alone within 120 s under macOS /bin/bash 3.2, before and after recorded",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "699cb01b52b15909a871c496e016386807cd469d9f81cbf22a491e2c4f956060",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C799": {
         "status": "pass",
@@ -134542,11 +134542,11 @@
       "C825": {
         "status": "pass",
         "exit": 0,
-        "seconds": 1.5,
+        "seconds": 1.1,
         "tail": "1..3\nok 1 R344 pins: no test or tool spells the record's current schema number as a literal pin; the shape pin in tests/standards.bats is the one exception (tools/check-schema-pins.sh)\nok 2 R344 pins: tools/check-schema-pins.sh exits 1 naming the file and line of each pin of the current schema number, and leaves the shape pin in tests/standards.bats alone\nok 3 R344 lead: plugin/agents/lead.md tells a plan that raises the record's schema to name the shape pin of tests/standards.bats in its check",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "a94db95827db95e70c0ab108920923f328c2f83608b6c1f5243ea3a137d3b759",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C826": {
         "status": "pass",
@@ -134759,10 +134759,10 @@
         "status": "pass",
         "exit": 0,
         "seconds": 1.1,
-        "tail": "1..2\nok 1 R362 fix-reuse: tests/fix-reuse.bats keeps its 14 cases and C42 its run and 300 s timeout, and the file ran alone within 100 s under macOS /bin/bash 3.2\nok 2 R362 prove-kept-output: tests/prove-kept-output.bats keeps its 11 cases and C184 its 300 s timeout, and every recorded test file ran alone within half its whole-file check's timeout, this one within 100 s",
-        "at": "2026-12-17T22:24:51Z",
+        "tail": "1..3\nok 1 R362 fix-reuse: tests/fix-reuse.bats keeps its 14 cases and C42 its run and 300 s timeout, and the file ran alone within 100 s under macOS /bin/bash 3.2\nok 2 R362 prove-kept-output: tests/prove-kept-output.bats keeps its 11 cases and C184 its 300 s timeout, and every recorded test file ran alone within a third of its whole-file check's timeout, this one within 100 s\nok 3 R362 in a proof: every check that runs a bats file whole took at most two thirds of its timeout in the last proof's evidence",
         "fp": "8423131fd6be20c5aa876edd6f81eeaf8d3ef1ec5026ba0690bc4b4617358d94",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "C850": {
         "status": "pass",
@@ -134805,7 +134805,7 @@
       "test": {
         "status": "pass",
         "exit": 0,
-        "seconds": 3831.7,
+        "seconds": 3797.4,
         "tail": "",
         "command": "bats --print-output-on-failure {file} (one test file per run)",
         "of_files": true
@@ -136381,19 +136381,19 @@
       "tests/standards-selftest.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 358.5,
+        "seconds": 329.5,
         "tail": "ok 3 process killing is caught\nok 4 the signal-free liveness probe kill -0 passes, any other kill is caught\nok 5 /tmp paths are caught\nok 6 git path listings without -z are caught, with -z pass\nok 7 plugin-root discovery is caught\nok 8 a clean file breaks no rule\nok 9 hooks naming a missing file are caught\nok 10 per-tool-call hooks that start a shell or can exit non-zero are caught\nok 11 per-tool-call hooks: only assignments and [ ] tests may come before jq, and the command must end in || true\nok 12 the vision rule check passes on the repository as it is\nok 13 the vision rule check catches the rule removed from a contributor file\nok 14 the vision rule check catches the rule moved below another rule in AGENTS.md\nok 15 the privacy guard lists the files that hold a word, in any case, and never the word\nok 16 the privacy guard passes a clean tree: comments and blank lines in the list are not words\nok 17 the privacy guard checks nothing, and says so, without a list or without words\nok 18 the privacy guard in tracked mode reads every tracked file of this repository, .vbw/ included\nok 19 the privacy guard refuses bad usage\nok 20 the hook answer check passes on the repository as it is\nok 21 the hook answer check catches a new unpinned answer shape\nok 22 the hook answer check catches a hook that answers allow",
         "fp": "b49aeb2eec5c4c978aa91d9bf9668e5eebe821bada99c922df421faa6df9f803",
-        "at": "2026-12-17T23:06:56Z",
+        "at": "2026-12-17T23:21:13Z",
         "why": "reads the project through git"
       },
       "tests/standards.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 25.6,
-        "tail": "1..17\nok 1 no eval or data-as-code (ledger D108, D139)\nok 2 no bash-4-only features: macOS /bin/bash 3.2 is the floor (K2, ledger D294)\nok 3 no predictable /tmp paths or writes outside the project (K3, ledger D296)\nok 4 git path listings are NUL-separated (ledger D293)\nok 5 no plugin-root discovery: paths come from ${CLAUDE_PLUGIN_ROOT} substitution or $0 (K4)\nok 6 shell files parse on the minimum bash and pass shellcheck\nok 7 plugin manifests are valid\nok 8 hooks.json is valid and every file a hook names exists in hooks/\nok 9 per-tool-call hooks run jq directly and never exit non-zero (K20)\nok 10 Claude Code's own validator accepts the plugin and the marketplace\nok 11 no brace-literal parameter defaults (a default of {} written inside the expansion): bash 3.2 keeps the backslash (tests and tools too)\nok 12 the vision rule is VBW's first development rule, and every contributor file states it (owner mandate, 2026-10-06)\nok 13 every answer a hook gives Claude Code has a test pinning its meaning, and no hook answers allow (R128)\nok 14 no tracked file, .vbw/ included, names a private project of the owner (owner rule, 2026-10-21; needs the maintainer-local list, skipped without it) # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.4/a_non_prod_docs/private-words.txt): nothing checked\nok 15 no shell code pipes into a quiet grep: grep -q stops early, and under pipefail the producer's SIGPIPE fails the pipeline (tools/check-pipefail-grep.sh)\nok 16 self-test: the pipefail rule refuses each quiet grep after a pipe, whatever the producer, naming its line, and passes every form that reads to the end\nok 17 no committed result file names a home folder: the L3 results and the probes write the checkout as <checkout> and the home folder as ~ (T213)",
+        "seconds": 20.8,
+        "tail": "1..17\nok 1 no eval or data-as-code (ledger D108, D139)\nok 2 no bash-4-only features: macOS /bin/bash 3.2 is the floor (K2, ledger D294)\nok 3 no predictable /tmp paths or writes outside the project (K3, ledger D296)\nok 4 git path listings are NUL-separated (ledger D293)\nok 5 no plugin-root discovery: paths come from ${CLAUDE_PLUGIN_ROOT} substitution or $0 (K4)\nok 6 shell files parse on the minimum bash and pass shellcheck\nok 7 plugin manifests are valid\nok 8 hooks.json is valid and every file a hook names exists in hooks/\nok 9 per-tool-call hooks run jq directly and never exit non-zero (K20)\nok 10 Claude Code's own validator accepts the plugin and the marketplace\nok 11 no brace-literal parameter defaults (a default of {} written inside the expansion): bash 3.2 keeps the backslash (tests and tools too)\nok 12 the vision rule is VBW's first development rule, and every contributor file states it (owner mandate, 2026-10-06)\nok 13 every answer a hook gives Claude Code has a test pinning its meaning, and no hook answers allow (R128)\nok 14 no tracked file, .vbw/ included, names a private project of the owner (owner rule, 2026-10-21; needs the maintainer-local list, skipped without it) # skip no private-words list (/Users/tiagoserodio/Documents/AI Stuff/vibe-better-with-claude-code-vbw-worktrees/v2/.vbw/runtime/proof.keep.1/a_non_prod_docs/private-words.txt): nothing checked\nok 15 no shell code pipes into a quiet grep: grep -q stops early, and under pipefail the producer's SIGPIPE fails the pipeline (tools/check-pipefail-grep.sh)\nok 16 self-test: the pipefail rule refuses each quiet grep after a pipe, whatever the producer, naming its line, and passes every form that reads to the end\nok 17 no committed result file names a home folder: the L3 results and the probes write the checkout as <checkout> and the home folder as ~ (T213)",
         "fp": "11852d83b3e7dfee99fb97c02573d118b73b7f96921ce9a980bdf822b76bb30b",
-        "at": "2026-12-17T23:06:56Z",
+        "at": "2026-12-17T23:21:13Z",
         "why": "reads the project through git"
       },
       "tests/statusline-step-miss.bats": {
@@ -136437,9 +136437,9 @@
         "exit": 0,
         "seconds": 0.3,
         "tail": "1..0",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "f6ab2e0b97e6ac0453fc31d906bd693c74b339180ff65c0b489a91959dd789f9",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "tests/suite-lints.bats": {
         "status": "pass",
@@ -136462,11 +136462,11 @@
       "tests/test-negations-rule.bats": {
         "status": "pass",
         "exit": 0,
-        "seconds": 4.6,
+        "seconds": 4.1,
         "tail": "1..3\nok 1 rule: no test file of VBW asserts with a negated command that is not its block's last\nok 2 rule self-test: a negated command before the end of a test, of a helper or of a loop body is caught\nok 3 rule self-test: a negated last command, one with its own failure and here-document text pass",
-        "at": "2026-12-17T22:24:51Z",
         "fp": "8c61ff59230361dbdb436c003e3fb43eb1501c47b194eac97219f68f139b7f49",
-        "reused": true
+        "at": "2026-12-17T23:21:13Z",
+        "why": "tests/suite-cost.bats changed"
       },
       "tests/testfiles-forms.bats": {
         "status": "pass",
@@ -136585,19 +136585,19 @@
     "causes": [],
     "full": false,
     "passed": true,
-    "record": "24d8dce16451d61f9caa07ca2410a76d6720e56bcb14496a7ad42f1b4a0caf08",
+    "record": "70853746164eafad8d07b75d5e4d960d32ca2ff8e51386f654c3bdb362a08d80",
     "own": {
-      "planning": 23.444,
-      "copies": 10.687,
-      "tracking": 3.859,
-      "saving": 2.824,
-      "record": 6.57,
-      "wall": 407.167,
+      "planning": 21.792,
+      "copies": 12.538,
+      "tracking": 8.471,
+      "saving": 2.96,
+      "record": 6.334,
+      "wall": 396.435,
       "copy_slots": {
-        "claimed": 5,
+        "claimed": 7,
         "refreshed": 0,
         "made": 0,
-        "refresh": 4.81
+        "refresh": 6.494
       }
     }
   },
