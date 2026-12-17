@@ -11333,7 +11333,7 @@
   "milestone": {
     "id": "M70",
     "title": "Timed checks judged by a yardstick of their own kind (T358)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -11675,6 +11675,11 @@
       "id": "M69",
       "title": "No silent stops and guard misreads (T339, T297, T299, T304, T311, T312, T316, T341, T349)",
       "at": "2026-12-16T21:16:31Z"
+    },
+    {
+      "id": "M70",
+      "title": "Timed checks judged by a yardstick of their own kind (T358)",
+      "at": "2026-12-17T07:29:48Z"
     }
   ],
   "requirements": [
@@ -124308,6 +124313,11 @@
       "text": "P281.1 slowdown proof: in a scratch copy (removed, never committed) R329's contract case with an extra 400 ms of process work per run measured 1592.2 and 1584.6 ms against budgets scaled to 1590.0 and 1560.0 ms at ratios 1.06 and 1.04, so it failed OVER while the ratio stayed near 1",
       "why": "shows the judge catches a real slowdown without the ratio absorbing it",
       "at": "2026-12-17T07:06:48Z"
+    },
+    {
+      "id": "D923",
+      "at": "2026-12-17T07:29:48Z",
+      "text": "Shipped M70 Timed checks judged by a yardstick of their own kind (T358): 1 requirement proven or accepted"
     }
   ],
   "commands": {
@@ -147137,6 +147147,10 @@
             "usd": 1.2,
             "at": "2026-12-17T06:24:26Z"
           }
+        },
+        "total": {
+          "usd": 12.008203,
+          "sessions": 49
         }
       }
     }
