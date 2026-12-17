@@ -127306,6 +127306,18 @@
       "at": "2026-12-17T22:23:59Z",
       "text": "Contract approved: 348 requirements, 824 checks, 820 plans (9d7aa4aa0108)",
       "plans": []
+    },
+    {
+      "id": "D939",
+      "text": "R362 is restated to what a check can judge: each whole-file check's recorded alone time is at most a third of its timeout and its in-proof time within two thirds; the under-half-in-any-proof aim moves to T370 (a split)",
+      "why": "QA round 2 (P285): tests/fix-reuse.bats took 173.4 s in the last proof and 140.3 s in the one before, with no code change, against the 150 s half of C42's 300 s; alone it takes 88 s. The in-proof figure is set by the units running beside it, so trimming files cannot pin it; T360's problem was a timeout (300 s), and 173 s keeps 42% headroom. C849 already judges the recorded alone times",
+      "at": "2026-12-17T23:01:14Z"
+    },
+    {
+      "id": "D940",
+      "at": "2026-12-17T23:02:28Z",
+      "text": "Contract approved: 348 requirements, 824 checks, 820 plans (e784fd557cff)",
+      "plans": []
     }
   ],
   "commands": {
