@@ -61,7 +61,7 @@
     "tests/fix-reuse.bats": {
       "before": 131,
       "status": "pass",
-      "after": null
+      "after": 88
     }
   },
   "form": "bats --print-output-on-failure FILE"
