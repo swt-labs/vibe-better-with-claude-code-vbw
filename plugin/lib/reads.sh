@@ -567,7 +567,7 @@ reads_depinfo() {
     [ -n "$line" ] || return 1
     case $line in /*) gl=$line ;; *) gl=$copy/$line ;; esac
     gl=$(cd "$gl" 2> /dev/null && pwd) || return 1
-    gp=$(cd "$gl" 2> /dev/null && pwd -P) || return 1
+    gp=$(cd "$gl" 2> /dev/null && pwd -P 2> /dev/null) || return 1
   fi
   while IFS= read -r -d '' d && IFS= read -r -d '' b; do
     [ -d "$copy/$d" ] || continue
