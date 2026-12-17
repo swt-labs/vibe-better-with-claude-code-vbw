@@ -114429,7 +114429,7 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md, the 'Reuse of results' paragraph for Rust copies (line 1507): say what each kind of cargo:rerun-if-changed path a build script prints does: inside the project, a read of that tracked file (a folder: of every tracked file in it); in the copy's git folder (git's HEAD, index, refs), a read through git; outside the project, left out; no such path ever drops the read list",
@@ -114533,9 +114533,7 @@
             "tests/proofcopy-cargo-keep.bats"
           ]
         }
-      ],
-      "note": "C852 is green. R363.14 broke red. R363.13 needs the strengthened test approved. R363.1 to R363.12 wait for P286.1.",
-      "blocked_task": 3
+      ]
     }
   ],
   "fixes": [
@@ -142747,6 +142745,17 @@
         "ended": "2026-12-17T17:22:50Z",
         "cost": {
           "usd": 4.323458
+        }
+      },
+      {
+        "id": "build-20261217T172435Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M71",
+        "started": "2026-12-17T17:24:35Z",
+        "ended": "2026-12-17T17:27:02Z",
+        "cost": {
+          "usd": 0.406743
         }
       }
     ],
