@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261217T195030Z",
+    "kind": "qa",
+    "started_at": "2026-12-17T19:50:30Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 730.911844
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -42764,7 +42773,22 @@
           "to": "deep",
           "reason": "Dev blocked P286.2: C852 is green. R363.14 broke red. R363.13 needs the strengthened test approved. R363.1 to R363.12 wait for P286.1."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "7313c4abe54d52a16c961cf1d194250df6c5024d57cee494f1057389b5b946a8",
+        "at": "2026-12-17T19:51:43Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 2
+      }
     }
   ],
   "plans": [
@@ -127155,6 +127179,12 @@
       "at": "2026-12-17T18:53:00Z",
       "text": "Contract approved: 348 requirements, 824 checks, 820 plans (30066085f8f4)",
       "plans": []
+    },
+    {
+      "id": "D937",
+      "text": "Keep the changes to plugin/lib/reads.sh made outside any plan",
+      "why": "Commit 274caf21 is the main session's one-line fix for F586 (pwd -P 2> /dev/null, the form R183's test requires), made because the fix round could not open reads.sh; proof 2 passed with it; decided under the owner's standing delegation for technical calls",
+      "at": "2026-12-17T19:50:09Z"
     }
   ],
   "commands": {
