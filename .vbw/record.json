@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261217T072639Z",
+    "kind": "qa",
+    "started_at": "2026-12-17T07:26:39Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 648.600671
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -42115,7 +42124,22 @@
         "tests: project test command",
         "raised by the Architect"
       ],
-      "predicted": "standard"
+      "predicted": "standard",
+      "qa": {
+        "result": "pass",
+        "tier": "quick",
+        "tree": "2f55a45a15f0cdc102995b17f773d9ed4743ee505a61971628d3aff5192f4498",
+        "at": "2026-12-17T07:28:37Z",
+        "note": "10/10 checks"
+      },
+      "outcome": {
+        "tier": "standard",
+        "predicted": "standard",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 0
+      }
     },
     {
       "id": "P281",
