@@ -200,3 +200,24 @@ TIMES='.milestone.started = "2026-12-18T10:00:00Z"
     printf '%s\n' "$section" | grep -qF "$w" || { echo "the section does not name $w"; false; }
   done
 }
+
+@test "R371 report: shares that do not divide evenly still add up to 100, the largest remainder taking the extra point" {
+  edit_record "$TIMES"' | .costs.runs = [
+      {id: "plan-1", kind: "plan", session: null, milestone: "M1", started: "2026-12-18T10:00:00Z", ended: "2026-12-18T10:10:00Z", cost: null},
+      {id: "build-1", kind: "build", session: null, milestone: "M1", started: "2026-12-18T10:10:00Z", ended: "2026-12-18T10:20:00Z", cost: null},
+      {id: "fix-1", kind: "fix", session: null, milestone: "M1", started: "2026-12-18T10:20:00Z", ended: "2026-12-18T10:30:00Z", cost: null}]
+    | .costs |= del(.proofs)'
+  VBW_NOW=2026-12-18T11:20:00Z ship_m1
+  local l sum=0 p
+  l=$(line_with 'planning 10 min') || { echo "no time line: $output"; false; }
+  for p in $(printf '%s\n' "$l" | grep -oE '[0-9]+%' | tr -d '%'); do sum=$((sum + p)); done
+  [ "$sum" -eq 100 ] || { echo "the shares add up to $sum, not 100: $l"; false; }
+  [[ "$l" == *'planning 10 min (34%)'* && "$l" == *'building 10 min (33%)'* && "$l" == *'fixing 10 min (33%)'* ]] || { echo "the extra point went to the wrong part: $l"; false; }
+}
+
+@test "R371 unknown: a milestone with no recorded runs shows planning, building, fixing and QA as unknown, never as 0" {
+  edit_record "$TIMES"' | .costs |= del(.runs)'
+  VBW_NOW=2026-12-18T11:20:00Z ship_m1
+  line_with 'planning unknown, building unknown, fixing unknown, QA unknown' > /dev/null || { echo "the runs' parts are not unknown: $output"; false; }
+  ! printf '%s\n' "$output" | grep -qE '(planning|building|fixing|QA) 0 min' || { echo "an unknown part shown as 0: $output"; false; }
+}
