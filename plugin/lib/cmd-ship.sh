@@ -121,6 +121,10 @@ cmd_ship() {
     if ($c | length) + ($d | length) == 0 then "todos: no todos were listed for this milestone"
     else (if ($c | length) > 0 then "todos done: \($c | join(", "))" else empty end),
       (if ($d | length) > 0 then "todos dropped, left dropped: \($d | join(", "))" else empty end) end'
+  # Where the milestone's time went (shiptime.sh), before the unit-time line.
+  # shellcheck source=shiptime.sh
+  . "$VBW_LIB/shiptime.sh"
+  shiptime_lines "$(jq -r .milestone.id "$VBW_RECORD")" "$now" < "$VBW_RECORD"
   # The test suite's cost, and how the milestone changed it (unittime.sh): a report, never a gate.
   # shellcheck source=unittime.sh
   . "$VBW_LIB/unittime.sh"
