@@ -36,8 +36,14 @@ def strip_heredocs:
 # time that grows with its offset, so a script masked whole costs the square of its size
 # (R273). The text is masked a line at a time instead: a line that leaves a quote character
 # unpaired is held and joined with the lines after it until one holds the character that
-# can pair it, and the held text is then masked again from its start, so a string that
-# spans lines is masked as one, with the pairing the whole text would get.
+# can pair it, and the held text is then masked again, so a string that spans lines is masked
+# as one, with the pairing the whole text would get. Only the held text from its first
+# unpaired quote on is masked again: what lies before that quote is final, as a later line
+# can only pair that quote or the ones after it. A script in which a quote stays unpaired for
+# hundreds of lines (one with nested quotes, "$(cmd "$a")") therefore costs in step with its
+# size, not with the cube of the held text (R368, M72: a 311 KB script).
+# mask_chunk gives {text, q} and, when a quote stays unpaired, f: its offset, with ftext, the
+# masked text before it, and fq, the number of strings found before it.
 def mask_chunk($base):
   . as $s
   # A text with a # also looks for a comment, in the same left-to-right scan that pairs the
@@ -46,28 +52,33 @@ def mask_chunk($base):
   # nothing (R308). A # after a quote character no string has paired is inside the string
   # that character opens: the line stays held (mask), and the held text is masked again
   # from its start, where that string is paired whole. A text without a # pays nothing new.
-  | (if contains("#") then "'[^']*'|\"(?:\\\\.|[^\"\\\\])*\"|(?<![^\\s;&|()])#[^\\n]*"
-     else "'[^']*'|\"(?:\\\\.|[^\"\\\\])*\"" end) as $re
+  | (if contains("#") then "'[^']*'|\"(?:\\\\(?:.|\\n)|[^\"\\\\])*\"|(?<![^\\s;&|()])#[^\\n]*"
+     else "'[^']*'|\"(?:\\\\(?:.|\\n)|[^\"\\\\])*\"" end) as $re
   | [match($re; "g")] as $ms
   | reduce range($ms | length) as $i ({text: "", pos: 0, q: []};
       $ms[$i] as $m | $s[.pos:$m.offset] as $pre
+      | (if .f == null then ([$pre | match("['\"]")] | first) else null end) as $u
+      | (if $u == null then . else .f = .pos + $u.offset | .ftext = .text + $pre[:$u.offset] | .fq = (.q | length) end)
       | if ($m.string | startswith("#")) then
           .text += $pre | .pos = $m.offset + $m.length
         else .text += $pre + (["\u0001", ($base + (.q | length)), "\u0002"] | J)
           | .q += [$m.string] | .pos = $m.offset + $m.length end)
-  | .text += $s[.pos:] | {text, q};
+  | $s[.pos:] as $post
+  | (if .f == null then ([$post | match("['\"]")] | first) else null end) as $u
+  | (if $u == null then . else .f = .pos + $u.offset | .ftext = .text + $post[:$u.offset] | .fq = (.q | length) end)
+  | .text += $post | del(.pos);
 
 def mask:
   def settle($c):
     (.q | length) as $b | ($c | mask_chunk($b)) as $r
     | ([$r.text | match("['\"]"; "g").string] | unique) as $left
-    | if $left == [] then .text += [$r.text] | .q += $r.q | .pend = null
-      else .pend = $c | .need = "[" + ($left | join("")) + "]" end;
-  reduce split("\n")[] as $l ({text: [], q: [], pend: null, need: null};
+    | if $left == [] then .text += [.pre + $r.text] | .pre = "" | .q += $r.q | .pend = null
+      else .pre += $r.ftext | .q += $r.q[:$r.fq] | .pend = $c[$r.f:] | .need = "[" + ($left | join("")) + "]" end;
+  reduce split("\n")[] as $l ({text: [], q: [], pend: null, need: null, pre: ""};
       if .pend == null then settle($l)
       elif .need as $n | $l | test($n) then settle(.pend + "\n" + $l)
       else .pend += "\n" + $l end)
-  | if .pend == null then . else (.q | length) as $b | (.pend | mask_chunk($b)) as $r | .text += [$r.text] | .q += $r.q end
+  | if .pend == null then . else (.q | length) as $b | (.pend | mask_chunk($b)) as $r | .text += [.pre + $r.text] | .q += $r.q end
   | {text: (.text | join("\n")), q};
 
 def unquote: if startswith("'") then .[1:-1] else .[1:-1] | gsub("\\\\(?<c>.)"; .c) end;
