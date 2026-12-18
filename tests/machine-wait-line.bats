@@ -223,7 +223,7 @@ shape() {
   jq -c "$2 | [paths | map(if type == \"number\" then \"*\" else . end)] | unique" "$1"
 }
 
-@test "R181: a wait never reaches the evidence, the record or the stored runs: they have the shape of an alone run" {
+@test "R181: a wait never reaches the evidence, the record or the stored runs: they have the shape of an alone run; only the time ledger (costs.proofs, R371) counts it" {
   fixture_copy alone
   ALONE="$TEST_ROOT/alone project"
   (cd "$ALONE" && "$VBW" prove < /dev/null > /dev/null)
@@ -239,7 +239,9 @@ shape() {
   [ "$(shape "$PROJECT/.vbw/record.json" .evidence)" = "$A_EVIDENCE" ]
   [ "$(shape "$PROJECT/.vbw/record.json" 'del(.evidence)')" = "$A_RECORD" ]
   [ "$(shape "$(git -C "$PROJECT" rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json" .)" = "$A_RUNS" ]
-  ! grep -rqi 'wait' "$PROJECT/.vbw/record.json" || { grep -i 'wait' "$PROJECT/.vbw/record.json"; false; }
+  # R371 (D966): the time ledger records each proof's wait on purpose; nothing else in the record names one.
+  [ "$(jq -c '.costs.proofs[-1] | keys' "$PROJECT/.vbw/record.json")" = '["ended","milestone","session","started","wait"]' ]
+  ! jq 'del(.costs.proofs)' "$PROJECT/.vbw/record.json" | grep -i 'wait' || false
 }
 
 # R288 (field report 2026-11-09, D685): a vbw check, vbw mutate or fix done that waits
