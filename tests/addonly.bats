@@ -462,6 +462,15 @@ glue_writes() {
   [ "$status" -eq 0 ] || { echo "a later patch was refused: $output"; false; }
 }
 
+@test "R364 amend: with the plan not building while an open run builds another plan that adds to the file, the amend is accepted: the refusal is only for the plan building in that run" {
+  VBW_SESSION_ID=s1 "$VBW" run start build P1.2 > /dev/null
+  add P1.2 docs/register.md '- b1' > /dev/null
+  amend '{"plans": [{"id": "P1.1", "files": ["src/a.txt", "docs/register.md"]}]}'
+  [ "$status" -eq 0 ] && [ "$output" = "amended P1.1: file docs/register.md moved from adds to files" ] || { echo "$status: $output"; false; }
+  jq -e '(.plans[] | select(.id == "P1.1")) | .files == ["src/a.txt", "docs/register.md"] and (has("adds") | not)' .vbw/record.json
+  jq -e '(.plans[] | select(.id == "P1.2")) | .adds == ["docs/register.md"]' .vbw/record.json
+}
+
 @test "R364 amend: naming the file again once it is among the plan's files answers nothing to amend and changes nothing; vbw next and vbw show contract --changes list the move" {
   amend '{"plans": [{"id": "P1.1", "files": ["src/a.txt", "docs/register.md"]}]}'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
