@@ -11,7 +11,10 @@ load helper
 load fixture-helper
 
 # The shop project every test plans its own checks on, built once per file.
-setup_file() { fixture_build shop shop_project; }
+setup_file() {
+  fixture_build shop shop_project
+  fixture_build failed failed_project
+}
 setup() { fixture_copy shop; }
 teardown() { vbw_teardown; }
 teardown_file() { fixture_teardown; }
@@ -75,15 +78,22 @@ fix_of() { jq -r --arg q "$1" '.fixes[] | select(.req == $q or .command == $q) |
 
 OUT=.vbw/runtime/output
 
-@test "R118: a check that fails on its exit code, and one that misses its expected output, each keep their complete output" {
+# failed_project: C1 and C4 failing, C2 and C3 passing, and a failing test command, proved once;
+# the cases that only read the kept output copy it.
+failed_project() {
+  shop_project
   plan '[{id: "C1", req: "R1", run: ["sh", "tests/c1.sh"], files: ["tests/c1.sh"]},
-         {id: "C2", req: "R2", run: ["sh", "tests/c2.sh"], files: ["tests/c2.sh"], output: "^all good$"},
-         {id: "C3", req: "R3", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}]'
-  vbw_run prove
-  [ "$status" -ne 0 ]
-  jq -e '.evidence.checks.C1.status == "fail" and .evidence.checks.C2.status == "fail" and .evidence.checks.C3.status == "pass"' .vbw/record.json
+         {id: "C4", req: "R1", run: ["sh", "tests/c2.sh"], files: ["tests/c2.sh"], output: "^all good$"},
+         {id: "C2", req: "R2", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]},
+         {id: "C3", req: "R3", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}]' '{test: ["sh", "tests/cmd.sh"]}'
+  "$VBW" prove > /dev/null || true
+}
+
+@test "R118: a check that fails on its exit code, and one that misses its expected output, each keep their complete output" {
+  fixture_copy failed
+  jq -e '.evidence.checks.C1.status == "fail" and .evidence.checks.C4.status == "fail" and .evidence.checks.C3.status == "pass"' .vbw/record.json
   cmp "$OUT/C1.log" <(expected C1 50)
-  cmp "$OUT/C2.log" <(expected C2 30)
+  cmp "$OUT/C4.log" <(expected C2 30)
   [ ! -e "$OUT/C3.log" ]
   # The proof's scratch folders are gone and its clean copy is kept for the next
   # command (#738), held by none; the kept files stay.
@@ -102,11 +112,7 @@ OUT=.vbw/runtime/output
 }
 
 @test "R118: a project command that fails keeps its complete output" {
-  plan '[{id: "C1", req: "R1", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]},
-         {id: "C2", req: "R2", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]},
-         {id: "C3", req: "R3", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}]' '{test: ["sh", "tests/cmd.sh"]}'
-  vbw_run prove
-  [ "$status" -ne 0 ]
+  fixture_copy failed
   jq -e '.evidence.commands.test.status == "fail"' .vbw/record.json
   cmp "$OUT/command-test.log" <(expected TEST 40)
 }
@@ -158,11 +164,7 @@ OUT=.vbw/runtime/output
 }
 
 @test "R118: vbw show fix names the kept file of every failing check of its requirement and of every failing project command, as text and as JSON" {
-  plan '[{id: "C1", req: "R1", run: ["sh", "tests/c1.sh"], files: ["tests/c1.sh"]},
-         {id: "C4", req: "R1", run: ["sh", "tests/c2.sh"], files: ["tests/c2.sh"], output: "^all good$"},
-         {id: "C2", req: "R2", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]},
-         {id: "C3", req: "R3", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}]' '{test: ["sh", "tests/cmd.sh"]}'
-  "$VBW" prove > /dev/null || true
+  fixture_copy failed
   local f1 ft
   f1=$(fix_of R1)
   ft=$(fix_of test)
@@ -184,10 +186,7 @@ OUT=.vbw/runtime/output
 }
 
 @test "R118: when a kept file is missing, vbw show fix says the full output is not kept and to run vbw prove again" {
-  plan '[{id: "C1", req: "R1", run: ["sh", "tests/c1.sh"], files: ["tests/c1.sh"]},
-         {id: "C2", req: "R2", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]},
-         {id: "C3", req: "R3", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}]'
-  "$VBW" prove > /dev/null || true
+  fixture_copy failed
   rm -f "$OUT/C1.log"
   local f1
   f1=$(fix_of R1)
@@ -201,9 +200,7 @@ OUT=.vbw/runtime/output
 }
 
 @test "R118: vbw show fix does not list a project command that was skipped as not approved as a failing one" {
-  plan '[{id: "C1", req: "R1", run: ["sh", "tests/c1.sh"], files: ["tests/c1.sh"]},
-         {id: "C2", req: "R2", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]},
-         {id: "C3", req: "R3", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}]' '{test: ["sh", "tests/cmd.sh"]}'
+  fixture_copy failed
   # lint is added after the approval, so vbw prove skips it.
   edit_record '.commands.lint = ["sh", "tests/ok.sh"]'
   git add .vbw && git commit -q -m "chore(vbw): lint"
@@ -220,10 +217,7 @@ OUT=.vbw/runtime/output
 }
 
 @test "R118: kept output is never committed and never written outside .vbw/runtime" {
-  plan '[{id: "C1", req: "R1", run: ["sh", "tests/c1.sh"], files: ["tests/c1.sh"]},
-         {id: "C2", req: "R2", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]},
-         {id: "C3", req: "R3", run: ["sh", "tests/ok.sh"], files: ["tests/ok.sh"]}]' '{test: ["sh", "tests/cmd.sh"]}'
-  "$VBW" prove > /dev/null || true
+  fixture_copy failed
   [ -f "$OUT/C1.log" ]
   [ -f "$OUT/command-test.log" ]
   [ -z "$(git ls-files -- .vbw/runtime)" ]

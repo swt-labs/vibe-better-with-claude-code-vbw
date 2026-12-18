@@ -38,6 +38,12 @@
 # Membership tests are anchored regexes, not array literals: they compile to far
 # fewer jq instructions, and compiling is most of a guard's cost.
 
+# A message is built as an array joined by J, never with string interpolation: jq 1.7 compiles each
+# interpolation to about 200,000 machine instructions (instructions retired, /usr/bin/time -l), and
+# compiling is most of a guard call. A null part reads "null", as in an interpolation. Each module
+# defines its own J: a module reaches another module only through the guard.
+def J: map(if . == null then "null" else . end) | join("");
+
 # The glance as an object when it holds schema, lease and protected, else null.
 def glance_object:
   (try fromjson catch null) | select(type == "object" and has("schema") and has("lease") and has("protected"));
@@ -66,7 +72,7 @@ def guard_context(writes):
   | (($record.lease | select(type == "object" and (try (now - (.started_at | fromdateiso8601) < 86400) catch false))) // null) as $live
   | {hook: $hook, project: $r.project, record: $record, holder: $r.holder,
      loop_on: ($record.loop | type == "object" and (.ended // null) == null),
-     armed: (($hook.session_id // "") as $sid | $sid != "" and any($ARGS.positional[]?; endswith("/auto.\($sid).json"))),
+     armed: (($hook.session_id // "") as $sid | $sid != "" and any($ARGS.positional[]?; endswith((["/auto.", $sid, ".json"] | J)))),
      lease: (if ($hook.agent_type // "") != "" then $live else null end),
      foreign: (($live | select((.session // "") != "" and ($hook.session_id // .session) != .session) | . + {holder: $r.holder}) // null)};
 
@@ -85,7 +91,7 @@ def consent_path: test("(^|/)vbw/(consent|runs)\\.json$");
 # PATH (relative to $cwd unless absolute) as an absolute path; "." and ".." segments
 # are resolved.
 def abs_path($cwd):
-  (if startswith("/") then . else "\($cwd)/\(.)" end)
+  (if startswith("/") then . else ([$cwd, "/", .] | J) end)
   | reduce (split("/")[] | select(. != "" and . != ".")) as $s ([];
       if $s == ".." then .[:-1] else . + [$s] end)
   | "/" + join("/");
@@ -115,46 +121,51 @@ def covers($p): . as $e | $e == $p or $e == $p + "/" or (($e | endswith("/")) an
 # definition of what a planning run may write besides .vbw/ (R75).
 def test_path: test("(^|/)(tests?|spec|__tests__)/|(^|/)t/.*\\.t$") or (basename | test("[._](test|spec)\\.|^test_.*\\.py$"));
 
-def protected_reason: "\(.) is a protected check file: a protected check file is never edited during a build\nNext: leave \(.) as it is; the main session changes the check with vbw apply --patch, then the user approves it";
+def protected_reason: ([., " is a protected check file: a protected check file is never edited during a build\nNext: leave ", ., " as it is; the main session changes the check with vbw apply --patch, then the user approves it"] | J);
 
 # Why a subagent may not write PATH (project-relative) under LEASE, or empty.
 def lease_write_denial($lease; $record):
-  if . == null then empty
-  elif glance_path then glance_reason
+  if . == null then empty else
+  # The three tests the branches below repeat are made once: a run of build or fix, the path being one of
+  # the record's protected check files, the path being outside the run's files.
+  . as $p
+  | ($lease.kind | test("^(build|fix)$")) as $bf
+  | any($record.protected[]?; . == $p) as $prot
+  | ($lease.files != null and (any($lease.files[]; covers($p)) | not)) as $out
+  | if glance_path then glance_reason
   elif $lease.files == [] then
-    "\(.) cannot be written during a \($lease.kind) run: its agents only read\nNext: leave \(.) as it is; report the change you need in your result for the session that started the run"
+    ([., " cannot be written during a ", $lease.kind, " run: its agents only read\nNext: leave ", ., " as it is; report the change you need in your result for the session that started the run"] | J)
   elif scratch_path then empty
   elif $lease.kind == "plan" and test_path then empty
   # lease.editable of a build run: strengthen_files (lib/record.sh), written by vbw mutate at a survivor
   elif $lease.kind == "build" and (. as $p | any($lease.editable[]?; . == $p)) then empty
   elif $lease.kind == "fix" and (. as $p | any($lease.editable[]?; . == $p)) then empty
-  elif $lease.kind == "fix" and ((($lease.editable // []) | length) > 0 or $lease.new_tests == true) and (. as $p | any($record.protected[]?; . == $p)) then
-    "\(.) is a protected check file this fix may not edit: the fix may edit only the check files of its own requirement and the ones its finding or failing proof named (\(($lease.editable // []) | if length > 0 then join(", ") else "none is exclusive to it" end))\n"
-    + (if $lease.new_tests == true then "Next: leave \(.) as it is; put the regression test in a new test file and register it with vbw fix check"
-       else "Next: leave \(.) as it is; fix the code through the plan, and edit only the files named above" end)
+  elif $lease.kind == "fix" and (((($lease.editable // []) | length) > 0 or $lease.new_tests == true) and $prot) then
+    ([., " is a protected check file this fix may not edit: the fix may edit only the check files of its own requirement and the ones its finding or failing proof named (", (($lease.editable // []) | if length > 0 then join(", ") else "none is exclusive to it" end), ")\n"] | J)
+    + (if $lease.new_tests == true then (["Next: leave ", ., " as it is; put the regression test in a new test file and register it with vbw fix check"] | J)
+       else (["Next: leave ", ., " as it is; fix the code through the plan, and edit only the files named above"] | J) end)
   # A folder a shell command names whole (rm -r, a copy into it) holding one (#727), ahead of
   # the test files a fix may add, which may sit under such a folder.
-  elif ($lease.kind | test("^(build|fix)$")) and (. as $p | any($record.protected[]?; startswith($p + "/"))) then
-    "\(.) holds a protected check file (\(. as $p | [$record.protected[] | select(startswith($p + "/"))] | join(", "))): the contract is fixed while building\nNext: leave the protected check files as they are; name only the files you write"
+  elif $bf and any($record.protected[]?; startswith($p + "/")) then
+    ([., " holds a protected check file (", (. as $p | [$record.protected[] | select(startswith($p + "/"))] | join(", ")), "): the contract is fixed while building\nNext: leave the protected check files as they are; name only the files you write"] | J)
   elif $lease.new_tests == true and test_path then empty
-  elif $lease.kind == "plan" and $lease.files != null and (. as $p | any($lease.files[]; covers($p)) | not) then
-    "\(.) cannot be written while planning: planning writes the project's test files and .vbw/; product code is the build's\nNext: leave \(.) as it is; put the check in a test file, or name \(.) in a plan's files so the build writes it"
+  elif $lease.kind == "plan" and $out then
+    ([., " cannot be written while planning: planning writes the project's test files and .vbw/; product code is the build's\nNext: leave ", ., " as it is; put the check in a test file, or name ", ., " in a plan's files so the build writes it"] | J)
   # A protected check file outside the run's files is named for what it is: the plan cannot be replanned to write it.
-  elif ($lease.kind | test("^(build|fix)$")) and (. as $p | any($record.protected[]?; . == $p)) then
+  elif $bf and $prot then
     protected_reason
   # vbw's own folder: scratch output belongs in .vbw/runtime/scratch/, never a replan (R290).
-  elif ($lease.kind | test("^(build|fix)$")) and test("^\\.vbw/runtime/") and $lease.files != null and (. as $p | any($lease.files[]; covers($p)) | not) then
-    "\(.) is vbw's own folder, outside this run's files: agents write only their plan's files, and scratch output belongs in .vbw/runtime/scratch/\nNext: leave \(.) as it is; write scratch files (debugging scripts, logs, mutation output) under .vbw/runtime/scratch/"
+  elif $bf and test("^\\.vbw/runtime/") and $out then
+    ([., " is vbw's own folder, outside this run's files: agents write only their plan's files, and scratch output belongs in .vbw/runtime/scratch/\nNext: leave ", ., " as it is; write scratch files (debugging scripts, logs, mutation output) under .vbw/runtime/scratch/"] | J)
   # An add-only file of a build run (lease.adds): lines reach it through vbw add, which keeps every plan's lines.
   elif $lease.kind == "build" and (. as $p | any($lease.adds[]?; . == $p)) then
-    "\(.) is an add-only file of this run: lines are added to it with vbw add, which keeps every plan's lines\nNext: add your lines with printf '%s\\n' '<your line>' | vbw add PLAN \(.) [--under HEADING]"
-  elif $lease.files != null and (. as $p | any($lease.files[]; covers($p)) | not) then
-    "\(.) is outside this run's files (\($lease.files | join(", "))): agents write only their plan's files\nNext: leave \(.) as it is; report that the plan needs it, so the plan can be replanned with vbw apply"
-  elif ($lease.kind | test("^(build|fix)$")) and ($record | has("protected") | not) then
-    "\(.) cannot be written: this project's record was not saved by this VBW yet, so its protected check files are unknown; end the run and start it again, which saves the record\nNext: tell the session that started the run to end it (vbw run end) and start it again"
-  elif ($lease.kind | test("^(build|fix)$")) and (. as $p | any($record.protected[]?; . == $p)) then
-    protected_reason
-  else empty end;
+    ([., " is an add-only file of this run: lines are added to it with vbw add, which keeps every plan's lines\nNext: add your lines with printf '%s\\n' '<your line>' | vbw add PLAN ", ., " [--under HEADING]"] | J)
+  elif $out then
+    ([., " is outside this run's files (", ($lease.files | join(", ")), "): agents write only their plan's files\nNext: leave ", ., " as it is; report that the plan needs it, so the plan can be replanned with vbw apply"] | J)
+  elif $bf and ($record | has("protected") | not) then
+    ([., " cannot be written: this project's record was not saved by this VBW yet, so its protected check files are unknown; end the run and start it again, which saves the record\nNext: tell the session that started the run to end it (vbw run end) and start it again"] | J)
+  else empty end
+  end;
 
 # Why a subagent may not write ORIGINAL (the path as given), which lies outside
 # the project, during a run, naming where the run may write instead (R177).
@@ -164,11 +175,11 @@ def lease_write_denial($lease; $record):
 def outside_denial($lease; $how):
   (if $lease.kind == "plan" then "the project's test files and .vbw/"
    elif $lease.files == null then "project files"
-   else "its plan files (\($lease.files | join(", ")))" end) as $where
+   else (["its plan files (", ($lease.files | join(", ")), ")"] | J) end) as $where
   | if $lease.files == [] then
-      "\(.) \($how): during a \($lease.kind) run agents write nothing\nNext: leave it; report what you needed in your result, this run's agents write nothing"
+      ([., " ", $how, ": during a ", $lease.kind, " run agents write nothing\nNext: leave it; report what you needed in your result, this run's agents write nothing"] | J)
     else
-      "\(.) \($how): during a \($lease.kind) run agents write only inside the project, and there only \($where)\nNext: " + (
+      ([., " ", $how, ": during a ", $lease.kind, " run agents write only inside the project, and there only ", $where, "\nNext: "] | J) + (
         if test("^(/private)?/(tmp|var/tmp|var/folders)(/|$)|/mktemp$") then "write inside the project folder instead; a temporary file goes in a folder of .vbw/runtime/scratch/, so set TMPDIR there (TMPDIR=.vbw/runtime/scratch/ mktemp)"
         else "write inside the project folder instead, or put scratch work in .vbw/runtime/scratch/" end)
     end;
@@ -205,19 +216,20 @@ def protected_glob($record):
 # change as written and what is wrong with it (programs.jq's with_cwd). programs.jq's script_denials
 # words the same refusal for a script, as modules cannot share a definition.
 def unplaced_denial($g):
-  "\(.) lands in a folder the guard cannot work out: \($g.unplaced)\nNext: name the file by its plain path (from the project root or absolute), without changing folder first";
+  ([., " lands in a folder the guard cannot work out: ", $g.unplaced, "\nNext: name the file by its plain path (from the project root or absolute), without changing folder first"] | J);
 # The variable a refused path goes through, as written. The command splitter cuts a command at the
 # { of ${dir} and leaves the target as $(...): the variable is then read from the command itself.
 def write_variable($g):
   shell_variable // (select(. == "$(...)") | ($g.hook.tool_input.command // "") | select(test("\\$\\(") | not) | shell_variable) // null;
 def shell_write_denial($g):
-  if ($g.unplaced // null) != null and ((startswith("/") or unresolved_path) | not) then unplaced_denial($g)
-  elif write_variable($g) != null then
-    "\(.) goes through \(write_variable($g)), and the guard cannot work out where it lands\nNext: name the file by its plain path (from the project root or absolute), not through a variable"
+  write_variable($g) as $wv
+  | if ($g.unplaced // null) != null and ((startswith("/") or unresolved_path) | not) then unplaced_denial($g)
+  elif $wv != null then
+    ([., " goes through ", $wv, ", and the guard cannot work out where it lands\nNext: name the file by its plain path (from the project root or absolute), not through a variable"] | J)
   elif unresolved_path then outside_denial($g.lease; "cannot be resolved by the guard (~ or a shell expansion), so it counts as outside the project")
   elif test("[*?\\[]") and (($g.lease.kind // "") | test("^(build|fix)$")) then
     ((project_path(session_dir($g); $root) // "") as $p | $p | protected_glob($g.record) | select(. != [])
-     | "\($p) matches a protected check file (\(join(", "))): the contract is fixed while building\nNext: leave the protected check files as they are; name only the files you write")
+     | ([$p, " matches a protected check file (", (join(", ")), "): the contract is fixed while building\nNext: leave the protected check files as they are; name only the files you write"] | J))
     // run_write_denial($g)
   else run_write_denial($g) end;
 
@@ -231,9 +243,9 @@ def foreign_stored_name($f):
 # NAME is the holder's display name: holder_name($f; foreign_stored_name($f); null).
 def foreign_denial($f; $name):
   . as $p | select($p != null and (($f.files // [$p]) | any(.[]; covers($p))))
-  | "\($p) is being written by run \($f.run) of another session (\($name)): wait for it; if the user says that session is closed, they run vbw run end --owner-closed\nNext: work on files outside \($f.files // ["the project"] | join(", ")) meanwhile, or wait until run \($f.run) ends";
+  | ([$p, " is being written by run ", $f.run, " of another session (", $name, "): wait for it; if the user says that session is closed, they run vbw run end --owner-closed\nNext: work on files outside ", ($f.files // ["the project"] | join(", ")), " meanwhile, or wait until run ", $f.run, " ends"] | J);
 
-def secret_reason: "\(basename) may hold secrets; VBW never reads or writes secret files\nNext: do not open \(basename); ask the user for the value you need, or use an example file such as .env.example";
+def secret_reason: ([(basename), " may hold secrets; VBW never reads or writes secret files\nNext: do not open ", (basename), "; ask the user for the value you need, or use an example file such as .env.example"] | J);
 def record_reason: ".vbw/record.json is written only by vbw (vbw help lists the commands)\nNext: run the vbw command that makes this change (vbw help lists them); read the record with vbw show or vbw status";
 def inline_record_reason: ".vbw/record.json is named in an inline program (-c, -e), and the guard cannot tell a read from a write in code\nNext: read the record with vbw show or vbw status, or with jq in a plain command; changes go through a vbw command";
 def consent_reason: "the consent file is written only by /vbw:approve, and the store of recorded runs (vbw/runs.json) only by vbw\nNext: the user approves through the approval menu (vbw next asks); leave the run store alone, vbw rewrites it by itself";
@@ -263,4 +275,4 @@ def request_target($g; $shell):
 def request($g; $targets):
   select($targets | length > 0)
   | "vbw-read", ($g.hook | {session_id, agent_type, tool_name, cwd} | tojson),
-    ($targets | unique[] | "target\t\(.[0])\t\(.[1])");
+    ($targets | unique[] | (["target\t", .[0], "\t", .[1]] | J));

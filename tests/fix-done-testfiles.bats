@@ -214,3 +214,29 @@ fix_done_peek() {
   grep -qxF 'every candidate check runs: this clone has no earlier recorded run' "$PEEK.seen" || { echo "the units ran before the cause was said; they saw:"; cat "$PEEK.seen"; false; }
   line '^run again: 4 of 4 units; '
 }
+
+@test "R359: a round that stops at a failing test file replaces the kept list of broken checks: a check that passes again drops out" {
+  rm -f "$TEST_ROOT/fail_a"
+  : > src/a.txt && git commit -q -am "fix: break a"
+  vbw_run fix done "$FIX"
+  [ "$status" -eq 1 ] && [[ "$output" == *"$FIX broke finished work"* ]] || { echo "round 1: $status: $output"; false; }
+  [ "$(jq -c . ".vbw/runtime/broke/$FIX.json")" = '["C1"]' ] || { echo "round 1 kept: $(cat ".vbw/runtime/broke/$FIX.json")"; false; }
+  # Round 2: C1 passes again, but a test file fails.
+  printf 'a\n' > src/a.txt && printf 'exit 1\n' >> tests/t_a.sh && git commit -q -am "fix: a back"
+  vbw_run fix done "$FIX"
+  [ "$status" -eq 1 ] && [[ "$output" == *"$FIX: these test files still do not pass"* ]] || { echo "round 2: $status: $output"; false; }
+  [ ! -s ".vbw/runtime/broke/$FIX.json" ] || [ "$(jq -c . ".vbw/runtime/broke/$FIX.json")" = '[]' ] || { echo "round 2 kept: $(cat ".vbw/runtime/broke/$FIX.json")"; false; }
+  run "$VBW" show fix "$FIX" --json
+  printf '%s' "$output" | jq -e '(.broke // []) | length == 0' > /dev/null || { echo "$output"; false; }
+}
+
+@test "R359: a fix closed while a check file waits for approval leaves no kept list of broken checks on disk" {
+  rm -f "$TEST_ROOT/fail_a"
+  mkdir -p .vbw/runtime/broke
+  printf '["C1"]\n' > ".vbw/runtime/broke/$FIX.json"
+  printf '# edited\n' >> tests/c1.sh && git commit -q -am "test: c1 edited"
+  vbw_run fix done "$FIX"
+  [[ "$output" == *"waiting for approval"* ]] || { echo "$status: $output"; false; }
+  jq -e --arg f "$FIX" '(.fixes[] | select(.id == $f)).status != "open"' .vbw/record.json > /dev/null || { echo "the fix did not close: $output"; false; }
+  [ ! -e ".vbw/runtime/broke/$FIX.json" ] || { echo "kept: $(cat ".vbw/runtime/broke/$FIX.json")"; false; }
+}

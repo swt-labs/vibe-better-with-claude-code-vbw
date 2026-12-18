@@ -71,8 +71,15 @@
 # VBW_HOOK_BUDGET_MS does for a limit. CI sets neither: tools/test.sh --shard runs the
 # bench in shard 1 of each matrix entry, so the reference line shows there.
 # The reference's program and document (R231) are written by the bench itself at the start
-# of the run, from its own fixed text: VBW_BENCH_REFERENCE_FILES=DIR (tests) writes the
-# two files (reference.jq, reference.json) into DIR and exits 0 without measuring.
+# of the run, from its own fixed text: VBW_BENCH_REFERENCE=program prints the program and
+# VBW_BENCH_REFERENCE=document the document, each to standard output, and the bench writes
+# nothing and exits 0 (R357); VBW_BENCH_REFERENCE_FILES=DIR is refused (exit 2).
+# Where the bench writes (R357): only under .vbw/runtime/scratch/bench-hooks/ of the folder it
+# runs in, every write a plain path (an agent of a build or fix run runs the bench, and the Bash
+# guard refuses a write whose path it cannot place: one through a variable, a mktemp, a cd to a
+# variable). One bench runs per project: the folder is taken with mkdir and holds pid, the
+# bench's process id; a second bench waits for a live holder and takes over a folder whose bench
+# is gone. The folder is removed when the bench ends, fails or is stopped (INT, TERM, HUP).
 # VBW_BENCH_RUNS and VBW_BENCH_PLUGIN_ROOT override the runs and the plugin (tests).
 # VBW_BENCH_ONLY (tests) runs only the cases asked for, and builds only the records
 # they need, so a test that asserts on one line does not pay for the whole bench.
@@ -115,6 +122,54 @@ SIZES="51 500 2000"
 # cases), so a figure from another machine is recorded here and never pinned.
 NOMINAL_MS=28.9
 NOMINAL_WHEN="December 2026"
+
+# reference_program, reference_document (R231, R357): the reference program and document, printed
+# from the bench's own text. The program (about 57 KB, the size of the shipped Bash guard and the programs.jq it includes, built
+# of fixed helper definitions and a body that reads $glance, $root, $dir, $open and its
+# inputs the way a guard does) and the document (a fixed object of about 60 KB). The
+# content is deterministic and read from no shipped file and no project file. Four of every
+# five definitions are called: the guard calls every one of its own, and jq drops a
+# definition nothing calls before it generates code, so a reference that called one in four
+# compiled for a third of the guard's time (5.9 against 13 ms on the Mac; 5.2 against 15.9
+# to 20.4 on GitHub's Linux runners, bench-steps.yml run 41317320402, the compile split).
+# The guard's compile, spread over the definitions it needs (no one construct, include or
+# builtin carries it), is what the quotient normalises, so the reference compiles as much (R243).
+reference_program() {
+  awk 'BEGIN {
+    for (i = 1; i <= 185; i++)
+      printf "# helper %d: reads what it is given\ndef h%d($v; $w): if ($v | type) == \"object\" then ($v | keys | map(select(startswith(\"k%d\") or test(\"^c[0-9]+$\"))) | length) + $w elif ($v | type) == \"array\" then ($v | map(tostring | length) | add // 0) + %d else ($v | tostring | ascii_downcase | length) end;\n", i, i, i % 7, i
+    print "($glance | fromjson) as $g"
+    print "| ([inputs] | .[-2:]) as $in"
+    print "| $in[0] as $doc"
+    print "| ($in[1] // {}) as $end"
+    print "| ($doc.checks // []) as $checks"
+    print "| [$checks[] | select((.run | join(\" \") | test(\"^sh \")) and (.files | length) > 0)] as $kept"
+    print "| (($root | length) + ($dir | length) + ($open | tonumber)) as $n"
+    printf "| [$doc"
+    for (i = 1; i <= 185; i++) if (i % 5 != 0) printf ", h%d($doc; $n)", i
+    print "] as $parts"
+    print "| {schema: ($g.schema // 0), kept: ($kept | length), end: ($end | length), parts: ($parts | map(numbers) | add)}"
+  }'
+}
+reference_document() {
+  jq -n -c '{schema: 4, protected: ["tests/old.sh"],
+    checks: [range(0; 330) | {id: "C\(.)", req: "R\(. % 40)", run: ["sh", "tests/old.sh"], files: ["tests/old.sh", "src/old/\(.).txt"], note: ("check text " * 8)}],
+    decisions: [range(0; 60) | {id: "D\(.)", text: ("Old decision \(.) " + ("~" * 300)), at: "2026-01-01T00:00:00Z"}]}'
+}
+# The printed forms write nothing (R357); a folder for the files is refused, since an agent's
+# guard cannot place a path given in a variable.
+if [ -n "${VBW_BENCH_REFERENCE_FILES:-}" ]; then
+  printf 'bench-hooks: VBW_BENCH_REFERENCE_FILES is refused: the bench writes only under .vbw/runtime/scratch/; print the reference with VBW_BENCH_REFERENCE=program or VBW_BENCH_REFERENCE=document and redirect it to a plain path\n' >&2
+  exit 2
+fi
+case "${VBW_BENCH_REFERENCE:-}" in
+  '') ;;
+  program) reference_program; exit 0 ;;
+  document) reference_document; exit 0 ;;
+  *)
+    printf 'bench-hooks: VBW_BENCH_REFERENCE is program or document, not: %s\n' "$VBW_BENCH_REFERENCE" >&2
+    exit 2 ;;
+esac
 
 # case_labels: the label of every case, in the order the bench runs them.
 case_labels() {
@@ -180,52 +235,65 @@ wanted() {
   return 1
 }
 
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+# The work folder (R357): .vbw/runtime/scratch/bench-hooks/ of the folder the bench runs in.
+# Every write below names it as a plain path, relative to that folder, because the Bash guard
+# of a build or fix run refuses a write whose path it cannot place; $work (absolute) is for
+# reads and arguments only. One bench runs per project: the folder is taken with mkdir and
+# holds pid, the bench's process id. A live holder is waited for and named; a folder whose
+# bench is gone is taken over. A bench that ends, fails or is stopped (INT, TERM, HUP) removes
+# the folder through the EXIT trap.
+work="$PWD/.vbw/runtime/scratch/bench-hooks"
+mkdir -p .vbw/runtime/scratch
+held=0
+gone=0
+until mkdir .vbw/runtime/scratch/bench-hooks 2> /dev/null; do
+  holder=
+  read -r holder 2> /dev/null < .vbw/runtime/scratch/bench-hooks/pid || true
+  if [ -n "$holder" ] && kill -0 "$holder" 2> /dev/null; then
+    gone=0
+    if [ "$held" -eq 0 ]; then
+      printf 'bench-hooks: waiting for the bench of process %s in this project (%s)\n' "$holder" "$work" >&2
+      held=1
+    fi
+    sleep 1
+  else
+    # No live holder: a folder just made has no pid yet (a few polls), one whose bench is gone has a dead pid.
+    gone=$((gone + 1))
+    if [ -n "$holder" ] || [ "$gone" -gt 5 ]; then
+      rm -rf .vbw/runtime/scratch/bench-hooks
+      gone=0
+    else
+      sleep 0.2
+    fi
+  fi
+done
+printf '%s\n' "$$" > .vbw/runtime/scratch/bench-hooks/pid
+# cleanup (the EXIT trap): the measuring loops run in subshells that a signal sent to the bench
+# does not reach, so the bench raises a stop flag in its folder, which each loop reads (cpu_means),
+# and removes the folder again until it is gone.
+cleanup() {
+  local i
+  : 2> /dev/null > .vbw/runtime/scratch/bench-hooks/stop || true
+  for ((i = 0; i < 100; i++)); do
+    if rm -rf .vbw/runtime/scratch/bench-hooks 2> /dev/null; then return 0; fi
+    sleep 0.1
+  done
+  return 0
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 # A step that fails under set -e says where, instead of ending the bench silently.
 trap 'echo "bench-hooks: stopped at line $LINENO (status $?)" >&2' ERR
 hooks_json="$PLUGIN/hooks/hooks.json"
 export CLAUDE_PLUGIN_ROOT="$PLUGIN" CLAUDE_PROJECT_DIR="$work"
 
-# reference_files DIR (R231): the reference program and document, written from the bench's
-# own text into DIR: reference.jq (about 57 KB, the size of the shipped Bash guard and the programs.jq it includes, built
-# of fixed helper definitions and a body that reads $glance, $root, $dir, $open and its
-# inputs the way a guard does) and reference.json (a fixed object of about 60 KB). The
-# content is deterministic and read from no shipped file and no project file. Four of every
-# five definitions are called: the guard calls every one of its own, and jq drops a
-# definition nothing calls before it generates code, so a reference that called one in four
-# compiled for a third of the guard's time (5.9 against 13 ms on the Mac; 5.2 against 15.9
-# to 20.4 on GitHub's Linux runners, bench-steps.yml run 41317320402, the compile split).
-# The guard's compile, spread over the definitions it needs (no one construct, include or
-# builtin carries it), is what the quotient normalises, so the reference compiles as much (R243).
-reference_files() {
-  mkdir -p "$1"
-  awk 'BEGIN {
-    for (i = 1; i <= 185; i++)
-      printf "# helper %d: reads what it is given\ndef h%d($v; $w): if ($v | type) == \"object\" then ($v | keys | map(select(startswith(\"k%d\") or test(\"^c[0-9]+$\"))) | length) + $w elif ($v | type) == \"array\" then ($v | map(tostring | length) | add // 0) + %d else ($v | tostring | ascii_downcase | length) end;\n", i, i, i % 7, i
-    print "($glance | fromjson) as $g"
-    print "| ([inputs] | .[-2:]) as $in"
-    print "| $in[0] as $doc"
-    print "| ($in[1] // {}) as $end"
-    print "| ($doc.checks // []) as $checks"
-    print "| [$checks[] | select((.run | join(\" \") | test(\"^sh \")) and (.files | length) > 0)] as $kept"
-    print "| (($root | length) + ($dir | length) + ($open | tonumber)) as $n"
-    printf "| [$doc"
-    for (i = 1; i <= 185; i++) if (i % 5 != 0) printf ", h%d($doc; $n)", i
-    print "] as $parts"
-    print "| {schema: ($g.schema // 0), kept: ($kept | length), end: ($end | length), parts: ($parts | map(numbers) | add)}"
-  }' > "$1/reference.jq"
-  jq -n -c '{schema: 4, protected: ["tests/old.sh"],
-    checks: [range(0; 330) | {id: "C\(.)", req: "R\(. % 40)", run: ["sh", "tests/old.sh"], files: ["tests/old.sh", "src/old/\(.).txt"], note: ("check text " * 8)}],
-    decisions: [range(0; 60) | {id: "D\(.)", text: ("Old decision \(.) " + ("~" * 300)), at: "2026-01-01T00:00:00Z"}]}' > "$1/reference.json"
-}
-if [ -n "${VBW_BENCH_REFERENCE_FILES:-}" ]; then
-  reference_files "$VBW_BENCH_REFERENCE_FILES"
-  exit 0
-fi
-reference_files "$work/reference"
-printf '{"schema": 4}' > "$work/glance.json"
-printf '{}' > "$work/end.json"
+mkdir .vbw/runtime/scratch/bench-hooks/reference
+reference_program > .vbw/runtime/scratch/bench-hooks/reference/reference.jq
+reference_document > .vbw/runtime/scratch/bench-hooks/reference/reference.json
+printf '{"schema": 4}' > ".vbw/runtime/scratch/bench-hooks/glance.json"
+printf '{}' > ".vbw/runtime/scratch/bench-hooks/end.json"
 
 # cpu_means N: the mean CPU time in ms of RUNS runs of each of N `sh -c` commands, read from
 # the arguments after N as INPUT COMMAND pairs, alternating call by call so all see the same
@@ -234,14 +302,16 @@ printf '{}' > "$work/end.json"
 cpu_means() {
   local n="$1" i c k log="$work/times.log"
   shift
-  : > "$log"
+  : > .vbw/runtime/scratch/bench-hooks/times.log
   for ((i = 0; i < RUNS; i++)); do
+    # The bench was stopped (cleanup): this loop runs in a subshell the signal did not reach.
+    [ ! -e .vbw/runtime/scratch/bench-hooks/stop ] || exit 0
     k=1
     while [ "$k" -le "$#" ]; do
       c="${*:$((k + 1)):1}"
-      times >> "$log"
+      times >> .vbw/runtime/scratch/bench-hooks/times.log
       sh -c "$c" < "${*:$k:1}" > /dev/null 2>&1 || true
-      times >> "$log"
+      times >> .vbw/runtime/scratch/bench-hooks/times.log
       k=$((k + 2))
     done
   done
@@ -263,7 +333,7 @@ injected() {
   [ -n "${VBW_BENCH_TIMES:-}" ] || return 1
   n=$(awk -F'\t' -v l="$1" '$1 == l { c++ } END { print c + 0 }' "$VBW_BENCH_TIMES")
   [ "$n" -gt 0 ] || return 1
-  printf '%s\n' "$1" >> "$work/times.used"
+  printf '%s\n' "$1" >> .vbw/runtime/scratch/bench-hooks/times.used
   used=$(grep -cxF -- "$1" "$work/times.used")
   [ "$used" -le "$n" ] || used="$n"
   awk -F'\t' -v l="$1" -v u="$used" '$1 == l && ++c == u { print $2, $3 }' "$VBW_BENCH_TIMES"
@@ -285,7 +355,7 @@ cpu_pair() {
 # moment. VBW_BENCH_REFERENCE_MS stands in for REFMS (tests).
 beside() {
   local rshell rtotal
-  if injected "$1" > "$work/beside.case"; then
+  if injected "$1" > .vbw/runtime/scratch/bench-hooks/beside.case; then
     read -r shell total < "$work/beside.case"
     read -r rshell rtotal < <(injected "reference beside $1")
   else
@@ -357,42 +427,42 @@ SLOW=0
 if perl -e 'exit($ARGV[0] > 1 ? 0 : 1)' -- "$RATIO"; then SLOW=1; fi
 printf "reference: %s ms CPU per call; nominal %s ms (an M1 Max Mac and GitHub's macOS runner, %s); ratio %s\n" "$measured" "$NOMINAL_MS" "$NOMINAL_WHEN" "$RATIO"
 
-git -C "$work" init -q
-mkdir -p "$work/.vbw"
+git init -q .vbw/runtime/scratch/bench-hooks
+mkdir .vbw/runtime/scratch/bench-hooks/.vbw
 # A build lease on the record: the interp case is a build agent's command, which
 # the guard reads in full. Calls without an agent_type are never held to it.
 jq -nc --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  '{schema: 4, lease: {run: "build-1", kind: "build", session: "bench", started_at: $t, files: ["src/pay.py"]}, protected: [], checks: []}' > "$work/.vbw/record.json"
+  '{schema: 4, lease: {run: "build-1", kind: "build", session: "bench", started_at: $t, files: ["src/pay.py"]}, protected: [], checks: []}' > .vbw/runtime/scratch/bench-hooks/.vbw/record.json
 
-# Representative calls: a compound command the guard must read in full (git, a
+# Representative calls (the heredoc marker is written \u003c\u003c, a jq escape, so the Bash guard reading this script does not take it for a heredoc of the script, R357): a compound command the guard must read in full (git, a
 # heredoc, quotes, a substitution), one it can skip unread, and a file read, and a build agent's program command.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, tool_input: {command:
-  "git status && npm test -- --watch=false 2>&1 | tail -20; cat <<EOF > notes.md\nhello \"world\" $(date)\nEOF"}}' > "$work/git.json"
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, tool_input: {command: "npm test -- --watch=false 2>&1 | tail -20"}}' > "$work/npm.json"
+  "git status && npm test -- --watch=false 2>&1 | tail -20; cat \u003c\u003cEOF > notes.md\nhello \"world\" $(date)\nEOF"}}' > ".vbw/runtime/scratch/bench-hooks/git.json"
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, tool_input: {command: "npm test -- --watch=false 2>&1 | tail -20"}}' > ".vbw/runtime/scratch/bench-hooks/npm.json"
 big=$(awk 'BEGIN { for (i = 0; i < 400; i++) printf "line %d with \"quotes\" and $(cmd) and git words\n", i }')
-jq -nc --arg d "$work" --arg b "$big" '{tool_name: "Bash", cwd: $d, tool_input: {command: ("git add notes.md && cat > notes.md <<'\''EOF'\''\n" + $b + "EOF")}}' > "$work/big.json"
+jq -nc --arg d "$work" --arg b "$big" '{tool_name: "Bash", cwd: $d, tool_input: {command: ("git add notes.md && cat > notes.md \u003c\u003c'\''EOF'\''\n" + $b + "EOF")}}' > ".vbw/runtime/scratch/bench-hooks/big.json"
 # A build agent running Python from a heredoc on a build lease: the program is read for the files it writes.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
-  "python3 - <<'\''EOF'\''\nimport json\nwith open(\"src/pay.py\", \"w\") as f:\n    json.dump({\"paid\": True}, f)\np = \"src/pay.py\"\nwith open(p, \"w\") as g:\n    g.write(\"x\")\nprint(open(\"src/pay.py\").read())\nEOF"}}' > "$work/interp.json"
+  "python3 - \u003c\u003c'\''EOF'\''\nimport json\nwith open(\"src/pay.py\", \"w\") as f:\n    json.dump({\"paid\": True}, f)\np = \"src/pay.py\"\nwith open(p, \"w\") as g:\n    g.write(\"x\")\nprint(open(\"src/pay.py\").read())\nEOF"}}' > ".vbw/runtime/scratch/bench-hooks/interp.json"
 # A build agent running a Python script file by name (R255): .vbw/runtime/scratch/x.py is untracked and present
 # in every project folder measured (guards writes it), so the call takes the whole path: the guard's request,
 # read.sh's git lookup, and the second pass reading the file.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command:
-  "python3 .vbw/runtime/scratch/x.py"}}' > "$work/script.json"
+  "python3 .vbw/runtime/scratch/x.py"}}' > ".vbw/runtime/scratch/bench-hooks/script.json"
 # The same by name for a long script that holds many strings and comments (R354): the guard hides their
 # inside before it looks for file-writing calls, so this measures that pass over a script of some size.
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "python3 .vbw/runtime/scratch/y.py"}}' > "$work/strings.json"
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "python3 .vbw/runtime/scratch/y.py"}}' > ".vbw/runtime/scratch/bench-hooks/strings.json"
 # A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
 # the folder as a stack and reads the git command's paths from its -C folder.
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > "$work/folders.json"
-jq -nc --arg d "$work" '{tool_name: "Read", cwd: $d, tool_input: {file_path: ($d + "/src/app.js")}}' > "$work/read.json"
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > ".vbw/runtime/scratch/bench-hooks/folders.json"
+jq -nc --arg d "$work" '{tool_name: "Read", cwd: $d, tool_input: {file_path: ($d + "/src/app.js")}}' > ".vbw/runtime/scratch/bench-hooks/read.json"
 # A VBW QA agent calling an MCP tool the project's setting does not name: the tools guard's refusal path (R242).
-jq -nc --arg d "$work" '{hook_event_name: "PreToolUse", session_id: "bench", tool_name: "mcp__github__get_issue", cwd: $d, tool_input: {}, agent_id: "x2", agent_type: "vbw:qa"}' > "$work/tools.json"
+jq -nc --arg d "$work" '{hook_event_name: "PreToolUse", session_id: "bench", tool_name: "mcp__github__get_issue", cwd: $d, tool_input: {}, agent_id: "x2", agent_type: "vbw:qa"}' > ".vbw/runtime/scratch/bench-hooks/tools.json"
 # An answered question unrelated to approval: the PostToolUse hook runs after
 # every AskUserQuestion and must stay cheap when the answer is not an approval.
 jq -nc --arg d "$work" '{hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", cwd: $d,
   tool_input: {questions: [{question: "Which database should the app use?", options: [{label: "SQLite"}, {label: "Postgres"}]}]},
-  tool_response: {answers: {"Which database should the app use?": "SQLite"}}}' > "$work/answer.json"
+  tool_response: {answers: {"Which database should the app use?": "SQLite"}}}' > ".vbw/runtime/scratch/bench-hooks/answer.json"
 
 # The Bash guard's own files (R302): guard-bash.jq and every file its include lines name, read from
 # those lines (a file a later include adds is picked up), so no row leaves one out. guard_rels holds
@@ -487,15 +557,14 @@ fi
 if [ "${VBW_BENCH_STEPS:-}" = compile ]; then
   cdir="$work/compile"
   mkdir -p "$cdir/c/hooks" "$cdir/c/lib" "$cdir/d/hooks" "$cdir/d/lib" "$cdir/b"
-  # reshape MODE SRC DST: SRC with each top-level definition body (and the main program, if
+  # reshape MODE SRC: SRC with each top-level definition body (and the main program, if
   # any) replaced by 'empty' (MODE empty) or put under 'if false' (MODE false). Comment-only
   # lines are dropped; a definition runs from its column-0 'def' to the next column-0 line.
   reshape() {
     perl -e '
-      my ($mode, $src, $dst) = @ARGV;
+      my ($mode, $src) = @ARGV;
       my $wrap = sub { $mode eq "empty" ? "empty" : "if false then $_[0] else empty end" };
       open my $in, "<", $src or die; my @l = <$in>; close $in;
-      open my $out, ">", $dst or die;
       my $i = 0;
       while ($i < @l) {
         my $s = $l[$i];
@@ -506,34 +575,45 @@ if [ "${VBW_BENCH_STEPS:-}" = compile ]; then
           $chunk =~ s/\s+\z//;
           $chunk =~ s/;[ \t]*#[^\n]*\z/;/;
           $chunk =~ /\A(def\s+\w+(?:\([^)]*\))?\s*:)(.*);\z/s or die "no def in: $chunk";
-          print $out "$1 " . $wrap->($2) . ";\n";
+          print "$1 " . $wrap->($2) . ";\n";
         } elsif ($s =~ /^(#|include |import |\s*$)/) {
-          print $out $s if $s =~ /^(include |import )/; $i++;
+          print $s if $s =~ /^(include |import )/; $i++;
         } else {
           my $main = join "", grep { !/^\s*#/ } @l[$i .. $#l];
           $main =~ s/\s+\z//;
-          print $out $wrap->($main) . "\n"; last;
+          print $wrap->($main) . "\n"; last;
         }
       }
-      close $out;' -- "$1" "$2" "$3"
+      ' -- "$1" "$2"
   }
+  # reshaped_put KIND MODE REL: the guard's file REL (guard-bash.jq or an include's path, relative to
+  # hooks/) reshaped, in folder KIND (c or d) of the compile folder. Each destination is a plain path
+  # (R357), so the folder holds two files, whatever the includes: guard-bash.jq, whose include lines
+  # become one include of the module file, and m.jq, the reshaped includes one after the other.
+  reshaped_put() {
+    case "$1:$3" in
+      c:guard-bash.jq) { printf 'include "m" {search: "./"};\n'; reshape "$2" "$PLUGIN/hooks/$3" | grep -vE '^include '; } > .vbw/runtime/scratch/bench-hooks/compile/c/hooks/guard-bash.jq ;;
+      d:guard-bash.jq) { printf 'include "m" {search: "./"};\n'; reshape "$2" "$PLUGIN/hooks/$3" | grep -vE '^include '; } > .vbw/runtime/scratch/bench-hooks/compile/d/hooks/guard-bash.jq ;;
+      c:*) reshape "$2" "$PLUGIN/hooks/$3" >> .vbw/runtime/scratch/bench-hooks/compile/c/hooks/m.jq ;;
+      d:*) reshape "$2" "$PLUGIN/hooks/$3" >> .vbw/runtime/scratch/bench-hooks/compile/d/hooks/m.jq ;;
+    esac
+  }
+  : > .vbw/runtime/scratch/bench-hooks/compile/c/hooks/m.jq
+  : > .vbw/runtime/scratch/bench-hooks/compile/d/hooks/m.jq
   for m in c:empty d:false; do
-    mkdir -p "$cdir/${m%%:*}/hooks"
-    reshape "${m#*:}" "$PLUGIN/hooks/guard-bash.jq" "$cdir/${m%%:*}/hooks/guard-bash.jq"
+    reshaped_put "${m%%:*}" "${m#*:}" guard-bash.jq
     for rel in ${guard_rels[@]+"${guard_rels[@]}"}; do
-      mkdir -p "$(dirname "$cdir/${m%%:*}/hooks/$rel")"
-      reshape "${m#*:}" "$PLUGIN/hooks/$rel" "$cdir/${m%%:*}/hooks/$rel"
+      reshaped_put "${m%%:*}" "${m#*:}" "$rel"
     done
   done
-  { cat ${guard_files[@]+"${guard_files[@]}"}; grep -vE '^include ' "$PLUGIN/hooks/guard-bash.jq"; } > "$cdir/b/guard-inline.jq"
-  { grep -E '^include ' "$PLUGIN/hooks/guard-bash.jq"; printf 'empty\n'; } > "$cdir/d/hooks/modules.jq"
-  d_files=()
-  c_files=()
-  for rel in ${guard_rels[@]+"${guard_rels[@]}"}; do d_files+=("$cdir/d/hooks/$rel"); c_files+=("$cdir/c/hooks/$rel"); done
+  { cat ${guard_files[@]+"${guard_files[@]}"}; grep -vE '^include ' "$PLUGIN/hooks/guard-bash.jq"; } > .vbw/runtime/scratch/bench-hooks/compile/b/guard-inline.jq
+  printf 'include "m" {search: "./"};\nempty\n' > .vbw/runtime/scratch/bench-hooks/compile/d/hooks/modules.jq
+  d_files=("$cdir/d/hooks/m.jq")
+  c_files=("$cdir/c/hooks/m.jq")
   mod_label="${guard_label#guard-bash.jq }"
   # (f): the builtins (by name and arity, from jq itself) the guard's files mention outside
   # string literals and do not define themselves, each named once under 'if false'.
-  jq -nr '[builtins[] | select(startswith("_") | not)] | .[]' > "$cdir/builtins.txt"
+  jq -nr '[builtins[] | select(startswith("_") | not)] | .[]' > .vbw/runtime/scratch/bench-hooks/compile/builtins.txt
   cat "$PLUGIN/hooks/guard-bash.jq" ${guard_files[@]+"${guard_files[@]}"} \
     | perl -e '
         open my $b, "<", $ARGV[0] or die; my %arity;
@@ -546,7 +626,7 @@ if [ "${VBW_BENCH_STEPS:-}" = compile ]; then
           next if $seen{$w}++ || $own{$w} || !$arity{$w};
           push @calls, map { $_ ? "$w(" . join(";", (".") x $_) . ")" : $w } @{$arity{$w}};
         }
-        print "if false then (", join(", ", @calls), ") else empty end\n";' -- "$cdir/builtins.txt" > "$cdir/builtins.jq"
+        print "if false then (", join(", ", @calls), ") else empty end\n";' -- "$cdir/builtins.txt" > .vbw/runtime/scratch/bench-hooks/compile/builtins.jq
   compile_check "(a) guard as shipped [$guard_label]" "$PLUGIN/hooks/guard-bash.jq"
   compile_check "(b) includes inlined [$guard_label]" "$cdir/b/guard-inline.jq"
   compile_check "(c) parse only [$guard_label]" "$cdir/c/hooks/guard-bash.jq"
@@ -587,9 +667,9 @@ fi
 # schema 4 with the protected field, which the guards read without walking the checks.
 large="$work/large"
 build_large() {
-  mkdir -p "$large"
-  git -C "$large" init -q
-  (cd "$large" && "$PLUGIN/bin/vbw" init > /dev/null)
+  mkdir -p .vbw/runtime/scratch/bench-hooks/large
+  git init -q .vbw/runtime/scratch/bench-hooks/large
+  (cd .vbw/runtime/scratch/bench-hooks/large && "$PLUGIN/bin/vbw" init > /dev/null)
   jq --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
   ("~" * 5000) as $f
   | "2026-01-01T00:00:00Z" as $at
@@ -611,22 +691,23 @@ build_large() {
                  + [{id: "D121", text: ("Old long decision" + ("~" * 140000)), at: $at}]
   | .protected = ["tests/old.sh"]
   | {schema, lease, protected, checks} + .' \
-    "$large/.vbw/record.json" > "$large/.vbw/edited.json"
-  cat "$large/.vbw/edited.json" > "$large/.vbw/record.json"
-  rm -f "$large/.vbw/edited.json"
-  (cd "$large" && "$PLUGIN/bin/vbw" decide "Benchmark record written by the kernel" > /dev/null)
+    "$large/.vbw/record.json" > .vbw/runtime/scratch/bench-hooks/large/.vbw/edited.json
+  cat .vbw/runtime/scratch/bench-hooks/large/.vbw/edited.json > .vbw/runtime/scratch/bench-hooks/large/.vbw/record.json
+  rm -f .vbw/runtime/scratch/bench-hooks/large/.vbw/edited.json
+  (cd .vbw/runtime/scratch/bench-hooks/large && "$PLUGIN/bin/vbw" decide "Benchmark record written by the kernel" > /dev/null)
   printf 'large record: %s bytes\n' "$(wc -c < "$large/.vbw/record.json" | tr -d ' ')"
 }
 # The large record serves the guards and the status line on it, and the loop case on it.
 if wanted ', large record)|' || wanted '|status line (large record)|'; then build_large; fi
 
-# sized N: a project of N checks (one per requirement) in $work/checks-N, its
+# sized N: a project of N checks (one per requirement) in $work/sized (one folder, rebuilt for each N), its
 # history padded in proportion, written once by the kernel (vbw decide).
 sized() {
-  local n="$1" d="$work/checks-$1"
-  mkdir -p "$d"
-  git -C "$d" init -q
-  (cd "$d" && "$PLUGIN/bin/vbw" init > /dev/null)
+  local n="$1" d="$work/sized"
+  rm -rf .vbw/runtime/scratch/bench-hooks/sized
+  mkdir -p .vbw/runtime/scratch/bench-hooks/sized
+  git init -q .vbw/runtime/scratch/bench-hooks/sized
+  (cd .vbw/runtime/scratch/bench-hooks/sized && "$PLUGIN/bin/vbw" init > /dev/null)
   jq --argjson n "$n" --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
     "2026-01-01T00:00:00Z" as $at
     | [range(1; $n + 1)] as $k
@@ -638,18 +719,49 @@ sized() {
     | .checks = [$k[] | {id: "C\(.)", req: "R\(.)", run: ["sh", "tests/old.sh"], files: ["tests/old.sh"]}]
     | .decisions = [{id: "D1", text: ("Old long decision" + ("~" * ($n * 1100))), at: $at}]
     | .protected = ["tests/old.sh"]
-    | {schema, lease, protected, checks} + .' "$d/.vbw/record.json" > "$d/.vbw/edited.json"
-  cat "$d/.vbw/edited.json" > "$d/.vbw/record.json"
-  rm -f "$d/.vbw/edited.json"
-  (cd "$d" && "$PLUGIN/bin/vbw" decide "Benchmark record written by the kernel" > /dev/null)
+    | {schema, lease, protected, checks} + .' "$d/.vbw/record.json" > .vbw/runtime/scratch/bench-hooks/sized/.vbw/edited.json
+  cat .vbw/runtime/scratch/bench-hooks/sized/.vbw/edited.json > .vbw/runtime/scratch/bench-hooks/sized/.vbw/record.json
+  rm -f .vbw/runtime/scratch/bench-hooks/sized/.vbw/edited.json
+  (cd .vbw/runtime/scratch/bench-hooks/sized && "$PLUGIN/bin/vbw" decide "Benchmark record written by the kernel" > /dev/null)
   printf 'record (%s checks): %s bytes, schema %s\n' "$n" "$(wc -c < "$d/.vbw/record.json" | tr -d ' ')" "$(jq -r .schema "$d/.vbw/record.json")"
 }
-for n in $SIZES; do
-  if wanted ", $n checks)|"; then sized "$n"; fi
-done
 
 # tools_hook: the command of the PreToolUse entry that runs guard-tools.jq (its matcher is omitted: it sees every tool).
 tools_hook() { jq -r '[.hooks.PreToolUse[] | select(.hooks[0].command | contains("hooks/guard-tools.jq"))][0].hooks[0].command' "$hooks_json"; }
+
+# xpy, ypy: the text of the two Python files a build agent runs by name (R255, R354).
+xpy() { printf 'import json\nwith open("src/pay.py", "w") as f:\n    json.dump({"paid": True}, f)\nprint(open("src/pay.py").read())\n'; }
+# 200 lines of prose (strings over one and several lines, # comments, a call between): the text the guard reads.
+ypy() {
+  awk 'BEGIN { for (i = 0; i < 40; i++) {
+    printf "note_%d = \"a position open and no bill for it, as agreed (D%d)\"  # open questions %d and 3 stay open\n", i, i, i
+    printf "text_%d = \"\"\"\nopen questions 2 and 3 are marked decided, and Amendment 9 makes the rest final\nso the ledger stays open (D%d)\n\"\"\"\n", i, i
+  } print "print(open(\"src/pay.py\").read())" }'
+}
+# put_script DIR script|strings: .vbw/runtime/scratch/x.py (script) or y.py (strings) in the project at
+# DIR, one of the folders the cases measure. Each write names its folder as a plain path (R357).
+put_script() {
+  case "$1" in
+    "$work")
+      mkdir -p .vbw/runtime/scratch/bench-hooks/.vbw/runtime/scratch
+      if [ "$2" = script ]; then xpy > .vbw/runtime/scratch/bench-hooks/.vbw/runtime/scratch/x.py; else ypy > .vbw/runtime/scratch/bench-hooks/.vbw/runtime/scratch/y.py; fi ;;
+    "$work/large")
+      mkdir -p .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/scratch
+      if [ "$2" = script ]; then xpy > .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/scratch/x.py; else ypy > .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/scratch/y.py; fi ;;
+    "$work/loop-small")
+      mkdir -p .vbw/runtime/scratch/bench-hooks/loop-small/.vbw/runtime/scratch
+      if [ "$2" = script ]; then xpy > .vbw/runtime/scratch/bench-hooks/loop-small/.vbw/runtime/scratch/x.py; else ypy > .vbw/runtime/scratch/bench-hooks/loop-small/.vbw/runtime/scratch/y.py; fi ;;
+    "$work/loop-large")
+      mkdir -p .vbw/runtime/scratch/bench-hooks/loop-large/.vbw/runtime/scratch
+      if [ "$2" = script ]; then xpy > .vbw/runtime/scratch/bench-hooks/loop-large/.vbw/runtime/scratch/x.py; else ypy > .vbw/runtime/scratch/bench-hooks/loop-large/.vbw/runtime/scratch/y.py; fi ;;
+    "$work/sized")
+      mkdir -p .vbw/runtime/scratch/bench-hooks/sized/.vbw/runtime/scratch
+      if [ "$2" = script ]; then xpy > .vbw/runtime/scratch/bench-hooks/sized/.vbw/runtime/scratch/x.py; else ypy > .vbw/runtime/scratch/bench-hooks/sized/.vbw/runtime/scratch/y.py; fi ;;
+    *)
+      printf 'bench-hooks: no plain path for the scripts of %s\n' "$1" >&2
+      return 1 ;;
+  esac
+}
 
 # guards DIR LABEL [INPUTS]: measure every input (default: all but loop) against
 # the project at DIR; LABEL is the empty string, or ", large record".
@@ -670,22 +782,12 @@ guards() {
     budget=$BUDGET_MS
     case "$input" in script|strings) budget=$(perl -e 'print $ARGV[0] * 2' -- "$BUDGET_MS") ;; esac
     file="$work/$input.json"
-    if [ "$input" = script ]; then
-      mkdir -p "$dir/.vbw/runtime/scratch"
-      printf 'import json\nwith open("src/pay.py", "w") as f:\n    json.dump({"paid": True}, f)\nprint(open("src/pay.py").read())\n' > "$dir/.vbw/runtime/scratch/x.py"
-    fi
-    if [ "$input" = strings ]; then
-      mkdir -p "$dir/.vbw/runtime/scratch"
-      # 200 lines of prose (strings over one and several lines, # comments, a call between): the text the guard reads.
-      awk 'BEGIN { for (i = 0; i < 40; i++) {
-        printf "note_%d = \"a position open and no bill for it, as agreed (D%d)\"  # open questions %d and 3 stay open\n", i, i, i
-        printf "text_%d = \"\"\"\nopen questions 2 and 3 are marked decided, and Amendment 9 makes the rest final\nso the ledger stays open (D%d)\n\"\"\"\n", i, i
-      } print "print(open(\"src/pay.py\").read())" }' > "$dir/.vbw/runtime/scratch/y.py"
-    fi
+    if [ "$input" = script ] || [ "$input" = strings ]; then put_script "$dir" "$input"; fi
     if [ "$dir" != "$work" ]; then
-      file="$work/$input.large.json"
+      # The input of the base project with its folder swapped for DIR, in one fixed file measured in turn.
       jq -c --arg o "$work" --arg d "$dir" 'walk(if type == "string" and startswith($o) then $d + .[($o | length):] else . end)' \
-        "$work/$input.json" > "$file"
+        "$work/$input.json" > .vbw/runtime/scratch/bench-hooks/large-input.json
+      file="$work/large-input.json"
     fi
     beside "guard ($input$label)" "$file" "$baseline" "$hook"
     own=$(perl -e 'printf "%.1f", $ARGV[0] - $ARGV[1]' -- "$total" "$shell")
@@ -701,6 +803,43 @@ guards() {
   done
 }
 
+# step_json: a running build's note (R190), its end 12 minutes away.
+step_json() {
+  jq -nc 'def s($n): (now | floor) + $n | todateiso8601;
+    {kind: "build", run: "build-1", session: "bench", pid: null, started_at: s(-300), ids: ["P1.1", "P1.2"], doing: "building P1.1, P1.2",
+     parts: {done: 1, total: 2}, proof: null, first_end: s(720), end: s(720), late: false}'
+}
+
+# sl_files DIR reset|open|step|close: the files of .vbw/runtime in the project at DIR (the base
+# folder or the large one) that the status line cases write and remove: the cost side file
+# (reset, close), the lease's run-open flag (open, close) and the step note (step, close).
+# Each names its folder as a plain path (R357).
+sl_files() {
+  case "$1" in
+    "$work")
+      case "$2" in
+        reset) rm -f .vbw/runtime/scratch/bench-hooks/.vbw/runtime/cost.bench.json ;;
+        open)
+          mkdir -p .vbw/runtime/scratch/bench-hooks/.vbw/runtime
+          : > ".vbw/runtime/scratch/bench-hooks/.vbw/runtime/run-open" ;;
+        step) step_json > .vbw/runtime/scratch/bench-hooks/.vbw/runtime/step.json ;;
+        close) rm -f .vbw/runtime/scratch/bench-hooks/.vbw/runtime/cost.bench.json .vbw/runtime/scratch/bench-hooks/.vbw/runtime/step.json .vbw/runtime/scratch/bench-hooks/.vbw/runtime/run-open ;;
+      esac ;;
+    "$work/large")
+      case "$2" in
+        reset) rm -f .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/cost.bench.json ;;
+        open)
+          mkdir -p .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime
+          : > ".vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/run-open" ;;
+        step) step_json > .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/step.json ;;
+        close) rm -f .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/cost.bench.json .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/step.json .vbw/runtime/scratch/bench-hooks/large/.vbw/runtime/run-open ;;
+      esac ;;
+    *)
+      printf 'bench-hooks: no plain path for the status line files of %s\n' "$1" >&2
+      return 1 ;;
+  esac
+}
+
 # statusline DIR LABEL [step]: the status line's CPU per call (the whole process
 # tree, startup included) for a session in the project at DIR. With "step" a
 # running build's note (R190, .vbw/runtime/step.json) is on disk, and the bench
@@ -710,22 +849,19 @@ statusline() {
   selected "status line$label" || return 0
   # With the cost fields Claude Code sends, so the side file write (R173) is inside the measure.
   jq -nc --arg d "$dir" '{session_id: "bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > "$work/statusline.json"
-  rm -f "$dir/.vbw/runtime/cost.bench.json"
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/statusline.json"
+  sl_files "$dir" reset
   # A lease is open (R192, .vbw/runtime/run-open) and Claude Code's list of chats
   # is on disk (<config>/sessions/*.json, one of them the lease's session), so the
   # status line's one jq pass over the list is inside the measure.
   local cfg="$work/chats-config"
-  mkdir -p "$dir/.vbw/runtime" "$cfg/sessions"
-  : > "$dir/.vbw/runtime/run-open"
-  jq -nc '{pid: 101, sessionId: "bench", name: "Payments work", updatedAt: 1760000000000}' > "$cfg/sessions/101.json"
-  jq -nc '{pid: 102, sessionId: "bench-two", name: "Other chat", updatedAt: 1760000001000}' > "$cfg/sessions/102.json"
-  jq -nc '{pid: 103, sessionId: "bench-three", name: "Docs", updatedAt: 1760000002000}' > "$cfg/sessions/103.json"
+  mkdir -p .vbw/runtime/scratch/bench-hooks/chats-config/sessions
+  sl_files "$dir" open
+  jq -nc '{pid: 101, sessionId: "bench", name: "Payments work", updatedAt: 1760000000000}' > .vbw/runtime/scratch/bench-hooks/chats-config/sessions/101.json
+  jq -nc '{pid: 102, sessionId: "bench-two", name: "Other chat", updatedAt: 1760000001000}' > .vbw/runtime/scratch/bench-hooks/chats-config/sessions/102.json
+  jq -nc '{pid: 103, sessionId: "bench-three", name: "Docs", updatedAt: 1760000002000}' > .vbw/runtime/scratch/bench-hooks/chats-config/sessions/103.json
   if [ "${3:-}" = step ]; then
-    mkdir -p "$dir/.vbw/runtime"
-    jq -nc 'def s($n): (now | floor) + $n | todateiso8601;
-      {kind: "build", run: "build-1", session: "bench", pid: null, started_at: s(-300), ids: ["P1.1", "P1.2"], doing: "building P1.1, P1.2",
-       parts: {done: 1, total: 2}, proof: null, first_end: s(720), end: s(720), late: false}' > "$dir/.vbw/runtime/step.json"
+    sl_files "$dir" step
     first=$(CLAUDE_CONFIG_DIR="$cfg" NO_COLOR=1 bash "$PLUGIN/scripts/vbw-statusline.sh" < "$work/statusline.json" 2> /dev/null | head -n 1) || first=""
     # The end is 12 minutes away, so after 23:48 the line says "until around tomorrow HH:MM".
     case "$first" in
@@ -751,8 +887,8 @@ statusline() {
     printf 'status line%s: the cost side file was not written, so the measure left the write out\n' "$label" >&2
     status=1
   fi
-  rm -f "$dir/.vbw/runtime/cost.bench.json" "$dir/.vbw/runtime/step.json" "$dir/.vbw/runtime/run-open"
-  rm -rf "$cfg"
+  sl_files "$dir" close
+  rm -rf .vbw/runtime/scratch/bench-hooks/chats-config
   line=$(printf 'status line%s: %s ms CPU per call; budget %s ms' "$label" "$total" "$STATUS_MS")
   verdict "$line" "$total" "$STATUS_MS"
   refline "status line$label" "$STATUS_MS"
@@ -763,15 +899,15 @@ handback() {
   local proj="$work/off-project" cfg="$work/off-config" cmd base shell total own line out
   selected 'status line (VBW off)' || return 0
   mkdir -p "$proj/.claude" "$cfg/plugins/cache/vbw-marketplace/vbw"
-  git -C "$proj" init -q
-  printf '{"enabledPlugins": {"vbw@vbw-marketplace": false}}\n' > "$proj/.claude/settings.json"
-  ln -s "$PLUGIN" "$cfg/plugins/cache/vbw-marketplace/vbw/0.0.0"
-  printf '#!/bin/sh\necho "earlier status line (bench)"\n' > "$work/earlier.sh"
-  jq -nc --arg c "sh '$work/earlier.sh'" '{statusLine: {type: "command", command: $c}}' > "$cfg/settings.json"
+  git init -q .vbw/runtime/scratch/bench-hooks/off-project
+  printf '{"enabledPlugins": {"vbw@vbw-marketplace": false}}\n' > .vbw/runtime/scratch/bench-hooks/off-project/.claude/settings.json
+  ln -s "$PLUGIN" .vbw/runtime/scratch/bench-hooks/off-config/plugins/cache/vbw-marketplace/vbw/0.0.0
+  printf '#!/bin/sh\necho "earlier status line (bench)"\n' > .vbw/runtime/scratch/bench-hooks/earlier.sh
+  jq -nc --arg c "sh '$work/earlier.sh'" '{statusLine: {type: "command", command: $c}}' > .vbw/runtime/scratch/bench-hooks/off-config/settings.json
   CLAUDE_CONFIG_DIR="$cfg" "$PLUGIN/bin/vbw" statusline on > /dev/null
-  jq -r '.statusLine.command' "$cfg/settings.json" > "$work/setting.sh"
+  jq -r '.statusLine.command' "$cfg/settings.json" > .vbw/runtime/scratch/bench-hooks/setting.sh
   jq -nc --arg d "$proj" '{session_id: "bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > "$work/handback.json"
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/handback.json"
   cmd="cd '$proj' && CLAUDE_CONFIG_DIR='$cfg' NO_COLOR=1 sh '$work/setting.sh'"
   out=$(sh -c "$cmd" < "$work/handback.json" 2> /dev/null || true)
   if [ "$out" != "earlier status line (bench)" ]; then
@@ -783,7 +919,7 @@ handback() {
   # the setting, one jq to read the settings and the input, one sh to run the
   # earlier command text (D356), and the earlier status line itself. VBW's own
   # cost is the call minus that.
-  printf "sh '%s'\n" "$work/earlier.sh" > "$work/earlier-setting.sh"
+  printf "sh '%s'\n" "$work/earlier.sh" > .vbw/runtime/scratch/bench-hooks/earlier-setting.sh
   base="cd '$proj' && bash -c : && jq -n empty && sh -c : && sh '$work/earlier-setting.sh'"
   beside 'status line (VBW off)' "$work/handback.json" "$base" "$cmd"
   own=$(perl -e 'printf "%.1f", $ARGV[1] - $ARGV[0]' -- "$shell" "$total")
@@ -797,30 +933,31 @@ handback() {
   refline 'status line (VBW off)' "$HANDBACK_MS"
 }
 
-# noproject: the same setting in a git folder with no .vbw at or above it (R224).
+# noproject: the same setting for a session whose folder has no .vbw at or above it (R224). The setting runs in a
+# git folder of its own (noproject, in the work folder), but the status line decides from the folder the input
+# reports and walks up from it for a .vbw: every folder of the work folder has one above it (the project's own,
+# R357), so the input reports a folder that does not exist, deep as a user's folder is, with none above it.
 noproject() {
-  local root cfg="$work/noproject-config" proj cmd base shell total own line out
+  local cfg="$work/noproject-config" proj="$work/noproject" cmd base shell total own line out
   selected 'status line (no project)' || return 0
-  root="$(mktemp -d)"
-  proj="$root/folder"
   mkdir -p "$proj" "$cfg/plugins/cache/vbw-marketplace/vbw"
-  git -C "$proj" init -q
-  ln -s "$PLUGIN" "$cfg/plugins/cache/vbw-marketplace/vbw/0.0.0"
-  printf '#!/bin/sh\necho "earlier status line (bench)"\n' > "$work/np-earlier.sh"
-  jq -nc --arg c "sh '$work/np-earlier.sh'" '{statusLine: {type: "command", command: $c}}' > "$cfg/settings.json"
+  git init -q .vbw/runtime/scratch/bench-hooks/noproject
+  ln -s "$PLUGIN" .vbw/runtime/scratch/bench-hooks/noproject-config/plugins/cache/vbw-marketplace/vbw/0.0.0
+  printf '#!/bin/sh\necho "earlier status line (bench)"\n' > .vbw/runtime/scratch/bench-hooks/np-earlier.sh
+  jq -nc --arg c "sh '$work/np-earlier.sh'" '{statusLine: {type: "command", command: $c}}' > .vbw/runtime/scratch/bench-hooks/noproject-config/settings.json
   CLAUDE_CONFIG_DIR="$cfg" "$PLUGIN/bin/vbw" statusline on > /dev/null
-  jq -r '.statusLine.command' "$cfg/settings.json" > "$work/np-setting.sh"
-  jq -nc --arg d "$proj" '{session_id: "bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > "$work/noproject.json"
+  jq -r '.statusLine.command' "$cfg/settings.json" > .vbw/runtime/scratch/bench-hooks/np-setting.sh
+  jq -nc --arg d "/vbw-bench-no-project/folder" '{session_id: "bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/noproject.json"
   cmd="cd '$proj' && CLAUDE_CONFIG_DIR='$cfg' NO_COLOR=1 sh '$work/np-setting.sh'"
   out=$(sh -c "$cmd" < "$work/noproject.json" 2> /dev/null || true)
   if [ "$out" != "earlier status line (bench)" ]; then
     printf 'status line (no project): the earlier status line did not show, so the measure left the hand-back out\n' >&2
     status=1
-    rm -rf "$root"
+    rm -rf .vbw/runtime/scratch/bench-hooks/noproject
     return 0
   fi
-  printf "sh '%s'\n" "$work/np-earlier.sh" > "$work/np-earlier-setting.sh"
+  printf "sh '%s'\n" "$work/np-earlier.sh" > .vbw/runtime/scratch/bench-hooks/np-earlier-setting.sh
   base="cd '$proj' && bash -c : && jq -n empty && sh -c : && sh '$work/np-earlier-setting.sh'"
   beside 'status line (no project)' "$work/noproject.json" "$base" "$cmd"
   own=$(perl -e 'printf "%.1f", $ARGV[1] - $ARGV[0]' -- "$shell" "$total")
@@ -829,7 +966,7 @@ noproject() {
     beside 'status line (no project)' "$work/noproject.json" "$base" "$cmd"
     own=$(perl -e 'printf "%.1f", $ARGV[1] - $ARGV[0]' -- "$shell" "$total")
   fi
-  rm -rf "$root"
+  rm -rf .vbw/runtime/scratch/bench-hooks/noproject
   line=$(printf 'status line (no project): %s ms own CPU per call (a bash, a jq and a sh startup and the earlier status line: %s ms); budget %s ms' "$own" "$shell" "$HANDBACK_MS")
   verdict "$line" "$own" "$HANDBACK_MS"
   refline 'status line (no project)' "$HANDBACK_MS"
@@ -841,14 +978,14 @@ loaded() {
   selected 'status line (loaded copy)' || return 0
   inst="$cfg/plugins/cache/vbw-marketplace/vbw/0.0.0/scripts"
   mkdir -p "$inst" "$work/loaded-env"
-  printf '#!/bin/sh\necho "installed stand-in (bench)"\n' > "$inst/vbw-statusline.sh"
-  jq -nc --arg d "$work" '{hook_event_name: "SessionStart", source: "startup", session_id: "loaded-bench", cwd: $d}' > "$work/loaded-start.json"
+  printf '#!/bin/sh\necho "installed stand-in (bench)"\n' > .vbw/runtime/scratch/bench-hooks/loaded-config/plugins/cache/vbw-marketplace/vbw/0.0.0/scripts/vbw-statusline.sh
+  jq -nc --arg d "$work" '{hook_event_name: "SessionStart", source: "startup", session_id: "loaded-bench", cwd: $d}' > .vbw/runtime/scratch/bench-hooks/loaded-start.json
   CLAUDE_CONFIG_DIR="$cfg" CLAUDE_PLUGIN_DATA="$work/loaded-data/vbw-inline" CLAUDE_ENV_FILE="$work/loaded-env/env.sh" \
     sh -c "$(jq -r '.hooks.SessionStart[0].hooks[0].command' "$hooks_json")" < "$work/loaded-start.json" > /dev/null 2>&1 || true
   CLAUDE_CONFIG_DIR="$cfg" "$PLUGIN/bin/vbw" statusline on > /dev/null
-  jq -r '.statusLine.command' "$cfg/settings.json" > "$work/loaded-setting.sh"
+  jq -r '.statusLine.command' "$cfg/settings.json" > .vbw/runtime/scratch/bench-hooks/loaded-setting.sh
   jq -nc --arg d "$work" '{session_id: "loaded-bench", workspace: {project_dir: $d}, cwd: $d, model: {display_name: "Opus"},
-    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > "$work/loaded.json"
+    cost: {total_cost_usd: 1.25}, context_window: {total_input_tokens: 12000, total_output_tokens: 3400, context_window_size: 200000}}' > ".vbw/runtime/scratch/bench-hooks/loaded.json"
   cmd="cd '$work' && CLAUDE_CONFIG_DIR='$cfg' NO_COLOR=1 sh '$work/loaded-setting.sh'"
   ver=$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")
   out=$(sh -c "$cmd" < "$work/loaded.json" 2> /dev/null || true)
@@ -862,7 +999,7 @@ loaded() {
     again "status line (loaded copy)" "$total ms CPU per call" "$STATUS_MS"
     beside 'status line (loaded copy)' "$work/loaded.json" true "$cmd"
   fi
-  rm -f "$work/.vbw/runtime/cost.loaded-bench.json"
+  rm -f .vbw/runtime/scratch/bench-hooks/.vbw/runtime/cost.loaded-bench.json
   line=$(printf 'status line (loaded copy): %s ms CPU per call; budget %s ms' "$total" "$STATUS_MS")
   verdict "$line" "$total" "$STATUS_MS"
   refline 'status line (loaded copy)' "$STATUS_MS"
@@ -891,11 +1028,11 @@ fi
 if selected 'guard (cross-project)'; then
   other="$work/other-project"
   mkdir -p "$other/.vbw/runtime" "$other/tests"
-  git -C "$other" init -q
+  git init -q .vbw/runtime/scratch/bench-hooks/other-project
   jq -nc --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    '{schema: 4, lease: {run: "build-2", kind: "build", session: "bench", started_at: $t, files: ["src/pay.py"]}, protected: ["tests/c1.sh"], checks: []}' > "$other/.vbw/record.json"
-  : > "$other/.vbw/runtime/run-open"
-  jq -nc --arg d "$work" --arg o "$other" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x3", agent_type: "workflow-subagent", tool_input: {command: ("printf x > " + $o + "/tests/c1.sh")}}' > "$work/cross.json"
+    '{schema: 4, lease: {run: "build-2", kind: "build", session: "bench", started_at: $t, files: ["src/pay.py"]}, protected: ["tests/c1.sh"], checks: []}' > .vbw/runtime/scratch/bench-hooks/other-project/.vbw/record.json
+  : > .vbw/runtime/scratch/bench-hooks/other-project/.vbw/runtime/run-open
+  jq -nc --arg d "$work" --arg o "$other" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x3", agent_type: "workflow-subagent", tool_input: {command: ("printf x > " + $o + "/tests/c1.sh")}}' > ".vbw/runtime/scratch/bench-hooks/cross.json"
   export CLAUDE_PROJECT_DIR="$work"
   hook=$(jq -r '[.hooks.PreToolUse[] | select(.matcher as $m | $m != null and ("Bash" | test("^(" + $m + ")$")))][0].hooks[0].command' "$hooks_json")
   one="jq -nc 'input | empty' - \"$work/.vbw/record.json\" \"$CLAUDE_PLUGIN_ROOT/hooks/end.json\" 2>/dev/null"
@@ -916,20 +1053,32 @@ if selected 'guard (cross-project)'; then
   refline 'guard (cross-project)' "$BUDGET_MS"
 fi
 # A loop on and no lease: the main session's push, judged like the others.
-jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", tool_input: {command: "git push origin main"}}' > "$work/loop.json"
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", tool_input: {command: "git push origin main"}}' > ".vbw/runtime/scratch/bench-hooks/loop.json"
+# loopproj small|large: the folder loop-small (the base record) or loop-large (the large record), the
+# record with its lease taken out and a loop on. The large record is rewritten by the kernel (its
+# glance); the small one stands as written, like the other small cases.
 loopproj() {
-  local d="$1" src="$2"
-  mkdir -p "$d/.vbw"
-  git -C "$d" init -q
-  jq -c --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" 'del(.lease) | .loop = {items: [{id: "T1", text: "Bench", proof: "auto", status: "waiting"}], ceiling: null, session: "bench", started_at: $t, baseline: {}}' "$src/.vbw/record.json" > "$d/.vbw/record.json"
-  # The large record is rewritten by the kernel (its glance); the small one stands as written, like the other small cases.
-  [ "$src" = "$work" ] || (cd "$d" && "$PLUGIN/bin/vbw" decide "Benchmark record written by the kernel" > /dev/null)
+  local prog='del(.lease) | .loop = {items: [{id: "T1", text: "Bench", proof: "auto", status: "waiting"}], ceiling: null, session: "bench", started_at: $t, baseline: {}}'
+  case "$1" in
+    small)
+      mkdir -p .vbw/runtime/scratch/bench-hooks/loop-small/.vbw
+      git init -q .vbw/runtime/scratch/bench-hooks/loop-small
+      jq -c --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$prog" .vbw/runtime/scratch/bench-hooks/.vbw/record.json > .vbw/runtime/scratch/bench-hooks/loop-small/.vbw/record.json ;;
+    large)
+      mkdir -p .vbw/runtime/scratch/bench-hooks/loop-large/.vbw
+      git init -q .vbw/runtime/scratch/bench-hooks/loop-large
+      jq -c --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$prog" .vbw/runtime/scratch/bench-hooks/large/.vbw/record.json > .vbw/runtime/scratch/bench-hooks/loop-large/.vbw/record.json
+      (cd .vbw/runtime/scratch/bench-hooks/loop-large && "$PLUGIN/bin/vbw" decide "Benchmark record written by the kernel" > /dev/null) ;;
+  esac
 }
-if selected 'guard (loop)'; then loopproj "$work/loop-small" "$work"; fi
-if selected 'guard (loop, large record)'; then loopproj "$work/loop-large" "$large"; fi
+if selected 'guard (loop)'; then loopproj small; fi
+if selected 'guard (loop, large record)'; then loopproj large; fi
 guards "$work/loop-small" "" loop
 guards "$work/loop-large" ", large record" loop
-for n in $SIZES; do guards "$work/checks-$n" ", $n checks"; done
+for n in $SIZES; do
+  if wanted ", $n checks)|"; then sized "$n"; fi
+  guards "$work/sized" ", $n checks"
+done
 statusline "$work" ""
 statusline "$large" " (large record)"
 statusline "$work" " (step running)" step

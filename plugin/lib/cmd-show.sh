@@ -513,7 +513,7 @@ show_commits_for_req() {
 show_work() {
   # A fix names the kept output of each failing check and project command
   # (R118): its path when the file exists, else null.
-  local json dir='' have='[]' names='{}' fids='{}' f ws
+  local json dir='' have='[]' names='{}' fids='{}' f ws broke='{}'
   if [ "$2" = fix ]; then
     # shellcheck source=checks.sh
     . "$VBW_LIB/checks.sh"
@@ -534,10 +534,25 @@ show_work() {
       done
     fi
   fi
+  # The checks of finished work the fix's last re-check broke (R359), kept by vbw fix done in
+  # .vbw/runtime/broke/FIX.json: each with the end of its kept output, null when that file is
+  # missing or unreadable.
+  if [ "$2" = fix ] && [ -f "$VBW_RUNTIME/broke/$3.json" ]; then
+    local bid btail
+    while IFS= read -r bid; do
+      [ -n "$bid" ] || continue
+      btail=$(tail -n 20 "$VBW_ROOT/$dir/$bid.log" 2> /dev/null) && [ -f "$VBW_ROOT/$dir/$bid.log" ] || btail=
+      if [ -n "$btail" ]; then
+        broke=$(printf '%s' "$broke" | jq -c --arg i "$bid" --arg t "$btail" '.[$i] = $t') || return $?
+      else
+        broke=$(printf '%s' "$broke" | jq -c --arg i "$bid" '.[$i] = null') || return $?
+      fi
+    done < <(jq -r '.[]?' "$VBW_RUNTIME/broke/$3.json" 2> /dev/null)
+  fi
   # The wave rule's workspace input (R315): the waves a plan's rules are ordered by, and its wait line.
   ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
   [ "$2" != plan ] || ws=$(printf '%s' "$1" | workspace_input) || return $?
-  json=$(printf '%s' "$1" | jq -c --arg kind "$2" --arg id "$3" --arg dir "$dir" --argjson have "$have" --argjson names "$names" --argjson fids "$fids" --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
+  json=$(printf '%s' "$1" | jq -c --arg kind "$2" --arg id "$3" --arg dir "$dir" --argjson have "$have" --argjson names "$names" --argjson fids "$fids" --argjson broke "$broke" --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
     . as $r
     | def kept($file): if any($have[]; . == $file) then "\($dir)/\($file)" else null end;
       def tests($file): $names[$file] // [];
@@ -597,6 +612,8 @@ show_work() {
              | "file-\($fids[.key] // "").log" as $file
              | {path: .key, status: .value.status, kept: kept($file)}
              | . + {failing_tests: (if .kept then tests($file) else [] end)}],
+           broke: (if $f.status == "open" then [$broke | to_entries[] | .key as $i | .value as $t
+             | $r.checks[] | select(.id == $i) | {id, req, run, tail: $t}] else [] end),
            plans: [$r.plans[] | select($f.req != null and any(.reqs[]; . == $f.req)) | {id, title, files}],
            # R317: the files opened to this fix beyond its plans, and the check files its Dev may
            # edit (as in vbw run start fix): its own exclusive ones and its recorded protected ones.
@@ -660,6 +677,9 @@ show_work() {
         | (.last.tail | select(length > 0) | split("\n")[] | "    | " + .), full_output),
       ((.command.name // null) as $n | [.commands[] | select(.name != $n)]
         | if length > 0 then "failing project commands:", (.[] | "  \(.name) — last: \(.status)", full_output) else empty end),
+      (if (.broke | length) > 0 then "broke finished work (these checks of finished requirements must pass again; vbw check them):",
+         (.broke[] | "  \(.id) (\(.req)) \(.run | argv_line)",
+           (if .tail then (.tail | split("\n")[] | "    | " + .) else "    output not available: run vbw check \(.id) again" end)) else empty end),
       (if (.test_files | length) > 0 then "failing test files:", (.test_files[] | "  \(.path) — last: \(.status)", full_output) else empty end),
       (if (.plans | length) > 0 then "files (plans serving the requirement):", (.plans[] | "  \(.id): \(.files | join(", "))") else empty end),
       (if (.opened | length) > 0 then "opened for this fix: \(.opened | join(", "))" else empty end),

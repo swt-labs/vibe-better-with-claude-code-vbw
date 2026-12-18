@@ -15,6 +15,7 @@ export VBW_LIB VBW_PLUGIN
 . "$VBW_LIB/consent.sh"
 # shellcheck source=../lib/contract.sh
 . "$VBW_LIB/contract.sh"
+vbw_times_init
 
 vbw_help() {
   cat <<'EOF'

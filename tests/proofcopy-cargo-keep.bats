@@ -20,18 +20,32 @@
 #     shows each kept copy's size with its build folder's.
 #   - Measured with real cargo (tools/probe-cargo-warm.sh, its figures in
 #     tools/probes/cargo-warm.json): the warm run takes at most a third of the cold one.
+# R363 (a user project on 2.1.42: a build-identity crate watching Cargo.lock, git's HEAD, logs/HEAD
+# and index and every tracked source lost every run's read list): a build script's
+# rerun-if-changed path outside its own package never drops the list. Resolved first (a relative
+# one from its package's folder), it is a git read when it lies under the copy's git folder (in
+# any spelling: the path git rev-parse --git-dir prints, the same folder through the copy's own
+# path, DEST/.git/...), before every other rule; a read of the tracked file, or of every tracked
+# file of the folder, it names inside the project; left out when it lies outside both. A
+# dep-info source under the git folder is a git read too. A git read marks the run git: it is
+# never reused and vbw mutate --none on its check is accepted on its reason, marked git.
 # L1: the kernel on fixture projects whose checks run tools/cargo.sh, a stand-in for cargo test:
 # it reads Cargo.toml, decides by file dates alone what to rebuild (find -newer opens no file),
 # writes rustc's dep-info beside each build, runs b's build script when any file of package b is
-# newer than its output, and writes dist/, build/ and __pycache__/ outputs. CARGO_LOG gets one
+# newer than its output (its output names each line of b/rerun.txt, when there is one, as a
+# rerun-if-changed path, @GITDIR@ the copy's git folder as git rev-parse --git-dir prints it, read
+# from .git only when named and only when the script runs), and writes dist/, build/ and
+# __pycache__/ outputs. CARGO_LOG gets one
 # line per run: the check's name, each crate compiled or fresh, each other build folder kept or
 # absent. The tests pass only where the stand-in passes; real cargo is the probe's.
 
 load helper
 load fixture-helper
 
-# cargo_project KIND: cargo (Cargo.toml), maven (pom.xml, no Cargo.toml) or config (Cargo.toml and
-# .cargo/config.toml naming cargo-out as the target directory). Two checks of R1 run the stand-in;
+# cargo_project KIND: cargo (Cargo.toml), maven (pom.xml, no Cargo.toml), config (Cargo.toml and
+# .cargo/config.toml naming cargo-out as the target directory) or rerun (Cargo.toml, a and b each a
+# package of its own, a Cargo.lock, a tracked folder c/ outside every package, and b's build script
+# watching Cargo.lock, git's HEAD, logs/HEAD and index, and a/src). Two checks of R1 run the stand-in;
 # check_jobs 1, so one kept copy holds every unit. The working folder holds build output of its
 # own (target/, cargo-out/), which no copy may take.
 cargo_project() {
@@ -53,6 +67,15 @@ cargo_project() {
       mkdir -p .cargo cargo-out
       printf '[build]\ntarget-dir = "cargo-out"\n' > .cargo/config.toml
       printf 'stale\n' > cargo-out/from-work ;;
+    rerun)
+      printf '[workspace]\nmembers = ["a", "b"]\n' > Cargo.toml
+      printf '[package]\nname = "a"\n' > a/Cargo.toml
+      printf '[package]\nname = "b"\n' > b/Cargo.toml
+      printf '# the lockfile\n' > Cargo.lock
+      mkdir -p c/d
+      printf 'x\n' > c/x.txt
+      printf 'y\n' > c/d/y.txt
+      printf '%s\n' ../Cargo.lock @GITDIR@/HEAD @GITDIR@/logs/HEAD @GITDIR@/index ../a/src > b/rerun.txt ;;
     *) printf '[workspace]\nmembers = ["a", "b"]\n' > Cargo.toml ;;
   esac
   mkdir -p target/debug/deps
@@ -98,6 +121,11 @@ build bscript "$d/build/b-1/build_script_build-1" b/build.txt
 if stale "$d/build/b-2/output" b/build.txt b/src/lib.txt b/proto/x.txt; then
   cat b/proto/x.txt > /dev/null
   : > "$d/build/b-2/output"
+  if [ -f b/rerun.txt ]; then
+    g=
+    if grep -q @GITDIR@ b/rerun.txt; then g=$(cd "$(sed -n 's/^gitdir: //p' .git)" && pwd -P); fi
+    sed "s|@GITDIR@|$g|; s|^|cargo:rerun-if-changed=|" b/rerun.txt > "$d/build/b-2/output"
+  fi
   line="$line brun=ran"
 else
   line="$line brun=fresh"
@@ -123,6 +151,7 @@ setup_file() {
   fixture_build cargo cargo_project cargo
   fixture_build maven cargo_project maven
   fixture_build config cargo_project config
+  fixture_build rerun cargo_project rerun
 }
 setup() {
   fixture_copy cargo
@@ -162,6 +191,50 @@ has() {
   for w in "$@"; do
     case " $l " in *" $w "*) ;; *) echo "run '$l' lacks $w"; cat "$CARGO_LOG"; return 1 ;; esac
   done
+}
+# rerun_rounds ROUND...: in a kept copy of the project, reached through a link to its slot (so the
+# copy's path as given is not its real path), after a cold build: one collection per ROUND, b's
+# build-script output holding ROUND's entries, separated by "|". An entry is a rerun-if-changed
+# path, a raw output line after %, a dep-info source after d: (its spaces escaped as rustc does),
+# or an act after !: chmod-git or
+# rm-git (the copy's .git file unreadable or gone) or chmod-output (the output unreadable), undone
+# after the collection. @C@ is the copy's path as given, @P@ its real path, @G@ its git folder as
+# git rev-parse --git-dir prints it, @L@ the same folder through the link. Prints one line per
+# ROUND: the read list's {files, git}, or null when the collection fails.
+rerun_rounds() {
+  printf '%s\n' "$@" > "$TEST_ROOT/rounds"
+  export R363_ROUNDS="$TEST_ROOT/rounds" R363_LINK="$TEST_ROOT/home/slot"
+  run vbw_kernel '. "$VBW_LIB/proofcopy.sh"; . "$VBW_LIB/reads.sh"; mkdir -p "$VBW_RUNTIME"
+    proofcopy_create_slots 1; s=$(dirname "$PROOF_COPY")/reads
+    ln -s "$(dirname "$PROOF_COPY")" "$R363_LINK"; c=$R363_LINK/tree; l=$R363_LINK/git
+    p=$(cd "$c" && pwd -P); g=$(cd "$c" && git rev-parse --git-dir)
+    o=$c/target/debug/build/b-2/output; dd=$c/target/debug/deps/r363.d
+    reads_reset "$c" "$s"; (cd "$c" && sh tools/cargo.sh test cold > /dev/null); reads_collect "$c" "$s" > /dev/null
+    while IFS= read -r rest; do
+      reads_reset "$c" "$s"; : > "$o"; rm -f "$dd"; act=
+      while [ -n "$rest" ]; do
+        e=${rest%%|*}
+        if [ "$e" = "$rest" ]; then rest=; else rest=${rest#*|}; fi
+        e=${e//@C@/$c}; e=${e//@P@/$p}; e=${e//@G@/$g}; e=${e//@L@/$l}
+        case $e in
+          %*) printf "%s\n" "${e#%}" >> "$o" ;;
+          d:*) e=${e#d:}; printf "r363: %s\n" "${e// /\\ }" >> "$dd" ;;
+          !*) act=${e#!} ;;
+          *) printf "cargo:rerun-if-changed=%s\n" "$e" >> "$o" ;;
+        esac
+      done
+      case $act in
+        chmod-git) chmod 000 "$c/.git" ;;
+        rm-git) mv "$c/.git" "$R363_LINK/dotgit" ;;
+        chmod-output) chmod 000 "$o" ;;
+      esac
+      if list=$(reads_collect "$c" "$s"); then printf "%s\n" "$list" | jq -c "{files, git}"; else echo null; fi
+      case $act in
+        chmod-git) chmod 644 "$c/.git" ;;
+        rm-git) mv "$R363_LINK/dotgit" "$c/.git" ;;
+        chmod-output) chmod 644 "$o" ;;
+      esac
+    done < "$R363_ROUNDS"'
 }
 
 @test "R339 keep: a Cargo project's target/ stays in its kept copy between the units of one command and at the next command's refresh; dist, build and __pycache__ are still removed" {
@@ -316,4 +389,98 @@ has() {
   jq -e '(.cold_s | type == "number" and . > 0) and (.warm_s | type == "number" and . > 0) and .warm_s * 3 <= .cold_s
     and (.cargo | test("^cargo [0-9]")) and (.machine | type == "string" and length > 0) and (.evidence | test("^L[0-9]"))
     and (.crates | type == "number" and . >= 2)' "$f" || { cat "$f"; false; }
+}
+
+@test "R363 reads: a rerun-if-changed path inside the project but outside its package reads that file, relative or absolute; a folder reads its tracked files; a path naming nothing tracked adds nothing; the list stays git false" {
+  variant rerun
+  rerun_rounds "" "../Cargo.lock|@P@/a/Cargo.toml|%cargo::rerun-if-changed=@C@/c/x.txt|../c/d|../nothing-here|../target|@C@/b/proto"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "${#lines[@]}" -eq 2 ] || { echo "$output"; false; }
+  printf '%s\n' "${lines[0]}" | jq -e '(.files | type == "array") and .git == false' > /dev/null \
+    || { echo "a copy whose build script names no outside path: ${lines[0]}"; false; }
+  printf '%s\n' "${lines[1]}" | jq -e '.git == false and (.files | index("Cargo.lock") and index("a/Cargo.toml") and index("c/x.txt") and index("c/d/y.txt"))
+    and all(.files[]; (startswith("target/") or startswith("nothing-here")) | not)' > /dev/null \
+    || { echo "paths inside the project: ${lines[1]}"; false; }
+}
+
+@test "R363 reads: a path under the copy's git folder, in every spelling and to any file there, marks the list git and keeps it; so does a dep-info source there" {
+  variant rerun
+  rerun_rounds "@G@/HEAD" "@L@/refs/heads/main" "@C@/.git/index" "@P@/.git/logs/HEAD" "../.git/packed-refs" "../../git/logs/HEAD" \
+    "%cargo::rerun-if-changed=@G@/index" "d:@G@/HEAD" "d:@L@/packed-refs"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "${#lines[@]}" -eq 9 ] || { echo "$output"; false; }
+  local i
+  for i in 0 1 2 3 4 5 6 7 8; do
+    printf '%s\n' "${lines[$i]}" | jq -e '.git == true and (.files | type == "array")' > /dev/null \
+      || { echo "round $((i + 1)) was not a git read with a list: ${lines[$i]}"; false; }
+  done
+}
+
+@test "R363 reads: a path outside both the project and its git folder is left out and the list kept, git false, as an absolute dep-info path outside the project is" {
+  variant rerun
+  rerun_rounds "../Cargo.lock|$HOME/.cargo/registry/src/x/lib.rs|/usr/lib/libz.dylib|../../elsewhere/x.rs|@G@-x/HEAD|../../../../../../../../../../../../../../../../x.rs|d:/usr/lib/libz.dylib"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s\n' "${lines[0]}" | jq -e '.git == false and (.files | index("Cargo.lock"))
+    and all(.files[]; (startswith("/") or test("(^|/)\\.\\.(/|$)") or test("x\\.rs$|libz|HEAD")) | not)' > /dev/null \
+    || { echo "paths outside the project: ${lines[0]}"; false; }
+}
+
+@test "R363 reads: with the copy's .git file unreadable or gone the collection fails, a git path never taken for one outside the project; an unreadable build-script output still leaves no list" {
+  variant rerun
+  # The copy with no .git file goes last: that collection fails before the run is closed, so every later one would too.
+  rerun_rounds "@C@/b/build.txt|!chmod-git" "@C@/b/build.txt|!chmod-output" "@C@/b/build.txt" "@C@/b/build.txt|!rm-git"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "${lines[0]}" = null ] || { echo "a list over an unreadable .git file: ${lines[0]}"; false; }
+  [ "${lines[1]}" = null ] || { echo "a list over an unreadable build-script output: ${lines[1]}"; false; }
+  printf '%s\n' "${lines[2]}" | jq -e '.files | type == "array"' > /dev/null || { echo "no list once all is readable again: ${lines[2]}"; false; }
+  [ "${lines[3]}" = null ] || { echo "a list with no .git file: ${lines[3]}"; false; }
+}
+
+@test "R363 proof: the field report: a crate watching Cargo.lock, git's HEAD, logs/HEAD and index and a source folder keeps a read list marked git; its checks run at every proof; vbw mutate --none on one is accepted and marked git" {
+  variant rerun
+  prove_ok
+  if printf '%s\n' "$output" | grep -qF 'this file system does not record'; then skip "this file system records no reads"; fi
+  local store
+  store="$(git rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json"
+  # C2 ran warm: the build script did not run and nothing opened .git, so only its output marks it.
+  has "$(run_line 2)" brun=fresh
+  jq -e '.runs["check:C2"] | .git == true and (.reads | type == "array")' "$store" > /dev/null || { jq -c '.runs["check:C2"]' "$store"; false; }
+  touch_file c/x.txt two
+  prove_ok
+  [ "$(runs)" -eq 4 ] || { echo "a check marked git was reused"; cat "$CARGO_LOG"; false; }
+  has "$(run_line 3)" brun=fresh
+  printf '%s\n' "$output" | grep -qE 'C1 pass .*ran: reads the project through git' || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -qE 'C2 pass .*ran: reads the project through git' || { echo "$output"; false; }
+  jq -e '.runs["check:C1"] | .git == true and (.reads | type == "array")' "$store" > /dev/null || { jq -c '.runs["check:C1"]' "$store"; false; }
+  run "$VBW" mutate P1.1 R1.1 --none "the build stamps the commit it was built from" < /dev/null
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -qF 'reads the project through git' || { echo "$output"; false; }
+  jq -e '.plans[0].mutations[-1] | .rule == {req: "R1", k: 1} and .git == true and (.none | length > 0)' .vbw/record.json > /dev/null \
+    || { jq -c '.plans[0].mutations' .vbw/record.json; false; }
+}
+
+@test "R363 proof: a tracked file outside its package that a build script watches, once changed, makes the check run again; while it is unchanged the check is reused" {
+  variant rerun
+  printf '../Cargo.lock\n' > b/rerun.txt
+  git add b/rerun.txt && git commit -q -m "chore(shop): b watches the lockfile only"
+  prove_ok
+  touch_file c/x.txt two
+  prove_ok
+  [ "$(runs)" -eq 2 ] || { echo "a check was not reused though nothing it read changed"; printf '%s\n' "$output"; cat "$CARGO_LOG"; false; }
+  touch_file Cargo.lock '# two'
+  prove_ok
+  [ "$(runs)" -eq 4 ] || { echo "a check was reused after Cargo.lock changed"; printf '%s\n' "$output"; cat "$CARGO_LOG"; false; }
+}
+
+@test "R363 docs: docs/proof.md's Reuse of results paragraph for Rust copies says what each kind of rerun-if-changed path does, and that a copy where a crate watching git files was built reads through git and runs its checks at every proof" {
+  local para
+  para=$(grep '^Reuse of results: a check in a Rust copy' "$REPO_ROOT/docs/proof.md")
+  [ -n "$para" ] || { echo "no Reuse of results paragraph for Rust copies"; false; }
+  printf '%s\n' "$para" | grep -qF 'rerun-if-changed' || { echo "rerun-if-changed is not named: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'tracked file' || { echo "a path inside the project (its tracked files) is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'git folder' || { echo "a path into the copy's git folder is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'outside the project[^.]*left out|left out[^.]*outside the project' || { echo "a path outside the project being left out is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qE "git folder[^.]*read through git" || { echo "a path in the git folder being a read through git is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'through git' || { echo "reading through git is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'every (check|proof)[^.]*every proof|runs? again at every proof' || { echo "running at every proof is not said: $para"; false; }
 }

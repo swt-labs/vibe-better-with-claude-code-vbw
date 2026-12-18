@@ -119,3 +119,93 @@ refused() {
   grep -F '"remove"' "$REPO_ROOT/docs/workflows.md" | grep -qF '"into"' || { echo "docs/workflows.md does not give {\"id\", \"remove\", \"into\"}"; false; }
   grep -F '"remove"' "$REPO_ROOT/plugin/agents/lead.md" > /dev/null || { echo "the Lead's prompt does not name the remove form"; false; }
 }
+
+# R360 (T362; docs/workflows.md, vbw apply): a patch row changes a check of any milestone
+# field by field, as R266 does for the active milestone's: the fields a row names change,
+# an explicit null removes an optional one and is refused on req or run, and no field it
+# does not name is dropped. A row whose id names no check of the record is new.
+# tools/check-suite-dups.sh --patch prints a patch vbw apply --patch takes as it is.
+
+# check_is ID JSON: the record's check ID is exactly JSON.
+check_is() {
+  jq -e --arg i "$1" --argjson c "$2" '[.checks[] | select(.id == $i)] == [$c]' .vbw/record.json > /dev/null || {
+    echo "$1 is $(jq -c --arg i "$1" '[.checks[] | select(.id == $i)]' .vbw/record.json), not $2"
+    return 1
+  }
+}
+
+# shipped_part: the shipped milestone's phases, plans, requirements and other checks than C1.
+shipped_part() {
+  jq -c '([.phases[] | select(.milestone == "M1")]) as $ph
+    | {phases: $ph, plans: [.plans[] | select(.phase as $p | any($ph[]; .id == $p))],
+       requirements: [.requirements[] | select(.milestone == "M1")], checks: [.checks[] | select(.id != "C1")]}' .vbw/record.json
+}
+
+# record_edit FILTER: the record changed by FILTER, as a test sets it up.
+record_edit() {
+  jq "$1" .vbw/record.json > "$TEST_ROOT/r.json" && cp "$TEST_ROOT/r.json" .vbw/record.json
+  rm -f .vbw/runtime/glance.json
+}
+
+@test "R360 patch: a row with only its id and run changes only the run of a shipped milestone's check; its other fields and the shipped phases, plans and requirements stay" {
+  local before
+  record_edit '(.checks[] | select(.id == "C1")) += {timeout: 120, alone: true}'
+  before=$(shipped_part)
+  patch '{"checks": [{"id": "C1", "run": ["sh", "tests/u.sh"]}]}'
+  [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
+  check_is C1 '{"id": "C1", "req": "R1", "run": ["sh", "tests/u.sh"], "files": ["tests/t.sh"], "timeout": 120, "alone": true}'
+  [ "$(shipped_part)" = "$before" ] || { echo "the shipped milestone changed beyond C1's run"; false; }
+  run "$VBW" status < /dev/null
+  [ "$status" -eq 0 ] || { echo "the record no longer reads: $output"; false; }
+}
+
+@test "R360 patch: a row with only its id and timeout, or its id and files, changes only that field of a shipped check, and the active milestone's rows merge as before" {
+  patch '{"checks": [{"id": "C4", "timeout": 60}]}'
+  [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
+  check_is C4 '{"id": "C4", "req": "R2", "run": ["sh", "tests/u.sh"], "files": ["tests/u.sh"], "timeout": 60}'
+  patch '{"checks": [{"id": "C4", "files": ["tests/t.sh"]}]}'
+  [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
+  check_is C4 '{"id": "C4", "req": "R2", "run": ["sh", "tests/u.sh"], "files": ["tests/t.sh"], "timeout": 60}'
+  patch '{"checks": [{"id": "C5", "timeout": 30}]}'
+  [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
+  check_is C5 '{"id": "C5", "req": "R3", "run": ["sh", "tests/t.sh"], "files": ["tests/t.sh"], "timeout": 30}'
+}
+
+@test "R360 patch: an explicit null removes an optional field of a shipped check; null on its req or run is refused in R266's words, and a row naming no check is new and refused without req" {
+  record_edit '(.checks[] | select(.id == "C1")) += {timeout: 120}'
+  patch '{"checks": [{"id": "C1", "timeout": null}]}'
+  [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
+  check_is C1 '{"id": "C1", "req": "R1", "run": ["sh", "tests/t.sh"], "files": ["tests/t.sh"]}'
+  refused '{"checks": [{"id": "C1", "run": null}]}' 'C1 cannot lose its run'
+  refused '{"checks": [{"id": "C1", "req": null}]}' 'C1 cannot lose its req'
+  refused '{"checks": [{"id": "C9", "run": ["sh", "tests/t.sh"]}]}' 'C9 is a new check and lacks req'
+}
+
+@test "R360 patch: a removal row and a field row of shipped checks go in one patch, the removal keeping its rules" {
+  patch '{"checks": [{"id": "C2", "remove": "a duplicate of C1", "into": "C1"}, {"id": "C1", "run": ["sh", "tests/u.sh"]}]}'
+  [ "$STATUS" -eq 0 ] || { echo "$OUT"; false; }
+  jq -e '[.checks[].id] == ["C1", "C3", "C4", "C5"]' .vbw/record.json || { jq -c '[.checks[].id]' .vbw/record.json; false; }
+  check_is C1 '{"id": "C1", "req": "R1", "run": ["sh", "tests/u.sh"], "files": ["tests/t.sh"]}'
+  jq -e '[.requirements[] | select(.id == "R1") | .rules[] | .check] == ["C1", "C1", "C3"]' .vbw/record.json \
+    || { jq -c '.requirements[] | select(.id == "R1") | .rules' .vbw/record.json; false; }
+}
+
+@test "R360 suite-dups: tools/check-suite-dups.sh --patch on shipped checks that select one case twice prints a patch vbw apply --patch takes as it is, and a second run finds nothing" {
+  printf '#!/usr/bin/env bats\n@test "R1: the first note shows" { true; }\n@test "R2: the second note shows" { true; }\n' > tests/notes.bats
+  record_edit '(.checks[] | select(.id == "C1")) |= (.run = ["bats", "--filter", "R1", "tests/notes.bats"] | .files = ["tests/notes.bats"])
+    | (.checks[] | select(.id == "C4")) |= (.run = ["bats", "tests/notes.bats"] | .files = ["tests/notes.bats"])
+    | (.checks[] | select(.id == "C2")).run = ["sh", "tests/t.sh", "c2"]
+    | (.checks[] | select(.id == "C3")).run = ["sh", "tests/u.sh", "c3"]
+    | (.checks[] | select(.id == "C5")).run = ["sh", "tests/t.sh", "c5"]
+    | .protected = ([.checks[] | (.files // [])[]] | unique)'
+  run bash "$REPO_ROOT/tools/check-suite-dups.sh" "$PROJECT"
+  [ "$status" -eq 1 ] || { echo "the overlap is not found: $output"; false; }
+  bash "$REPO_ROOT/tools/check-suite-dups.sh" --patch "$PROJECT" > "$TEST_ROOT/dups.json" || { cat "$TEST_ROOT/dups.json"; false; }
+  STATUS=0
+  OUT=$("$VBW" apply --patch < "$TEST_ROOT/dups.json" 2>&1) || STATUS=$?
+  [ "$STATUS" -eq 0 ] || { echo "the patch was not taken: $OUT"; cat "$TEST_ROOT/dups.json"; false; }
+  run bash "$REPO_ROOT/tools/check-suite-dups.sh" "$PROJECT"
+  [ "$status" -eq 0 ] || { echo "the second run still finds: $output"; false; }
+  run bash "$REPO_ROOT/tools/check-suite-dups.sh" --patch "$PROJECT"
+  printf '%s' "$output" | jq -e '(.checks // []) == []' > /dev/null || { echo "a second patch: $output"; false; }
+}

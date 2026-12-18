@@ -6,6 +6,12 @@
 # guard includes holder, common and this module itself, and this module takes from
 # common.jq only through filter arguments (the denial and the path resolver).
 #
+# A message is built as an array joined by J, never with string interpolation: jq 1.7 compiles each
+# interpolation to about 200,000 machine instructions (instructions retired, /usr/bin/time -l), and
+# compiling is most of a guard call. A null part reads "null", as in an interpolation. Each module
+# defines its own J: a module reaches another module only through the guard.
+def J: map(if . == null then "null" else . end) | join("");
+
 # A program is read for the files it names as string literals (R76); a call whose
 # target the guard cannot read is its own finding (R219). A script file run by name
 # is read like an inline program (R255): script_call finds the file, script_denials
@@ -47,7 +53,7 @@ def mask_chunk($base):
       $ms[$i] as $m | $s[.pos:$m.offset] as $pre
       | if ($m.string | startswith("#")) then
           .text += $pre | .pos = $m.offset + $m.length
-        else .text += $pre + "\u0001\($base + (.q | length))\u0002"
+        else .text += $pre + (["\u0001", ($base + (.q | length)), "\u0002"] | J)
           | .q += [$m.string] | .pos = $m.offset + $m.length end)
   | .text += $s[.pos:] | {text, q};
 
@@ -149,9 +155,9 @@ def commands($depth; $base):
                | [.args | to_entries[] | select(.value | test("^-[A-Za-z]*c[A-Za-z]*$")) | .key][0] as $i
                | select($i != null) | .args[$i + 1] // empty),
               ($c | select(.cmd == "eval") | .args | join(" ")) )
-          | commands($depth - 1; $sub + ["b\($e.key)"]) ) ),
+          | commands($depth - 1; $sub + [(["b", $e.key] | J)]) ) ),
     ( select($depth > 0) | ($m.q | to_entries[]) | select(.value | startswith("\"")) | .key as $k | .value
-      | substitutions | commands($depth - 1; $base + ["q\($k)"]) );
+      | substitutions | commands($depth - 1; $base + [(["q", $k] | J)]) );
 def commands($depth): commands($depth; []);
 
 def git_words: .args | until(length == 0 or (.[0] | startswith("-") | not);
@@ -339,7 +345,7 @@ def inplace_files:
 def unplaceable: . == "-" or test("^~|[$`]");
 def dir_arg: [.args[] | select(. == "-" or test("^[+-][0-9]+$") or (startswith("-") | not))][0];
 def cd_to: dir_arg | select(. != null and ((unplaceable or test("^[+-][0-9]+$")) | not));
-def unplace($text; $why): if .un == null then .un = "\($text) \($why)" else . end;
+def unplace($text; $why): if .un == null then .un = ([$text, " ", $why] | J) else . end;
 def go($t; $text; resolve):
   if $t == null or ($t | unplaceable) then unplace($text; "moves to a folder held in a variable, ~, - or an expansion")
   else .cwd as $w | .cwd = ({path: $t, cwd: $w} | resolve) | if $t | startswith("/") then .un = null else . end end;
@@ -371,7 +377,7 @@ def git_c_dirs:
 def git_folder($f; resolve):
   select(.cmd == "git") | git_c_dirs as $d | select(($d | length) > 0)
   | reduce $d[] as $x ({gcwd: $f.cwd, gunplaced: $f.un};
-      if $x | unplaceable then .gunplaced //= "git -C \($x) moves to a folder held in a variable, ~, - or an expansion"
+      if $x | unplaceable then .gunplaced //= (["git -C ", $x, " moves to a folder held in a variable, ~, - or an expansion"] | J)
       else .gcwd as $w | .gcwd = ({path: $x, cwd: $w} | resolve) | if $x | startswith("/") then .gunplaced = null else . end end)
   | with_entries(select(.value != null));
 # A git command's folder cannot be placed: .gunplaced when it names a -C, else the folder of the shell.
@@ -396,7 +402,7 @@ def with_cwd($start; resolve):
 def heredocs($start; resolve):
   split("\n") | reduce .[] as $l ({cur: null, st: {frames: [{path: [], cwd: $start, un: null, dirs: []}]}, seg: [], out: []};
         if .cur != null then (.cur.delim) as $d |
-            if ($l | test("^[ \\t]*\($d)[ \\t]*$")) then
+            if ($l | test((["^[ \\t]*", $d, "[ \\t]*$"] | J))) then
               .out += [{line: .cur.line, text: (.cur.body | join("\n")), quoted: .cur.quoted, cwd: .cur.cwd, unplaced: .cur.un}] | .cur = null
             else .cur.body += [$l] end
         else
@@ -430,7 +436,7 @@ def git_paths:
   | select($s == "checkout" or ($s == "restore" and ((any($a[]; . == "--staged") and (any($a[]; test("^(--worktree|-W)$")) | not)) | not)))
   # git -C DIR: a path is read from DIR (R322), so it is named by its absolute place.
   | (if $s == "checkout" then $a[(($a | index("--")) + 1):] else [$a[] | select(startswith("-") | not)] end)[]
-  | if $dir != null and ((startswith("/") or test("^~|[$`]")) | not) then "\($dir)/\(.)" else . end;
+  | if $dir != null and ((startswith("/") or test("^~|[$`]")) | not) then ([$dir, "/", .] | J) else . end;
 def write_targets:
   shell_writes, git_paths,
   ( select(.cmd | interpreter) | [((.args | join("\n")) | program_writes | map(.target)), inplace_files] | add | .[] );
@@ -438,7 +444,7 @@ def write_targets:
 def program_denial(wd): (.[] | wd);
 
 def unreadable_text:
-  "\(.) writes a file the guard cannot name: the program gives its target through a variable, an expression or another call, so the guard cannot read where it writes\nNext: name the file as a literal path in the program, or write it with the Edit tool (Write for a new file)";
+  ([., " writes a file the guard cannot name: the program gives its target through a variable, an expression or another call, so the guard cannot read where it writes\nNext: name the file as a literal path in the program, or write it with the Edit tool (Write for a new file)"] | J);
 def unreadable_denial: (.[] | unreadable_text);
 
 # --- script files run by name (R255) -----------------------------------------
@@ -504,16 +510,16 @@ def script_findings($interp; $start; resolve):
 # The refusals of a script's text (the input): the script file as written, its interpreter,
 # the call as written, its target, and WD's text for it: a filter taking {target, cwd}.
 def script_denials($file; $interp; $start; resolve; wd):
-  "\($file) (run by \($interp)): " as $h
+  ([$file, " (run by ", $interp, "): "] | J) as $h
   | script_findings($interp; $start; resolve)
   | if .unreadable != null then $h + (.unreadable | unreadable_text)
     # A relative target after a change of folder the guard cannot place (R322): common.jq's wd cannot
     # tell it, so the text is here (the wording of common.jq's unplaced_denial).
     elif .unplaced != null and (.target | test("^(/|~)|[$`]") | not) then
-      "\($h)\(.call) writes \(.target), which lands in a folder the guard cannot work out: \(.unplaced)\nNext: name the file by its plain path (from the project root or absolute), without changing folder first"
-    else . as $w | ($w | wd) as $d | "\($h)\($w.call) writes \($w.target): \($d)" end;
+      ([$h, (.call), " writes ", (.target), ", which lands in a folder the guard cannot work out: ", (.unplaced), "\nNext: name the file by its plain path (from the project root or absolute), without changing folder first"] | J)
+    else . as $w | ($w | wd) as $d | ([$h, $w.call, " writes ", $w.target, ": ", $d] | J) end;
 
 # The refusal for a script the guard cannot read: its path holds a shell expansion, or no
 # readable file is at it and the command does not write it.
 def script_unreadable($file; $interp):
-  "\($file) (run by \($interp)): a script the guard cannot read: its path holds a shell expansion, or no readable file is at it and this command does not write it\nNext: write the program with the Edit tool and run it, or give the program inline (-c, or a heredoc on standard input)";
+  ([$file, " (run by ", $interp, "): a script the guard cannot read: its path holds a shell expansion, or no readable file is at it and this command does not write it\nNext: write the program with the Edit tool and run it, or give the program inline (-c, or a heredoc on standard input)"] | J);

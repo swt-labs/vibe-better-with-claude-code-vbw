@@ -57,6 +57,16 @@
       "after": 95,
       "status": "pass",
       "split_from": "tests/proofcopy-keep.bats"
+    },
+    "tests/fix-reuse.bats": {
+      "before": 131,
+      "status": "pass",
+      "after": 88
+    },
+    "tests/prove-kept-output.bats": {
+      "before": 67,
+      "after": 51,
+      "status": "pass"
     }
   },
   "form": "bats --print-output-on-failure FILE"

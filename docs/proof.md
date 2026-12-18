@@ -1210,6 +1210,16 @@ code that did not change. There are two kinds:
   on a small repository and a walk of a fixed tree.
 - **jq:** for tests whose cost is mostly jq calls. The reference is one fixed
   jq call.
+- **shell:** for tests whose cost is mostly the shell interpreting its own
+  script (loops, string work, arithmetic). The reference is a fixed workload of
+  such work that starts no process. CPU time only.
+- **split:** for a test that is neither one nor the other before it runs, such as
+  a `vbw prove`. With `VBW_TIMES_FILE` set, each `vbw` command appends one
+  line as it exits, `SHELL CHILDREN`: the CPU in ms of its own shell and of the
+  child processes it ran. The test is judged against the process reference when
+  the children's share is larger and against the shell reference when the
+  shell's is, and its verdict line ends with both shares (for example
+  `; shell 171.1 ms (11%), children 1329.9 ms (89%)`). CPU time only.
 
 Every verdict prints one line with these parts:
 
@@ -1494,7 +1504,7 @@ How large a kept build folder may grow, and how to free it:
 - `vbw doctor` shows each kept copy's size and, beside it, its kept build folder's size.
 - To free the space yourself, remove `.vbw/runtime/proof.keep.*` while no VBW command runs, or run `vbw prove --full`, which makes fresh copies without build folders.
 
-Reuse of results: a check in a Rust copy is vouched for by the build folder's dep-info files (the lists of sources Cargo built from), so the check runs again when any crate built in that copy changes, including a source Cargo only checks by date. If VBW cannot read the dep-info, the check runs again. A target directory outside the project (`CARGO_TARGET_DIR`, an absolute `build.target-dir`) is not kept.
+Reuse of results: a check in a Rust copy is vouched for by the build folder's dep-info files (the lists of sources Cargo built from), so the check runs again when any crate built in that copy changes, including a source Cargo only checks by date. If VBW cannot read the dep-info, the check runs again. A target directory outside the project (`CARGO_TARGET_DIR`, an absolute `build.target-dir`) is not kept. A build script can print `cargo:rerun-if-changed=PATH` lines, and VBW reads each path by where it points. Inside the project, it is a read of that tracked file (a folder: of every tracked file in it). In the copy's git folder (git's `HEAD`, `index`, `refs`), it is a read through git. A path outside the project is left out. No such path ever drops the read list. A check run in a copy where a crate watching git files was built (a build that stamps the commit into the program) reads the project through git, so it runs again at every proof, and `vbw mutate --none` on it is accepted on its reason. This lasts until VBW can tell which checks use that build.
 
 #### What a clean copy is
 
@@ -2029,6 +2039,15 @@ A fix that cannot close is named, and the others still close. The cases:
 - uncommitted changes in a file the fix may touch;
 - a failing check: only the fixes whose requirement that check serves fail
   (`F2 broke finished work`, with the check), the rest close.
+
+A fix left open for broken finished work keeps those checks for the next round:
+`vbw fix done` writes their ids to `.vbw/runtime/broke/F2.json` (outside
+`.vbw/record.json`), replacing the list at every re-check and removing it when a
+re-check breaks nothing or the fix closes. While the fix is open, `vbw show fix F2`
+(and `broke` in `--json`) names each such check with its requirement, its command
+and the end of its kept output, or says the output is not available when the kept
+file is missing or unreadable. The fixing workflow tells every Dev that these
+checks must pass with `vbw check` before it returns.
 
 The exit code is 0 when every fix closed and non-zero when any could not. A fix
 that could not close keeps its status and `attempts`; fix the cause and run

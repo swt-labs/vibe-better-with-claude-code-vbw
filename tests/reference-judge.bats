@@ -423,19 +423,6 @@ code() { grep -vE '^[[:space:]]*#' "$REPO_ROOT/tests/$1" | grep -qE "$2"; }
   }
 }
 
-@test "R356 runs: tests/timed-kernel-git.bats judges R326 by the process kind in CPU time, each of its 10 proofs beside a reference, against 60% of 2960 ms" {
-  local f=timed-kernel-git.bats
-  moved "$f" process cpu
-  grep -qx 'BASELINE_MS=2960' "$REPO_ROOT/tests/$f" && grep -qx 'RUNS=10' "$REPO_ROOT/tests/$f" || {
-    echo "R326's baseline or run count changed"
-    false
-  }
-  code "$f" '0\.6' || {
-    echo "R326's 60% share is gone"
-    false
-  }
-}
-
 @test "R356 runs: tests/timed-reads-ignored.bats judges R328's extra cost by the process kind in CPU time against 100 ms" {
   local f=timed-reads-ignored.bats
   moved "$f" process cpu
@@ -485,6 +472,100 @@ code() { grep -vE '^[[:space:]]*#' "$REPO_ROOT/tests/$1" | grep -qE "$2"; }
   }
   code timed-big-milestone.bats 'judge .* 5000 ' && code timed-guard-script.bats 'judge .* 5000 ' || {
     echo "the 5000 ms budgets of R268 and R273 changed"
+    false
+  }
+}
+
+# R361 (T365): a case whose kind is not known before it runs is timed by its split. The
+# kernel, with VBW_TIMES_FILE set, writes as it exits one line "SHELL CHILDREN": its own
+# shell's CPU and its child processes' CPU, in ms. TIMED_KIND=split (CPU only): MEASURE
+# prints "SHELL CHILDREN" last and calls timed_beside, which reads the shell reference (a
+# fixed workload of the shell's own work, starting no process; stand-in VBW_TIMED_SHELL_MS,
+# nominal TIMED_SHELL_CPU_NOMINAL_MS) and the process one beside each run. The figure is
+# SHELL + CHILDREN, judged against the reference of the larger share, and the verdict
+# line ends "; shell S ms (P%), children C ms (Q%)".
+
+@test "R361 kernel: with VBW_TIMES_FILE set, a vbw command writes as it exits its own shell's CPU and its children's CPU; unset, nothing is written" {
+  vbw_git_project
+  "$VBW" init > /dev/null
+  VBW_TIMES_FILE="$TEST_ROOT/times.log" "$VBW" status > /dev/null
+  [ -f "$TEST_ROOT/times.log" ] && [ "$(wc -l < "$TEST_ROOT/times.log" | tr -d ' ')" -eq 1 ] || {
+    echo "not one line: $(cat "$TEST_ROOT/times.log" 2> /dev/null)"
+    false
+  }
+  grep -qE '^[0-9]+(\.[0-9]+)? [0-9]+(\.[0-9]+)?$' "$TEST_ROOT/times.log" || {
+    echo "not 'SHELL CHILDREN' in ms: $(cat "$TEST_ROOT/times.log")"
+    false
+  }
+  "$VBW" status > /dev/null
+  [ "$(wc -l < "$TEST_ROOT/times.log" | tr -d ' ')" -eq 1 ] || {
+    echo "a vbw without VBW_TIMES_FILE wrote its times"
+    false
+  }
+}
+
+@test "R361 split: a split case's verdict line names the shell's own CPU and its children's, each with its share, and it is judged by the reference of the larger share" {
+  use_helper
+  export VBW_TIMED_PROCESS_MS=200 VBW_TIMED_SHELL_MS=30
+  TIMED_PROCESS_CPU_NOMINAL_MS=100 TIMED_SHELL_CPU_NOMINAL_MS=20
+  TIMED_KIND=split TIMED_UNIT=cpu
+  shell_heavy() {
+    timed_beside
+    printf '900 500\n'
+  }
+  run judge "c" 1500 0 shell_heavy
+  [ "$status" -eq 0 ] && [[ "$output" == "c: 1400"*" ms pass; reference 30"*" ms shell cpu, nominal 20 ms, ratio 1.50; "* ]] \
+    && [[ "$output" == *"; shell 900"*" ms (64%), children 500"*" ms (36%)" ]] || {
+    echo "shell share larger: status $status: $output"
+    false
+  }
+  children_heavy() {
+    timed_beside
+    printf '500 900\n'
+  }
+  run judge "c" 1500 0 children_heavy
+  [ "$status" -eq 0 ] && [[ "$output" == "c: 1400"*" ms pass; reference 200"*" ms process cpu, nominal 100 ms, ratio 2.00; "* ]] \
+    && [[ "$output" == *"; shell 500"*" ms (36%), children 900"*" ms (64%)" ]] || {
+    echo "children's share larger: status $status: $output"
+    false
+  }
+}
+
+@test "R361 shell kind: the shell reference is a fixed workload of the shell's own work that starts no process, its CPU nominal pinned from the nominal Mac with the date and a spread over ten or more runs" {
+  grep -qE '^TIMED_SHELL_CPU_NOMINAL_MS=[0-9]+(\.[0-9]+)?$' "$H" || {
+    echo "no pinned TIMED_SHELL_CPU_NOMINAL_MS"
+    false
+  }
+  grep -qiE 'shell CPU: [0-9.]+ to [0-9.]+ ms, median [0-9.]+ over [1-9][0-9]+ runs' "$H" || {
+    echo "the shell CPU nominal's spread, median and ten or more runs are not stated"
+    false
+  }
+  use_helper
+  timed_setup
+  [ -f "$BATS_FILE_TMPDIR/timed-reference/shell.sh" ] || {
+    echo "timed_setup builds no shell workload"
+    false
+  }
+  run env PATH=/nonexistent /bin/bash "$BATS_FILE_TMPDIR/timed-reference/shell.sh"
+  [ "$status" -eq 0 ] || {
+    echo "the shell workload starts a program: $output"
+    false
+  }
+}
+
+@test "R361 runs: tests/timed-kernel-git.bats judges R326 by the split kind in CPU time from the kernel's own split, each of its 10 proofs beside the references, against 60% of 2960 ms" {
+  local f=timed-kernel-git.bats
+  moved "$f" split cpu
+  grep -qx 'BASELINE_MS=2960' "$REPO_ROOT/tests/$f" && grep -qx 'RUNS=10' "$REPO_ROOT/tests/$f" || {
+    echo "R326's baseline or run count changed"
+    false
+  }
+  code "$f" '0\.6' || {
+    echo "R326's 60% share is gone"
+    false
+  }
+  code "$f" 'VBW_TIMES_FILE' || {
+    echo "R326's proofs are not measured by the kernel's own split"
     false
   }
 }

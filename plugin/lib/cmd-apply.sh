@@ -533,7 +533,7 @@ cmd_apply() {
           | if $o != null then select($n | has($f) and .[$f] == null) | "\($i) cannot lose its \($f): \($f) is a required field of a \($kind), so give it a value instead of null"
             else select(($n | has($f) | not) or $n[$f] == null) | "\($i) is a new \($kind) and lacks \($f), a required field: send every required field of a new \($kind)" end;
       [($p.plans | judge("plan"; [$r.plans[] | select(.phase as $x | $ph | index($x))]; ["phase", "title", "reqs", "files"])),
-       ($p.checks | judge("check"; [$r.checks[] | select(.req as $x | $rq | index($x))]; ["req", "run"]))]
+       ($p.checks | judge("check"; $r.checks; ["req", "run"]))]
       | .[0] // empty' 2> /dev/null) || apply_internal "cannot read the patch rows"
     [ -z "$problem" ] || case "$problem" in *" is a new "*) apply_refuse "$problem" ;; *) vbw_die "--patch refused: $problem"$'\n'"Next: correct that row in the patch document and send it again" ;; esac
     # The milestone's live rules as the addresses leave them, then the rules by words merged in.
@@ -547,7 +547,7 @@ cmd_apply() {
       {phases: [$ph[] | {id, title, reqs} + with_entries(select(.key | IN("goal", "criteria")))
           + (if (.proposed // .tier) != null then {tier: (.proposed // .tier)} else {} end)],
        plans: mergef([.plans[] | select(.phase as $x | any($ph[]; .id == $x)) | with_entries(select(.key | IN("id", "phase", "title", "reqs", "files", "after", "tasks", "role", "skills", "adds")))]; $p.plans),
-       checks: mergef([.checks[] | select(.req as $x | any($rq[]; .id == $x))]; $p.checks),
+       checks: mergef([.checks[] | select((.req as $x | any($rq[]; .id == $x)) or (.id as $i | any($p.checks[]; type == "object" and .id == $i)))]; $p.checks),
        rules: merge([$rq[] | .id as $q | (.rules // []) | to_entries[] | .key as $k | .value | rule_edit($ops; "\($q).\($k + 1)")
            | select(has("retired") | not) | {req: $q, text, check} + (if has("plan") then {plan} else {} end) + (if has("main") then {main} else {} end)]; $p.rules; ["req", "text"])}') \
       || apply_internal "cannot merge the patch"

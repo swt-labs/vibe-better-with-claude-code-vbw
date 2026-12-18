@@ -315,11 +315,12 @@ has_clock() {
     esac
     # A speed benchmark judged at its real limit: every run of one sets the
     # limit on the same line. tests/bench-limits.bats checks the limit logic
-    # itself, with 100 ms of extra work against 20 ms.
+    # itself, with 100 ms of extra work against 20 ms. A run that only prints the
+    # reference (VBW_BENCH_REFERENCE=program or document, R357) measures nothing.
     [ "$f" != tests/bench-limits.bats ] || continue
     grep -qE 'tools/bench-(hooks|panel)\.sh' "$f" || continue
     if grep -E 'bash +"?\$(BENCH|\{?REPO_ROOT\}?/tools/bench-|BATS_TEST_DIRNAME/\.\./tools/bench-)' "$f" \
-      | grep -qv '_BUDGET_MS='; then bad="$bad $f(benchmark)"; fi
+      | grep -v '_BUDGET_MS=' | grep -qvE 'VBW_BENCH_REFERENCE=(program|document) '; then bad="$bad $f(benchmark)"; fi
   done
   [ -z "$bad" ] || {
     echo "default-run test files that measure a duration:$bad"

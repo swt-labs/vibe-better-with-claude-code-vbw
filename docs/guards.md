@@ -453,8 +453,15 @@ never before the call. Mark a server read-only only when its tools really only r
   the budget, the ratio and the scaled budget) and the bench still passes; a
   case above the scaled budget fails. `VBW_BENCH_REFERENCE_MS` stands in for the
   measured reference. CI sets no reference of its own. Measured in October 2026 (an M1 Max Mac and
-  GitHub's macOS runners): the file guard about 4 to 5 ms, the Bash guard about
-  10 to 13 ms, the answer hook about 1 ms. A real slowdown
+  GitHub's macOS runners): the file guard about 4 to 5 ms, the answer hook about 1 ms.
+  The Bash guard, measured in December 2026 on an M1 Max Mac under `PATH=/bin:$PATH`
+  (every case is in `tools/probes/guard-headroom.json`): 20 to 23 ms in a call it judges
+  alone, 44 to 48 ms when a second pass reads a script file. Most of that is jq
+  compiling the guard's program, so the guard is written to keep that small: a
+  message is built by `J` from an array, never by string interpolation (jq compiles
+  each interpolation to many times what an array costs), the commands a loop
+  keeps in are a text table, and a test several branches share is made once. The
+  aim of 15% headroom (21 ms, 42 ms with a script file) is not met yet. A real slowdown
   (an added subprocess costs several ms) still shows. When the machine is too
   busy to measure (starting the shell and jq alone takes longer than 25 ms),
   the benchmark reports that the machine is busy, judges nothing and does not
@@ -462,6 +469,20 @@ never before the call. Mark a server read-only only when its tools really only r
   waiting) applies the same rule: a busy machine is reported, not failed, and a
   difference over its margin is measured once more. CI runs it with the same
   limit as a local run.
+
+  An agent of a build or fix run runs the bench itself (R357), so a Dev who
+  changes a guard's speed measures it without the main session. The bench
+  writes only under `.vbw/runtime/scratch/bench-hooks/` of the folder it runs
+  in, every write a plain path (the Bash guard of a run refuses a write whose
+  path it cannot place: one through a variable, a `mktemp`, a `cd` to a
+  variable), and removes that folder when it ends, fails or is stopped (INT,
+  TERM, HUP). One bench runs per project: the folder is taken with `mkdir` and
+  holds `pid`, the bench's process id; a second bench waits for a live holder,
+  says which process it waits for and writes nothing, and takes over a folder
+  whose bench is gone. The reference program and document are printed, never
+  written to a folder the caller names: `VBW_BENCH_REFERENCE=program` and
+  `VBW_BENCH_REFERENCE=document` print them to standard output and write
+  nothing; `VBW_BENCH_REFERENCE_FILES=DIR` is refused (exit 2).
 
   Why the reference is measured net of startup (R233, measured 2026-10-31 with
   `VBW_BENCH_STEPS=1 bash tools/bench-hooks.sh`, on the Mac and in

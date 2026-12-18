@@ -30,14 +30,14 @@ def destructive:
       ( select($s == "clean" and any($a[]; test("^-[A-Za-z]*f|^--force$"))) | "git clean -f deletes untracked files" ),
       ( select(($s == "checkout" or $s == "restore") and any($a[]; test("^(\\.|\\*|:/)$"))
                and (($s == "restore" and any($a[]; . == "--staged") and (any($a[]; test("^(--worktree|-W)$")) | not)) | not))
-        | "git \($s) of the whole tree discards uncommitted work" ),
+        | (["git ", $s, " of the whole tree discards uncommitted work"] | J) ),
       ( select($s == "branch" and (any($a[]; . == "-D")
                or (any($a[]; test("^(-d|--delete)$")) and any($a[]; test("^(-f|--force)$")))))
         | "git branch -D deletes unmerged work" ),
-      ( select($s == "stash" and (($a[0] // "") | test("^(drop|clear)$"))) | "git stash \($a[0]) deletes stashed work" ),
+      ( select($s == "stash" and (($a[0] // "") | test("^(drop|clear)$"))) | (["git stash ", ($a[0]), " deletes stashed work"] | J) ),
       ( select(($s | test("^filter-(branch|repo)$")) or ($s == "update-ref" and any($a[]; . == "-d"))
                or ($s == "reflog" and (($a[0] // "") | test("^(expire|delete)$"))))
-        | "git \($s) rewrites or deletes history" ) );
+        | (["git ", $s, " rewrites or deletes history"] | J) ) );
 
 # Programs that only read the files they are given.
 def reader: test("^(cat|jq|head|tail|less|more|grep|egrep|rg|wc|git|ls|stat|diff|cmp|shasum|sha256sum|file|test|sort|awk|gawk|nawk|cut|nl|column|paste|\\[\\[?)$");
@@ -91,30 +91,24 @@ def record_inline:
 def paths: (.args[] | sub("^--?[A-Za-z0-9-]+="; "")), .out[], .in[];
 
 
-def approve_call:
+# The vbw command W as a simple command names it, bare or run through a shell (sh -c style words): the
+# command with .cmd vbw and .args from the subcommand on, or nothing. One definition: a compiled
+# copy of it costs about 0.8 million machine cycles, and a guard call pays for each copy.
+def vbw_call($w):
   (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
-  | select(.cmd == "vbw" and (.args[0] // "") == "approve");
-
-def apply_call:
-  (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
-  | select(.cmd == "vbw" and (.args[0] // "") == "apply");
-
-def check_call:
-  (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
-  | select(.cmd == "vbw" and (.args[0] // "") == "check");
+  | select(.cmd == "vbw" and (.args[0] // "") == $w);
 
 # The ids of the main-session checks (R324): the glance carries them; a record read directly has the checks.
 def main_check_ids($g): $g.record.main_checks // [$g.record.checks[]? | select(.main == true) | .id];
 
 def loop_call:
-  (if .cmd | shell then {cmd: ((.args[0] // "") | basename), args: .args[1:]} else . end)
-  | select(.cmd == "vbw" and (.args[0] // "") == "loop")
+  vbw_call("loop")
   # A bare help form (vbw loop --help, vbw loop start -h) is read, not run; --help anywhere else is a value.
   | select((.args[1:] | (. == ["--help"] or . == ["-h"] or (length == 2 and (.[1] | test("^(--help|-h)$"))))) | not)
   | (.args[1] // "");
 
 def everywhere:
-  ( approve_call | "only the user approves the contract: ask with the approval menu (AskUserQuestion, the question vbw show contract prints; vbw show contract shows what they approve); /vbw:approve is the user's own command\nNext: ask the user with the approval menu (AskUserQuestion) instead of running vbw approve" ),
+  ( vbw_call("approve") | "only the user approves the contract: ask with the approval menu (AskUserQuestion, the question vbw show contract prints; vbw show contract shows what they approve); /vbw:approve is the user's own command\nNext: ask the user with the approval menu (AskUserQuestion) instead of running vbw approve" ),
   ( loop_call | select(. == "start") | "only the user arms the loop: /vbw:loop ITEM... --ceiling USD is the user's own command, like /vbw:approve\nNext: ask the user to run /vbw:loop with the items and the ceiling they choose; never run vbw loop start yourself" ),
   ( loop_call | select(. == "next" or . == "park") | "vbw loop next and vbw loop park are the kernel's own loop steps: the Stop hook of /vbw:loop runs them, never a tool call\nNext: end your turn; the loop's Stop hook gives the next step" ),
   ( select((.out | any(.[]; consent_path)) or ((.cmd | reader) | not) and any(.args[]; consent_path)) | consent_reason );
@@ -131,25 +125,31 @@ def loop_outward:
         (.[0]) as $o | if ($o | contains("=") | not) and any($vals[]; . == $o) then .[2:] else .[1:] end);
     def first($vals): (sub($vals) | .[0] // "");
     def second($vals): (sub($vals) | .[1] // "");
-    ( select(.cmd == "git") | git_words as $g | select(($g[0] // "") == "push") | ["git push", "push"] ),
-    ( select(.cmd == "gh") | ["-R", "--repo", "--hostname"] as $v | select(first($v) == "release" and (second($v) | test("^(list|view|download)$") | not)) | ["gh release", "release"] ),
-    ( select(.cmd == "gh") | ["-R", "--repo", "--hostname"] as $v | select(first($v) == "pr" and second($v) == "create") | ["gh pr create", "open the pull request"] ),
-    ( select(.cmd == "npm" and first(["--tag", "--registry", "--otp", "--access", "--workspace", "-w", "--userconfig", "--prefix", "-C", "--loglevel"]) == "publish") | ["npm publish", "publish"] ),
-    ( select(.cmd == "cargo" and first(["--config", "-Z", "--color"]) == "publish") | ["cargo publish", "publish"] ),
-    ( select(.cmd == "twine" and first(["--config-file"]) == "upload") | ["twine upload", "upload"] ),
-    ( select(.cmd == "gem" and first(["--config-file"]) == "push") | ["gem push", "push"] ),
-    ( select(.cmd == "docker" and first(["--context", "-c", "-H", "--host", "--config", "-l", "--log-level", "--tlscacert", "--tlscert", "--tlskey"]) == "push") | ["docker push", "push"] ),
-    ( select(.cmd == "vercel" and ((.args[0] // "-") | startswith("-")) and (any(.args[]; test("^(-h|--help|-v|--version)$")) | not)
-             or .cmd == "vercel" and first(["--token", "-t", "--scope", "-S", "--cwd", "--global-config", "-Q", "--local-config", "-A"]) == "deploy") | ["vercel deploy", "deploy"] ),
-    ( select(.cmd == "netlify" and first(["--filter", "--cwd", "--auth", "--httpProxy"]) == "deploy") | ["netlify deploy", "deploy"] ),
-    ( select(.cmd == "fly" and first(["-a", "--app", "-c", "--config", "-t", "--access-token"]) == "deploy") | ["fly deploy", "deploy"] ),
-    ( select(.cmd == "flyctl" and first(["-a", "--app", "-c", "--config", "-t", "--access-token"]) == "deploy") | ["flyctl deploy", "deploy"] ),
-    ( select(.cmd == "heroku" and first(["-a", "--app", "-r", "--remote"]) == "container:push") | ["heroku container:push", "deploy"] ),
-    ( select(.cmd == "heroku" and first(["-a", "--app", "-r", "--remote"]) == "container:release") | ["heroku container:release", "deploy"] ),
-    ( select(.cmd == "heroku" and first(["-a", "--app", "-r", "--remote"]) == "pipelines:promote") | ["heroku pipelines:promote", "deploy"] ),
-    ( select(.cmd == "wrangler" and first(["--env", "-e", "--config", "-c"]) == "deploy") | ["wrangler deploy", "deploy"] ),
-    ( select(.cmd == "wrangler" and first(["--env", "-e", "--config", "-c"]) == "publish") | ["wrangler publish", "deploy"] )
-  | "the loop never leaves the project: \(.[0]) is not run while a loop is on\nNext: wait for the loop to end, or stop it with /vbw:loop stop, then \(.[1]) yourself";
+    # The commands that leave the project, one row each: the command, the options before the subcommand
+    # that take a value, the subcommand, a pattern the word after it must match (empty: any), what is
+    # refused, and what to do. The table is text: jq compiles a constant array element by element, and
+    # compiling is most of a guard call.
+    def rows: "gh|-R --repo --hostname|release|^(?!list$)(?!view$)(?!download$)|gh release|release
+    gh|-R --repo --hostname|pr|^create$|gh pr create|open the pull request
+    npm|--tag --registry --otp --access --workspace -w --userconfig --prefix -C --loglevel|publish||npm publish|publish
+    cargo|--config -Z --color|publish||cargo publish|publish
+    twine|--config-file|upload||twine upload|upload
+    gem|--config-file|push||gem push|push
+    docker|--context -c -H --host --config -l --log-level --tlscacert --tlscert --tlskey|push||docker push|push
+    vercel|--token -t --scope -S --cwd --global-config -Q --local-config -A|deploy||vercel deploy|deploy
+    netlify|--filter --cwd --auth --httpProxy|deploy||netlify deploy|deploy
+    fly|-a --app -c --config -t --access-token|deploy||fly deploy|deploy
+    flyctl|-a --app -c --config -t --access-token|deploy||flyctl deploy|deploy
+    heroku|-a --app -r --remote|container:push||heroku container:push|deploy
+    heroku|-a --app -r --remote|container:release||heroku container:release|deploy
+    heroku|-a --app -r --remote|pipelines:promote||heroku pipelines:promote|deploy
+    wrangler|--env -e --config -c|deploy||wrangler deploy|deploy
+    wrangler|--env -e --config -c|publish||wrangler publish|deploy" | split("\n    ")[] | split("|");
+    ( if .cmd == "git" then . else empty end | git_words as $g | if ($g[0] // "") == "push" then . else empty end | ["git push", "push"] ),
+    ( . as $c | rows | select(.[0] == $c.cmd) | . as $r | ($r[1] | split(" ")) as $v
+      | select($c | first($v) == $r[2] and ($r[3] == "" or ($c | second($v) | test($r[3])))) | [$r[4], $r[5]] ),
+    ( if .cmd == "vercel" and ((.args[0] // "-") | startswith("-")) and (any(.args[]; test("^(-h|--help|-v|--version)$")) | not) then . else empty end | ["vercel deploy", "deploy"] )
+  | (["the loop never leaves the project: ", .[0], " is not run while a loop is on\nNext: wait for the loop to end, or stop it with /vbw:loop stop, then ", .[1], " yourself"] | J);
 
 def in_project($g):
   ( select($g.loop_on) | loop_outward ),
@@ -173,7 +173,7 @@ def chat_drives($g):
   select($g.lease == null and ($g.hook.agent_type // "") == "" and ($g.armed or $g.loop_on))
   | select(.cmd == "git") | git_words as $w | ($w[0] // "") as $s
   | select($s | test("^(commit|commit-tree|push|rebase|merge|pull|cherry-pick|revert|am)$"))
-  | "git \($s) by VBW's chat while \(if $g.armed then "an autonomous run is armed" else "a loop runs" end): plan work is committed by vbw commit PLAN \"type(scope): description\" inside the run, never by hand\nNext: follow the proof's Next line, or run vbw commit PLAN \"type(scope): description\"; the user commits by hand from their own terminal";
+  | (["git ", $s, " by VBW's chat while ", (if $g.armed then "an autonomous run is armed" else "a loop runs" end), ": plan work is committed by vbw commit PLAN \"type(scope): description\" inside the run, never by hand\nNext: follow the proof's Next line, or run vbw commit PLAN \"type(scope): description\"; the user commits by hand from their own terminal"] | J);
 
 # mktemp makes a file in TMPDIR (else /tmp) unless a template or -p names a folder: with no TMPDIR
 # set on the command (TMPDIR=DIR mktemp) or in the guard's environment, that is a write outside the
@@ -191,22 +191,22 @@ def mktemp_targets:
 # within the run's files.
 def in_run($g):
   # R324: the main-session checks run only in the main session, after the build wave.
-  ( check_call | .args[1:] as $a
+  ( vbw_call("check") | .args[1:] as $a
     | ( select($a | any(.[]; . == "--main"))
         | "vbw check --main is the main session's: it runs the main-session checks after the build wave\nNext: leave it to the main session; run your plan's other checks" ),
       ( main_check_ids($g) as $m | [$a[] | select(. as $x | $m | index($x) != null)][0] // empty
-        | "\(.) is a main-session check: only the main session runs it, after the build wave (vbw check --main)\nNext: leave it to the main session; run your plan's other checks, and say in your notes that \(.) waits for the main session" ) ),
+        | ([., " is a main-session check: only the main session runs it, after the build wave (vbw check --main)\nNext: leave it to the main session; run your plan's other checks, and say in your notes that ", ., " waits for the main session"] | J) ) ),
   # The Lead's job under a plan run is vbw apply (plain, --patch, --add); --amend stays the main session's (R250).
-  ( apply_call
+  ( vbw_call("apply")
     | select((($g.hook.agent_type // "") == "vbw:lead" and ($g.lease.kind // "") == "plan" and (.args | any(.[]; . == "--amend") | not)) | not)
     | "vbw apply changes the plan of record: only the main session runs it, in every mode (--amend, --patch, --add included)\nNext: report it so the main session amends or patches the plan" ),
   ( select(written(glance_path)) | glance_reason ),
   ( select(.cmd == "git") | git_words as $w | ($w[0] // "") as $s | $w[1:] as $a
     | ( select($s | test("^(commit|commit-tree|push|rebase|merge|pull|cherry-pick|revert|am)$"))
-        | "git \($s) by a builder: commits go through vbw commit PLAN \"type(scope): description\"\nNext: run vbw commit PLAN \"type(scope): description\" with the files you changed" ),
+        | (["git ", $s, " by a builder: commits go through vbw commit PLAN \"type(scope): description\"\nNext: run vbw commit PLAN \"type(scope): description\" with the files you changed"] | J) ),
       ( select(($s == "stash" and (($a[0] // "") | test("^(list|show)$") | not)) or ($s | test("^(switch|reset)$"))
                or ($s == "checkout" and (any($a[]; . == "--") | not)))
-        | "git \($s) by a builder changes the working tree other builders share: undo your own change by editing your files" ) ),
+        | (["git ", $s, " by a builder changes the working tree other builders share: undo your own change by editing your files"] | J) ) ),
   ( . as $c | git_paths | shell_write_denial($g | .unplaced = ($c | git_unplaced)) ),
   ( shell_writes | shell_write_denial($g) ),
   ( select(.cmd | interpreter) | [((.args | join("\n")) | program_writes | map(.target)), inplace_files] | add | program_denial(shell_write_denial($g)) ),
@@ -253,7 +253,7 @@ def request_all($g; $targets; $scripts):
   select(($targets | length) + ($scripts | length) > 0)
   | "vbw-read",
     ($g.hook | {session_id, agent_type, tool_name, cwd} + (if ($scripts | length) > 0 then {tool_input: {command: $g.hook.tool_input.command}} else {} end) | tojson),
-    ($targets | unique[] | "target\t\(.[0])\t\(.[1])"),
+    ($targets | unique[] | (["target\t", .[0], "\t", .[1]] | J)),
     ($scripts | unique[] | "script\t" + join("\t"));
 
 def run:

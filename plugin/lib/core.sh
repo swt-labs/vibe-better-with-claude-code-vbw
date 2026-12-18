@@ -39,6 +39,52 @@ VBW_GUARD_FILES=()
 VBW_GUARD_LOCKS=()
 VBW_GUARD_DIRS=()
 VBW_GUARD_EXIT=0
+# VBW_TIMES_OUT: the file that gets this process's CPU line as it exits (vbw_times_init), or empty.
+VBW_TIMES_OUT=
+
+# vbw_times_init: with VBW_TIMES_FILE set, read it once, take it out of the environment (the
+# child processes this one starts never see it, so only the outermost vbw writes) and make sure
+# the exit guard runs as the process ends, so the line is written whatever command ran. A
+# caller's EXIT trap is never replaced: with one in place the line is written when it calls
+# vbw_guard_run.
+vbw_times_init() {
+  [ -n "${VBW_TIMES_FILE:-}" ] || return 0
+  VBW_TIMES_OUT=$VBW_TIMES_FILE
+  unset VBW_TIMES_FILE
+  if [ "$VBW_GUARD_EXIT" -eq 0 ] && [ -z "$(trap -p EXIT)" ]; then
+    trap vbw_guard_run EXIT
+    VBW_GUARD_EXIT=1
+  fi
+}
+
+# vbw_times_ms TIME: bash's times figure (1m2.345s) in whole ms, left in VBW_TIMES_MS (no
+# process is started, so the figure is not made larger by reading it).
+VBW_TIMES_MS=0
+vbw_times_ms() {
+  local t=${1%s} min sec
+  min=${t%%m*}
+  sec=${t#*m}
+  VBW_TIMES_MS=$(( (10#$min * 60 + 10#${sec%.*}) * 1000 + 10#${sec#*.} ))
+}
+
+# vbw_times_write: append "SHELL CHILDREN" (this shell's own CPU and its child processes', in ms,
+# from bash's times) to VBW_TIMES_OUT, once. Last in vbw_guard_run, so the cleanup counts.
+vbw_times_write() {
+  local out=$VBW_TIMES_OUT tmp sh_user sh_sys ch_user ch_sys
+  [ -n "$out" ] || return 0
+  VBW_TIMES_OUT=
+  tmp="$out.$$"
+  times > "$tmp" 2>/dev/null || return 0
+  { read -r sh_user sh_sys && read -r ch_user ch_sys; } < "$tmp" || true
+  rm -f "$tmp" 2>/dev/null || true
+  [ -n "${ch_sys:-}" ] || return 0
+  local shell_ms children_ms
+  vbw_times_ms "$sh_user"; shell_ms=$VBW_TIMES_MS
+  vbw_times_ms "$sh_sys"; shell_ms=$(( shell_ms + VBW_TIMES_MS ))
+  vbw_times_ms "$ch_user"; children_ms=$VBW_TIMES_MS
+  vbw_times_ms "$ch_sys"; children_ms=$(( children_ms + VBW_TIMES_MS ))
+  printf '%s %s\n' "$shell_ms" "$children_ms" >> "$out" 2>/dev/null || true
+}
 
 # vbw_guard_add KIND PATH: remove PATH on interrupt, die or vbw_guard_drop.
 # KIND is file, lock (a lock file, or the lock directory of an older VBW) or dir (a directory tree, rm -rf;
@@ -92,6 +138,7 @@ vbw_guard_reset() {
   VBW_GUARD_LOCKS=()
   VBW_GUARD_DIRS=()
   VBW_GUARD_EXIT=0
+  VBW_TIMES_OUT=
 }
 
 # Remove everything registered (files and locks with rm, an old lock directory with rmdir).
@@ -108,6 +155,7 @@ vbw_guard_run() {
   VBW_GUARD_FILES=()
   VBW_GUARD_LOCKS=()
   VBW_GUARD_DIRS=()
+  vbw_times_write
 }
 
 # vbw_guard_drop PATH: clean up one registered path now (file or lock dir);
@@ -141,7 +189,7 @@ vbw_guard_forget() {
   VBW_GUARD_DIRS=(${keep[@]+"${keep[@]}"})
   [ $(( ${#VBW_GUARD_FILES[@]} + ${#VBW_GUARD_LOCKS[@]} + ${#VBW_GUARD_DIRS[@]} )) -eq 0 ] || return 0
   [ -n "$VBW_TRAPS_HELD" ] || trap - INT TERM HUP
-  if [ "$VBW_GUARD_EXIT" -eq 1 ]; then trap - EXIT; VBW_GUARD_EXIT=0; fi
+  if [ "$VBW_GUARD_EXIT" -eq 1 ] && [ -z "$VBW_TIMES_OUT" ]; then trap - EXIT; VBW_GUARD_EXIT=0; fi
 }
 
 vbw_usage_error() {

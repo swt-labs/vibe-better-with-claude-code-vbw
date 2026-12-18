@@ -218,6 +218,21 @@ fix_stopped() {
   [ "$tf" = '{}' ] || testfiles_save "$record" "$tf" "$head" "$at"
 }
 
+# fix_broke_keep FIX IDS: the checks of finished work FIX's last re-check broke (a JSON array of
+# check ids), kept in .vbw/runtime/broke/FIX.json for the next round's vbw show fix (R359); an empty
+# list removes the file. Written atomically, and never into the record: the output stays in
+# .vbw/runtime/output/.
+fix_broke_keep() {
+  local dir="$VBW_RUNTIME/broke" tmp
+  if [ "$2" = '[]' ]; then
+    rm -f "$dir/$1.json"
+    return 0
+  fi
+  mkdir -p "$dir" || vbw_die "cannot create $dir"
+  tmp=$(mktemp "$dir/keep.XXXXXX") || vbw_die "cannot create a temporary file in $dir"
+  printf '%s\n' "$2" > "$tmp" && mv -f "$tmp" "$dir/$1.json" || { rm -f "$tmp"; vbw_die "cannot keep the broken checks of $1 in $dir"; }
+}
+
 # cmd_fix_done_body ID...: the round's re-check and the judging of each fix (the body of
 # vbw fix done, unchanged by its being a job); notes what stays open and why for fixjob.sh.
 cmd_fix_done_body() {
@@ -445,17 +460,23 @@ cmd_fix_done_body() {
     if [ -n "$tfbad" ] && printf '%s' "$record" | jq -e --arg f "$id" 'any(.fixes[]; .id == $f and .command == "test")' > /dev/null; then
       ebuf="$ebuf$(printf 'vbw: %s: these test files still do not pass: %s\n' "$id" "$tfbad")"$'\n'
       fixjob_open "$id" "$id: these test files still do not pass: $tfbad"
+      # The kept list follows this round's re-check here too: a check that passes drops out.
+      fix_broke_keep "$id" "$(printf '%s' "$results" | jq -c --slurpfile mine <(cmd_fix_checks "$record" "$id" | jq -R . | jq -sc 'map(select(length > 0))') --argjson all "$served" \
+        '$mine[0] as $mine | [to_entries[] | select(.value.status != "pass" and (.key as $k | ($mine | index($k)) or (($all | index($k)) | not))) | .key]')"
       bad=1
       continue
     fi
     failed=$(printf '%s' "$results" | jq -r --slurpfile mine <(cmd_fix_checks "$record" "$id" | jq -R . | jq -sc 'map(select(length > 0))') --argjson all "$served" \
       '$mine[0] as $mine | [to_entries[] | select(.value.status != "pass" and (.key as $k | ($mine | index($k)) or (($all | index($k)) | not))) | "\(.key) \(.value.status)"] | join(", ")')
     if [ -n "$failed" ]; then
+      fix_broke_keep "$id" "$(printf '%s' "$results" | jq -c --slurpfile mine <(cmd_fix_checks "$record" "$id" | jq -R . | jq -sc 'map(select(length > 0))') --argjson all "$served" \
+        '$mine[0] as $mine | [to_entries[] | select(.value.status != "pass" and (.key as $k | ($mine | index($k)) or (($all | index($k)) | not))) | .key]')"
       ebuf="$ebuf$(printf 'vbw: %s broke finished work: these checks of finished requirements do not pass: %s\n' "$id" "$failed")"$'\n'
       fixjob_open "$id" "$id broke finished work: these checks of finished requirements do not pass: $failed"
       bad=1
       continue
     fi
+    fix_broke_keep "$id" '[]'
     human=$(printf '%s' "$record" | jq -r --arg f "$id" '. as $r | [.fixes[] | select(.id == $f)][0] as $x
       | any($r.requirements[]; .id == $x.req and .proof == "human")')
     if [ "$human" = true ]; then

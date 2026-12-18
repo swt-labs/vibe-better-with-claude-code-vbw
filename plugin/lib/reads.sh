@@ -534,22 +534,41 @@ reads_start_only() {
   [ "$n" -gt 0 ]
 }
 
-# reads_depinfo COPY STATE: what the kept build folders (STATE/kept) vouch for, as a JSON array
-# of the tracked files of COPY. Cargo decides what to rebuild by file dates and opens an
-# unchanged source never, so a run's own reads miss it; rustc's dep-info does name it. Named:
-#   - every source inside the copy that a dep-info file (*.d, makefile form: "TARGET: SOURCE...",
-#     a space in a name escaped with a backslash) of the folder names, a relative one from the
-#     folder of the Cargo.toml that named the build folder;
-#   - every tracked file of the package (the folder of the nearest tracked Cargo.toml) of a
-#     source named by a build script's dep-info (build/*/build_script_build-*.d): the script may
-#     read any file of it.
+# reads_depinfo COPY STATE: what the kept build folders (STATE/kept) vouch for, as one JSON
+# object {files, git}: the tracked files of COPY that the build read, and whether it read the
+# project through git. Cargo decides what to rebuild by file dates and opens an unchanged source
+# never, so a run's own reads miss it; rustc's dep-info does name it. Every path a dep-info file
+# (*.d, makefile form: "TARGET: SOURCE...", a space in a name escaped with a backslash) or a
+# build script's output (cargo:rerun-if-changed=) names is judged the same way: a relative one is
+# made absolute first (a .d source from the folder of the Cargo.toml that named the build
+# folder, a rerun-if-changed path from each package folder of its script), '.' and '..' folded;
+# then, in this order:
+#   - under the copy's git folder (either spelling), or inside the copy with a .git part: a git
+#     read ({git: true}). It comes first because a result that depends on the commit (HEAD,
+#     index, refs) must never be reused after the commit moved: a dropped git path would let it;
+#   - inside the copy: a read of that tracked file, or of every tracked file under that folder
+#     (the copy's root included); nothing when it names no tracked file;
+#   - anywhere else: left out (a path outside the project is no read of it).
+# Also named: every tracked file of the package (the folder of the nearest tracked Cargo.toml)
+# of a source named by a build script's dep-info (build/*/build_script_build-*.d): the script may
+# read any file of it.
 # Fails, so that no read list is vouched for, when a dep-info file or a build script's output
-# cannot be read or parsed, a relative source leads out of the copy, or a rerun-if-changed path
-# of a build script's output (build/*/output) leads out of its package.
+# cannot be read or parsed, or the copy's .git is missing, unreadable or empty.
 reads_depinfo() {
-  local copy=$1 st=$2 d b root all='[]'
+  local copy=$1 st=$2 d b root all='{"files":[],"git":false}' gl gp line=
   root=$(cd "$copy" 2> /dev/null && pwd -P 2> /dev/null) || return 1
-  [ -f "$st/kept" ] || { printf '[]\n'; return 0; }
+  [ -f "$st/kept" ] || { printf '{"files":[],"git":false}\n'; return 0; }
+  # The copy's git folder, in both spellings (through the copy's own path, and its real path:
+  # what git rev-parse --git-dir prints). Read once per collection; fails when .git cannot be read.
+  if [ -d "$copy/.git" ]; then gl=$copy/.git; gp=$root/.git
+  else
+    { read -r line < "$copy/.git"; } 2> /dev/null || [ -n "$line" ] || return 1
+    line=${line#gitdir: }
+    [ -n "$line" ] || return 1
+    case $line in /*) gl=$line ;; *) gl=$copy/$line ;; esac
+    gl=$(cd "$gl" 2> /dev/null && pwd) || return 1
+    gp=$(cd "$gl" 2> /dev/null && pwd -P 2> /dev/null) || return 1
+  fi
   while IFS= read -r -d '' d && IFS= read -r -d '' b; do
     [ -d "$copy/$d" ] || continue
     (cd "$copy" && find "$d" -type f -name '*.d' -print0) > "$st/dep.l" || return 1
@@ -558,36 +577,41 @@ reads_depinfo() {
     (cd "$copy" && find "$d" -type f -name output -path '*/build/*/output' -print0) > "$st/dep.l" || return 1
     # shellcheck disable=SC2016 # the inner shell's own words
     (cd "$copy" && xargs -0 -r sh -c 'for f; do printf "@@O %s\n" "$f"; cat "$f" || exit 1; printf "\n"; done' sh) < "$st/dep.l" > "$st/dep.o" 2> /dev/null || return 1
-    all=$(printf '%s\n' "$all" | jq -c --rawfile dd "$st/dep.d" --rawfile oo "$st/dep.o" --slurpfile k "$st/kids.json" --arg base "$b" --arg c1 "$copy" --arg c2 "$root" '
-      def norm($b): ($b + "/" + .) | split("/")
-        | reduce .[] as $s ([]; if $s == "" or $s == "." then .
-            elif $s == ".." then (if length == 0 then error("a path leads out of the copy") else .[:-1] end)
-            else . + [$s] end) | join("/");
-      def inside($b): if startswith("/")
-        then (if startswith($c1 + "/") then .[($c1 | length) + 1:] elif startswith($c2 + "/") then .[($c2 | length) + 1:] else empty end | norm(""))
-        else norm($b) end;
+    all=$(printf '%s\n' "$all" | jq -c --rawfile dd "$st/dep.d" --rawfile oo "$st/dep.o" --slurpfile k "$st/kids.json" --arg base "$b" --arg c1 "$copy" --arg c2 "$root" --arg gl "$gl" --arg gp "$gp" '
+      def anorm: split("/") | reduce .[] as $s ([]; if $s == "" or $s == "." then . elif $s == ".." then .[:-1] else . + [$s] end) | "/" + join("/");
+      def under($p): . == $p or startswith($p + "/");
+      def tail($p): if . == $p then "" else .[($p | length) + 1:] end;
+      ($c1 | anorm) as $a1 | ($c2 | anorm) as $a2 | ($gl | anorm) as $g1 | ($gp | anorm) as $g2
+      | def judge($from): (if startswith("/") then . else $a1 + "/" + $from + "/" + . end) | anorm
+          | if under($g1) or under($g2) then {git: true}
+            elif under($a1) then {rel: tail($a1)} elif under($a2) then {rel: tail($a2)}
+            else empty end
+          | if has("rel") and (.rel | split("/") | index(".git") != null) then {git: true} else . end;
       def toks: gsub("\\\\ "; "\u0001") | gsub("\\$\\$"; "$") | gsub("\\\\#"; "#")
         | [splits("[ \t]+")] | map(select(length > 0) | gsub("\u0001"; " "));
       $k[0].files as $tracked | ($tracked | keys) as $all
       | ($all | map(select(. == "Cargo.toml" or endswith("/Cargo.toml")) | sub("/?Cargo\\.toml$"; "") | {key: ., value: true}) | from_entries) as $cg
       | def pkg: (split("/")[:-1]) as $p | ([range($p | length; -1; -1) | $p[:.] | join("/") | select($cg[.])] | first // "");
+      def within($r): . as $f | $r == "" or $f == $r or ($f | startswith($r + "/"));
       ($dd | split("@@D ")[1:] | map(
           (index("\n")) as $nl | {f: .[:$nl], t: .[$nl + 1:]}
-          | .rel = [.t | gsub("\\\\\n"; " ") | split("\n")[] | gsub("^[ \t]+|[ \t]+$"; "") | select(length > 0 and (startswith("#") | not))
+          | .js = [.t | gsub("\\\\\n"; " ") | split("\n")[] | gsub("^[ \t]+|[ \t]+$"; "") | select(length > 0 and (startswith("#") | not))
               | if test("^.*?:([ \t]|$)") then sub("^.*?:(?=[ \t]|$)"; "") | toks | .[] else error("unparsable dep-info") end
-              | inside($base) | select(length > 0)])) as $ch
+              | judge($base)]
+          | .rel = [.js[] | .rel // empty | select(length > 0)])) as $ch
       | ([$ch[] | select(.f | test("/build/[^/]+/build_script_build-[^/]*\\.d$"))
           | {n: (.f | split("/")[-2] | sub("-[^-]*$"; "")), p: ([.rel[] | select($tracked[.]) | pkg] | unique)}]) as $bs
       | ($bs | group_by(.n) | map({key: .[0].n, value: (map(.p[]) | unique)}) | from_entries) as $pk
       | ([$bs[].p[]] | unique) as $pkgs
-      | ($oo | split("@@O ")[1:] | map((index("\n")) as $nl | {f: .[:$nl], t: .[$nl + 1:]})
-          | map(select($pk[.f | split("/")[-2] | sub("-[^-]*$"; "")] != null)
-            | ($pk[.f | split("/")[-2] | sub("-[^-]*$"; "")]) as $pds
-            | .t | split("\n")[] | capture("^cargo::?rerun-if-changed=(?<x>.+)$") | .x as $x
-            | if any($pds[]; . as $pd | ($x | if startswith("/") then inside("") else norm($pd) end) as $r | $pd == "" or $r == $pd or ($r | startswith($pd + "/")))
-              then 0 else error("a rerun-if-changed path leads out of its package") end) | length) as $chk
-      | . + ([$ch[] | .rel[] | select($tracked[.])]
-          + [$all[] | select(. as $f | $pkgs | any(. as $p | $p == "" or ($f | startswith($p + "/"))))]) | unique' 2> /dev/null) || return 1
+      | ([$oo | split("@@O ")[1:][] | (index("\n")) as $nl | {f: .[:$nl], t: .[$nl + 1:]}
+          | ($pk[.f | split("/")[-2] | sub("-[^-]*$"; "")]) as $pds | select($pds != null)
+          | .t | split("\n")[] | capture("^cargo::?rerun-if-changed=(?<x>.+)$") | .x as $x
+          | $pds[] as $pd | $x | judge($pd)]) as $rr
+      | {files: (.files + [$ch[] | .rel[] | select($tracked[.])]
+          + [$all[] | select(. as $f | $pkgs | any(. as $p | $f | within($p)))]
+          + [$rr[] | .rel // empty | . as $r | if $tracked[$r] then $r else ($all[] | select(within($r))) end]
+          | unique),
+         git: (.git or any($ch[].js[]; .git == true) or any($rr[]; .git == true))}' 2> /dev/null) || return 1
   done < "$st/kept"
   vbw_out '%s\n' "$all"
 }
@@ -617,8 +641,10 @@ reads_collect() {
   [ -z "$line" ] || git=true
   reads_prune "$st" || return 1
   # What the kept build folders vouch for; when they cannot, this unit has no list, though the
-  # state below stays whole for the units after it.
-  reads_depinfo "$copy" "$st" > "$st/dep.json" || { depok=1; printf '[]\n' > "$st/dep.json"; }
+  # state below stays whole for the units after it. Its files join the run's files; its git (a build
+  # script watched the copy's git folder) joins the access-time mark above: the run reads the project
+  # through git, so its result is never reused on a file list alone.
+  reads_depinfo "$copy" "$st" > "$st/dep.json" || { depok=1; printf '{"files":[],"git":false}\n' > "$st/dep.json"; }
   reads_walk "$copy" "$st/moved" -anewer "$st/ref" || return 1
   # The files written inside ignored folders, by this run or before it: those the run opened moved too.
   reads_ignored_new "$copy" "$st" || return 1
@@ -650,7 +676,7 @@ reads_collect() {
     ($moved | split("\u0000") | map(select(length > 0) | strip)) as $m
     | ($h | split("\n") | map(select(length > 0) | split("  ")[0])) as $fps
     | ($l | split("\n") | map(select(length > 0) | fromjson)) as $ls
-    | {files: ([$m[] | select($k[0].files[.])] + $dp[0]), dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: $g} as $own
+    | {files: ([$m[] | select($k[0].files[.])] + $dp[0].files), dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: ($g or $dp[0].git)} as $own
     | ([$m[] as $p | ($w[0].files[$p] // [])[]] | unique) as $ids
     | reduce $ids[] as $id ($own; ($w[0].lists[$id]) as $l
         | {files: (.files + $l.files), dirs: (.dirs + $l.dirs), git: (.git or $l.git)})

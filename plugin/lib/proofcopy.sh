@@ -143,17 +143,37 @@ proofcopy_create() {
 # first). Called directly, never in $(...). proofcopy_release hands every one
 # back; proofcopy_remove and an interrupt remove them.
 proofcopy_create_slots() {
-  local n=1 d
+  local n=1 d got=() i pids=() r cl rf mk ms
   PROOF_COPIES=()
   PROOF_SLOTS=()
   mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   proofcopy_sweep
   # Listed before the copies change, so a worktree whose folder is gone is still left out.
   proofcopy_worktrees
-  while [ "${#PROOF_COPIES[@]}" -lt "$1" ]; do
+  while [ "${#got[@]}" -lt "$1" ]; do
     d="$VBW_RUNTIME/proof.keep.$n"
-    if proofcopy_take "$d"; then proofcopy_ready "$d"; fi
+    if proofcopy_take "$d"; then got+=("$d"); fi
     n=$((n + 1))
+  done
+  # The first slot's copy is made here and the others at the same time (a small project's
+  # copies cost a process or two each, one after the other): each is its own folder, and
+  # they share only the project's repository, which they read.
+  for ((i = 1; i < ${#got[@]}; i++)); do
+    proofcopy_ready_apart "${got[i]}" &
+    pids[i]=$!
+  done
+  proofcopy_ready "${got[0]}"
+  for ((i = 1; i < ${#got[@]}; i++)); do
+    d=${got[i]}
+    wait "${pids[i]}" || vbw_die "cannot make a clean copy of the committed code in $d"
+    r=$(cat "$d/ready.res") || vbw_die "cannot read the result of the copy in $d"
+    rm -f "$d/ready.res"
+    read -r cl rf mk ms <<< "$r"
+    PROOFCOPY_CLAIMED=$((PROOFCOPY_CLAIMED + cl))
+    PROOFCOPY_REFRESHED=$((PROOFCOPY_REFRESHED + rf))
+    PROOFCOPY_MADE=$((PROOFCOPY_MADE + mk))
+    PROOFCOPY_REFRESH_MS=$((PROOFCOPY_REFRESH_MS + ms))
+    PROOF_COPIES+=("$d/tree")
   done
   proofcopy_tidy
   PROOF_COPY=${PROOF_COPIES[0]}
@@ -188,6 +208,23 @@ proofcopy_take() {
   fi
   vbw_guard_add dir "$1"
   PROOF_SLOTS+=("$1")
+}
+
+# proofcopy_ready_apart SLOT: proofcopy_ready for a slot beyond the first, run in the
+# background by proofcopy_create_slots: it owns no guard (the caller's cleanup removes
+# the slot when this fails), counts its own work from zero and leaves the counts in
+# SLOT/ready.res (claimed, refreshed, made, refresh ms) for the caller to add.
+proofcopy_ready_apart() {
+  vbw_guard_reset
+  PROOF_COPIES=(held)
+  PROOFCOPY_CLAIMED=0
+  PROOFCOPY_REFRESHED=0
+  PROOFCOPY_MADE=0
+  PROOFCOPY_REFRESH_MS=0
+  local d=$1
+  proofcopy_ready "$d"
+  printf '%s %s %s %s\n' "$PROOFCOPY_CLAIMED" "$PROOFCOPY_REFRESHED" "$PROOFCOPY_MADE" "$PROOFCOPY_REFRESH_MS" > "$d/ready.res.new" \
+    && mv "$d/ready.res.new" "$d/ready.res"
 }
 
 # proofcopy_ready SLOT: the held slot's copy brought up to date, or made fresh

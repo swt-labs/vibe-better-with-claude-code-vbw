@@ -401,13 +401,23 @@ bench_split() {
 # program and the document are written by the bench itself with fixed, deterministic
 # content (the program within 10% of the Bash guard and the programs it includes), never the shipped
 # guard or a project file, so the reference does not drift with releases; the sizes are
-# stated in the provenance comment. VBW_BENCH_REFERENCE_FILES=DIR (tests) writes the two
-# files into DIR and exits without measuring. The nominal figure is remeasured for the
+# stated in the provenance comment. VBW_BENCH_REFERENCE=program or document (tests) prints
+# one of them and exits without measuring (R357). The nominal figure is remeasured for the
 # shape: the comment names the M1 Max figures (five runs, dated) and GitHub's figure from
 # the pull request's shard-1 log; the M1 Max figure is pinned (a figure from another machine never is).
 
 # reference_block: the bench's reference measure, from its comment to the RATIO line.
 reference_block() { sed -n '/^# The reference (R222/,/^RATIO=/p' "$BENCH"; }
+
+# reference_files DIR: the bench's reference program and document, printed by the bench
+# (VBW_BENCH_REFERENCE=program and document, R357), in DIR as reference.jq and reference.json.
+reference_files() {
+  mkdir -p "$1"
+  VBW_BENCH_REFERENCE=program bash "$BENCH" > "$1/reference.jq" && VBW_BENCH_REFERENCE=document bash "$BENCH" > "$1/reference.json" || {
+    echo "the bench did not print its reference program and document"
+    return 1
+  }
+}
 
 # provenance: the comment block right above NOMINAL_MS=.
 provenance() { awk '/^NOMINAL_MS=/ { exit } /^#/ { b = b $0 " "; next } { b = "" } END { print b }' "$BENCH"; }
@@ -427,10 +437,8 @@ provenance() { awk '/^NOMINAL_MS=/ { exit } /^#/ { b = b $0 " "; next } { b = ""
 
 @test "R231: the reference program and document are deterministic and of the sizes the provenance states, the document a JSON object of at least 50 KB, and the guard-shaped call runs on them" {
   local a="$TEST_ROOT/ref-a" b="$TEST_ROOT/ref-b" prog doc
-  run env VBW_BENCH_REFERENCE_FILES="$a" bash "$BENCH"
-  [ "$status" -eq 0 ] || { echo "$output"; false; }
-  run env VBW_BENCH_REFERENCE_FILES="$b" bash "$BENCH"
-  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  reference_files "$a"
+  reference_files "$b"
   prog=$(ls "$a"/*.jq 2> /dev/null | head -n 1)
   doc=$(ls "$a"/*.json 2> /dev/null | head -n 1)
   [ -n "$prog" ] && [ -n "$doc" ] || { echo "no .jq program and .json document in $a:"; ls -la "$a"; false; }
@@ -491,8 +499,7 @@ provenance() { awk '/^NOMINAL_MS=/ { exit } /^#/ { b = b $0 " "; next } { b = ""
 
 @test "R233: the reference keeps the guard's proportion: its program is within 10% of the size of the shipped Bash guard and the programs.jq it includes (PR #730 grew the guard; the reference follows or the guard shrinks)" {
   local a="$TEST_ROOT/ref" size guard
-  run env VBW_BENCH_REFERENCE_FILES="$a" bash "$BENCH"
-  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  reference_files "$a"
   size=$(wc -c < "$a/reference.jq" | tr -d ' ')
   guard=$(cat "$PLUGIN_ROOT/hooks/guard-bash.jq" "$PLUGIN_ROOT/hooks/programs.jq" | wc -c | tr -d ' ')
   [ "$((size * 10))" -ge "$((guard * 9))" ] && [ "$((size * 10))" -le "$((guard * 11))" ] \
