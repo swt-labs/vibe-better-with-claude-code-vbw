@@ -118829,12 +118829,74 @@
         "P292.3",
         "P292.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/next.md: vbw milestone start TITLE [TODO...], its refusals, the todos in progress and in vbw status, vbw ship marking them done and listing them, and that a mention never closes a todo",
         "docs/costs.md: a 'Where the time went' section: the parts (planning, building, fixing, QA, proofs, waits), their shares of VBW's working time, the time between steps outside them, an unknown part, and that vbw milestone start and vbw prove record the times",
         "C874 and C880 green under PATH=/bin:$PATH"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R370",
+            "k": 11
+          },
+          "what": "dropped the [TODO...] form from the start line",
+          "files": [
+            "docs/next.md"
+          ],
+          "checks": {
+            "C874": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:36:33Z",
+          "head": "04d80d178a6389c23d82fe71fb26d472079f21d5",
+          "tree": "0519569ba9274976de5cdbfbed3086037550d54f",
+          "contract": "38c6973dca9b580a62f18c425ba645048a309d26501a7c8353f97acab67de2ea",
+          "digests": [
+            {
+              "file": "docs/next.md",
+              "sha256": "69dfcd15c1b5b75e3e0308a885a35de21f68ac62c13902944a6c46e1bce2b750"
+            }
+          ],
+          "runs": {
+            "C874": {
+              "status": "fail",
+              "seconds": 9.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 12
+          },
+          "what": "replaced every unknown with n/a in the section",
+          "files": [
+            "docs/costs.md"
+          ],
+          "checks": {
+            "C880": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:37:22Z",
+          "head": "04d80d178a6389c23d82fe71fb26d472079f21d5",
+          "tree": "0519569ba9274976de5cdbfbed3086037550d54f",
+          "contract": "38c6973dca9b580a62f18c425ba645048a309d26501a7c8353f97acab67de2ea",
+          "digests": [
+            {
+              "file": "docs/costs.md",
+              "sha256": "871b695c9a1500bcf25c1e60b588a7f958f479c0c4c66e3ce03e8dd54f0bf6cc"
+            }
+          ],
+          "runs": {
+            "C880": {
+              "status": "fail",
+              "seconds": 9.4
+            }
+          }
+        }
       ]
     }
   ],
@@ -147844,6 +147906,17 @@
         "ended": "2026-12-18T15:03:35Z",
         "cost": {
           "usd": 1.06399
+        }
+      },
+      {
+        "id": "build-20261218T153428Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T15:34:28Z",
+        "ended": "2026-12-18T15:38:52Z",
+        "cost": {
+          "usd": 0.41482
         }
       }
     ],
