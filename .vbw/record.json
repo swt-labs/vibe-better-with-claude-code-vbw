@@ -121738,6 +121738,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T372",
+      "text": "vbw ship closes the todos its milestone delivered (2026-12-18): shipping M67 to M71 left their source todos open (T347, T348 and 37 more), so planning for 2.1.44 re-proposed work already built (R366, R367) and the backlog read 28 'next' items where 14 were open. At ship, a todo cited by the milestone's requirements (or its title) is marked done, and the ship message lists them; one cited only as a later follow-up (e.g. 'until ... (T366)') stays open",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
