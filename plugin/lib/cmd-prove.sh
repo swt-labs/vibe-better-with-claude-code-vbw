@@ -35,7 +35,7 @@ cmd_prove() {
   esac
   vbw_require_project
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
-  local cur causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited left build_notes=''
+  local cur causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own proof awaited left build_notes=''
   # This session's Stop hook waits while the mark names a live process (R98).
   if [ -n "$(vbw_session)" ]; then
     mark="$VBW_RUNTIME/proving.$(vbw_session)"
@@ -222,7 +222,12 @@ cmd_prove() {
   # The split, its wall time read after the record step: the wall covers every step but
   # the units' own tracking; the write of the split, the commit and the summary follow it.
   own=$(prooftime_total) || return $?
-  record_update '.evidence.record = $fp | .evidence.own = $own' --arg fp "$fp" --argjson own "$own"
+  # The proof's wall time and its wait join costs.proofs in this same write (R371).
+  proof=$(prooftime_proof) || return $?
+  record_update '.evidence.record = $fp | .evidence.own = $own
+    | if (.milestone | type) == "object" and (.milestone.id // null) != null
+      then .costs.proofs = ((.costs.proofs // []) + [{milestone: .milestone.id, session: ($sid | if . == "" then null else . end)} + $proof | {milestone, session, started, ended, wait}])
+      else . end' --arg fp "$fp" --argjson own "$own" --argjson proof "$proof" --arg sid "$(vbw_session)"
   vbw_guard_drop "$evf"
   vbw_guard_drop "$curf"
   # The evidence is part of the plan of record: commit it, so a proof never
