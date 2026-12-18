@@ -132,5 +132,5 @@ p11_built() {
     || { echo "lead.md still tells the Lead to wait through vbw mutate refusals"; false; }
   grep -qE 'docs plan[^.]*after the code plan' "$lead" || { echo "lead.md does not say a docs plan is built after the code plan"; false; }
   grep -qE 'docs plan[^.]*after the code plan' "$wf" || { echo "docs/workflows.md does not say a docs plan is built after the code plan"; false; }
-  grep -qF 'wait for each other' "$wf" || { echo "docs/workflows.md does not give vbw apply's refusal of plans that would wait for each other"; false; }
+  grep -qF 'saying they would wait for each other' "$wf" || { echo "docs/workflows.md does not give vbw apply's refusal of plans that would wait for each other"; false; }
 }
