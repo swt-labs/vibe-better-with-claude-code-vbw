@@ -126325,7 +126325,7 @@
       "text": "The release's proof-time figure (R371, tools/release-figures.sh) sums each unit's wall time from the last proof, so the load of the machine during that proof swings it (2.1.45: C261 took 262 s in the proof, 77 s alone; D970). Measure it so a busy machine cannot make a release look slower: units' CPU time, or the units timed alone, or scaled by a yardstick taken during the proof. Before 2.1.46's figures (D955)",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "dropped"
     }
   ],
   "decisions": [
