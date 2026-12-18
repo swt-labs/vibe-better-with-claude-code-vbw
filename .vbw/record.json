@@ -115306,7 +115306,7 @@
         "plugin/skills/vibe/SKILL.md"
       ],
       "after": [],
-      "status": "waiting",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "plugin/hooks/common.jq: the add-only refusal (lease.adds) keeps naming vbw add for appending, and its Next: line also gives the way out when an existing line must change: stop and report a DEVN-04 block naming the file, so the main session moves it to the plan's files with vbw apply --amend; still a deny, message text only (no new record read); measure the guard cases with tools/bench-hooks.sh and record the figures with vbw decide",
@@ -115432,7 +115432,7 @@
       "after": [
         "P287.2"
       ],
-      "status": "waiting",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/guards.md, the During a run table: a row for a direct write to an add-only file of the build run (Write, Edit, MultiEdit, any shell writer, a >> append): denied, naming vbw add for appending and the way out when an existing line must change (a DEVN-04 block, answered by the main session's vbw apply --amend)",
@@ -115505,6 +115505,36 @@
               "seconds": 0.3
             }
           }
+        },
+        {
+          "rule": {
+            "req": "R365",
+            "k": 6
+          },
+          "what": "guards.md row says Allowed instead of Denied",
+          "files": [
+            "docs/guards.md"
+          ],
+          "checks": {
+            "C859": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T03:57:33Z",
+          "head": "1099dfe368e085eea235366f103ce9a080b01fdd",
+          "tree": "fe2229cd2b20c6c0fe6bde3576f6ab0bbad7f5fc",
+          "contract": "fc3fa19b940b4c417d6a54f161cc35f3c84580c6e458ba3b5d3cf0df1fe80f9b",
+          "digests": [
+            {
+              "file": "docs/guards.md",
+              "sha256": "743ef4a8de370857bedcbef3f714737df3b936a80fde0a905e5d8f8b3ee38b82"
+            }
+          ],
+          "runs": {
+            "C859": {
+              "status": "pass",
+              "seconds": 0.3
+            }
+          }
         }
       ]
     },
@@ -115522,7 +115552,7 @@
       "after": [
         "P287.1"
       ],
-      "status": "blocked",
+      "status": "waiting",
       "mutations": [
         {
           "rule": {
@@ -115571,9 +115601,7 @@
         "tools/l3-suite.sh: scenario_addonlylift drives /vbw:vibe through the build and judges in the record and git, never on screen text: the builder's edit of the register refused (refused=true), the amendment 'file docs/register.md moved from adds to files' on P1.1 (moved=true), the header line changed in a commit of P1.1 (header=true, read with git -C \"$dir\" show or log), and P1.1 done in the same session (done_p=true); result_write addonlylift with facts refused_edit, moved, header_in_commit and plan_done and a not-tested list; addonlylift added to ALL and to the header's scenario list",
         "tools/l3-results/addonlylift.json: the main session runs bash tools/l3-suite.sh addonlylift once P287.1 and P288.1 are built, commits the result with vbw commit, then runs vbw check --main",
         "Fix scenario_addonlylift's three judges, found by the main session's first run (2026-12-18 03:36, the flow itself passed: add-only register, amend moved it at 03:30:59, commit ce6641c bumped the header, plan done): (1) moved: read the amendment from the history of .vbw/record.json (git log -p), since a later approval clears amendments (R250); (2) header: list only hash lines of the P1.1 commits (the %B body lines were taken as revisions: fatal bad revision VBW-Plan:); (3) refused: the builder's own DEVN-04 report naming the add-only register (the plan's block note or the Dev's result) counts as well as a guard refusal, since a builder following dev.md reports before trying the edit; then the main session runs the scenario again"
-      ],
-      "note": "the main session runs the scenario, commits its result and runs vbw check --main",
-      "blocked_task": 3
+      ]
     }
   ],
   "fixes": [
@@ -128409,6 +128437,12 @@
       "plans": [
         "P288.3"
       ]
+    },
+    {
+      "id": "D953",
+      "text": "Keep the main session's fix to tools/l3-suite.sh (P288.3's file) made outside its plan: two quiet greps in scenario_addonlylift's judges replaced by greps that read to the end",
+      "why": "Run 2 of addonlylift showed refused, header and done true and the move in the record history, but the moved judge read false: grep -q closed the pipe and git log failed with SIGPIPE under set -o pipefail (exit 141, reproduced); tools/check-pipefail-grep.sh flags both lines and tests/standards.bats would fail the proof on them. Decided under the owner's standing delegation",
+      "at": "2026-12-18T03:50:02Z"
     }
   ],
   "commands": {
@@ -144292,6 +144326,17 @@
         "ended": "2026-12-18T03:42:01Z",
         "cost": {
           "usd": 1.262309
+        }
+      },
+      {
+        "id": "build-20261218T035801Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M72",
+        "started": "2026-12-18T03:58:01Z",
+        "ended": "2026-12-18T03:59:06Z",
+        "cost": {
+          "usd": 0.71528
         }
       }
     ],
