@@ -121654,7 +121654,7 @@
       "text": "A fix left open by its re-check carries the reason into the next round (2026-12-16, M69 F582): vbw fix done said 'F582 broke finished work: C542 fail', but vbw show fix F582 shows only the original finding, so the next round's Dev saw its own check pass, changed nothing, and the fix stayed open. vbw show fix should name the checks of finished work the fix broke, with their kept output",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T364",
