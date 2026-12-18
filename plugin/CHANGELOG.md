@@ -1,5 +1,52 @@
 # Changelog
 
+## [2.1.45] - 2026-12-18
+
+The first release of the "each release faster than the last" plan: Rust
+proofs reuse more, `vbw next` does about a quarter less work, VBW's guard no
+longer stalls on very large scripts, and every shipped milestone says where
+its time went.
+
+### Added
+
+- **A milestone remembers the backlog items it is for.** `vbw milestone start
+  "Title" T12 T15` records the todos on the milestone, `vbw status` shows them,
+  and `vbw ship` marks exactly those done and lists them in its message. A todo
+  merely mentioned in a requirement's text is never closed.
+- **Where a milestone's time went.** At ship, VBW reports planning, building,
+  fixing and QA (agent time), proofs and the time proofs waited for other runs,
+  each in minutes and as a share of the whole. `vbw prove` records its start,
+  end and wait for this (record schema 25).
+
+### Changed
+
+- **Rust: a kept build counts as read only by the checks that used it.** Cargo
+  touches a package's build-script output whenever a build or test uses that
+  package. VBW now resets that mark before each check, so a package that
+  stamps the current commit makes only the checks that built it run again;
+  the others are reused. Where VBW cannot tell (no such output, or a file
+  system that does not record reads), it keeps the old rule and says so.
+  Measured on macOS and on Linux.
+- **`vbw next` is lighter:** 20 `jq` starts instead of 46 to 49, and about a
+  quarter less CPU on a large record.
+- **Documentation plans are built after the code plans they describe**, never
+  in the same wave, so they close in one build. `vbw apply` refuses a plan
+  order that would make the two wait for each other.
+
+### Fixed
+
+- **VBW's guard answers on very large scripts.** A double-quoted string ending
+  in a line-continuation backslash made the guard's work grow with about the
+  cube of the script's size: 60 KB took 8 s, and 120 KB hit the limit and was
+  reported as a guard failure. A 311 KB script now takes 1.4 s and 500 KB
+  2.7 s. A guard that still runs out of CPU says so plainly.
+
+### Under the hood
+
+- `tools/release-figures.sh` prints each release's three speed figures (the
+  proof's total test time, the guard's time per command, `vbw next` on a large
+  record) beside the previous release's, naming any that got slower.
+
 ## [2.1.44] - 2026-12-18
 
 A plan's add-only file can now be handed over to the plan in full, and plans
