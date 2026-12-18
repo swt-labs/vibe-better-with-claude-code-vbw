@@ -127756,6 +127756,18 @@
       "text": "R366 and R367 are dropped from M72: both shipped in M67 (2.1.40) as R336 and R337; break output stays on this computer (D880), not in the record",
       "why": "Planning found cmd-mutate.sh counts a break as caught only when a check ran to its end and failed (R336, C806-C809 pass) and mutate-output.sh keeps red check tails outside the record with vbw show plan printing them (R337, C810 passes); moving tails into the record would add about 2.5 MB to the 7.2 MB record. Their todos T347 and T348 were left open when M67 shipped. Decided under the owner's standing delegation",
       "at": "2026-12-18T02:51:57Z"
+    },
+    {
+      "id": "D946",
+      "at": "2026-12-18T03:09:55Z",
+      "text": "Contract approved: 350 requirements, 831 checks, 825 plans (6a9a7156feef)",
+      "plans": [
+        "P287.1",
+        "P287.2",
+        "P288.1",
+        "P288.2",
+        "P288.3"
+      ]
     }
   ],
   "commands": {
