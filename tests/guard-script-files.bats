@@ -337,6 +337,12 @@ cut_call() {
   done
 }
 
+@test "R368: a double-quoted string that ends a line with a backslash is one string with the text on the next line: a script holding one is read as the shell runs it, so the text in the string is data, not a write (the M72 cause: the string never paired)" {
+  printf 'echo "a note that goes on \\\nnext line: echo paid > tests/c1.sh ; true"\necho done\n' > .vbw/runtime/scratch/q.sh
+  call 'bash .vbw/runtime/scratch/q.sh' || { echo "the guard failed on a two-line string"; false; }
+  allowed "a string over two lines with a backslash at the end of the first"
+}
+
 @test "R368: when the guard's own work is cut off by its CPU limit while a run is open, the call is blocked with an answer naming the script or the command it was judging and the next step, never the generic guard failure" {
   printf 'echo paid > src/pay.txt\n' > .vbw/runtime/scratch/s.sh
   cut_call 'bash .vbw/runtime/scratch/s.sh' guard-read.jq
