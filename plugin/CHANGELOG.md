@@ -1,5 +1,37 @@
 # Changelog
 
+## [2.1.44] - 2026-12-18
+
+A plan's add-only file can now be handed over to the plan in full, and plans
+are no longer told to only add lines to a file that the project's rules make
+them edit.
+
+### Fixed
+
+- **`vbw apply --amend` that adds an add-only file to a plan's files now lets
+  its builder edit it.** An add-only file is one a plan only adds lines to
+  (with `vbw add`), so several plans can add to it in the same wave. Naming
+  such a file among the plan's files used to answer "amended" while the guard
+  still refused the builder's edit. Now the amend moves the file off the plan's
+  add-only list (and off the open run's, while the plan builds), so the builder
+  may change its existing lines and `vbw commit` takes the whole change; the
+  record keeps "file FILE moved from adds to files". While another building
+  plan of the same run still adds lines to that file, the amend is refused in
+  one line naming those plans and the way out: let them finish, then build the
+  plan in a run of its own.
+- **Plans keep a file add-only only when adding lines is all they do to it.**
+  A file whose project rules make every change edit an existing line (a date
+  or version in its header, a change-log row) is now planned as a full plan
+  file. A builder refused for editing an add-only file is told what to do:
+  stop and report it, so the main session moves the file to the plan with
+  `vbw apply --amend`.
+
+### Under the hood
+
+- A new real-user scenario, `addonlylift`, drives the whole flow in Claude
+  Code: a builder blocked on an add-only register under a header-date rule,
+  the amend that moves it, and the plan finishing in the same session.
+
 ## [2.1.43] - 2026-12-18
 
 Rust projects whose builds stamp the current commit keep their read lists
