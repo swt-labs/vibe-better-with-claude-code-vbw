@@ -43990,7 +43990,15 @@
           "to": "deep",
           "reason": "Dev blocked P292.3: C873 is green, but C877 is red because of the wrong schema value in the check file (line 186). cost-milestones R173 cases 9 and 10 also fail, from P292.4's proofs."
         }
-      ]
+      ],
+      "qa": {
+        "result": "fail",
+        "tier": "deep",
+        "tree": "f925768af90e8c1d69b79e484a6a8eb1c08d2d8555d6caded76af6c7f177fe8a",
+        "at": "2026-12-18T18:25:58Z",
+        "note": "32/34 checks",
+        "rounds": 1
+      }
     }
   ],
   "plans": [
@@ -123808,6 +123816,31 @@
         "plugin/lib/record.sh",
         "plugin/lib/cmd-apply.sh",
         "tests/docs-plan-order.bats"
+      ]
+    },
+    {
+      "id": "F608",
+      "req": "R370",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "vbw ship says 'todos: no todos were listed for this milestone' whenever nothing was closed or dropped, including when todos WERE listed on the milestone but were all already done (for example closed by hand with vbw todo done during the milestone). Then the line is false: the milestone lists them. plugin/lib/cmd-ship.sh (the jq after the 'shipped' line) tests only length(closed)+length(dropped)==0, not whether milestone.todos is empty. Regression test: start a milestone with T1 T2, mark both done by hand, ship, and expect the message to say none needed closing (or name them as already done), never 'no todos were listed'.",
+      "phase": "P292",
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "F609",
+      "req": "R371",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "docs/record.md, costs row, still says 'Only vbw run start, vbw run end, vbw ship and vbw milestone start write it' (the costs key). This phase made vbw prove write costs.proofs (plugin/lib/cmd-prove.sh, commit eba3ffc0), so the sentence is now false for a user or contributor relying on it. Fix: add vbw prove to that list. Regression test: a docs check that the costs row names vbw prove among the writers (e.g. in tests/record-schema-docs.bats or the R371 schema case).",
+      "phase": "P292",
+      "files": [
+        "docs/record.md",
+        "tests/record-schema.bats"
       ]
     }
   ],
