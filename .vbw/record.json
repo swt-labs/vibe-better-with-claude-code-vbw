@@ -121619,7 +121619,7 @@
     {
       "id": "T358",
       "text": "Timed cases near their limit on CI (2.1.39 PR, 2026-12-13): on GitHub's macOS runner the same code went over and then passed. R329 replan took 1906 then 1780 ms against a scaled budget of 1785 then 1440. R328 took 114 ms extra against 109. The jq reference read near nominal (ratio 0.96-1.19), while this Mac measures 1206 ms and 16 ms. The reference does not track fork- and file-walk-heavy work on the runner. Measure these cases' CI spread over several runs, then judge them against a reference of their own kind or set budgets from the measured spread, so a pass or fail reflects the code and not the runner",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T359",
