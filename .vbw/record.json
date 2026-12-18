@@ -11845,7 +11845,7 @@
   "milestone": {
     "id": "M73",
     "title": "Faster for every release: per-check Cargo reads, vbw next on GitHub's Macs, and where a milestone's time goes (T366, T376, T375, T374, T372, T377)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -12202,6 +12202,11 @@
       "id": "M72",
       "title": "Add-only files that can be lifted and honest break results (T371, T368, T347, T348)",
       "at": "2026-12-18T05:03:52Z"
+    },
+    {
+      "id": "M73",
+      "title": "Faster for every release: per-check Cargo reads, vbw next on GitHub's Macs, and where a milestone's time goes (T366, T376, T375, T374, T372, T377)",
+      "at": "2026-12-18T19:31:44Z"
     }
   ],
   "requirements": [
@@ -132159,6 +132164,11 @@
       "at": "2026-12-18T18:38:11Z",
       "text": "Contract approved: 356 requirements, 851 checks, 838 plans (c73b6a377722)",
       "plans": []
+    },
+    {
+      "id": "D972",
+      "at": "2026-12-18T19:31:44Z",
+      "text": "Shipped M73 Faster for every release: per-check Cargo reads, vbw next on GitHub's Macs, and where a milestone's time goes (T366, T376, T375, T374, T372, T377): 6 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -156361,6 +156371,10 @@
             "usd": 1.2,
             "at": "2026-12-18T10:32:09Z"
           }
+        },
+        "total": {
+          "usd": 45.355139,
+          "sessions": 49
         }
       }
     }
