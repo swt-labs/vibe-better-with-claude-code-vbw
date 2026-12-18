@@ -26,7 +26,7 @@ setup() {
     | (.requirements[] | select(.id == "R1")).rules = [{text:"a customer can pay", check:"C1", plan:"P1.1"}]
     | .phases = [{id:"P1", title:"Pay", reqs:["R1"], milestone:.milestone.id}]
     | .plans = [{id:"P1.1", phase:"P1", title:"Pay", reqs:["R1"], files:["src/pay.txt"], after:[], status:"done",
-        mutations:[{rule:{req:"R1", text:"a customer can pay"}, what:"pay prints unpaid", files:["src/pay.txt"], checks:{C1:"green"},
+        mutations:[{rule:{req:"R1", k:1}, digests:[{file:"src/pay.txt", sha256:"absent"}], what:"pay prints unpaid", files:["src/pay.txt"], checks:{C1:"green"},
           result:"survivor", at:"2026-10-25T10:00:00Z", head:"0000000000000000000000000000000000000000"}]}]'
   git add -A && git commit -q -m "chore(vbw): plan"
 }
