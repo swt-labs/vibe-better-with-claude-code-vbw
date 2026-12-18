@@ -122791,6 +122791,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T376",
+      "text": "R329 replan case over its budget on main's macOS CI after the 2.1.43 merge (run 50211324466, shard 2, 2026-12-18): vbw next --json on the plans-heavy twin took 1714 and 1706 ms against 1605 and 1500 ms scaled, reference ratio 1.07 and 0.98; the PR's CI had passed. Find where the replan note's time goes on GitHub's Macs (the R361 time split), make it fit or restate it with evidence, before more main runs fail",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
