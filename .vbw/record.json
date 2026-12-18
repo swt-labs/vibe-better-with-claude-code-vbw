@@ -122741,7 +122741,7 @@
       "text": "Plan a file as add-only only when appending is enough (user project, 2.1.42, 2026-12-17): a docs plan's file was add-only while the project's own docs check requires a front-matter version and date bump on every edit, so the plan could never commit it; the Lead should make a file a full plan file when the project's checks or conventions require editing existing lines (headers, version, change-log), and the Docs/Dev agent should name vbw apply --amend as the way out when it meets this",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T369",
