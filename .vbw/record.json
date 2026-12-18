@@ -43910,7 +43910,21 @@
         "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R49 (C48), R50 (C51), R55 (C56, C57), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R93 (C140, C141, C142, C143, C144), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R142 (C204, C205), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R163 (C250), R164 (C251), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R196 (C415, C416), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R217 (C494, C495), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R232 (C534), R236 (C537), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R261 (C598, C599, C600), R269 (C626, C627, C628, C629, C630), R270 (C631, C633), R271 (C634), R272 (C635, C636, C637, C638), R279 (C678, C679, C680), R284 (C673, C674), R287 (C655, C656, C657), R291 (C675, C676, C677), R292 (C670, C671, C672), R298 (C688), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R307 (C703), R310 (C707), R312 (C710, C711), R316 (C719, C720, C721, C722, C723), R320 (C736, C737, C738, C739), R326 (C780), R327 (C781), R332 (C785, C786), R335 (C799, C800), R337 (C810), R348 (C831), R350 (C829, C830), R351 (C833), R361 (C848), R362 (C849), R364 (C853, C854), R365 (C855, C856, C857, C858, C859)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-18T13:39:31Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P292.3: C877 (tests/milestone-ship.bats line 186, R371 unknown) cannot pass: the case sets .schema = 24 on a record with no schema-24 feature, and the validator (record.jq, P292.1's) refuses it as corrupt before vbw ship runs; the schema must be 4 (the floor) there. Code is done and passes with that one value changed (tried on a scratch copy: C873's cases and R371 report and unknown all green). The main session must change line 186 with vbw apply --patch (.schema = 24 -> .schema = 4) and the user approve it. Also seen: tests/cost-milestones.bats R173 cases 9 and 10 fail with 'schema 25 is only for ...' because they overwrite .costs and drop the proofs P292.4's prove records; that test needs the same kind of fix."
+        },
+        {
+          "at": "2026-12-18T13:42:58Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P292.3: C873 is green, but C877 is red because of the wrong schema value in the check file (line 186). cost-milestones R173 cases 9 and 10 also fail, from P292.4's proofs."
+        }
+      ]
     }
   ],
   "plans": [
@@ -118015,13 +118029,176 @@
       "after": [
         "P292.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-milestone.sh and the help line in plugin/bin/vbw: vbw milestone start TITLE [TODO...] refuses a todo that does not exist, is done or dropped, or is named twice, in one line naming it with a Next: step, before any write; otherwise records milestone.todos, puts each in progress, names them in its line, and records milestone.started",
         "cmd-status.sh: list the milestone's todos with each one's status, only when it has any, so other status output is unchanged",
         "plugin/skills/vibe/SKILL.md milestone step: when the milestone is for backlog items, pass their ids (vbw milestone start \"<title>\" <todo ids>); the loop's own milestone start (loop-step.sh) stays without todos, so its item's todo is closed once, by the loop",
         "C872 and C876 green; big-milestone, unit-time, cost-milestones and human-later tests still green under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T13:35:27Z",
+          "head": "6e476d28803a0e0f0d3e3280952df9fcebd218f6",
+          "first": true,
+          "checks": {
+            "C872": "red",
+            "C876": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R370",
+            "k": 3
+          },
+          "what": "a done or dropped todo is accepted",
+          "files": [
+            "plugin/lib/cmd-milestone.sh"
+          ],
+          "checks": {
+            "C872": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:42:09Z",
+          "head": "512d67f0dc03618582b794a38d0ac47cdf88d834",
+          "tree": "ee07b7e21eba6a68ed03f2b9035db3669031d210",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-milestone.sh",
+              "sha256": "0831af54a9b494215b6ed969e216b1c96c8c730ef9075bbb5912681d4fe4bc1a"
+            }
+          ],
+          "runs": {
+            "C872": {
+              "status": "fail",
+              "seconds": 15.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R370",
+            "k": 4
+          },
+          "what": "the todos stay open instead of in progress",
+          "files": [
+            "plugin/lib/cmd-milestone.sh"
+          ],
+          "checks": {
+            "C872": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:42:13Z",
+          "head": "512d67f0dc03618582b794a38d0ac47cdf88d834",
+          "tree": "ee07b7e21eba6a68ed03f2b9035db3669031d210",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-milestone.sh",
+              "sha256": "ca52efbe417fb1fcff8bebef0d5f28f470c198e4d218cfd63b53d9bf9ed2cd7b"
+            }
+          ],
+          "runs": {
+            "C872": {
+              "status": "fail",
+              "seconds": 16.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 2
+          },
+          "what": "the start time is not recorded",
+          "files": [
+            "plugin/lib/cmd-milestone.sh"
+          ],
+          "checks": {
+            "C876": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:42:17Z",
+          "head": "512d67f0dc03618582b794a38d0ac47cdf88d834",
+          "tree": "ee07b7e21eba6a68ed03f2b9035db3669031d210",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-milestone.sh",
+              "sha256": "a3d285df48ad3e3c0b2a13f4dd183ee6802a59f62cdb460334ada3272cd6ba06"
+            }
+          ],
+          "runs": {
+            "C876": {
+              "status": "fail",
+              "seconds": 12.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R370",
+            "k": 5
+          },
+          "what": "status lists ids without their status",
+          "files": [
+            "plugin/lib/cmd-status.sh"
+          ],
+          "checks": {
+            "C872": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:42:21Z",
+          "head": "512d67f0dc03618582b794a38d0ac47cdf88d834",
+          "tree": "ee07b7e21eba6a68ed03f2b9035db3669031d210",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-status.sh",
+              "sha256": "419f7ba77972b1f606fe9003311cd1e83d5a3d8a841a908b7311eabc2a447bed"
+            }
+          ],
+          "runs": {
+            "C872": {
+              "status": "fail",
+              "seconds": 16.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R370",
+            "k": 6
+          },
+          "what": "the skill passes no ids",
+          "files": [
+            "plugin/skills/vibe/SKILL.md"
+          ],
+          "checks": {
+            "C872": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:42:25Z",
+          "head": "512d67f0dc03618582b794a38d0ac47cdf88d834",
+          "tree": "ee07b7e21eba6a68ed03f2b9035db3669031d210",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/skills/vibe/SKILL.md",
+              "sha256": "c5878d9871a594058882e4cc99cdf34aa94395268e9fdac0453090a246e215c7"
+            }
+          ],
+          "runs": {
+            "C872": {
+              "status": "fail",
+              "seconds": 16.3
+            }
+          }
+        }
       ]
     },
     {
@@ -118039,14 +118216,16 @@
       "after": [
         "P292.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "cmd-ship.sh: in the ship's record update, mark every listed todo still open or in progress done, leave a dropped one dropped, read no todo id from any text; the message lists the closed todos, names a dropped one, or says no todos were listed",
         "plugin/lib/shiptime.sh (new): from the milestone's costs.runs, costs.proofs and milestone.started, the wall time of each part (plan and map runs as planning, build, fix, QA), proofs carved out of the run around them and waits out of the proofs, in minutes with shares of VBW's working time that add up to 100 (largest remainder), and start-to-ship less that working time as the between-steps line; a part with no recorded figure, and the between-steps line, unknown when the milestone has no recorded start",
         "cmd-ship.sh prints the time lines after the shipped line and before the unit-time line, which stays last",
         "C873 and C877 green; loop-ship-local, unit-time and cost-milestones tests still green under PATH=/bin:$PATH"
-      ]
+      ],
+      "note": "C873 is green, but C877 is red because of the wrong schema value in the check file (line 186). cost-milestones R173 cases 9 and 10 also fail, from P292.4's proofs.",
+      "blocked_task": 4
     },
     {
       "id": "P292.4",
@@ -118063,12 +118242,81 @@
         "P292.1",
         "P289.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "prooftime.sh: the proof's wall span and the time it waited for other runs (machine slots, the proof lock), from the clock it already keeps",
         "cmd-prove.sh: append {milestone, session, started, ended, wait} to costs.proofs in the proof's own record write, no extra write",
         "C878 green; proof-speed, step-proof and unit-time tests still green under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T13:35:27Z",
+          "head": "6e476d28803a0e0f0d3e3280952df9fcebd218f6",
+          "first": true,
+          "checks": {
+            "C878": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R371",
+            "k": 3
+          },
+          "what": "the proof entry is written to costs.proofsX",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C878": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:40:10Z",
+          "head": "512d67f0dc03618582b794a38d0ac47cdf88d834",
+          "tree": "ee07b7e21eba6a68ed03f2b9035db3669031d210",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "1f94c1f9872ed35f06b978cd411bb36016d588c7954114687805ff1606f64e4d"
+            }
+          ],
+          "runs": {
+            "C878": {
+              "status": "fail",
+              "seconds": 5.7
+            }
+          }
+        },
+        {
+          "task": 1,
+          "what": "the proof's start is never read",
+          "files": [
+            "plugin/lib/prooftime.sh"
+          ],
+          "checks": {
+            "C878": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:40:36Z",
+          "head": "512d67f0dc03618582b794a38d0ac47cdf88d834",
+          "tree": "ee07b7e21eba6a68ed03f2b9035db3669031d210",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/prooftime.sh",
+              "sha256": "3b93601a55d87eda4f38c2c526e6994dcb1778f8fd15524630938e68ef92764d"
+            }
+          ],
+          "runs": {
+            "C878": {
+              "status": "fail",
+              "seconds": 5.8
+            }
+          }
+        }
       ]
     },
     {
@@ -147254,6 +147502,17 @@
         "ended": "2026-12-18T13:34:29Z",
         "cost": {
           "usd": 0.805975
+        }
+      },
+      {
+        "id": "build-20261218T133450Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T13:34:50Z",
+        "ended": "2026-12-18T13:43:10Z",
+        "cost": {
+          "usd": 1.502568
         }
       }
     ],
