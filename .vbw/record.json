@@ -116941,12 +116941,74 @@
       "after": [
         "P289.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md, the 'Reuse of results' paragraph for Rust copies (line 1507): replace 'This lasts until VBW can tell which checks use that build' with the rule: a kept build counts as read only by the checks whose own Cargo run used it, judged by the access time of the package's build-script output, which VBW sets back before each check; a crate that stamps the commit re-runs only the checks that build or test it",
         "Same paragraph: the three cases where VBW cannot tell, in the proof's words (this file system does not record which files are read; no build-script output; ran at the same time), that every check of the copy then counts the build as read, and that the proof says so in one line",
         "C863 green and C852 still green under PATH=/bin:$PATH"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R366",
+            "k": 14
+          },
+          "what": "the access time is no longer named",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C863": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:29:37Z",
+          "head": "2a2ebaa5228c813f46b38854506bdccb205e67c5",
+          "tree": "5771534b91d585ff7c12c8e8c60f111cb4703a14",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "2de0fa2aeff11f8e27a30b288ba9a30083aeae90213bcb5576e395aae86e82fa"
+            }
+          ],
+          "runs": {
+            "C863": {
+              "status": "fail",
+              "seconds": 18.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 15
+          },
+          "what": "ran at the same time is no longer named",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C863": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:30:35Z",
+          "head": "320cada2bb245855dd3d9b3809511758c62c0435",
+          "tree": "e15fcd5cd0857033a2db0a2e4a838b2e9f4720e1",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "f54f46025a2c9c3f8e87cc7802c1f94fe8782103bdcf112ab08dc558c323a1aa"
+            }
+          ],
+          "runs": {
+            "C863": {
+              "status": "fail",
+              "seconds": 18.1
+            }
+          }
+        }
       ]
     },
     {
@@ -117646,12 +117708,164 @@
       "after": [
         "P291.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "plugin/agents/lead.md rule 4: VBW builds a docs plan after the code plan its checks need, with no after written; drop 'While the check reads code of a plan not done, vbw mutate refuses and the docs plan waits for that plan', keeping vbw mutate's words (waits for, needs no break of it, recorded break covers it) for a check reading code of another phase's plan",
         "docs/workflows.md (the build step and the docs-plan part of The mutation check, near line 505): the order, its two links, the first-wave case, and vbw apply's refusal of plans that would wait for each other",
         "C869 green and the R342 spec case still green"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R369",
+            "k": 6
+          },
+          "what": "lead.md no longer says after the code plan",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C869": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:28:12Z",
+          "head": "fc9c06cd70134077f3567555d2a9af8df86f9bf5",
+          "tree": "05fd4b5b75dfa717188cb057f737b1eed782eb7a",
+          "contract": "5a58091dee8b1b2ba86b69d458e745cf8b80156506d15215cf2a8b07dad20102",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "1e2c079bdf57d76aa4896be3b8569e17063d62e3f44a26a3000746d7dfa4215b"
+            }
+          ],
+          "runs": {
+            "C869": {
+              "status": "fail",
+              "seconds": 3.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 7
+          },
+          "what": "workflows.md no longer gives the wait-for-each-other refusal",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C869": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T13:28:37Z",
+          "head": "cb77734323c6fb5c808d06e12bcefbdaf1bb78e2",
+          "tree": "f29612d7425d8941b8659f8cdfaa0bc8054f14be",
+          "contract": "5a58091dee8b1b2ba86b69d458e745cf8b80156506d15215cf2a8b07dad20102",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "6cef690f7234d7760a04d9a9d4a224ba0084e68cc87d93a7f9a47a35252e3815"
+            }
+          ],
+          "runs": {
+            "C869": {
+              "status": "pass",
+              "seconds": 3.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 7
+          },
+          "what": "refusal wording broken",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C869": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:29:14Z",
+          "head": "320cada2bb245855dd3d9b3809511758c62c0435",
+          "tree": "e15fcd5cd0857033a2db0a2e4a838b2e9f4720e1",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "531f55c238bdae0bd121100dc532a18d37618bce2908011bfe201af64897b529"
+            }
+          ],
+          "runs": {
+            "C869": {
+              "status": "fail",
+              "seconds": 3.6
+            }
+          },
+          "strengthened": [
+            "tests/docs-plan-order.bats"
+          ],
+          "pending": [
+            "tests/docs-plan-order.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 1
+          },
+          "none": "x",
+          "at": "2026-12-18T13:30:05Z",
+          "head": "320cada2bb245855dd3d9b3809511758c62c0435"
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 2
+          },
+          "none": "x",
+          "at": "2026-12-18T13:30:22Z",
+          "head": "320cada2bb245855dd3d9b3809511758c62c0435"
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 3
+          },
+          "none": "x",
+          "at": "2026-12-18T13:30:39Z",
+          "head": "320cada2bb245855dd3d9b3809511758c62c0435"
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 4
+          },
+          "none": "x",
+          "at": "2026-12-18T13:30:56Z",
+          "head": "320cada2bb245855dd3d9b3809511758c62c0435"
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 5
+          },
+          "none": "x",
+          "at": "2026-12-18T13:31:14Z",
+          "head": "320cada2bb245855dd3d9b3809511758c62c0435"
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 1
+          },
+          "none": "x",
+          "at": "2026-12-18T13:31:37Z",
+          "head": "6f92a31dc4401b122e5c02c86c82b765e6a5ee9f"
+        }
       ]
     },
     {
@@ -117671,13 +117885,117 @@
       "after": [
         "P291.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record-schema.jq: row 25 'a milestone's todos or start time, or a proof's time', present when the milestone has todos or started, or costs has proofs; VBW_SCHEMA_MAX=25 in record.sh",
         "record.jq: milestone keys [\"id\",\"title\",\"status\",\"todos\",\"started\"] (any other refused); todos a non-empty list of distinct existing todo ids; started an ISO-8601 UTC time; costs keys [\"runs\",\"milestones\",\"proofs\"]; a proofs entry exactly [\"ended\",\"milestone\",\"session\",\"started\",\"wait\"] with an existing milestone, a string or null session, ISO times and a non-negative wait. These three lists are the only string lists added or changed: the R248 pin in tests/standards.bats was moved at planning to that shape (digest 0180ea82...), and a prototype that matches it is in .vbw/runtime/scratch/p292plug/plugin/lib/record.jq",
         "docs/record.md: the milestone row (todos, started), the costs row (proofs entries with wait) and the Versioning rows milestone.todos, milestone.started and costs.proofs at 25",
         "C870, C871 and C875 green; record-schema, record-schema-docs, version-mismatch and record-v4-compat tests and tools/check-schema-pins.sh pass under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T13:27:30Z",
+          "head": "19cfa401a93f0ac5b97d60b5a1c6a906bf160cfd",
+          "first": true,
+          "checks": {
+            "C870": "red",
+            "C871": "red",
+            "C875": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R370",
+            "k": 1
+          },
+          "what": "milestone keys gain an extra allowed key",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C870": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:33:50Z",
+          "head": "6f92a31dc4401b122e5c02c86c82b765e6a5ee9f",
+          "tree": "f561e54b32690fd2fed7884a26e976fa0d4e4782",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "50bc6ca662b0dd8ff3f8b96db1c2e949b4b1ce5cb73b71a21120581447783d2e"
+            }
+          ],
+          "runs": {
+            "C870": {
+              "status": "fail",
+              "seconds": 1.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R370",
+            "k": 2
+          },
+          "what": "todos no longer need to be distinct",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C871": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:33:54Z",
+          "head": "6f92a31dc4401b122e5c02c86c82b765e6a5ee9f",
+          "tree": "f561e54b32690fd2fed7884a26e976fa0d4e4782",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "1ead638caf942c8c0bc2492dbf22e2829aaf6beede149cd7d292126c405add9b"
+            }
+          ],
+          "runs": {
+            "C871": {
+              "status": "fail",
+              "seconds": 6.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 1
+          },
+          "what": "a proof wait of 0 refused",
+          "files": [
+            "plugin/lib/record.jq"
+          ],
+          "checks": {
+            "C875": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:33:58Z",
+          "head": "6f92a31dc4401b122e5c02c86c82b765e6a5ee9f",
+          "tree": "f561e54b32690fd2fed7884a26e976fa0d4e4782",
+          "contract": "601898f241aff0db273371e2fb91f82a8a84cbcbede1349c4c8a10c4dcb4ba08",
+          "digests": [
+            {
+              "file": "plugin/lib/record.jq",
+              "sha256": "f19100c527f155c932e16d39eb4de059f5dff75c8863c539ab8d1ab3438b9ee0"
+            }
+          ],
+          "runs": {
+            "C875": {
+              "status": "fail",
+              "seconds": 6.5
+            }
+          }
+        }
       ]
     },
     {
@@ -146925,6 +147243,17 @@
         "ended": "2026-12-18T13:26:38Z",
         "cost": {
           "usd": 2.725063
+        }
+      },
+      {
+        "id": "build-20261218T132656Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T13:26:56Z",
+        "ended": "2026-12-18T13:34:29Z",
+        "cost": {
+          "usd": 0.805975
         }
       }
     ],
