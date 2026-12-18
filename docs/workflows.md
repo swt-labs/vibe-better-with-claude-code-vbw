@@ -500,8 +500,22 @@ cannot fail, and QA would otherwise find it one round at a time.
   - *the plan is done:* the check reads files of a plan of the requirement that
     is done. The line names the file and its plan.
 
-  While the check reads code of a plan that is not done and whose breaks do not
-  cover the rule, `--none` is refused and nothing is written. The refusal names
+  A docs plan is built after the code plan its checks need, with no `after`
+  written. Two links put it behind that code plan: a rule of the docs plan names a
+  check of a requirement the code plan serves, or the rule's check shares a check
+  file with a check the code plan's rules name. `vbw next`'s build step lists the
+  code plan first and the docs plan once the code plan is done, so the docs plan
+  closes in one build without a reset. A docs plan with neither link is built in
+  the first wave beside the code plans.
+
+  `vbw apply` refuses a plan set where a code plan awaits a check that a docs plan
+  of its phase makes pass while that docs plan waits for the code plan: one line
+  naming both plans and the check, saying they would wait for each other, with a
+  `Next:` step (drop the awaits, or move the rule that names the check to the code
+  plan). Nothing is written.
+
+  When the check reads code of a plan of another phase that is not done and whose
+  breaks do not cover the rule, `--none` is refused and nothing is written. The refusal names
   the plan the docs plan waits for, and its `Next:` line gives the `--none`
   command to run once that plan has recorded its break. It never says to break the
   rule in that code. A break of a file outside the docs plan's files gets the same
