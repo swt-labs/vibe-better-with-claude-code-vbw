@@ -132022,6 +132022,18 @@
       "at": "2026-12-18T15:40:07Z",
       "text": "Contract approved: 356 requirements, 851 checks, 838 plans (38c6973dca9b)",
       "plans": []
+    },
+    {
+      "id": "D969",
+      "text": "R181's record test skips only the time ledger (costs.proofs): a proof's wait is recorded there on purpose (R371), and nowhere else in the record",
+      "why": "R181 guards results: a wait must never change evidence, results or stored runs, and the shape checks still pin that; R371's time report needs each proof's wait to split proof time from waiting. The ledger is time, not results. Renaming the field to dodge the grep would hide the conflict; narrowing the grep to everything but costs.proofs keeps R181's guard whole (F597)",
+      "at": "2026-12-18T17:11:32Z"
+    },
+    {
+      "id": "D970",
+      "at": "2026-12-18T17:12:46Z",
+      "text": "Contract approved: 356 requirements, 851 checks, 838 plans (43fa79ef4585)",
+      "plans": []
     }
   ],
   "commands": {
