@@ -126297,7 +126297,7 @@
       "text": "Where a milestone's time goes, and release speed figures (owner 2026-12-18, D955): at ship, report planning, building, fixing and QA agent time, proof time and waits, as minutes and shares; the release run prints the proof's total test time, the guard's ms per command and vbw next on the big-record twin beside the previous release's figures, so each release says whether it got faster",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T378",
