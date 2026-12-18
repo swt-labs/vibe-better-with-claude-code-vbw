@@ -1,0 +1,62 @@
+{
+  "probe": "cargo-trace",
+  "runs": [
+    {
+      "os": "darwin",
+      "fs": "apfs",
+      "mount": "local, journaled, nobrowse, protect, root data",
+      "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+      "machine": "Darwin 25.5.0 arm64, 10 cores",
+      "date": "2026-12-18",
+      "evidence": "L2: a script of ours (tools/probe-cargo-trace.sh) drove real cargo on D944's three-crate path workspace; no Claude Code session",
+      "trace": "target/debug/build/stampy-HASH/output",
+      "moved": {
+        "build -p loner": false,
+        "test -p loner": false,
+        "build -p other": true,
+        "test -p other": true,
+        "build -p stampy": true,
+        "test -p stampy": true,
+        "test --workspace": true
+      }
+    },
+    {
+      "os": "linux",
+      "fs": "ext4",
+      "mount": "rw,relatime,discard",
+      "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+      "machine": "Linux 7.0.14-linuxkit aarch64, 10 cores",
+      "date": "2026-12-18",
+      "evidence": "L2: a script of ours (tools/probe-cargo-trace.sh) drove real cargo on D944's three-crate path workspace; no Claude Code session",
+      "trace": "target/debug/build/stampy-HASH/output",
+      "moved": {
+        "build -p loner": false,
+        "test -p loner": false,
+        "build -p other": true,
+        "test -p other": true,
+        "build -p stampy": true,
+        "test -p stampy": true,
+        "test --workspace": true
+      }
+    },
+    {
+      "os": "linux",
+      "fs": "ext4",
+      "mount": "rw,relatime,discard",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "machine": "Linux 7.0.14-linuxkit aarch64, 10 cores",
+      "date": "2026-12-18",
+      "evidence": "L2: a script of ours (tools/probe-cargo-trace.sh) drove real cargo on D944's three-crate path workspace; no Claude Code session",
+      "trace": "target/debug/build/stampy/HASH/run/stdout",
+      "moved": {
+        "build -p loner": false,
+        "test -p loner": false,
+        "build -p other": true,
+        "test -p other": true,
+        "build -p stampy": true,
+        "test -p stampy": true,
+        "test --workspace": true
+      }
+    }
+  ]
+}
