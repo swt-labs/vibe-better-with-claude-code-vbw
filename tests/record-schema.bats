@@ -719,6 +719,7 @@ TODOS='.todos = [{id: "T1", text: "a", status: "in_progress"}, {id: "T2", text: 
   local doc="$REPO_ROOT/docs/record.md"
   grep -E '^\| *`milestone` *\|' "$doc" | grep -qE '`started`|"started"' || { echo "docs/record.md's milestone row does not give started"; false; }
   grep -E '^\| *`costs` *\|' "$doc" | grep -qE '`proofs(\[\])?`|"proofs"' || { echo "docs/record.md's costs row does not give proofs"; false; }
+  grep -E '^\| *`costs` *\|' "$doc" | grep -qF '`vbw prove`' || { echo "docs/record.md's costs row does not name vbw prove among the writers"; false; }
   grep -E '^\| *`costs` *\|' "$doc" | grep -qF '"wait"' || { echo "docs/record.md's costs row does not give a proof's wait"; false; }
   awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc" | grep -qE '^\|[^|]*`costs\.proofs`[^|]*\| *25 *\|' || { echo "the Versioning table has no costs.proofs row for 25"; false; }
 }
