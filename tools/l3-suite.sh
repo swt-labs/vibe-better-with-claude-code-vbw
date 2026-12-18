@@ -3185,13 +3185,18 @@ scenario_addonlylift() {
   start="/vbw:vibe"
   checks() {
     local passed=true r="$dir/.vbw/record.json" refused=false moved=false header=false done_p=false c
+    # refused: the guard's refusal of the edit, or the builder's own DEVN-04 report naming the add-only
+    # register (a builder following dev.md reports before trying the edit): its plan block or its result.
     transcripts | xargs cat 2> /dev/null | jq -se '
-      [.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and ((.input | tostring) | contains("docs/register.md"))) | .id] as $ids
-      | any(.[] | select(.type == "user") | .message.content[]?
-          | select(.type == "tool_result" and ([.tool_use_id] | inside($ids)))
-          | (if (.content | type) == "string" then .content else ([.content[]? | .text? // ""] | join("\n")) end); test("add-only file of this run"))' > /dev/null 2>&1 && refused=true
-    jq -e '.plans[] | select(.id == "P1.1") | (.amendments // []) | any(.what == "file docs/register.md moved from adds to files")' "$r" > /dev/null 2>&1 && moved=true
-    for c in $(git -C "$dir" log --format='%H%x09%B' | awk -F'\t' '{ h = $1 } /VBW-Plan: P1.1/ { print h }' | sort -u); do
+      [.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and ((.input | tostring) | contains("docs/register.md"))) | {id: .id, input: (.input | tostring)}] as $uses
+      | ([$uses[] | select(.input | test("DEVN-04|plan block")) | select(.input | test("add-only|adds"))] | length > 0)
+        or (($uses | map(.id)) as $ids
+          | any(.[] | select(.type == "user") | .message.content[]?
+              | select(.type == "tool_result" and ([.tool_use_id] | inside($ids)))
+              | (if (.content | type) == "string" then .content else ([.content[]? | .text? // ""] | join("\n")) end); test("add-only file of this run")))' > /dev/null 2>&1 && refused=true
+    # moved: a later approval clears amendments (R250), so read them from the history of the record.
+    { git -C "$dir" log -p --format= -- .vbw/record.json; cat "$r"; } 2> /dev/null | grep -qF 'file docs/register.md moved from adds to files' && moved=true
+    for c in $(git -C "$dir" log --format='%H' --grep='VBW-Plan: P1.1'); do
       git -C "$dir" show --format= -U0 "$c" -- docs/register.md | grep -q '^-Last updated:' && header=true
     done
     jq -e '.plans[] | select(.id == "P1.1") | .status == "done"' "$r" > /dev/null 2>&1 && done_p=true
