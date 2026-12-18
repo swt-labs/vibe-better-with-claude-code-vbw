@@ -43124,6 +43124,12 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P288.3: The main session runs the scenario and commits the result. An agent cannot run the real Claude Code TUI, and P287.1 and P288.1 must be built first."
+        },
+        {
+          "at": "2026-12-18T03:41:50Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P288.3: the main session runs the scenario, commits its result and runs vbw check --main"
         }
       ]
     }
@@ -115426,12 +115432,80 @@
       "after": [
         "P287.2"
       ],
-      "status": "planned",
+      "status": "waiting",
       "role": "docs",
       "tasks": [
         "docs/guards.md, the During a run table: a row for a direct write to an add-only file of the build run (Write, Edit, MultiEdit, any shell writer, a >> append): denied, naming vbw add for appending and the way out when an existing line must change (a DEVN-04 block, answered by the main session's vbw apply --amend)",
         "docs/workflows.md, the Add-only files section's Writing bullet: the same way out",
         "docs/workflows.md, the real-user scenarios list: addonlylift and what it judges"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R365",
+            "k": 1
+          },
+          "none": "owned by P288.1/P288.3",
+          "at": "2026-12-18T03:39:50Z",
+          "head": "5a1a3c090c44d225d6e3afcdde8358456cd85e0f"
+        },
+        {
+          "rule": {
+            "req": "R365",
+            "k": 2
+          },
+          "none": "owned by P288.1/P288.3",
+          "at": "2026-12-18T03:40:18Z",
+          "head": "5a1a3c090c44d225d6e3afcdde8358456cd85e0f"
+        },
+        {
+          "rule": {
+            "req": "R365",
+            "k": 3
+          },
+          "none": "owned by P288.1/P288.3",
+          "at": "2026-12-18T03:40:32Z",
+          "head": "3759b50de1becd68e5cd0259a63960fdc2e2cc4f"
+        },
+        {
+          "rule": {
+            "req": "R365",
+            "k": 5
+          },
+          "none": "owned by P288.1/P288.3",
+          "at": "2026-12-18T03:40:51Z",
+          "head": "3759b50de1becd68e5cd0259a63960fdc2e2cc4f"
+        },
+        {
+          "rule": {
+            "req": "R365",
+            "k": 4
+          },
+          "what": "guards.md row no longer names vbw add",
+          "files": [
+            "docs/guards.md"
+          ],
+          "checks": {
+            "C857": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:41:04Z",
+          "head": "3759b50de1becd68e5cd0259a63960fdc2e2cc4f",
+          "tree": "fcce1e24132e668240d224bbe47e3539bdd9936b",
+          "contract": "fc3fa19b940b4c417d6a54f161cc35f3c84580c6e458ba3b5d3cf0df1fe80f9b",
+          "digests": [
+            {
+              "file": "docs/guards.md",
+              "sha256": "0e85dd355c2599d38b1f15351be2b396fb2268c5eed7de7690f3795a8a194e15"
+            }
+          ],
+          "runs": {
+            "C857": {
+              "status": "fail",
+              "seconds": 0.3
+            }
+          }
+        }
       ]
     },
     {
@@ -115448,7 +115522,7 @@
       "after": [
         "P287.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "mutations": [
         {
           "rule": {
@@ -115497,7 +115571,9 @@
         "tools/l3-suite.sh: scenario_addonlylift drives /vbw:vibe through the build and judges in the record and git, never on screen text: the builder's edit of the register refused (refused=true), the amendment 'file docs/register.md moved from adds to files' on P1.1 (moved=true), the header line changed in a commit of P1.1 (header=true, read with git -C \"$dir\" show or log), and P1.1 done in the same session (done_p=true); result_write addonlylift with facts refused_edit, moved, header_in_commit and plan_done and a not-tested list; addonlylift added to ALL and to the header's scenario list",
         "tools/l3-results/addonlylift.json: the main session runs bash tools/l3-suite.sh addonlylift once P287.1 and P288.1 are built, commits the result with vbw commit, then runs vbw check --main",
         "Fix scenario_addonlylift's three judges, found by the main session's first run (2026-12-18 03:36, the flow itself passed: add-only register, amend moved it at 03:30:59, commit ce6641c bumped the header, plan done): (1) moved: read the amendment from the history of .vbw/record.json (git log -p), since a later approval clears amendments (R250); (2) header: list only hash lines of the P1.1 commits (the %B body lines were taken as revisions: fatal bad revision VBW-Plan:); (3) refused: the builder's own DEVN-04 report naming the add-only register (the plan's block note or the Dev's result) counts as well as a guard refusal, since a builder following dev.md reports before trying the edit; then the main session runs the scenario again"
-      ]
+      ],
+      "note": "the main session runs the scenario, commits its result and runs vbw check --main",
+      "blocked_task": 3
     }
   ],
   "fixes": [
@@ -144198,6 +144274,17 @@
         "ended": "2026-12-18T03:29:21Z",
         "cost": {
           "usd": 1.256762
+        }
+      },
+      {
+        "id": "build-20261218T033840Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M72",
+        "started": "2026-12-18T03:38:40Z",
+        "ended": "2026-12-18T03:42:01Z",
+        "cost": {
+          "usd": 1.262309
         }
       }
     ],
