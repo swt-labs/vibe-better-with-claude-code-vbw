@@ -628,8 +628,7 @@ trace_rounds() {
   # A second unit began in the copy before the first was collected: the trace cannot be split.
   trace_rounds rerun again 'cat a/src/lib.txt'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
-  [ "${lines[0]}" = null ] || printf '%s\n' "${lines[0]}" | jq -e '.git == true and (.files | index("b/build.txt")) and (tostring | test("ran at the same time"))' > /dev/null \
-    || { echo "units at the same time split the trace: ${lines[0]}"; false; }
+  [ "${lines[0]}" = null ] || { echo "units at the same time: the check keeps no read list, expected null: ${lines[0]}"; false; }
   trace_rounds maven 'cat a/src/lib.txt'
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   printf '%s\n' "${lines[0]}" | jq -e '.files == ["a/src/lib.txt"] and .git == false and (tostring | test("build-script|same time") | not)' > /dev/null \
@@ -691,5 +690,7 @@ trace_rounds() {
   printf '%s\n' "$para" | grep -qF 'does not record which files are read' || { echo "a file system that records no reads is not named: $para"; false; }
   printf '%s\n' "$para" | grep -qF 'no build-script output' || { echo "a package with no build-script output is not named: $para"; false; }
   printf '%s\n' "$para" | grep -qF 'ran at the same time' || { echo "units that ran at the same time are not named: $para"; false; }
-  printf '%s\n' "$para" | grep -qE 'prints? (one|a) line|says so in one line' || { echo "the line the proof prints is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'says so in one line' || { echo "the line the proof prints is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'keeps no read list' || { echo "the concurrent case (no read list, runs again) is not said: $para"; false; }
+  ! printf '%s\n' "$para" | grep -qE 'In three cases' || { echo "the paragraph still promises a line for three cases: $para"; false; }
 }
