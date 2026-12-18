@@ -79,6 +79,19 @@ adds_record() {
 # adds_forget PLAN: the plan is done or reset; its kept list goes. Call with the lock held.
 adds_forget() { rm -f "$(adds_kept "$1")"; }
 
+# adds_forget_file PLAN FILE: the plan's amendment moved FILE to its files; only FILE's entries leave
+# its kept list, in one atomic write. The other files' entries stay. Call with the lock held.
+adds_forget_file() {
+  local kept tmp
+  kept=$(adds_kept "$1")
+  [ -f "$kept" ] || return 0
+  tmp=$(mktemp "$(adds_dir)/tmp.XXXXXX") || vbw_die "cannot create a temporary file in $(adds_dir)"
+  vbw_guard_add file "$tmp"
+  jq -c --arg f "$2" '.adds |= map(select(.file != $f))' "$kept" > "$tmp" || vbw_die "cannot write the kept list of $1"
+  mv "$tmp" "$kept" || vbw_die "cannot write $kept"
+  vbw_guard_forget "$tmp"
+}
+
 # The rest serves vbw commit, vbw plan done and vbw plan reset. An add-only file in the working
 # tree is HEAD plus the uncommitted recorded lines of the building plans. adds_inspect lines each
 # added line of the working file up with the kept list entry that put it there (the entry's lines
