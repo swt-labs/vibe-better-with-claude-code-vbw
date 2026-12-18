@@ -43070,7 +43070,7 @@
         "docs/workflows.md (the --amend row and the Add-only files section) and docs/record.md (lease.adds) describe the lift, the refusal while another run plan adds to the file, and its way out"
       ],
       "proposed": "standard",
-      "tier": "standard",
+      "tier": "deep",
       "reasons": [
         "requirements: 1",
         "files: 4 (219099 bytes)",
@@ -43080,7 +43080,15 @@
         "guarded: R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R33 (C29), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R49 (C48), R50 (C51), R60 (C72, C94), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R106 (C164, C165), R107 (C166, C167), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R123 (C190, C191), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R153 (C235, C236, C239), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R162 (C249), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R173 (C281, C282, C283, C284, C285, C286, C289), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R219 (C497, C498), R220 (C500, C502, C503), R225 (C517, C518, C519), R228 (C522, C523, C524, C525), R230 (C530, C531), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R247 (C568, C569), R248 (C570), R249 (C571, C572, C573), R250 (C574, C575, C576, C577, C585), R255 (C584), R258 (C590, C591, C592), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R264 (C613, C614, C615, C616), R265 (C605, C606, C609, C610, C611, C612), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R277 (C648, C650), R278 (C649, C651), R286 (C653, C654), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R315 (C712, C713, C714, C715, C716), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R318 (C730), R319 (C731, C732, C733, C734, C735), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R333 (C789, C790, C791, C792), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R340 (C801), R342 (C818, C819, C820, C821), R343 (C822, C823), R348 (C831), R349 (C832), R360 (C847)",
         "tests: project test command"
       ],
-      "predicted": "standard"
+      "predicted": "standard",
+      "escalations": [
+        {
+          "at": "2026-12-18T03:16:18Z",
+          "from": "standard",
+          "to": "deep",
+          "reason": "Dev blocked P287.2: R364.1-R364.8 wait for P287.1 (their check C853 reads code it builds); once P287.1 records a red break of each, run vbw mutate P287.2 R364.k --none, then vbw plan done. R364.9 break recorded red."
+        }
+      ]
     },
     {
       "id": "P288",
@@ -114892,12 +114900,300 @@
         "plugin/lib/adds.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "plugin/lib/adds.sh: adds_forget_file PLAN FILE, which drops only FILE's entries from the plan's kept list (.vbw/runtime/adds/PLAN.json) in one atomic write, called with the adds lock held; adds_forget (the whole list) stays for plan done and reset",
         "plugin/lib/cmd-apply.sh AMEND_JQ and apply_amend: a file the amendment names among a plan's files that is in that plan's adds is a move, recorded and printed as 'file FILE moved from adds to files' (never 'added'); the update takes it off plan.adds (the adds key removed when none remain) and puts it in plan.files, and for a building plan of the open build run takes it off lease.adds (the key removed when none remain) and adds it to lease.files; the contract stays approved (approve_repin) and the run open; then, under the adds lock, adds_forget_file drops the plan's kept lines for each moved file. A record left by 2.1.42's amend with the file in both lists is repaired the same way when the file is named again",
         "plugin/lib/cmd-apply.sh: before any write, refuse the move when the plan is building in the open build run and another building plan lists the file in its adds: one line naming the plan, the file and those plans, and an apply_next arm whose Next: gives the way out (let those plans finish and the run end, then amend again; the plan then builds in a run of its own); non-zero exit, no 'amended' line, the record byte for byte unchanged. Header comments of AMEND_JQ and apply_amend say the move and the refusal; tests/addonly.bats (R323, R345, R346, R364) and tests/amend.bats pass under /bin/bash and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T03:10:53Z",
+          "head": "2c46c22e1b21eb39d963ec1df613b75227b1aa82",
+          "first": true,
+          "checks": {
+            "C853": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R364",
+            "k": 1
+          },
+          "what": "plan keeps the file in adds",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:20:06Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "b221399da4a0bc0393e78066b6e3950d567b437b47baa42a44a860a93c36dc46"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 20.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 2
+          },
+          "what": "lease keeps adds",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:20:10Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "12cf2501704dc3d14f359f34f0d0b0bd7e5d1c208a5c89653e63b308c5f4bf8d"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 23.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 3
+          },
+          "what": "lease.files not joined",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:20:13Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "a5356b61207b8b3f81014e3102f218a69d55e468c40d2bab687214bef68e25ed"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 23.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 4
+          },
+          "what": "kept list not forgotten",
+          "files": [
+            "plugin/lib/adds.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:20:17Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/adds.sh",
+              "sha256": "9e76b37bdd0d9a30c32933f823a5145679023f55d29a0b498387c67427cf0f1f"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 23.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 5
+          },
+          "what": "no refusal",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:20:21Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "4ba52463f004367ed799546fa2b8affd0e9a8d0313152084373822afab7ccfae"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 25.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 6
+          },
+          "what": "refuse though plan not building",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T03:20:25Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "71cf6b8ac5c50462197cbdf5886d157095f561f06262434f967eba0b089dae99"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "pass",
+              "seconds": 25.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 7
+          },
+          "what": "short wording",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:20:28Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "f6d58acc9850a1927ea477932ba4019b5559d68a5c065b0cf4a594655bf4b9fa"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 19.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 8
+          },
+          "what": "move even when in files",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:20:32Z",
+          "head": "f040572dd04cd84d9cada5508811202a1db3fb4f",
+          "tree": "6387ff6b00f4e33cc0e4ca8b0123bbc61324e3e4",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "0efb34599a59e236890d3610711df932cf68fc02d94fc02ad4105e631b419d87"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 11.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 6
+          },
+          "what": "refuse though plan not building",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C853": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:21:44Z",
+          "head": "698bd26409b7be5854f076ba7463beae2526906a",
+          "tree": "fbcc232ec5a8a3b519e912f4539de884d38bddaa",
+          "contract": "248b99f4683e78b945925cc6fe7fee2dfef1a17c382b4b3a2b7d69dfd7656f37",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "71cf6b8ac5c50462197cbdf5886d157095f561f06262434f967eba0b089dae99"
+            }
+          ],
+          "runs": {
+            "C853": {
+              "status": "fail",
+              "seconds": 16.3
+            }
+          },
+          "strengthened": [
+            "tests/addonly.bats"
+          ],
+          "pending": [
+            "tests/addonly.bats"
+          ]
+        }
       ]
     },
     {
@@ -114912,13 +115208,76 @@
         "docs/record.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "blocked",
       "role": "docs",
       "tasks": [
         "docs/workflows.md, the vbw apply --amend row: a file named that is among the plan's adds is moved from adds to files (recorded 'file FILE moved from adds to files'), off lease.adds too while the plan builds; refused while another building plan of the run adds lines to it, and the plan then builds in a run of its own once those finish and the run ends",
         "docs/workflows.md, the Add-only files section: the lift by vbw apply --amend (the moved file, its kept lines going whole into the plan's next commit, plan done and reset treating it as a full plan file), the refusal and its way out",
         "docs/record.md, the lease row (lease.adds) and the plans adds field: vbw apply --amend takes a moved file out of both"
-      ]
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R364",
+            "k": 9
+          },
+          "what": "row no longer says moved from adds to files",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C854": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T03:13:57Z",
+          "head": "1a96c55bbe485d68afafb676bbf9e7784a34e2fe",
+          "tree": "651fa789732f3d6e0b16f7a7413bb550387a242e",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "5b7bebf277949b68ff0eb08a9e1d57cc206069e7a154c49f54d08c4877034c51"
+            }
+          ],
+          "runs": {
+            "C854": {
+              "status": "pass",
+              "seconds": 0.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R364",
+            "k": 9
+          },
+          "what": "the --amend row no longer says moved from adds to files",
+          "files": [
+            "docs/workflows.md"
+          ],
+          "checks": {
+            "C854": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:14:40Z",
+          "head": "1a96c55bbe485d68afafb676bbf9e7784a34e2fe",
+          "tree": "651fa789732f3d6e0b16f7a7413bb550387a242e",
+          "contract": "6a9a7156feef2e36366645eb36e17b5643e7e4670fa2dd1554629cdc18122eb1",
+          "digests": [
+            {
+              "file": "docs/workflows.md",
+              "sha256": "cb124426631229388bf30836afc46e8cf39060bdbfedd3008ad3235a46fd4c9e"
+            }
+          ],
+          "runs": {
+            "C854": {
+              "status": "fail",
+              "seconds": 0.4
+            }
+          }
+        }
+      ],
+      "note": "R364.1-R364.8 wait for P287.1 (their check C853 reads code it builds); once P287.1 records a red break of each, run vbw mutate P287.2 R364.k --none, then vbw plan done. R364.9 break recorded red."
     },
     {
       "id": "P288.1",
@@ -114934,13 +115293,116 @@
         "plugin/skills/vibe/SKILL.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "waiting",
       "role": "dev",
       "tasks": [
         "plugin/hooks/common.jq: the add-only refusal (lease.adds) keeps naming vbw add for appending, and its Next: line also gives the way out when an existing line must change: stop and report a DEVN-04 block naming the file, so the main session moves it to the plan's files with vbw apply --amend; still a deny, message text only (no new record read); measure the guard cases with tools/bench-hooks.sh and record the figures with vbw decide",
         "plugin/agents/lead.md, the Add-only files rule: a file goes in adds only when appending lines is all the plan does to it; a file whose project rules require editing existing lines on every change (a version or date in its header, a change-log row, a counter or index), as the project's checks, CLAUDE.md or other conventions show, is a full plan file in files. Keep the words tests/addonly-docs.bats R323 prompts pins (only adds lines, register or catalog, builds alone, Cargo.lock, never add-only)",
         "plugin/agents/dev.md, the add-only line: a line you must change in an add-only file is a DEVN-04 block naming the file; the main session answers it with vbw apply --amend, moving the file to your plan's files (never run vbw apply yourself)",
         "plugin/skills/vibe/SKILL.md, the amendments paragraph: a Dev's DEVN-04 block for a line it must change in an add-only file is answered with vbw apply --amend moving that file to the plan's files, then vbw plan reset of the plan; when the amend is refused because another plan of the run adds to the file, the way out that refusal names (the plan builds in a run of its own once they finish)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T03:10:47Z",
+          "head": "2c46c22e1b21eb39d963ec1df613b75227b1aa82",
+          "first": true,
+          "checks": {
+            "C855": "red",
+            "C856": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R365",
+            "k": 1
+          },
+          "what": "lead.md no longer says appending lines must be all the plan does",
+          "files": [
+            "plugin/agents/lead.md"
+          ],
+          "checks": {
+            "C856": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:22:28Z",
+          "head": "698bd26409b7be5854f076ba7463beae2526906a",
+          "tree": "fbcc232ec5a8a3b519e912f4539de884d38bddaa",
+          "contract": "248b99f4683e78b945925cc6fe7fee2dfef1a17c382b4b3a2b7d69dfd7656f37",
+          "digests": [
+            {
+              "file": "plugin/agents/lead.md",
+              "sha256": "4e9fd6f129305a0836cb273dcc43bac18e8bce08e470b7f773474c5a4b56c1dd"
+            }
+          ],
+          "runs": {
+            "C856": {
+              "status": "fail",
+              "seconds": 0.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R365",
+            "k": 2
+          },
+          "what": "the refusal's Next: line drops DEVN-04 and vbw apply --amend",
+          "files": [
+            "plugin/hooks/common.jq"
+          ],
+          "checks": {
+            "C855": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:22:32Z",
+          "head": "698bd26409b7be5854f076ba7463beae2526906a",
+          "tree": "fbcc232ec5a8a3b519e912f4539de884d38bddaa",
+          "contract": "248b99f4683e78b945925cc6fe7fee2dfef1a17c382b4b3a2b7d69dfd7656f37",
+          "digests": [
+            {
+              "file": "plugin/hooks/common.jq",
+              "sha256": "9e95d7281812cd2b498bdc25a461d955699f5623d409c366479ec8252c41aa60"
+            }
+          ],
+          "runs": {
+            "C855": {
+              "status": "fail",
+              "seconds": 6.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R365",
+            "k": 3
+          },
+          "what": "router drops the run of its own way out",
+          "files": [
+            "plugin/skills/vibe/SKILL.md"
+          ],
+          "checks": {
+            "C856": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:22:36Z",
+          "head": "698bd26409b7be5854f076ba7463beae2526906a",
+          "tree": "fbcc232ec5a8a3b519e912f4539de884d38bddaa",
+          "contract": "248b99f4683e78b945925cc6fe7fee2dfef1a17c382b4b3a2b7d69dfd7656f37",
+          "digests": [
+            {
+              "file": "plugin/skills/vibe/SKILL.md",
+              "sha256": "9ae07c96a0cc49aff2b402651b3e171ebdeadbcb3d5ded0634ee3589f657fdd2"
+            }
+          ],
+          "runs": {
+            "C856": {
+              "status": "fail",
+              "seconds": 0.6
+            }
+          }
+        }
       ]
     },
     {
@@ -127768,6 +128230,12 @@
         "P288.2",
         "P288.3"
       ]
+    },
+    {
+      "id": "D947",
+      "text": "P288.1 task 1: the add-only refusal text (common.jq) costs no measurable guard time. bench-hooks.sh, exit 0: guard cases 0.8 to 25.7 ms own CPU per call, the slow ones (folders 25.7, git 25.5, interp 25.6, large record) inside their scaled budgets (26.8 to 28.7 ms); script case 49.4 ms of 50 ms.",
+      "why": "Message text only, no new record read; the bench judged no case failed.",
+      "at": "2026-12-18T03:21:18Z"
     }
   ],
   "commands": {
@@ -143618,6 +144086,17 @@
         "ended": "2026-12-18T03:08:35Z",
         "cost": {
           "usd": 6.317611
+        }
+      },
+      {
+        "id": "build-20261218T031018Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M72",
+        "started": "2026-12-18T03:10:18Z",
+        "ended": "2026-12-18T03:23:03Z",
+        "cost": {
+          "usd": 1.714879
         }
       }
     ],
