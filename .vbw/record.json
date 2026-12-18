@@ -126276,7 +126276,7 @@
       "text": "A docs plan whose rules wait for a code plan's breaks is built in the same wave and blocks (P286.2 in M71, P287.2 in M72): the kernel's wave order or the Lead's 'after' should put such a docs plan after the code plan its rules' checks read, so it closes in one pass instead of a reset and a second build",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T375",
