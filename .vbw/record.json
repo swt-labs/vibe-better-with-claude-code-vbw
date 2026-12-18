@@ -122082,6 +122082,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T373",
+      "text": "Lines another plan added with vbw add in an interrupted run and never committed (kept in .vbw/runtime/adds across runs) are swept into a whole-file commit by any plan that changes that file (M72 planning, pre-existing): such a commit should leave those lines out, or refuse naming the plan that owns them",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
