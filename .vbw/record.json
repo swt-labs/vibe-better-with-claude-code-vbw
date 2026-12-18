@@ -116432,13 +116432,96 @@
         "tools/probes/cargo-trace.json"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tools/probe-cargo-trace.sh: build D944's three-crate workspace in a scratch folder (stampy with a build.rs printing cargo:rerun-if-changed for .git/HEAD and .git/index, other depending on stampy, loner on neither), build it once, then for each of build and test -p loner, -p other, -p stampy and test --workspace set target/<profile>/build/stampy-*/output's access time back (touch -a -t) and report whether the fresh command moved it; print one JSON object {os, fs, mount, cargo, machine, date, evidence, moved}",
         "Run it on Linux in Docker (current stable rust image) with the workspace in a named volume, so it sits on the Docker VM's ext4 with the default relatime (fs and mount options read from /proc/mounts), and on this Mac; write both runs to tools/probes/cargo-trace.json under runs[] with the evidence level",
         "Record the Linux result as a decision (vbw decide: what moved, cargo version, mount options); if Linux does not move the trace for other, stampy or the workspace, block the plan with that finding (Linux keeps today's rule) instead of committing a file that pretends otherwise",
         "C860 green under PATH=/bin:$PATH"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T11:31:04Z",
+          "head": "2037b15d09ebe237c3ddd94f2e45761d9585864d",
+          "first": true,
+          "checks": {
+            "C860": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R366",
+            "k": 1
+          },
+          "what": "mount noatime instead of relatime",
+          "files": [
+            "tools/probes/cargo-trace.json"
+          ],
+          "checks": {
+            "C860": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T11:37:30Z",
+          "head": "242806b5aa1bb5db472021b3c8cdeb04cde6d1ad",
+          "tree": "2da5a176c9669793560e0baf1682fe09a35348aa",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "tools/probes/cargo-trace.json",
+              "sha256": "acd775689dcc54b96c253c59c86e9baa6ae5f98123a509f7a9f1174f4016aca9"
+            }
+          ],
+          "runs": {
+            "C860": {
+              "status": "fail",
+              "seconds": 25.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 2
+          },
+          "what": "loner build moved the trace",
+          "files": [
+            "tools/probes/cargo-trace.json"
+          ],
+          "checks": {
+            "C860": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T11:37:35Z",
+          "head": "242806b5aa1bb5db472021b3c8cdeb04cde6d1ad",
+          "tree": "2da5a176c9669793560e0baf1682fe09a35348aa",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "tools/probes/cargo-trace.json",
+              "sha256": "8ab970732df550e0e5b92a8cd7a089602cd287309c8eb792be77dfd6f419f475"
+            }
+          ],
+          "runs": {
+            "C860": {
+              "status": "fail",
+              "seconds": 24.8
+            }
+          }
+        },
+        {
+          "task": 1,
+          "none": "no check reads tools/probe-cargo-trace.sh",
+          "judged": {
+            "files": [
+              "tools/probe-cargo-trace.sh"
+            ],
+            "head": "242806b5aa1bb5db472021b3c8cdeb04cde6d1ad"
+          },
+          "at": "2026-12-18T11:41:06Z"
+        }
       ]
     },
     {
@@ -116504,7 +116587,7 @@
         "docs/guards.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Find the M72 cause: measure the guard's own CPU, step by step, on bash -n and bash FILE of tools/l3-suite.sh (311 KB) under a lease (D919's candidate: the script read grows faster than the script's size and passes ulimit -t 5); record the cause and the figures as a decision",
@@ -116512,6 +116595,276 @@
         "A guard cut off by its CPU limit (SIGXCPU) while a run is open blocks the call with an answer naming the script or command it was judging and a Next: step, told apart from a crash (R165's generic answer stays for a crash); no answer allows",
         "tools/bench-hooks.sh: inputs script300 and script500 (l3-suite-shaped scripts just under 512 KB), each with a budget of its own in step with its size; docs/guards.md: the Time limit paragraph's new answer beside the 512 KB size rule",
         "C864, C865 and C866 green under PATH=/bin:$PATH and bash 5; bash tools/bench-hooks.sh and tests/timed-guard-script.bats pass; R165, R255 and R273 cases still green"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T11:30:58Z",
+          "head": "2037b15d09ebe237c3ddd94f2e45761d9585864d",
+          "first": true,
+          "checks": {
+            "C864": "red",
+            "C865": "red",
+            "C866": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R368",
+            "k": 1
+          },
+          "what": "the quote mask pairs a double-quoted string across a backslash line end no more (the M72 cause)",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C864": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T13:01:29Z",
+          "head": "10e23d6363542429a97fcd56e14077a8fd9e7525",
+          "tree": "eae2c319d776f3d047885a31059d6ae5473240f2",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "834ee280070f7ab305188ab7de85edca1086ba02ad7c820ac9581ffaa1efa229"
+            }
+          ],
+          "runs": {
+            "C864": {
+              "status": "pass",
+              "seconds": 16.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R368",
+            "k": 2
+          },
+          "what": "bash FILE: the script read points at a guard file that is not there",
+          "files": [
+            "plugin/hooks/read.sh"
+          ],
+          "checks": {
+            "C864": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:01:33Z",
+          "head": "10e23d6363542429a97fcd56e14077a8fd9e7525",
+          "tree": "eae2c319d776f3d047885a31059d6ae5473240f2",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "plugin/hooks/read.sh",
+              "sha256": "a35becce01030750f0b1b3ce0dc065fd751bd532f6d87662d062c7ad82e006fa"
+            }
+          ],
+          "runs": {
+            "C864": {
+              "status": "fail",
+              "seconds": 7.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R368",
+            "k": 3
+          },
+          "what": "a script read cut off by the CPU limit no longer names the script",
+          "files": [
+            "plugin/hooks/read.sh"
+          ],
+          "checks": {
+            "C864": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:01:37Z",
+          "head": "10e23d6363542429a97fcd56e14077a8fd9e7525",
+          "tree": "eae2c319d776f3d047885a31059d6ae5473240f2",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "plugin/hooks/read.sh",
+              "sha256": "fbd32be22db24e21b9f237a5802c6db4186302ee1db997fe109c9c02a6c92e68"
+            }
+          ],
+          "runs": {
+            "C864": {
+              "status": "fail",
+              "seconds": 9.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R368",
+            "k": 4
+          },
+          "what": "a command cut off by the CPU limit is named from a field the hook input does not have",
+          "files": [
+            "plugin/hooks/read.sh"
+          ],
+          "checks": {
+            "C864": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:01:41Z",
+          "head": "10e23d6363542429a97fcd56e14077a8fd9e7525",
+          "tree": "eae2c319d776f3d047885a31059d6ae5473240f2",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "plugin/hooks/read.sh",
+              "sha256": "78c9acd032a7480bf3bf9edb03970de42e1639959d16720165d3519215b53a88"
+            }
+          ],
+          "runs": {
+            "C864": {
+              "status": "fail",
+              "seconds": 9.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R368",
+            "k": 5
+          },
+          "what": "the bench no longer lists script500",
+          "files": [
+            "tools/bench-hooks.sh"
+          ],
+          "checks": {
+            "C865": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:01:45Z",
+          "head": "10e23d6363542429a97fcd56e14077a8fd9e7525",
+          "tree": "eae2c319d776f3d047885a31059d6ae5473240f2",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "tools/bench-hooks.sh",
+              "sha256": "947cb1bd8dc2155842476eb7ee0e6343efc35925fbc4e57c0e6b9182ff64040d"
+            }
+          ],
+          "runs": {
+            "C865": {
+              "status": "fail",
+              "seconds": 5.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R368",
+            "k": 6
+          },
+          "what": "the docs state another size limit",
+          "files": [
+            "docs/guards.md"
+          ],
+          "checks": {
+            "C866": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:01:48Z",
+          "head": "10e23d6363542429a97fcd56e14077a8fd9e7525",
+          "tree": "eae2c319d776f3d047885a31059d6ae5473240f2",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "docs/guards.md",
+              "sha256": "ff4710632e2100c3d8eb9aebf293a07d7085e0b66a310e1841becddd5b48b4ca"
+            }
+          ],
+          "runs": {
+            "C866": {
+              "status": "fail",
+              "seconds": 5.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R368",
+            "k": 7
+          },
+          "what": "the Time limit paragraph no longer says the answer names what was judged",
+          "files": [
+            "docs/guards.md"
+          ],
+          "checks": {
+            "C866": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:01:52Z",
+          "head": "10e23d6363542429a97fcd56e14077a8fd9e7525",
+          "tree": "eae2c319d776f3d047885a31059d6ae5473240f2",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "docs/guards.md",
+              "sha256": "3909dab18b86cfc20b4a86ac3d74cc7d64352614d854d2d1b2192a8a9454e0aa"
+            }
+          ],
+          "runs": {
+            "C866": {
+              "status": "fail",
+              "seconds": 6.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R368",
+            "k": 1
+          },
+          "what": "the quote mask pairs a double-quoted string across a backslash line end no more (the M72 cause)",
+          "files": [
+            "plugin/hooks/programs.jq"
+          ],
+          "checks": {
+            "C864": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:03:22Z",
+          "head": "ebb69aba8270db09348a677a636a58d0c81ac28a",
+          "tree": "845ee2b253aacf4de5174fe1f7d9d59e9df98901",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/hooks/programs.jq",
+              "sha256": "834ee280070f7ab305188ab7de85edca1086ba02ad7c820ac9581ffaa1efa229"
+            }
+          ],
+          "runs": {
+            "C864": {
+              "status": "fail",
+              "seconds": 16.0
+            }
+          },
+          "strengthened": [
+            "tests/guard-script-files.bats"
+          ],
+          "pending": [
+            "tests/guard-script-files.bats"
+          ]
+        },
+        {
+          "task": 1,
+          "none": "caught by P290.1 R368.1 (recorded 2026-12-18T13:03:22Z)",
+          "by": {
+            "plan": "P290.1",
+            "target": "R368.1",
+            "at": "2026-12-18T13:03:22Z"
+          },
+          "at": "2026-12-18T13:04:16Z"
+        }
       ]
     },
     {
@@ -116532,13 +116885,126 @@
         "tests/timed-big-record.bats"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "Measure on this Mac: the kernel's time split (VBW_TIMES_FILE, R361) and a per-call jq profile of vbw next --json on the plans-heavy twin's replan step, plus every R249 and R329 case's time before; make the plans_timed cases print the kernel's split in their verdict lines so the pull request's CI log carries the runner's split; record the figures as a decision",
         "Cut the small jq starts: fold the reads cmd-next.sh and its helpers make of small inputs (settings, profile and models, interview, lease, steps and run times, the pass's own output fields) into the passes already running, to at most 20 jq starts for the approve step with and without the replan note, two record-sized at most",
         "Re-measure every R249 and R329 case on this Mac and list before and after in the decision; restate the 1500 ms budget in tests/timed-big-record.bats only if the split shows the remainder is fixed machine cost (process and jq start-up), with both machines' figures in the decision",
         "C867 green, C782 still green, tests/timed-big-record.bats passes under PATH=/bin:$PATH and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T11:30:55Z",
+          "head": "2037b15d09ebe237c3ddd94f2e45761d9585864d",
+          "first": true,
+          "checks": {
+            "C867": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R367",
+            "k": 1
+          },
+          "what": "next_code_changed is asked for the record again (two jq starts that the pass's lines took out)",
+          "files": [
+            "plugin/lib/cmd-next.sh"
+          ],
+          "checks": {
+            "C867": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T12:18:40Z",
+          "head": "e4ff2d0747eda21580aafe197b1c3392b0a7db30",
+          "tree": "4bbfccc7313210cd2228ea596b75e18948ea4898",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-next.sh",
+              "sha256": "541053c83d07bba0936d7d7b390801dc373eccede2fd2c4578d5386108c47598"
+            }
+          ],
+          "runs": {
+            "C867": {
+              "status": "fail",
+              "seconds": 16.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R367",
+            "k": 2
+          },
+          "what": "step_replan_say ignores the size the pass worked out and asks jq for it again",
+          "files": [
+            "plugin/lib/steps.sh"
+          ],
+          "checks": {
+            "C867": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T12:19:15Z",
+          "head": "e4ff2d0747eda21580aafe197b1c3392b0a7db30",
+          "tree": "4bbfccc7313210cd2228ea596b75e18948ea4898",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "plugin/lib/steps.sh",
+              "sha256": "8b9b87bb8cc86cc38fc95a670b5cb9d240f6e0b6ffdb3eeaa851f07709afb087"
+            }
+          ],
+          "runs": {
+            "C867": {
+              "status": "fail",
+              "seconds": 18.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R367",
+            "k": 3
+          },
+          "what": "the private answers' reader starts one more jq",
+          "files": [
+            "plugin/lib/interview.sh"
+          ],
+          "checks": {
+            "C867": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T12:20:27Z",
+          "head": "e4ff2d0747eda21580aafe197b1c3392b0a7db30",
+          "tree": "4bbfccc7313210cd2228ea596b75e18948ea4898",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "plugin/lib/interview.sh",
+              "sha256": "c7703cb5089df4a52663600290953a20005e9ac15cc882885f49cea84e9aa93a"
+            }
+          ],
+          "runs": {
+            "C867": {
+              "status": "fail",
+              "seconds": 18.3
+            }
+          }
+        },
+        {
+          "task": 1,
+          "none": "no check reads tests/timed-big-record.bats",
+          "judged": {
+            "files": [
+              "tests/timed-big-record.bats"
+            ],
+            "head": "e4ff2d0747eda21580aafe197b1c3392b0a7db30"
+          },
+          "at": "2026-12-18T12:21:14Z"
+        }
       ]
     },
     {
@@ -116699,13 +117165,175 @@
         "tools/test.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tools/release-figures.sh compare PREVIOUS CURRENT: lines 'proof test time', 'guard per command' and 'vbw next on the big record', each current figure scaled to the previous release's machine by the bench's yardstick and printed beside the previous one with its version; more than 5% above it is named slower; no previous file says so and still prints the current ones; exit 0",
         "tools/test.sh --release: gather the current figures (the proof's total unit time, the hook bench's median guard case own CPU per call and its yardstick, vbw next on the plans-heavy twin's replan case), print the comparison against tools/release-figures.json at the end, then write the current figures there for the next release",
         "tools/release-figures.json: 2.1.44's figures (D955's measurements, D934's guard medians, the bench yardstick) with their sources recorded in a decision",
         "C879 green; bash tools/test.sh --lint clean; release-run and release-reuse tests still green"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T11:30:42Z",
+          "head": "2037b15d09ebe237c3ddd94f2e45761d9585864d",
+          "first": true,
+          "checks": {
+            "C879": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R371",
+            "k": 8
+          },
+          "what": "previous release's version dropped from each line",
+          "files": [
+            "tools/release-figures.sh"
+          ],
+          "checks": {
+            "C879": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T11:47:40Z",
+          "head": "f236a9e9fae7ba223ff1e8ee9620d17e6e6d328f",
+          "tree": "de6f7f44da2292218da30581d8e778716f4afc4e",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "tools/release-figures.sh",
+              "sha256": "e4d22bae9e299db1e06195997747ff19b57e97056fe25aa0d2a2ea79a2adc021"
+            }
+          ],
+          "runs": {
+            "C879": {
+              "status": "fail",
+              "seconds": 0.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 9
+          },
+          "what": "no scaling by the yardstick",
+          "files": [
+            "tools/release-figures.sh"
+          ],
+          "checks": {
+            "C879": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T11:47:44Z",
+          "head": "f236a9e9fae7ba223ff1e8ee9620d17e6e6d328f",
+          "tree": "de6f7f44da2292218da30581d8e778716f4afc4e",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "tools/release-figures.sh",
+              "sha256": "15348c5450c375eb916186e779047cf444d04f79bc4580190fba6343cb4807b0"
+            }
+          ],
+          "runs": {
+            "C879": {
+              "status": "fail",
+              "seconds": 0.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 10
+          },
+          "what": "no previous: the current figures are not printed",
+          "files": [
+            "tools/release-figures.sh"
+          ],
+          "checks": {
+            "C879": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T11:47:48Z",
+          "head": "f236a9e9fae7ba223ff1e8ee9620d17e6e6d328f",
+          "tree": "de6f7f44da2292218da30581d8e778716f4afc4e",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "tools/release-figures.sh",
+              "sha256": "f4ee87b9c4e5e70bd3430986cb24c57b06b4954bbb4a26bfa82e67a383d9f8fd"
+            }
+          ],
+          "runs": {
+            "C879": {
+              "status": "fail",
+              "seconds": 0.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 11
+          },
+          "what": "the previous figures file lacks vbw next's figure",
+          "files": [
+            "tools/release-figures.json"
+          ],
+          "checks": {
+            "C879": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T11:47:52Z",
+          "head": "f236a9e9fae7ba223ff1e8ee9620d17e6e6d328f",
+          "tree": "de6f7f44da2292218da30581d8e778716f4afc4e",
+          "contract": "bf1af5b7b9da0e68951c9d0cb8140d70a10aca5bf0d053efcdcb33282e6c261d",
+          "digests": [
+            {
+              "file": "tools/release-figures.json",
+              "sha256": "68df79538177a9b127fd40d1520fcb62227cfdd9ede85d57aaabe898ad0b794d"
+            }
+          ],
+          "runs": {
+            "C879": {
+              "status": "fail",
+              "seconds": 0.8
+            }
+          }
+        },
+        {
+          "task": 1,
+          "none": "caught by P292.5 R371.8 (recorded 2026-12-18T11:47:40Z)",
+          "by": {
+            "plan": "P292.5",
+            "target": "R371.8",
+            "at": "2026-12-18T11:47:40Z"
+          },
+          "at": "2026-12-18T11:48:07Z"
+        },
+        {
+          "task": 2,
+          "none": "caught by P292.5 R371.11 (recorded 2026-12-18T11:47:52Z)",
+          "by": {
+            "plan": "P292.5",
+            "target": "R371.11",
+            "at": "2026-12-18T11:47:52Z"
+          },
+          "at": "2026-12-18T11:48:11Z"
+        },
+        {
+          "task": 3,
+          "none": "caught by P292.5 R371.11 (recorded 2026-12-18T11:47:52Z)",
+          "by": {
+            "plan": "P292.5",
+            "target": "R371.11",
+            "at": "2026-12-18T11:47:52Z"
+          },
+          "at": "2026-12-18T11:48:16Z"
+        }
       ]
     },
     {
@@ -129644,6 +130272,42 @@
         "P292.5",
         "P292.6"
       ]
+    },
+    {
+      "id": "D959",
+      "text": "R366.2 measured on Linux (L2, tools/probe-cargo-trace.sh, Docker volume on the VM's ext4 mounted rw,relatime,discard, kernel linuxkit 7.0.14 aarch64): on fresh builds build and test -p loner leave the set-back access time of stampy's build-script trace; build and test -p other, -p stampy and test --workspace move it. Same result as macOS (D944) with cargo 1.94.1 and with current stable cargo 1.100.1. The trace file differs by cargo: up to 1.94 target/debug/build/stampy-HASH/output; 1.100 (new build-dir layout) target/debug/build/stampy/HASH/run/stdout (run/root-output moves too). P289.2 must look for both paths.",
+      "why": "P289.1 task 3: Linux confirms the rule, so R366 keeps its design; the layout difference is a finding P289.2 must handle",
+      "at": "2026-12-18T11:35:45Z"
+    },
+    {
+      "id": "D960",
+      "text": "P290.2 task 1 (T376, R367) measured on this Mac (M1 Max, /bin/bash 3.2, machine loaded: references ran 1.3 to 1.5 times nominal), before any change. Kernel split of vbw next --json on the plans-heavy twin (VBW_TIMES_FILE, CPU, mean of 3): contract step shell 93 ms, children 1195 ms; approve step shell 98, children 1255; replan step shell 100, children 1297; prove step shell 98, children 1314. So 93 to 94 percent of the CPU is in child processes. Per-call jq profile (approve step): 46 jq starts, 700 ms in jq of which two record-sized calls take 318 ms (the pass) and 228 ms (the answer), the other 44 starts about 5 ms each (about 150 ms). Replan step: 49 starts, 843 ms in jq (329 and 276 ms record-sized). Before, wall ms of vbw next --json in the release file (judge verdict, ratio to nominal): R249 large twin next 682.5 (1.03), status 613.7 (1.06), show roadmap 168.7 (1.07), triage 106.1 (1.10), todo add 537.2 (1.05); R329 plans twin contract 1354.8 (1.31), approve 1317.0 (1.42), replan 1576.3 slow (1.53), prove 1666.1 slow (1.47). CI figures from main after the 2.1.43 merge: 1714 and 1706 ms against 1605 and 1500 ms scaled.",
+      "why": "The cut is fewer jq starts (the small ones cost a process start each, which a runner pays most); the two record-sized passes stay as they are.",
+      "at": "2026-12-18T11:39:39Z"
+    },
+    {
+      "id": "D961",
+      "text": "P292.5: tools/release-figures.json holds 2.1.44's figures as the first previous release: proof test time 22102.5 s (the clone's unit-time.json figure M73 started with, the last proof of M72 which shipped 2.1.44), guard 22.4 ms (the median of D934's eight case medians: 18.9, 20.6, 22.0, 22.0, 22.8, 22.9, 44.6, 47.7), yardstick 28.9 ms (D934's reference), vbw next on the big record 1700 ms (D955's 1.7 s). Later releases write the guard figure as the median of every guard case the bench prints, so 2.1.45's comparison is approximate on that figure",
+      "why": "The first comparison needs a previous release; these are the measurements the log holds, and the sources are named so the guard figure's coarser basis is known",
+      "at": "2026-12-18T11:42:54Z"
+    },
+    {
+      "id": "D962",
+      "text": "M72 cause (R368): the guard's script read masks quotes (programs.jq mask). A double-quoted string ending a line with a backslash line continuation (tools/l3-suite.sh line 550: \"$(jq ... \"$stopped\" \\ then newline) never paired, because the pattern's \\. does not match a newline; the line stayed held and every later line holding a quote re-masked the whole held text (jq slices cost grows with offset), so the cost grew with about the cube of the held text. Guard CPU on bash -n / bash FILE under a lease, before: 20 KB 0.11 s, 40 KB 0.55 s, 60 KB 8.2 s, 80 KB 34 s, 120 KB over the 5 s limit (SIGXCPU, shown as 'the guard failed while a run is open'). Fix: the pattern takes backslash-newline, and a held text is masked again only from its first unpaired quote. After: 80 KB 0.40 s, 160 KB 0.79 s, 311 KB 1.47 s, 500 KB 3.49 s.",
+      "why": "D919's candidate confirmed by measurement: the read grew faster than the script's size; pinned by C864",
+      "at": "2026-12-18T11:44:01Z"
+    },
+    {
+      "id": "D963",
+      "text": "P290.2 task 3 (T376, R367) after the cut, on this Mac (M1 Max, /bin/bash 3.2; the machine was quieter than at the before run: references at 0.97 to 1.07 of nominal, against 1.03 to 1.53 before). vbw next --json starts jq 20 times for the approve step and 20 for the replan step (46 and 49 before), two of them record-sized; C867 green. Kernel split on the plans-heavy twin (CPU, mean of 3), before to after: contract step children 1195 to 913 ms (shell 93 to 105), approve step children 1255 to 942 (shell 98 to 103), replan step children 1297 to 960 (shell 100 to 105), prove step children 1314 to 996 (shell 98 to 130, a noisy reading: the prove step's code is unchanged). Wall ms of the release file after (ratio): R249 large twin next 483.2 (0.98; before 682.5), status 464.2 (0.98; 613.7), show roadmap 162.6 (1.07; 168.7), triage 109.2 (1.01; 106.1), todo add 504.0 (0.97; 537.2); R329 plans twin contract 998.7 (1.04; 1354.8), approve 1028.7 (1.05; 1317.0), replan 1043.8 (1.05; 1576.3 slow), prove 1114.8 (1.05; 1666.1 slow). No case is slower beyond the noise of the first run (show roadmap and triage run no code this plan changed; their before and after differ by 4 and 3 ms). The 1500 ms budget is not restated: what is left is jq reading the record (two record-sized passes, about 0.55 s) and the plans twin's git and process calls, which scale with the machine, not a fixed start-up cost the split shows; main's CI figures after 2.1.43 (1714 and 1706 ms, 1605 and 1500 scaled) minus the 300 ms of children CPU cut here come to about 1.4 s against the same scaled budgets. The pull request's CI log now carries each runner's split (the case prints it).",
+      "why": "The cut is the jq starts the approve step paid for facts the one pass already holds; the budget holds because the remaining cost scales with the machine.",
+      "at": "2026-12-18T12:14:40Z"
+    },
+    {
+      "id": "D964",
+      "text": "2.1.44's CI: rerun the failed macOS shard 1 once (R329 vbw next timing cases) instead of holding the release for R367",
+      "why": "Same cause as T376/R367: main's CI after the 2.1.43 merge failed the same R329 cases (1706 to 1714 ms) with none of 2.1.44's changes; 2.1.44 touches no file vbw next runs (adds.sh, cmd-apply.sh, common.jq, prompts); every R329 case passed on this Mac under /bin/bash at 05:33; on PR 773 they measured 1557 to 1764 ms against 1500 ms. The cause (about 47 jq starts, slow process starts on GitHub's Macs, D915) is being cut in 2.1.45's P290.2. Decided under the owner's standing delegation",
+      "at": "2026-12-18T12:31:23Z"
     }
   ],
   "commands": {
@@ -145632,6 +146296,17 @@
         "ended": "2026-12-18T10:39:00Z",
         "cost": {
           "usd": 1.825096
+        }
+      },
+      {
+        "id": "build-20261218T113012Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T11:30:12Z",
+        "ended": "2026-12-18T13:04:47Z",
+        "cost": {
+          "usd": 12.530044
         }
       }
     ],
