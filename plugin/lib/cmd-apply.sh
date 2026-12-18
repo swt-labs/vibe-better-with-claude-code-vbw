@@ -212,14 +212,21 @@ apply_docs_problem() {
 # apply_wait_problem MERGED: the first code plan that awaits (awaits, R278) a check that a docs plan of its
 # phase makes pass (a check its own rules name) while that docs plan waits for the code plan (docs_waits,
 # R369: the build step holds a docs plan until the code plans its checks need are done), in one line
-# naming both plans and the check; nothing when there is none. The two would wait for each other.
+# naming both plans and the check; nothing when there is none. The two would wait for each other. The same
+# when a code plan the docs plan waits for lists that docs plan in its after, directly or through a chain.
 apply_wait_problem() {
   jq -r "$VBW_JQ_DEFS"'. as $r | docs_waits as $dw
     | [$r.plans[] | select(.status != "done" and ((.awaits // []) | length) > 0) | . as $p
         | $dw | to_entries[] | select(.value | index($p.id) != null) | .key as $d
         | ($r.plans[] | select(.id == $d and .phase == $p.phase)) as $dp
         | [$r | own_rules($d)[].check] | unique[] | select(. as $c | ($p.awaits | index($c)) != null) | . as $c
-        | "\($p.id) awaits \($c), which docs plan \($d) makes pass, and \($d) waits for \($p.id) (it builds after the code plan its checks need): the two plans would wait for each other"][0] // empty' "$1" 2> /dev/null || apply_internal "cannot judge the plans' waits"
+        | "\($p.id) awaits \($c), which docs plan \($d) makes pass, and \($d) waits for \($p.id) (it builds after the code plan its checks need): the two plans would wait for each other"] as $a
+    | def anc($ids): ($ids + [$r.plans[] | select(.id as $i | $ids | index($i) != null) | (.after // [])[]] | unique) as $n
+        | if ($n | length) == ($ids | length) then $ids else anc($n) end;
+      [$dw | to_entries[] | .key as $d | .value[] | . as $p
+        | select(anc([$p]) | index($d) != null)
+        | "\($p) comes after docs plan \($d) (in after, directly or through other plans), and \($d) waits for \($p) (it builds after the code plan its checks need): the two plans would wait for each other"] as $b
+    | ($a + $b)[0] // empty' "$1" 2> /dev/null || apply_internal "cannot judge the plans' waits"
 }
 
 # apply_adds_problem MERGED WS: the first add-only entry (plans[].adds, R323) of the milestone's plans in

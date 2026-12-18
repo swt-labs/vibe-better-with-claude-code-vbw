@@ -125,6 +125,20 @@ p11_built() {
   [ "$(cksum < .vbw/record.json)" = "$before" ] || { echo "the record changed"; false; }
 }
 
+@test "R369 apply: a code plan that lists in after the docs plan that waits for it, directly or through a chain, is refused in one message naming both plans, with a Next: step; nothing is written" {
+  local before after_ids
+  before=$(cksum < .vbw/record.json)
+  for after_ids in '["P1.2"]' '["P1.3"]'; do
+    order_doc | jq -c --argjson a "$after_ids" '(.plans[] | select(.id == "P1.1")).after = $a | (.plans[] | select(.id == "P1.3")).after = ["P1.2"]' > "$TEST_ROOT/doc.json"
+    run "$VBW" apply < "$TEST_ROOT/doc.json"
+    [ "$status" -ne 0 ] || { echo "accepted after $after_ids: $output"; false; }
+    printf '%s\n' "$output" | grep -E 'P1\.1' | grep -E 'P1\.2' | grep -qF 'wait for each other' \
+      || { echo "no one line naming P1.1 and P1.2 and saying they would wait for each other: $output"; false; }
+    printf '%s\n' "$output" | grep -q '^Next: ' || { echo "no Next: step: $output"; false; }
+    [ "$(cksum < .vbw/record.json)" = "$before" ] || { echo "the record changed"; false; }
+  done
+}
+
 @test "R369 docs: plugin/agents/lead.md and docs/workflows.md say VBW builds a docs plan after the code plans its checks need, with no after written, and that vbw apply refuses plans that would wait for each other" {
   local lead="$PLUGIN_ROOT/agents/lead.md" wf="$REPO_ROOT/docs/workflows.md"
   [ "$PLUGIN_ROOT" = "$REPO_ROOT/plugin" ] || skip "not the shipped plugin"
