@@ -4,11 +4,15 @@
 # (jq ... | { . read.sh; }), so that no process starts for it. The guard prints either nothing,
 # one decision (a deny JSON line), or a request, and always ends with the line vbw-guard-done.
 # - The end line missing (jq failed, was not found, or ran past its time limit): exit 1. The
-#   command's fail-closed handler then answers: blocked during a run, silent otherwise. When the
-#   Bash command's own guard jq was stopped by its CPU limit (vbw_gs 152, or 137 where the hard
-#   limit is the soft one) during a run, the answer names the command and a next step (vbw_cut,
-#   R368); so is a second pass or a script read stopped so. Exit 5 is an answer already given on
-#   stderr: the command exits 2 without its generic line.
+#   command's fail-closed handler then answers: blocked during a run, silent otherwise. The Bash
+#   command (vbw_sk=1) has the guard's error text come down the pipe too, and during a run (o=1) a
+#   guard that died with no line of error text was stopped by its CPU limit (the shell gives no
+#   status through a pipe), so the answer names the command and a next step (vbw_cut, R368): the
+#   command the guard said it was judging (its vbw-judging line), else, with exit 6, the one the
+#   handler reads from the hook's own input, which the guard had not yet read. A second pass or a
+#   script read stopped by the limit (the status 152, or 137 where the hard limit is the soft one)
+#   is named the same way. A crash keeps the generic answer. Exit 5 is an answer already given
+#   (on stdout as a deny, else on stderr): the command exits 2 without its generic line.
 # - A decision: printed as it is.
 # - A request: line 1 vbw-read, line 2 the hook input as one JSON line, then one line
 #   target<TAB>absolute path<TAB>refusal per write target (one inside the hook's own folder too, since a project nested there is its own). The
@@ -52,22 +56,28 @@ vbw_cut() {
 vbw_nl='
 '
 vbw_tab='	'
-vbw_hook='' vbw_deny='' vbw_reqs='' vbw_scripts='' vbw_read=0 vbw_done=0
+# The handler sources this file once more with vbw_cutnow=1 and the hook's input line in vbw_in: the cut-off answer, nothing read.
+if [ "${vbw_cutnow:-}" = 1 ]; then
+  vbw_cut command "$(printf '%s\n' "${vbw_in:-}" | jq -r '.tool_input.command // empty' 2> /dev/null)"
+fi
+
+vbw_hook='' vbw_deny='' vbw_reqs='' vbw_scripts='' vbw_read=0 vbw_done=0 vbw_err=0 vbw_judging=''
 while IFS= read -r vbw_line; do
   case $vbw_line in
     vbw-guard-done) vbw_done=1; break ;;
+    "vbw-judging "*) vbw_judging=${vbw_line#vbw-judging } ;;
     vbw-read) vbw_read=1; IFS= read -r vbw_hook || exit 1 ;;
     "target$vbw_tab"*) vbw_reqs=$vbw_reqs$vbw_line$vbw_nl ;;
     "script$vbw_tab"*) vbw_scripts=$vbw_scripts${vbw_line#script"$vbw_tab"}$vbw_nl ;;
-    *) vbw_deny=$vbw_line ;;
+    "{"*) vbw_deny=$vbw_line ;;
+    *) vbw_err=1 ;;
   esac
 done
 if [ "$vbw_done" != 1 ]; then
-  # The guard's jq was stopped by its CPU limit (the Bash command's own status, vbw_gs): during a run the call
-  # is blocked with an answer naming the command; any other failure is the command's fail-closed handler's.
-  case ${vbw_gs:-} in
-    137 | 152) [ "${o:-0}" != 1 ] || vbw_cut command "$(printf '%s\n' "${in:-}" | jq -r '.tool_input.command // empty' 2> /dev/null)" ;;
-  esac
+  if [ "${vbw_sk:-0}" = 1 ] && [ "${o:-0}" = 1 ] && [ "$vbw_err" = 0 ]; then
+    [ -z "$vbw_judging" ] || vbw_cut command "$(printf '%s\n' "$vbw_judging" | jq -r 'fromjson' 2> /dev/null)"
+    exit 6
+  fi
   exit 1
 fi
 if [ "$vbw_read" != 1 ]; then

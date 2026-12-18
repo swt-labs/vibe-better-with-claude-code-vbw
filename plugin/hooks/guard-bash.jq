@@ -256,9 +256,15 @@ def request_all($g; $targets; $scripts):
     ($targets | unique[] | (["target\t", .[0], "\t", .[1]] | J)),
     ($scripts | unique[] | "script\t" + join("\t"));
 
+# During a run the guard says first what it is judging (a line of its own, printed before the reading: the hook
+# command runs jq with --unbuffered), so that a guard stopped by its CPU limit mid-way can still be named by
+# the answer that blocks the call (R368; hooks/read.sh).
+def judging($g): select($ARGS.named.open == "1") | "vbw-judging " + (($g.hook.tool_input.command // "") | tojson);
+
 def run:
   guard_context(true) as $g
-  | ($g.hook.tool_input.command // "") as $c
+  | judging($g),
+    ($g.hook.tool_input.command // "") as $c
   | select($g.lease != null or $g.foreign != null or ($g.hook.agent_type // "") != "" or ($c | may_matter or reaches))
   | session_dir($g) as $start
   | ([$c | commands(3)] | with_cwd($start; resolve)) as $cmds
