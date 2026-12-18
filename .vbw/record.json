@@ -126283,7 +126283,7 @@
       "text": "The Bash guard failed (error, not a refusal) on a builder's 'bash -n tools/l3-suite.sh' under a build lease (M72 P288.3, 2026-12-18; the script is 311 KB): find why (the R354 string and comment masking or the script-size path on a very large script), make it answer (read, or refuse by size naming the way out), and test it",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T376",
