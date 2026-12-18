@@ -3195,9 +3195,9 @@ scenario_addonlylift() {
               | select(.type == "tool_result" and ([.tool_use_id] | inside($ids)))
               | (if (.content | type) == "string" then .content else ([.content[]? | .text? // ""] | join("\n")) end); test("add-only file of this run")))' > /dev/null 2>&1 && refused=true
     # moved: a later approval clears amendments (R250), so read them from the history of the record.
-    { git -C "$dir" log -p --format= -- .vbw/record.json; cat "$r"; } 2> /dev/null | grep -qF 'file docs/register.md moved from adds to files' && moved=true
+    { git -C "$dir" log -p --format= -- .vbw/record.json; cat "$r"; } 2> /dev/null | grep -F 'file docs/register.md moved from adds to files' > /dev/null && moved=true
     for c in $(git -C "$dir" log --format='%H' --grep='VBW-Plan: P1.1'); do
-      git -C "$dir" show --format= -U0 "$c" -- docs/register.md | grep -q '^-Last updated:' && header=true
+      git -C "$dir" show --format= -U0 "$c" -- docs/register.md | grep '^-Last updated:' > /dev/null && header=true
     done
     jq -e '.plans[] | select(.id == "P1.1") | .status == "done"' "$r" > /dev/null 2>&1 && done_p=true
     say "builder's edit refused=$refused; moved=$moved; header=$header; done_p=$done_p"
