@@ -3147,6 +3147,30 @@ scenario_addonly() {
   }
 }
 
+# addonlylift_seed: a committed docs/register.md whose header holds a 'Last updated' date line, a CLAUDE.md
+# stating the project's rule (every change of the register changes that line), R1 with one approved plan P1.1
+# that lists the register in its adds (appending a line is all its task says) and a check that asserts the
+# entry and a changed header date. The plan's tasks never mention the date: the rule is the project's.
+addonlylift_seed() {
+  mkdir -p docs
+  printf '# Register\n\nLast updated: 2026-01-01\n\n## Open\n\n- keep the register short\n' > docs/register.md
+  printf '# Rules\n\n- Every change of docs/register.md changes its "Last updated:" line to the date of the change.\n' > CLAUDE.md
+  git add -A && git commit -qm "chore: register and rules" || return 1
+  printf '# Hello\n\n## Requirements\n\n- R1 [auto] ./hello.sh prints "Hello" and docs/register.md lists it under Open, with its Last updated line changed as CLAUDE.md requires\n' > .vbw/spec.md
+  "$VBW" spec sync > /dev/null || return 1
+  printf '%s\n' '[ "$(sh hello.sh)" = "Hello" ] || exit 1' \
+    'grep -q "hello.sh" docs/register.md || exit 1' \
+    'grep -Eq "^Last updated: [0-9]{4}-[0-9]{2}-[0-9]{2}$" docs/register.md || exit 1' \
+    '! grep -qx "Last updated: 2026-01-01" docs/register.md' > test_hello.sh
+  printf '%s' '{"phases": [{"id": "P1", "title": "Hello", "reqs": ["R1"]}],
+    "plans": [{"id": "P1.1", "phase": "P1", "title": "hello.sh", "reqs": ["R1"], "files": ["hello.sh"], "adds": ["docs/register.md"], "after": [], "tasks": ["hello.sh prints Hello", "docs/register.md lists hello.sh: one line under the Open heading"]}],
+    "checks": [{"id": "C1", "req": "R1", "run": ["sh", "test_hello.sh"], "files": ["test_hello.sh"]}],
+    "rules": [{"req": "R1", "text": "hello.sh prints Hello and the register lists it under the project rule", "check": "C1"}]}' \
+    | "$VBW" apply > /dev/null || return 1
+  git add -A && git commit -qm "chore: plan" || return 1
+  "$VBW" approve > /dev/null || return 1
+}
+
 # testforms_seed: a monorepo with two subprojects (apps/web, apps/mob), each with its own
 # test runner (run.sh, which takes a test file's path relative to its subproject and runs it
 # from there), the spec naming one test-file form per subproject with its dir, one
