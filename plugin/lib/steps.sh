@@ -343,8 +343,10 @@ step_start() {
 # R229): the size and the words come from the same code as step.say for a plan step.
 step_replan_say() {
   local size est
-  # NP_STEP_SIZE: the plan size vbw next worked out beside its approve answer (lib/cmd-next.sh), when it has it.
-  if [ -n "${NP_STEP_SIZE:-}" ]; then size=$(printf '%s' "$NP_STEP_SIZE" | jq -c '.reqs += 1' 2> /dev/null) || size=
+  # NP_REPLAN_SIZE: the plan size with the one more requirement, which vbw next worked out beside its
+  # approve answer in the same run (lib/cmd-next.sh, R367), when it has it.
+  if [ -n "${NP_REPLAN_SIZE:-}" ]; then size=$NP_REPLAN_SIZE
+  elif [ -n "${NP_STEP_SIZE:-}" ]; then size=$(printf '%s' "$NP_STEP_SIZE" | jq -c '.reqs += 1' 2> /dev/null) || size=
   else size=$(step_size "$1" plan '[]' | jq -c '.reqs += 1' 2> /dev/null) || size=; fi
   est=$(step_estimate plan "$size")
   [ -n "$est" ] || est=null
@@ -474,10 +476,12 @@ step_proof_units_plan() {
 # proof with units left to run), else null. A kind without parts has parts null.
 # RECORD may be vbw next's working record (lib/cmd-next.sh); the proof's reuse plan
 # reads FULL when it is given: the record itself, or vbw next's slim record with
-# STEP_PLAN_HASH, the contract's hash, set (step_proof_units_plan).
+# STEP_PLAN_HASH, the contract's hash, set (step_proof_units_plan). ACTION, the answer's action,
+# when the caller has it (vbw next's run does, R367): no jq to take it out of NEXT.
 step_next() {
-  local kind ids='[]' parts=null full units n est size=null plan why=null
-  case "$(printf '%s' "$2" | jq -r .action)" in
+  local kind ids='[]' parts=null full units n est size=null plan why=null action="${4:-}"
+  [ -n "$action" ] || action=$(printf '%s' "$2" | jq -r .action) || return $?
+  case "$action" in
     plan) kind=plan ;;
     build) kind=build ids=$(printf '%s' "$2" | jq -c .detail.plans) ;;
     fix) kind=fix ids=$(printf '%s' "$2" | jq -c .detail.fixes) ;;
