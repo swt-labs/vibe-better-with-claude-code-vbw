@@ -7598,7 +7598,7 @@
         "bats",
         "--print-output-on-failure",
         "--negative-filter",
-        "^R258 schema 12: a break naming its rule by place and a reworded requirement are schema 12, the table's top, which VBW_SCHEMA_MAX follows$|^R265 schema 13: a break that carries digests is schema 13, a table row of its own naming the digests$|^R264 schema 14: a rule's --none entry marked git is schema 14, a table row of its own; a none entry without the mark stays 12$|^R258 schema 12: the validator accepts a break's rule as \\{req, k\\} \\(k 1 to 9999\\) and as the older \\{req, text\\}, and refuses every other shape; reworded can only be true$|^R258 schema 12: a record whose breaks name their rules by text stays readable, and its first write converts each to the place of the rule with that text; a break matching no rule is kept as it is$|^R286 schema: a break whose digests are a list, or a plan's red-first runs, is schema 15; the older object stays 13$|^R315 schema: a record holding the spec's workspace-wide files \\(project\\.workspace_files\\) is schema 17; the validator refuses a malformed list; a VBW that reads up to 16 asks to be updated, never calling it corrupt, and leaves the record unchanged$|^R317 schema: a record holding a fix that names its files is schema 18; the validator refuses a malformed list; a VBW that reads up to 17 asks to be updated, never calling it corrupt; a schema-17 record with fixes loads as it is$|^R319 schema: a record holding settings\\.skills or a plan that names skills is schema 19; the validator accepts each only as a non-empty list of distinct skill names; a VBW that reads up to 18 asks to be updated, never calling it corrupt$|^R323 schema: a plan's add-only files or a lease's are schema 20, a table row of its own; the validator accepts a non-empty list of distinct project paths; a VBW that reads up to 19 asks to be updated, never calling it corrupt$|^R324 schema task: a plan blocked on a named task is schema 21, a row of its own; the validator accepts a task number of the plan's own list on a blocked plan only; a VBW that reads up to 20 asks to be updated$|^R324 schema main: a main-session check, a waiting plan or a rule with main-session trials is schema 22, a row of its own; the validator pins their shapes; a VBW that reads up to 21 asks to be updated$|^R286 schema: the validator refuses a break whose digests name a file twice, add a key, or name a file the break did not, and accepts the list and the older object$|^R286 schema: a VBW that reads up to schema 14 refuses this VBW's schema-15 record with the R272 line, never calling it corrupt, and leaves it unchanged$|^R286 layout: Gitleaks' generic-api-key pattern finds the old layout's path-and-digest lines, and nothing in the record this VBW writes from the same data$|^R286 convert: a schema 13 or 14 record's object digests become the list on its first write, every digest keeping its value and its file, nothing else changed$|^R286 readers: vbw mutate, vbw show, vbw next and vbw status answer an old record and its converted one the same$|^R286 readers: a break queued by VBW 2\\.1\\.28 \\(digests an object in its entry\\) runs and is recorded with the list$|^R336 schema|^R338 schema",
+        "^R258 schema 12: a break naming its rule by place and a reworded requirement are schema 12, the table's top, which VBW_SCHEMA_MAX follows$|^R265 schema 13: a break that carries digests is schema 13, a table row of its own naming the digests$|^R264 schema 14: a rule's --none entry marked git is schema 14, a table row of its own; a none entry without the mark stays 12$|^R258 schema 12: the validator accepts a break's rule as \\{req, k\\} \\(k 1 to 9999\\) and as the older \\{req, text\\}, and refuses every other shape; reworded can only be true$|^R258 schema 12: a record whose breaks name their rules by text stays readable, and its first write converts each to the place of the rule with that text; a break matching no rule is kept as it is$|^R286 schema: a break whose digests are a list, or a plan's red-first runs, is schema 15; the older object stays 13$|^R315 schema: a record holding the spec's workspace-wide files \\(project\\.workspace_files\\) is schema 17; the validator refuses a malformed list; a VBW that reads up to 16 asks to be updated, never calling it corrupt, and leaves the record unchanged$|^R317 schema: a record holding a fix that names its files is schema 18; the validator refuses a malformed list; a VBW that reads up to 17 asks to be updated, never calling it corrupt; a schema-17 record with fixes loads as it is$|^R319 schema: a record holding settings\\.skills or a plan that names skills is schema 19; the validator accepts each only as a non-empty list of distinct skill names; a VBW that reads up to 18 asks to be updated, never calling it corrupt$|^R323 schema: a plan's add-only files or a lease's are schema 20, a table row of its own; the validator accepts a non-empty list of distinct project paths; a VBW that reads up to 19 asks to be updated, never calling it corrupt$|^R324 schema task: a plan blocked on a named task is schema 21, a row of its own; the validator accepts a task number of the plan's own list on a blocked plan only; a VBW that reads up to 20 asks to be updated$|^R324 schema main: a main-session check, a waiting plan or a rule with main-session trials is schema 22, a row of its own; the validator pins their shapes; a VBW that reads up to 21 asks to be updated$|^R286 schema: the validator refuses a break whose digests name a file twice, add a key, or name a file the break did not, and accepts the list and the older object$|^R286 schema: a VBW that reads up to schema 14 refuses this VBW's schema-15 record with the R272 line, never calling it corrupt, and leaves it unchanged$|^R286 layout: Gitleaks' generic-api-key pattern finds the old layout's path-and-digest lines, and nothing in the record this VBW writes from the same data$|^R286 convert: a schema 13 or 14 record's object digests become the list on its first write, every digest keeping its value and its file, nothing else changed$|^R286 readers: vbw mutate, vbw show, vbw next and vbw status answer an old record and its converted one the same$|^R286 readers: a break queued by VBW 2\\.1\\.28 \\(digests an object in its entry\\) runs and is recorded with the list$|^R336 schema|^R338 schema|^R370 schema:|^R371 schema:",
         "tests/record-schema.bats"
       ],
       "files": [
@@ -7802,7 +7802,7 @@
         "bats",
         "--print-output-on-failure",
         "--negative-filter",
-        "^R273: a 264 KB shell script run by bash FILE is read to its end within the guard's time: the write on its last line is refused by name, not as a guard failure$|^R273: the here-docs of a script run by name are read once, each with the working folder of its own line: python3 - <<PY after a cd writes where the cd put it, as an inline command does$|^R273: a script too large to read before it runs is refused by its size, before any read, naming the file, its size in KB and the way out; committed during the run it is refused the same way, and only the project's own, unchanged since the run started, runs unread$|^R273: a script a command writes by a here-doc after a cd and then runs by name is read from that here-doc, found at the folder the cd put it in$|^R273 timed: tests\\/timed-guard-script\\.bats times the guard on an 80 KB and a 264 KB script: the big one within 5 s of CPU and within 1\\.5 times the size ratio of the small one's time, scaled by the bench's reference, skipped on a busy machine$",
+        "^R273: a 264 KB shell script run by bash FILE is read to its end within the guard's time: the write on its last line is refused by name, not as a guard failure$|^R273: the here-docs of a script run by name are read once, each with the working folder of its own line: python3 - <<PY after a cd writes where the cd put it, as an inline command does$|^R273: a script too large to read before it runs is refused by its size, before any read, naming the file, its size in KB and the way out; committed during the run it is refused the same way, and only the project's own, unchanged since the run started, runs unread$|^R273: a script a command writes by a here-doc after a cd and then runs by name is read from that here-doc, found at the folder the cd put it in$|^R273 timed: tests\\/timed-guard-script\\.bats times the guard on an 80 KB and a 264 KB script: the big one within 5 s of CPU and within 1\\.5 times the size ratio of the small one's time, scaled by the bench's reference, skipped on a busy machine$|^R368",
         "tests/guard-script-files.bats"
       ],
       "files": [
@@ -11685,20 +11685,6 @@
       ],
       "files": [
         "tests/docs-plan-order.bats"
-      ]
-    },
-    {
-      "id": "C870",
-      "req": "R370",
-      "run": [
-        "bats",
-        "--print-output-on-failure",
-        "--filter",
-        "R248: the record",
-        "tests/standards.bats"
-      ],
-      "files": [
-        "tests/standards.bats"
       ]
     },
     {
@@ -28765,7 +28751,7 @@
       "rules": [
         {
           "text": "the record's shape pin (tests/standards.bats R248) moves to schema 25 and its digest: the milestone's todos and start and a proof's time are the only new keys",
-          "check": "C870",
+          "check": "C871",
           "plan": "P292.1"
         },
         {
@@ -131481,6 +131467,17 @@
       "text": "P289.2 task 4 (R366) tracking cost of the per-unit trace bookkeeping, measured on this Mac (M1 Max, macOS, /bin/bash) at L1 by timing the added commands alone on a kept target/ with 200 packages (200 build-script outputs, 200 dep-info files), not by the proof's tracking span: reset adds one find of the traces (16 ms), one touch -a of them (7 ms) and one find -anewer that checks the set-back took (19 ms, through reads_names), about 45 ms a unit; collection adds one find -anewer of the traces (19 ms) before the existing dep-info reads, about 20 ms a unit; so about 65 ms a unit at 200 packages, and about 10 ms (three process starts) on the one-package stamp fixture, where C861 and C862 pass in 23 s and 35 s as before. The cost grows with the number of build-script packages, not with tracked files. C861 and C862 green under PATH=/bin:$PATH and bash 5, C802 C850 C851 green.",
       "why": "The known cost of per-package attribution (R366): each unit sets back, checks and reads every trace once; the proof's own tracking span was not isolated, so a figure at that level is not claimed",
       "at": "2026-12-18T13:18:00Z"
+    },
+    {
+      "text": "Check C870 of R370 removed: selected the same R248 shape-pin case as C570, which R370.1 now names (its rules now name C871)",
+      "at": "2026-12-18T13:47:47Z",
+      "id": "D966"
+    },
+    {
+      "id": "D967",
+      "at": "2026-12-18T14:54:25Z",
+      "text": "Contract approved: 356 requirements, 851 checks, 838 plans (9a85d46a54d2)",
+      "plans": []
     }
   ],
   "commands": {

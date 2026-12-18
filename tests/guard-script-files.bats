@@ -43,6 +43,15 @@ setup_file() {
   export GIT_LOG_STUB
   printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$GIT_LOG"\nexec "%s" "$@"\n' "$(command -v git)" > "$GIT_LOG_STUB"
   chmod +x "$GIT_LOG_STUB"
+  # The jq that is cut off by the CPU limit (SIGXCPU) when it runs a given guard file (cut_call),
+  # one per guard file, made once for the file as above.
+  local g real
+  real=$(command -v jq)
+  for g in guard-bash.jq guard-read.jq; do
+    mkdir -p "$BATS_FILE_TMPDIR/cut-$g"
+    printf '#!/bin/sh\ncase "$*" in *%s*) kill -s XCPU $$ ;; esac\nexec "%s" "$@"\n' "$g" "$real" > "$BATS_FILE_TMPDIR/cut-$g/jq"
+    chmod +x "$BATS_FILE_TMPDIR/cut-$g/jq"
+  done
 }
 setup() {
   fixture_copy built
@@ -310,15 +319,10 @@ bash s.sh'
 # the hook's ulimit -t 5 sends); every other jq runs as usual. Sets CODE, OUT and ERR, and WHY: the
 # reason Claude sees (stderr with exit 2, or a deny's reason).
 cut_call() {
-  local real
-  real=$(command -v jq)
-  mkdir -p "$TEST_ROOT/cut"
-  printf '#!/bin/sh\ncase "$*" in *%s*) kill -s XCPU $$ ;; esac\nexec "%s" "$@"\n' "$2" "$real" > "$TEST_ROOT/cut/jq"
-  chmod +x "$TEST_ROOT/cut/jq"
   CODE=0
   OUT=$(jq -nc --arg c "$1" --arg d "$PROJECT" '{hook_event_name: "PreToolUse", session_id: "s1", cwd: $d, tool_name: "Bash",
       agent_id: "a1", agent_type: "vbw:dev", tool_input: {command: $c}}' \
-    | PATH="$TEST_ROOT/cut:$PATH" HOOK_PROJECT_DIR="$PROJECT" vbw_hook PreToolUse Bash 2> "$TEST_ROOT/err") || CODE=$?
+    | PATH="$BATS_FILE_TMPDIR/cut-$2:$PATH" HOOK_PROJECT_DIR="$PROJECT" vbw_hook PreToolUse Bash 2> "$TEST_ROOT/err") || CODE=$?
   ERR=$(cat "$TEST_ROOT/err")
   WHY=$ERR
   [ -n "$WHY" ] || WHY=$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty' 2> /dev/null)

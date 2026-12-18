@@ -183,7 +183,7 @@ TIMES='.milestone.started = "2026-12-18T10:00:00Z"
 }
 
 @test "R371 unknown: a milestone with no recorded start or proof times ships with those parts shown as unknown, never as 0" {
-  edit_record "$TIMES"' | del(.milestone.started) | .costs |= del(.proofs) | .schema = 24'
+  edit_record "$TIMES"' | del(.milestone.started) | .costs |= del(.proofs) | .schema = 4'
   VBW_NOW=2026-12-18T11:20:00Z ship_m1
   line_with 'proofs unknown' > /dev/null || { echo "proofs are not unknown: $output"; false; }
   line_with 'waits unknown' > /dev/null || { echo "waits are not unknown: $output"; false; }

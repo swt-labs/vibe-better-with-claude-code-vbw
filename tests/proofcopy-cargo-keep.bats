@@ -240,6 +240,11 @@ setup_file() {
   fixture_build config cargo_project config
   fixture_build rerun cargo_project rerun
   fixture_build stamp stamp_project
+  # A touch that sets no access time (-a): a file system that records no reads (R366); made once
+  # for the file, as macOS checks a new executable on its first run.
+  mkdir -p "$BATS_FILE_TMPDIR/noreads"
+  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$(command -v touch)" > "$BATS_FILE_TMPDIR/noreads/touch"
+  chmod +x "$BATS_FILE_TMPDIR/noreads/touch"
 }
 setup() {
   fixture_copy cargo
@@ -656,11 +661,8 @@ trace_rounds() {
   [ "$(printf '%s\n' "$output" | grep -c 'no build-script output')" -eq 1 ] || { echo "not one line naming the missing build-script output:"; printf '%s\n' "$output"; false; }
   local before
   before=$(runs)
-  mkdir -p "$TEST_ROOT/noreads"
-  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$(command -v touch)" > "$TEST_ROOT/noreads/touch"
-  chmod +x "$TEST_ROOT/noreads/touch"
   touch_file notes.txt two
-  PATH="$TEST_ROOT/noreads:$PATH" prove_ok
+  PATH="$BATS_FILE_TMPDIR/noreads:$PATH" prove_ok
   [ "$(runs)" -eq $((before + 3)) ] || { echo "a check was reused where the file system records no reads"; printf '%s\n' "$output"; cat "$CARGO_LOG"; false; }
   printf '%s\n' "$output" | grep -qF 'does not record which files are read' || { echo "$output"; false; }
 }
