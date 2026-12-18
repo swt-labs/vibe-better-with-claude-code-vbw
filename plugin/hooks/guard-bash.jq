@@ -257,15 +257,13 @@ def request_all($g; $targets; $scripts):
     ($scripts | unique[] | "script\t" + join("\t"));
 
 # During a run the guard says first what it is judging (a line of its own, printed before the reading: the hook
-# command runs jq with --unbuffered), so that a guard stopped by its CPU limit mid-way can still be named by
+# command runs jq with --unbuffered; the first 200 characters, as a long line is slow to read in sh), so that a guard stopped by its CPU limit mid-way can still be named by
 # the answer that blocks the call (R368; hooks/read.sh).
-def judging($g): select($ARGS.named.open == "1") | "vbw-judging " + (($g.hook.tool_input.command // "") | tojson);
-
 def run:
   guard_context(true) as $g
-  | judging($g),
-    ($g.hook.tool_input.command // "") as $c
-  | select($g.lease != null or $g.foreign != null or ($g.hook.agent_type // "") != "" or ($c | may_matter or reaches))
+  | ($g.hook.tool_input.command // "") as $c
+  | ((select($ARGS.named.open == "1") | "vbw-judging " + ($c[:200] | tojson)),
+    (select($g.lease != null or $g.foreign != null or ($g.hook.agent_type // "") != "" or ($c | may_matter or reaches))
   | session_dir($g) as $start
   | ([$c | commands(3)] | with_cwd($start; resolve)) as $cmds
   # F434: the start folder counts too unless a plain && chain of cds all followed.
@@ -288,6 +286,6 @@ def run:
       request_all($g; [($cmds[] | here($g) as $k | (write_targets, mktemp_targets) | request_target($k; true)),
                          ($hds[] | . as $h | ($g | .hook.cwd = $h.cwd) as $k | .text | program_writes[].target | request_target($k; true))];
                   [$sr[] | .request | select(. != null)])
-    else empty end;
+    else empty end));
 
 run, "vbw-guard-done"
