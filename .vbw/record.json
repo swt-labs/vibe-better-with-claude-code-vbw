@@ -121661,7 +121661,7 @@
       "text": "Agents cannot run tools/bench-hooks.sh (2026-12-16, M69 F583/F584): the guard refuses its awk ... > \"$1/reference.jq\" as a write it cannot place, so a Dev fixing guard speed cannot measure it and the main session must. Let the bench write its reference files to a path the guard can place (its work folder under .vbw/runtime/scratch, named literally), and test that a build-lease agent can run it",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T365",
