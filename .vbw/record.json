@@ -121579,7 +121579,7 @@
       "text": "With T347 (user project, 2026-12-11; an idea to judge): a break that does not compile makes its check fail and counts as caught, though no test judged the behaviour. VBW cannot know in general; keeping the end of each break's output in the record lets a reader tell. Weigh that against the record's size; a check naming its own words of failure is the sender's other idea",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T349",
