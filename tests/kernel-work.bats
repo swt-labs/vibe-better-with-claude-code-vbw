@@ -100,7 +100,7 @@ edit_record() {
     | .shipped = [{id: "M1", title: "First milestone", at: "2026-10-01T09:00:00Z"}]'
   vbw_run milestone start "Exports"
   [ "$status" -eq 0 ]
-  jq -e '.milestone == {id: "M2", title: "Exports", status: "active"}' .vbw/record.json
+  jq -e '(.milestone | del(.started, .todos)) == {id: "M2", title: "Exports", status: "active"}' .vbw/record.json
   vbw_run next --json
   echo "$output" | jq -e '.action == "spec"'
   "$VBW" spec add auto "A customer can export to CSV" > /dev/null
