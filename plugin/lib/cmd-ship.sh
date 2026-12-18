@@ -117,8 +117,8 @@ cmd_ship() {
   # The amendments made since the last approval (R250), in the lines vbw show contract --changes prints.
   contract_amendments_block "$(record_read)"
   jq -r '"shipped \(.milestone.id) \(.milestone.title)"' "$VBW_RECORD"
-  jq -rn --argjson c "$todo_closed" --argjson d "$todo_dropped" '
-    if ($c | length) + ($d | length) == 0 then "todos: no todos were listed for this milestone"
+  jq -rn --argjson c "$todo_closed" --argjson d "$todo_dropped" --slurpfile r "$VBW_RECORD" '
+    if ($c | length) + ($d | length) == 0 then (if (($r[0].milestone.todos // []) | length) == 0 then "todos: no todos were listed for this milestone" else "todos: none needed closing (already done: \(($r[0].milestone.todos) | join(", ")))" end)
     else (if ($c | length) > 0 then "todos done: \($c | join(", "))" else empty end),
       (if ($d | length) > 0 then "todos dropped, left dropped: \($d | join(", "))" else empty end) end'
   # Where the milestone's time went (shiptime.sh), before the unit-time line.
