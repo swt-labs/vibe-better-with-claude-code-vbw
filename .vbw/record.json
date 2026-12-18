@@ -126307,6 +126307,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T380",
+      "text": "QA notes from M73 (F607): vbw apply's refusal of a code plan placed after the docs plan that waits for it reuses the awaits Next: line; give the after case its own Next: (drop the after entry), say in docs/workflows.md (vbw apply paragraph) that the after case is refused too",
+      "sort": "later",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
