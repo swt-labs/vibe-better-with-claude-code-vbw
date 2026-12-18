@@ -43941,12 +43941,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
-        "tree": "14fe536fd8904e223d38c3cfc3ab81edb6c2585d694787bd1af147d41db96a5d",
-        "at": "2026-12-18T18:24:44Z",
-        "note": "14/15 checks",
-        "rounds": 1
+        "tree": "f5371ca74f66c8dbdb33a49587e04f37a969e6a8ecd323b9423e1a6f8aed10af",
+        "at": "2026-12-18T19:30:47Z",
+        "note": "6/6 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -123816,7 +123823,7 @@
       "req": "R369",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "A plan set the kernel now stalls without refusing it. docs_waits (plugin/lib/record.sh) makes a docs plan wait for every code plan of its phase that serves the requirement of a check its rules name, and wave reads that wait like an after. If the Lead wrote the opposite order by hand (code plan P1.1 with after [P1.2], P1.2 a docs plan on the same requirement), each plan waits for the other. I ran waves() on that record: with no after it gives [[P1.1],[P1.2]]; with P1.1 after P1.2 it gives [] (nothing is ever built). That order built fine before this phase. vbw apply refuses only the awaits case (apply_wait_problem, cmd-apply.sh), so this one is found at build, not at planning, which the phase's criterion 5 says a circular wait must not be. A regression test should apply a docs plan and a code plan of one requirement where the code plan lists the docs plan in after (directly or through a chain), and expect vbw apply to refuse in one line naming both plans with a Next: step (or, if the explicit after is meant to win, the implied wait to be dropped and the build step to list the docs plan first), writing nothing.",
       "phase": "P291",
       "files": [
