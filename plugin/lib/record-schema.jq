@@ -85,7 +85,9 @@ def schema_features: [
   # R338: a task's nothing-to-break claim carries the evidence VBW checked (a break that caught it, or read lists that vouch).
   {schema: 24, feature: "a task's nothing-to-break claim with its evidence",
    present: ((.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array"
-     and any(.mutations[]; type == "object" and has("none") and has("task") and (has("by") or has("judged")))))}
+     and any(.mutations[]; type == "object" and has("none") and has("task") and (has("by") or has("judged")))))},
+  {schema: 25, feature: "a milestone's todos or start time, or a proof's time",
+   present: (((.milestone | type) == "object" and (.milestone | has("todos") or has("started"))) or ((.costs | type) == "object" and (.costs | has("proofs"))))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;
