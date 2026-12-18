@@ -43097,7 +43097,22 @@
           "to": "deep",
           "reason": "Dev blocked P287.2: R364.1-R364.8 wait for P287.1 (their check C853 reads code it builds); once P287.1 records a red break of each, run vbw mutate P287.2 R364.k --none, then vbw plan done. R364.9 break recorded red."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "068d794f475818e069e2ed58db9604c6cc0844ca20f2b116d1507bb32d344e6f",
+        "at": "2026-12-18T05:02:44Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "standard",
+        "held": false,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 1
+      }
     },
     {
       "id": "P288",
