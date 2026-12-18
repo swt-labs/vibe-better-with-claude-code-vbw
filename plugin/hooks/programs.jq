@@ -27,7 +27,7 @@ def strip_heredocs:
       (if (if .tabs then ($l | sub("^\t+"; "")) else $l end) == .end then .end = null else . end)
     else
       ([$l | match("(?<!<)<<(-?)\\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\\2")] | first) as $m
-      | .out += [$l]
+      | .out[.out | length] = $l
       | if $m == null then . else .end = $m.captures[2].string | .tabs = ($m.captures[0].string == "-") end
     end)
   | .out | join("\n");
@@ -68,17 +68,20 @@ def mask_chunk($base):
   | (if $u == null then . else .f = .pos + $u.offset | .ftext = .text + $post[:$u.offset] | .fq = (.q | length) end)
   | .text += $post | del(.pos);
 
+# An array in the state of a reduce grows in place only through an index: `.k += [x]` copies the array each time (jq 1.7), so a
+# script of tens of thousands of lines paid the square of its size (R368). append(K; XS) puts XS at the end of the array under .K.
+def append($k; $xs): reduce $xs[] as $x (.; .[$k][.[$k] | length] = $x);
 def mask:
   def settle($c):
     (.q | length) as $b | ($c | mask_chunk($b)) as $r
     | ([$r.text | match("['\"]"; "g").string] | unique) as $left
-    | if $left == [] then .text += [.pre + $r.text] | .pre = "" | .q += $r.q | .pend = null
-      else .pre += $r.ftext | .q += $r.q[:$r.fq] | .pend = $c[$r.f:] | .need = "[" + ($left | join("")) + "]" end;
+    | if $left == [] then .text[.text | length] = (.pre + $r.text) | .pre = "" | append("q"; $r.q) | .pend = null
+      else .pre += $r.ftext | append("q"; $r.q[:$r.fq]) | .pend = $c[$r.f:] | .need = "[" + ($left | join("")) + "]" end;
   reduce split("\n")[] as $l ({text: [], q: [], pend: null, need: null, pre: ""};
       if .pend == null then settle($l)
       elif .need as $n | $l | test($n) then settle(.pend + "\n" + $l)
       else .pend += "\n" + $l end)
-  | if .pend == null then . else (.q | length) as $b | (.pend | mask_chunk($b)) as $r | .text += [.pre + $r.text] | .q += $r.q end
+  | if .pend == null then . else (.q | length) as $b | (.pend | mask_chunk($b)) as $r | .text[.text | length] = (.pre + $r.text) | append("q"; $r.q) end
   | {text: (.text | join("\n")), q};
 
 def unquote: if startswith("'") then .[1:-1] else .[1:-1] | gsub("\\\\(?<c>.)"; .c) end;
@@ -146,7 +149,7 @@ def segments:
     ($l | [splits(sep)]) as $segs
     | ($l | [match(sep; "g").string]) as $sp
     | reduce range($segs | length) as $i (.;
-        (if $segs[$i] | test("\\S") then .out += [{seg: $segs[$i], sub: .stack}] else . end)
+        (if $segs[$i] | test("\\S") then .out[.out | length] = {seg: $segs[$i], sub: .stack} else . end)
         | ($sp[$i] // "") as $s
         | if $s == "(" then .n += 1 | .stack += [.n]
           elif $s == ")" then .stack |= .[:-1]
@@ -399,7 +402,7 @@ def with_cwd_state($st; resolve):
     | until(.frames[-1].path as $t | $p[:($t | length)] == $t; .frames |= .[:-1])
     | until(.frames[-1].path | length >= ($p | length); .frames += [.frames[-1] + {path: $p[:(.frames[-1].path | length) + 1]}])
     | .frames[-1] as $f
-    | .out += [$c + {cwd: $f.cwd} + (if $f.un != null then {unplaced: $f.un} else {} end) + ($c | git_folder($f; resolve) // {})]
+    | .out[.out | length] = ($c + {cwd: $f.cwd} + (if $f.un != null then {unplaced: $f.un} else {} end) + ($c | git_folder($f; resolve) // {}))
     | .frames[-1] |= step($c; resolve));
 def with_cwd($start; resolve):
   with_cwd_state({frames: [{path: [], cwd: $start, un: null, dirs: []}]}; resolve) | .out;
@@ -414,7 +417,7 @@ def heredocs($start; resolve):
   split("\n") | reduce .[] as $l ({cur: null, st: {frames: [{path: [], cwd: $start, un: null, dirs: []}]}, seg: [], out: []};
         if .cur != null then (.cur.delim) as $d |
             if ($l | test((["^[ \\t]*", $d, "[ \\t]*$"] | J))) then
-              .out += [{line: .cur.line, text: (.cur.body | join("\n")), quoted: .cur.quoted, cwd: .cur.cwd, unplaced: .cur.un}] | .cur = null
+              .out[.out | length] = {line: .cur.line, text: (.cur.body | join("\n")), quoted: .cur.quoted, cwd: .cur.cwd, unplaced: .cur.un} | .cur = null
             else .cur.body += [$l] end
         else
           .seg += [$l]
