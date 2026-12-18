@@ -126220,7 +126220,7 @@
       "text": "Per-check attribution of a kept Cargo build (2.1.43 planning, R363 follow-up): today every .d and build output of a copy's kept build counts as read by every unit in that copy (reads.sh:561-590, 653; docs/proof.md:1507), so once a commit-stamping build script (rerun-if-changed on git's HEAD/index) is built, every check in that copy reads through git and is never reused. Probe first whether cargo leaves a per-invocation trace (e.g. the access time of build/<pkg>-<hash>/output for every build script in the invoked graph), then attribute builds to the checks that used them, defaulting to 'used' when there is no trace",
       "sort": "next",
       "size": "medium",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T367",
