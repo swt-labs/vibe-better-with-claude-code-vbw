@@ -601,9 +601,12 @@ trace_rounds() {
 }
 
 @test "R366 reads: a unit that read package b's build-script output (its trace) gets b's dep-info sources, package files and git read; the next unit, which did not, gets none of them, while package a, which has no build script, is read by both" {
-  trace_rounds rerun 'cat target/debug/build/b-2/output' 'cat a/src/lib.txt' 'sh tools/cargo.sh test warm'
+  trace_rounds rerun 'cat target/debug/build/b-2/output' 'cat a/src/lib.txt' 'sh tools/cargo.sh test warm' -
   [ "$status" -eq 0 ] || { echo "$output"; false; }
-  [ "${#lines[@]}" -eq 3 ] || { echo "$output"; false; }
+  [ "${#lines[@]}" -eq 4 ] || { echo "$output"; false; }
+  # A unit that reads nothing of a's own still counts a's dep-info: a has no build script, so no trace to tell by.
+  printf '%s\n' "${lines[3]}" | jq -e '.git == false and .files == ["a/src/lib.txt"]' > /dev/null \
+    || { echo "a package without a build script is not counted by a unit that read nothing: ${lines[3]}"; false; }
   printf '%s\n' "${lines[0]}" | jq -e '.git == true and (.files | index("b/build.txt") and index("b/proto/x.txt") and index("b/src/lib.txt") and index("Cargo.lock") and index("a/src/lib.txt"))' > /dev/null \
     || { echo "a unit that read b's trace: ${lines[0]}"; false; }
   printf '%s\n' "${lines[1]}" | jq -e '.git == false and (.files | index("a/src/lib.txt")) and all(.files[]; (startswith("b/") or . == "Cargo.lock") | not)' > /dev/null \
