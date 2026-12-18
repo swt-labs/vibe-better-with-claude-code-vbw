@@ -115448,23 +115448,7 @@
       "after": [
         "P287.1"
       ],
-      "status": "blocked",
-      "role": "dev",
-      "tasks": [
-        "tools/l3-suite.sh: addonlylift_seed, an approved plan P1.1 whose task adds one entry to docs/register.md, which the plan lists in its adds, while the project's own rule (stated in CLAUDE.md and asserted by its check) requires the register's header date line to change on every change of the register",
-        "tools/l3-suite.sh: scenario_addonlylift drives /vbw:vibe through the build and judges in the record and git, never on screen text: the builder's edit of the register refused (refused=true), the amendment 'file docs/register.md moved from adds to files' on P1.1 (moved=true), the header line changed in a commit of P1.1 (header=true, read with git -C \"$dir\" show or log), and P1.1 done in the same session (done_p=true); result_write addonlylift with facts refused_edit, moved, header_in_commit and plan_done and a not-tested list; addonlylift added to ALL and to the header's scenario list",
-        "tools/l3-results/addonlylift.json: the main session runs bash tools/l3-suite.sh addonlylift once P287.1 and P288.1 are built, commits the result with vbw commit, then runs vbw check --main"
-      ],
-      "red_runs": [
-        {
-          "at": "2026-12-18T03:26:53Z",
-          "head": "4bee9549fa289343d0b50359d6a87d962c8cf3eb",
-          "first": true,
-          "checks": {
-            "C858": "red"
-          }
-        }
-      ],
+      "status": "planned",
       "mutations": [
         {
           "rule": {
@@ -115497,8 +115481,23 @@
           }
         }
       ],
-      "note": "The main session runs the scenario and commits the result. An agent cannot run the real Claude Code TUI, and P287.1 and P288.1 must be built first.",
-      "blocked_task": 3
+      "red_runs": [
+        {
+          "at": "2026-12-18T03:26:53Z",
+          "head": "4bee9549fa289343d0b50359d6a87d962c8cf3eb",
+          "first": true,
+          "checks": {
+            "C858": "red"
+          }
+        }
+      ],
+      "role": "dev",
+      "tasks": [
+        "tools/l3-suite.sh: addonlylift_seed, an approved plan P1.1 whose task adds one entry to docs/register.md, which the plan lists in its adds, while the project's own rule (stated in CLAUDE.md and asserted by its check) requires the register's header date line to change on every change of the register",
+        "tools/l3-suite.sh: scenario_addonlylift drives /vbw:vibe through the build and judges in the record and git, never on screen text: the builder's edit of the register refused (refused=true), the amendment 'file docs/register.md moved from adds to files' on P1.1 (moved=true), the header line changed in a commit of P1.1 (header=true, read with git -C \"$dir\" show or log), and P1.1 done in the same session (done_p=true); result_write addonlylift with facts refused_edit, moved, header_in_commit and plan_done and a not-tested list; addonlylift added to ALL and to the header's scenario list",
+        "tools/l3-results/addonlylift.json: the main session runs bash tools/l3-suite.sh addonlylift once P287.1 and P288.1 are built, commits the result with vbw commit, then runs vbw check --main",
+        "Fix scenario_addonlylift's three judges, found by the main session's first run (2026-12-18 03:36, the flow itself passed: add-only register, amend moved it at 03:30:59, commit ce6641c bumped the header, plan done): (1) moved: read the amendment from the history of .vbw/record.json (git log -p), since a later approval clears amendments (R250); (2) header: list only hash lines of the P1.1 commits (the %B body lines were taken as revisions: fatal bad revision VBW-Plan:); (3) refused: the builder's own DEVN-04 report naming the add-only register (the plan's block note or the Dev's result) counts as well as a guard refusal, since a builder following dev.md reports before trying the edit; then the main session runs the scenario again"
+      ]
     }
   ],
   "fixes": [
@@ -128310,6 +128309,20 @@
       "id": "D950",
       "at": "2026-12-18T03:26:08Z",
       "text": "Contract approved: 350 requirements, 831 checks, 825 plans (02acc683953c)",
+      "plans": [
+        "P288.3"
+      ]
+    },
+    {
+      "id": "D951",
+      "text": "The addonlylift scenario's first run judged a passing flow as failed; P288.3 gets a task to fix its three judges (history of amendments, hash-only commit list, a DEVN-04 report counts like a refusal) and the scenario runs again",
+      "why": "Run 1 (03:36, $1.34): the record history shows P1.1's register add-only, the amend moving it at 03:30:59 (amendment recorded, cleared by the later approval), commit ce6641c changing Last updated 2026-01-01 -> 2026-12-18, plan done; no guard refusal occurred because the Dev reported the block before editing, as dev.md now says",
+      "at": "2026-12-18T03:37:32Z"
+    },
+    {
+      "id": "D952",
+      "at": "2026-12-18T03:38:21Z",
+      "text": "Contract approved: 350 requirements, 831 checks, 825 plans (fc3fa19b940b)",
       "plans": [
         "P288.3"
       ]
