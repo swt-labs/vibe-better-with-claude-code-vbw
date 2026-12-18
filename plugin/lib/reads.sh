@@ -726,7 +726,7 @@ reads_collect() {
     ($moved | split("\u0000") | map(select(length > 0) | strip)) as $m
     | ($h | split("\n") | map(select(length > 0) | split("  ")[0])) as $fps
     | ($l | split("\n") | map(select(length > 0) | fromjson)) as $ls
-    | {files: ([$m[] | select($k[0].files[.])] + $dp[0].files), dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: ($g or $dp[0].git), reasons: ($dp[0].reasons // []), git_by: (if $g then [] else ($dp[0].git_by // []) end)} as $own
+    | {files: ([$m[] | select($k[0].files[.])] + $dp[0].files), dirs: [range(0; $ls | length) as $i | {path: $ls[$i][0], fp: $fps[$i]}], git: ($g or $dp[0].git), reasons: ($dp[0].reasons // []), git_by: ($dp[0].git_by // [])} as $own
     | ([$m[] as $p | ($w[0].files[$p] // [])[]] | unique) as $ids
     | reduce $ids[] as $id ($own; ($w[0].lists[$id]) as $l
         | {files: (.files + $l.files), dirs: (.dirs + $l.dirs), git: (.git or $l.git), reasons: (.reasons + ($l.reasons // [])), git_by: (.git_by + ($l.git_by // []))})
