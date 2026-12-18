@@ -115208,7 +115208,7 @@
         "docs/record.md"
       ],
       "after": [],
-      "status": "blocked",
+      "status": "planned",
       "role": "docs",
       "tasks": [
         "docs/workflows.md, the vbw apply --amend row: a file named that is among the plan's adds is moved from adds to files (recorded 'file FILE moved from adds to files'), off lease.adds too while the plan builds; refused while another building plan of the run adds lines to it, and the plan then builds in a run of its own once those finish and the run ends",
@@ -115276,8 +115276,7 @@
             }
           }
         }
-      ],
-      "note": "R364.1-R364.8 wait for P287.1 (their check C853 reads code it builds); once P287.1 records a red break of each, run vbw mutate P287.2 R364.k --none, then vbw plan done. R364.9 break recorded red."
+      ]
     },
     {
       "id": "P288.1",
@@ -115439,8 +115438,7 @@
         "tools/l3-results/addonlylift.json"
       ],
       "after": [
-        "P287.1",
-        "P288.1"
+        "P287.1"
       ],
       "status": "planned",
       "role": "dev",
@@ -128249,6 +128247,20 @@
       "at": "2026-12-18T03:24:29Z",
       "text": "Contract approved: 350 requirements, 831 checks, 825 plans (248b99f4683e)",
       "plans": []
+    },
+    {
+      "id": "D949",
+      "text": "P288.3 no longer waits for P288.1: it needs P288.1's committed guard and prompt text, not its close, and P288.1 cannot close until C859 passes, which needs P288.3's scenario",
+      "why": "Planning slip found at build: P288.1 is waiting on the main-session check C859 (the addonlylift scenario's result) while P288.3, which writes that scenario, was set after P288.1, a deadlock. P288.1's code is committed (aca1d1fe, 97772868, f040572d)",
+      "at": "2026-12-18T03:25:20Z"
+    },
+    {
+      "id": "D950",
+      "at": "2026-12-18T03:26:08Z",
+      "text": "Contract approved: 350 requirements, 831 checks, 825 plans (02acc683953c)",
+      "plans": [
+        "P288.3"
+      ]
     }
   ],
   "commands": {
