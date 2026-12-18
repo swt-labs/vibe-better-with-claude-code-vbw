@@ -278,7 +278,12 @@ elif type != "object" then ["record must be a JSON object"] else
     ( $r.milestone
       | ( select((.id? | type == "string" and test("^M[0-9]+$")) | not) | "milestone.id must look like M1" ),
         ( select((.title? | nonempty) | not) | "milestone.title must be a non-empty string" ),
-        ( select((.status? | one_of(["active","shipped","parked"])) | not) | "milestone.status must be active, shipped or parked" ) ),
+        ( select((.status? | one_of(["active","shipped","parked"])) | not) | "milestone.status must be active, shipped or parked" ),
+        ( keys[]? | select(one_of(["id","title","status","todos","started"]) | not) | "milestone has an unknown field: \(.)" ),
+        ( select(has("todos")) | .todos | select((type == "array" and length > 0 and (unique | length) == length
+            and all(.[]; type == "string" and test("^T[0-9]+$") and (. as $t | any(($r.todos // [])[]?; .id == $t)))) | not)
+          | "milestone.todos must be a non-empty list of distinct existing todo ids" ),
+        ( select(has("started") and ((.started | iso) | not)) | "milestone.started must be an ISO-8601 UTC time" ) ),
     ( arr("shipped")[]
       | ( select(((.id | type == "string" and test("^M[0-9]+$")) and (.title | nonempty) and (.at | iso)) | not)
           | "shipped milestones need an id, a title and an ISO-8601 UTC time" ),
@@ -511,7 +516,13 @@ elif type != "object" then ["record must be a JSON object"] else
     ( $r.costs
       | select(. != null)
       | if type != "object" then "costs must be an object of runs and milestones" else
-          ( keys[] | select(one_of(["runs","milestones"]) | not) | "costs has an unknown key: \(.)" ),
+          ( keys[] | select(one_of(["runs","milestones","proofs"]) | not) | "costs has an unknown key: \(.)" ),
+          ( select(has("proofs") and (.proofs | type) != "array") | "costs.proofs must be an array" ),
+          ( ((.proofs // []) | if type == "array" then . else [] end)[]
+            | select((type == "object" and (keys | sort) == ["ended","milestone","session","started","wait"]
+                and (.milestone | type == "string" and one_of($milestones)) and (.session == null or (.session | type == "string"))
+                and (.started | iso) and (.ended | iso) and (.wait | type == "number" and . >= 0)) | not)
+            | "costs.proofs entries need exactly milestone, session, started, ended and wait" ),
           ( select((.runs // []) | type != "array") | "costs.runs must be an array" ),
           ( select((.milestones // {}) | type != "object") | "costs.milestones must be an object" ),
           ( ((.runs // []) | if type == "array" then . else [] end)[]
