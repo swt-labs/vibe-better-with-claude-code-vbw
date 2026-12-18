@@ -302,3 +302,70 @@ bash s.sh'
   grep -qE '^[[:space:]]*echo "80 KB: \$small ms CPU; 264 KB: \$big ms CPU; ratio ' "$f" || { echo "the two measures and their ratio are not printed"; false; }
   bats --count "$f" > /dev/null
 }
+
+# --- R368: every command a builder runs gets the guard's own answer ---------------------
+
+# cut_call COMMAND GUARD: the Bash guard's answer for a build agent's COMMAND while every jq run of
+# the guard file GUARD (guard-bash.jq or guard-read.jq) is cut off by the CPU limit (SIGXCPU, what
+# the hook's ulimit -t 5 sends); every other jq runs as usual. Sets CODE, OUT and ERR, and WHY: the
+# reason Claude sees (stderr with exit 2, or a deny's reason).
+cut_call() {
+  local real
+  real=$(command -v jq)
+  mkdir -p "$TEST_ROOT/cut"
+  printf '#!/bin/sh\ncase "$*" in *%s*) kill -s XCPU $$ ;; esac\nexec "%s" "$@"\n' "$2" "$real" > "$TEST_ROOT/cut/jq"
+  chmod +x "$TEST_ROOT/cut/jq"
+  CODE=0
+  OUT=$(jq -nc --arg c "$1" --arg d "$PROJECT" '{hook_event_name: "PreToolUse", session_id: "s1", cwd: $d, tool_name: "Bash",
+      agent_id: "a1", agent_type: "vbw:dev", tool_input: {command: $c}}' \
+    | PATH="$TEST_ROOT/cut:$PATH" HOOK_PROJECT_DIR="$PROJECT" vbw_hook PreToolUse Bash 2> "$TEST_ROOT/err") || CODE=$?
+  ERR=$(cat "$TEST_ROOT/err")
+  WHY=$ERR
+  [ -n "$WHY" ] || WHY=$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty' 2> /dev/null)
+}
+
+@test "R368: bash -n and bash FILE on a 311 KB script (tools/l3-suite.sh, the call that failed in M72) get the guard's own answer, allowed or refused with a Next: step, never the guard failure" {
+  cp "$REPO_ROOT/tools/l3-suite.sh" .vbw/runtime/scratch/l3.sh
+  # At least 311 KB, as in M72, should the suite ever shrink: echo lines of the field shape after it.
+  while [ "$(wc -c < .vbw/runtime/scratch/l3.sh)" -lt 318464 ]; do
+    printf 'echo "a line the build prints here"\n' >> .vbw/runtime/scratch/l3.sh
+  done
+  local c
+  for c in 'bash -n .vbw/runtime/scratch/l3.sh' 'bash .vbw/runtime/scratch/l3.sh'; do
+    call "$c" || { echo "the guard failed on: $c"; false; }
+    [ -z "$ANSWER" ] || { denied "$c" && has 'Next:'; } || { echo "neither allowed nor refused with a next step: $c"; false; }
+  done
+}
+
+@test "R368: when the guard's own work is cut off by its CPU limit while a run is open, the call is blocked with an answer naming the script or the command it was judging and the next step, never the generic guard failure" {
+  printf 'echo paid > src/pay.txt\n' > .vbw/runtime/scratch/s.sh
+  cut_call 'bash .vbw/runtime/scratch/s.sh' guard-read.jq
+  { [ "$CODE" -eq 2 ] && [ -n "$ERR" ]; } || [[ "$OUT" == *'"deny"'* ]] || { echo "not blocked: exit $CODE, stdout '$OUT', stderr '$ERR'"; false; }
+  [[ "$WHY" == *".vbw/runtime/scratch/s.sh"* ]] || { echo "the script being judged is not named: $WHY"; false; }
+  [[ "$WHY" == *"Next:"* ]] || { echo "no next step: $WHY"; false; }
+  [[ "$WHY" != *"run vbw doctor to see why"* ]] || { echo "the generic guard failure: $WHY"; false; }
+  cut_call 'echo paid > src/pay.txt' guard-bash.jq
+  { [ "$CODE" -eq 2 ] && [ -n "$ERR" ]; } || [[ "$OUT" == *'"deny"'* ]] || { echo "not blocked: exit $CODE, stdout '$OUT', stderr '$ERR'"; false; }
+  [[ "$WHY" == *"echo paid > src/pay.txt"* ]] || { echo "the command being judged is not named: $WHY"; false; }
+  [[ "$WHY" == *"Next:"* ]] || { echo "no next step: $WHY"; false; }
+  [[ "$WHY" != *"run vbw doctor to see why"* ]] || { echo "the generic guard failure: $WHY"; false; }
+  [[ "$OUT" != *'"allow"'* ]] || { echo "an allow answer: $OUT"; false; }
+}
+
+@test "R368 bench: tools/bench-hooks.sh times the guard on scripts just under the size limit, about 300 KB and about 500 KB (inputs script300 and script500), each against a budget of its own" {
+  local b="$REPO_ROOT/tools/bench-hooks.sh"
+  grep -qE '^GUARD_INPUTS=.*[" ]script300[" ]' "$b" || { echo "tools/bench-hooks.sh has no script300 input in GUARD_INPUTS"; false; }
+  grep -qE '^GUARD_INPUTS=.*[" ]script500[" ]' "$b" || { echo "tools/bench-hooks.sh has no script500 input in GUARD_INPUTS"; false; }
+  grep -qE 'script300\)' "$b" && grep -qE 'script500\)' "$b" || { echo "the two inputs have no budget or script of their own (a case branch each)"; false; }
+}
+
+@test "R368 docs: docs/guards.md names the 512 KB size limit and its refusal, and says that a guard cut off by its time limit during a run blocks the call with an answer naming the script or command it was judging and the next step" {
+  local doc="$REPO_ROOT/docs/guards.md" para
+  grep -qF 'A script above 512 KB is refused by its size' "$doc" || { echo "the size limit is not named"; false; }
+  grep -qF 'run it in smaller parts, each under 512 KB' "$doc" || { echo "the size refusal's way out is not given"; false; }
+  para=$(awk '/^\*\*Time limit\.\*\*/ {p = 1} p && /^$/ {exit} p' "$doc")
+  [ -n "$para" ] || { echo "no Time limit paragraph"; false; }
+  ! printf '%s\n' "$para" | grep -qF 'treated as a failed guard' || { echo "the Time limit paragraph still calls a cut-off guard a failed one: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'names the (script|command)' || { echo "the answer naming what was judged is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'Next:' || { echo "the next step of the answer is not given: $para"; false; }
+}

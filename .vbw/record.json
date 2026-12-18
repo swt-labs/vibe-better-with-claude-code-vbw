@@ -111,6 +111,7 @@
     "tests/cost-runs.bats",
     "tests/cost-sidefile.bats",
     "tests/doc-definition.bats",
+    "tests/docs-plan-order.bats",
     "tests/docs-workflows-count.bats",
     "tests/effort-profile.bats",
     "tests/effort-workflows.bats",
@@ -279,6 +280,7 @@
     "tests/mcp-probe.bats",
     "tests/measure-proof-speed.bats",
     "tests/measure-two-proofs.bats",
+    "tests/milestone-ship.bats",
     "tests/mutate-command.bats",
     "tests/mutate-docs-plan-docs.bats",
     "tests/mutate-docs-plan.bats",
@@ -481,6 +483,7 @@
     "tests/reference-judge-docs.bats",
     "tests/reference-judge.bats",
     "tests/refusal-next-step.bats",
+    "tests/release-figures.bats",
     "tests/release-reuse-helper.bash",
     "tests/release-reuse-partial.bats",
     "tests/release-reuse.bats",
@@ -11543,6 +11546,300 @@
         "tests/l3-addonlylift.bats"
       ],
       "main": true
+    },
+    {
+      "id": "C860",
+      "req": "R366",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R366 measured:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C861",
+      "req": "R366",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R366 reads:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C862",
+      "req": "R366",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R366 proof:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C863",
+      "req": "R366",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R366 docs:",
+        "tests/proofcopy-cargo-keep.bats"
+      ],
+      "files": [
+        "tests/proofcopy-cargo-keep.bats"
+      ]
+    },
+    {
+      "id": "C864",
+      "req": "R368",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R368:",
+        "tests/guard-script-files.bats"
+      ],
+      "files": [
+        "tests/guard-script-files.bats"
+      ]
+    },
+    {
+      "id": "C865",
+      "req": "R368",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R368 bench:",
+        "tests/guard-script-files.bats"
+      ],
+      "files": [
+        "tests/guard-script-files.bats"
+      ]
+    },
+    {
+      "id": "C866",
+      "req": "R368",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R368 docs:",
+        "tests/guard-script-files.bats"
+      ],
+      "files": [
+        "tests/guard-script-files.bats"
+      ]
+    },
+    {
+      "id": "C867",
+      "req": "R367",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R367 starts:",
+        "tests/big-record-fast.bats"
+      ],
+      "files": [
+        "tests/big-record-fast.bats"
+      ]
+    },
+    {
+      "id": "C868",
+      "req": "R369",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R369 (order|flow|apply):",
+        "tests/docs-plan-order.bats"
+      ],
+      "files": [
+        "tests/docs-plan-order.bats"
+      ]
+    },
+    {
+      "id": "C869",
+      "req": "R369",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R369 docs:",
+        "tests/docs-plan-order.bats"
+      ],
+      "files": [
+        "tests/docs-plan-order.bats"
+      ]
+    },
+    {
+      "id": "C870",
+      "req": "R370",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R248: the record",
+        "tests/standards.bats"
+      ],
+      "files": [
+        "tests/standards.bats"
+      ]
+    },
+    {
+      "id": "C871",
+      "req": "R370",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R370 schema:",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C872",
+      "req": "R370",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R370 (start|status|vibe):",
+        "tests/milestone-ship.bats"
+      ],
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "C873",
+      "req": "R370",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R370 (ship|none):",
+        "tests/milestone-ship.bats"
+      ],
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "C874",
+      "req": "R370",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R370 guide:",
+        "tests/milestone-ship.bats"
+      ],
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "C875",
+      "req": "R371",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R371 schema:",
+        "tests/record-schema.bats"
+      ],
+      "files": [
+        "tests/record-schema.bats"
+      ]
+    },
+    {
+      "id": "C876",
+      "req": "R371",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R371 start:",
+        "tests/milestone-ship.bats"
+      ],
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "C877",
+      "req": "R371",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R371 (report|unknown):",
+        "tests/milestone-ship.bats"
+      ],
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "C878",
+      "req": "R371",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R371 proofs:",
+        "tests/milestone-ship.bats"
+      ],
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "C879",
+      "req": "R371",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R371 release:",
+        "tests/release-figures.bats"
+      ],
+      "files": [
+        "tests/release-figures.bats"
+      ]
+    },
+    {
+      "id": "C880",
+      "req": "R371",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R371 guide:",
+        "tests/milestone-ship.bats"
+      ],
+      "files": [
+        "tests/milestone-ship.bats"
+      ]
     }
   ],
   "project": {
@@ -27236,12 +27533,12 @@
           "plan": "P268.1"
         },
         {
-          "text": "a warm run's read list names every source inside the copy that the kept folder's dep-info files name, though Cargo only checked them by date",
+          "text": "a warm run's read list names every source inside the copy that the kept folder's dep-info files name for the packages the run used (by their build-script output, R366) and for every package without a build script, though Cargo only checked them by date",
           "check": "C802",
           "plan": "P268.1"
         },
         {
-          "text": "a warm run's read list names every tracked file of a package whose build script the kept folder holds",
+          "text": "a warm run's read list names every tracked file of a package whose build-script output the run read (its trace, R366)",
           "check": "C802",
           "plan": "P268.1"
         },
@@ -28173,7 +28470,7 @@
           "plan": "P286.2"
         },
         {
-          "text": "the paragraph says that a check run in a copy where a crate watching git files was built reads the project through git and runs again at every proof, until VBW tracks which checks use that build",
+          "text": "the paragraph says that a check whose own Cargo run used a crate watching git files reads the project through git and runs again at every proof",
           "check": "C852",
           "plan": "P286.2"
         }
@@ -28279,7 +28576,83 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M73",
-      "rules": []
+      "rules": [
+        {
+          "text": "a probe (tools/probe-cargo-trace.sh) repeats D944's three-crate experiment with the build-script output's access time set back before each command, and tools/probes/cargo-trace.json records its Linux run: ext4 mounted relatime (not noatime), the cargo version, the machine, the date and the evidence level",
+          "check": "C860",
+          "plan": "P289.1"
+        },
+        {
+          "text": "on Linux, build and test -p loner leave the output's set-back access time, and build and test -p other, -p stampy and test --workspace move it, on fresh builds; the result is recorded as a decision",
+          "check": "C860",
+          "plan": "P289.1"
+        },
+        {
+          "text": "before each unit VBW sets back the access time of every kept build-script output (target/<profile>/build/<pkg>-<hash>/output), each package's trace",
+          "check": "C861",
+          "plan": "P289.2"
+        },
+        {
+          "text": "a unit whose own run moved a package's trace gets that package's dep-info sources, its package files and its rerun-if-changed reads, a git read included",
+          "check": "C861",
+          "plan": "P289.2"
+        },
+        {
+          "text": "a unit that did not move a package's trace gets none of them: no git read from that package, none of its dep-info sources or package files",
+          "check": "C861",
+          "plan": "P289.2"
+        },
+        {
+          "text": "a package with no build script has no trace: its dep-info joins every unit's read list as before",
+          "check": "C861",
+          "plan": "P289.2"
+        },
+        {
+          "text": "a package whose build script left no output counts as used by every unit of the copy (today's rule), and the read list names the reason 'no build-script output'",
+          "check": "C861",
+          "plan": "P289.2"
+        },
+        {
+          "text": "when another unit of the same copy ran at the same time the trace is never split: the unit keeps no read list, or counts every kept build as read with the reason 'ran at the same time'",
+          "check": "C861",
+          "plan": "P289.2"
+        },
+        {
+          "text": "a project without a Cargo.toml reads exactly as before: the unit's own reads and no build reason",
+          "check": "C861",
+          "plan": "P289.2"
+        },
+        {
+          "text": "in D944's workspace with one check per crate, after a new commit the next proof re-runs the checks of stampy and other and reuses loner's",
+          "check": "C862",
+          "plan": "P289.2"
+        },
+        {
+          "text": "each such re-run's line names its cause: it reads the project through git because of stampy's build",
+          "check": "C862",
+          "plan": "P289.2"
+        },
+        {
+          "text": "a proof where a package's build script leaves no output says so in one line naming 'no build-script output'",
+          "check": "C862",
+          "plan": "P289.2"
+        },
+        {
+          "text": "where the file system does not record reads, every check runs and the proof says 'this file system does not record which files are read', as before",
+          "check": "C862",
+          "plan": "P289.2"
+        },
+        {
+          "text": "docs/proof.md's Reuse of results paragraph for Rust copies says a kept build counts as read only by the checks whose own Cargo run used it, judged by the access time of its build-script output, and no longer says VBW cannot tell",
+          "check": "C863",
+          "plan": "P289.3"
+        },
+        {
+          "text": "the paragraph names the three cases VBW cannot tell in the proof's words (does not record which files are read, no build-script output, ran at the same time), says every check of the copy then counts the build as read, and that the proof says so in one line",
+          "check": "C863",
+          "plan": "P289.3"
+        }
+      ]
     },
     {
       "id": "R367",
@@ -28287,7 +28660,20 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M73",
-      "rules": []
+      "rules": [
+        {
+          "text": "after a warm digest, vbw next --json answers the approve step on the large twin with at most 20 jq starts (46 before), at most two of them record-sized",
+          "check": "C867"
+        },
+        {
+          "text": "the approve step of a contract changed since its approval (the replan note) likewise: at most 20 jq starts (49 before), at most two record-sized",
+          "check": "C867"
+        },
+        {
+          "text": "in the release run's tests/timed-big-record.bats the plans-heavy twin's replan case passes its 1500 ms budget scaled by the yardstick on this Mac and on the pull request's macOS CI shards, with no R249 or R329 case slower (before and after in a decision); the budget is restated only for fixed machine cost the time split shows, with both machines' figures in the decision",
+          "check": "C867"
+        }
+      ]
     },
     {
       "id": "R368",
@@ -28295,7 +28681,36 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M73",
-      "rules": []
+      "rules": [
+        {
+          "text": "under an open run, bash -n on a 311 KB script (tools/l3-suite.sh's size, the M72 call) gets the guard's own answer, allowed or refused with a Next: step, never 'the guard failed while a run is open'; this case pins the M72 cause",
+          "check": "C864"
+        },
+        {
+          "text": "bash FILE on the same script gets the guard's own answer the same way",
+          "check": "C864"
+        },
+        {
+          "text": "a guard whose read of a script is cut off by its CPU limit while a run is open blocks the call with an answer naming the script and a Next: step, never the generic guard failure",
+          "check": "C864"
+        },
+        {
+          "text": "a guard whose judgement of a command is cut off by its CPU limit while a run is open blocks the call with an answer naming the command and a Next: step, never the generic guard failure; no answer allows",
+          "check": "C864"
+        },
+        {
+          "text": "tools/bench-hooks.sh times the guard on scripts of about 300 KB and about 500 KB (inputs script300 and script500, under the 512 KB limit), each against a budget of its own in step with its size, judged in the release run's hook bench",
+          "check": "C865"
+        },
+        {
+          "text": "docs/guards.md names the 512 KB size limit, its one-line refusal and its way out",
+          "check": "C866"
+        },
+        {
+          "text": "docs/guards.md's Time limit paragraph says a guard cut off by its CPU limit during a run blocks the call with an answer naming the script or command it was judging and the next step",
+          "check": "C866"
+        }
+      ]
     },
     {
       "id": "R369",
@@ -28303,15 +28718,107 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M73",
-      "rules": []
+      "rules": [
+        {
+          "text": "with no after between them, vbw next's build step lists a code plan and not a docs plan of the same phase whose rules name a check of a requirement that code plan serves; once the code plan is done it lists the docs plan",
+          "check": "C868",
+          "plan": "P291.1"
+        },
+        {
+          "text": "a docs plan whose rule's check shares a check file with a check the code plan's rules name waits for that code plan the same way",
+          "check": "C868",
+          "plan": "P291.1"
+        },
+        {
+          "text": "a docs plan of the phase with neither link is built in the first wave beside the code plans",
+          "check": "C868",
+          "plan": "P291.1"
+        },
+        {
+          "text": "the docs plan built after its code plan closes in its first build: its task commit, the break of its own rule, vbw plan done, no reset",
+          "check": "C868",
+          "plan": "P291.1"
+        },
+        {
+          "text": "vbw apply refuses a plan set where a code plan awaits a check that a docs plan of its phase makes pass while that docs plan waits for it, in one line naming both plans and the check and saying they would wait for each other, with a Next: step, writing nothing",
+          "check": "C868",
+          "plan": "P291.1"
+        },
+        {
+          "text": "plugin/agents/lead.md says a docs plan is built after the code plan its checks need and no longer tells the Lead to wait through vbw mutate refusals",
+          "check": "C869",
+          "plan": "P291.2"
+        },
+        {
+          "text": "docs/workflows.md says a docs plan is built after the code plan and gives vbw apply's refusal of plans that would wait for each other",
+          "check": "C869",
+          "plan": "P291.2"
+        }
+      ]
     },
     {
       "id": "R370",
-      "text": "vbw ship marks done each open todo its milestone delivered (cited as (Tnnn) by a proven or accepted requirement of the milestone, or by the milestone's title) and lists them in its message; a todo cited only as a later follow-up stays open (shipping M67 to M71 left 39 delivered todos open, and planning re-proposed built work) (T372)",
+      "text": "A milestone started for backlog items remembers them: vbw milestone start names the todos it is for, VBW records them on the milestone and shows them in progress, and vbw ship marks exactly those done and lists them in its message; no todo is closed by reading (Tnnn) mentions in requirement or milestone text, so a todo cited as later work stays open (shipping M67 to M71 left 39 delivered todos open, and planning re-proposed built work) (T372)",
       "proof": "auto",
       "status": "open",
       "milestone": "M73",
-      "rules": []
+      "rules": [
+        {
+          "text": "the record's shape pin (tests/standards.bats R248) moves to schema 25 and its digest: the milestone's todos and start and a proof's time are the only new keys",
+          "check": "C870",
+          "plan": "P292.1"
+        },
+        {
+          "text": "a milestone's todos (milestone.todos) are schema 25, the row 'a milestone's todos or start time, or a proof's time'; the validator takes a non-empty list of distinct existing todo ids and refuses any other milestone key; a VBW reading up to 24 asks to be updated; docs/record.md gives the key and the row",
+          "check": "C871",
+          "plan": "P292.1"
+        },
+        {
+          "text": "vbw milestone start TITLE [TODO...] refuses a todo that does not exist, is done or dropped, or is named twice, in one line naming it with a Next: step, changing nothing",
+          "check": "C872",
+          "plan": "P292.2"
+        },
+        {
+          "text": "otherwise it records the ids on the milestone, puts each in progress and names them",
+          "check": "C872",
+          "plan": "P292.2"
+        },
+        {
+          "text": "vbw status lists the milestone's todos with each one's status",
+          "check": "C872",
+          "plan": "P292.2"
+        },
+        {
+          "text": "the /vbw:vibe milestone step passes the backlog items the milestone is for to vbw milestone start",
+          "check": "C872",
+          "plan": "P292.2"
+        },
+        {
+          "text": "vbw ship marks every listed todo still open or in progress done and lists them in its message",
+          "check": "C873",
+          "plan": "P292.3"
+        },
+        {
+          "text": "a listed todo dropped during the milestone stays dropped and the message names it",
+          "check": "C873",
+          "plan": "P292.3"
+        },
+        {
+          "text": "no todo is closed because its id appears in requirement, milestone or decision text",
+          "check": "C873",
+          "plan": "P292.3"
+        },
+        {
+          "text": "a milestone with no listed todos ships with no todo changed and the message says none were listed; a todo the loop put in progress for its own item stays in progress for the loop to close, once",
+          "check": "C873",
+          "plan": "P292.3"
+        },
+        {
+          "text": "docs/next.md gives vbw milestone start TITLE [TODO...], says vbw ship marks those todos done and lists them, and that a mention never closes a todo",
+          "check": "C874",
+          "plan": "P292.6"
+        }
+      ]
     },
     {
       "id": "R371",
@@ -28319,7 +28826,68 @@
       "proof": "auto",
       "status": "open",
       "milestone": "M73",
-      "rules": []
+      "rules": [
+        {
+          "text": "a milestone's start (milestone.started) and a proof's time (costs.proofs[]: milestone, session, started, ended, wait) are schema 25; the validator pins each; docs/record.md gives them",
+          "check": "C875",
+          "plan": "P292.1"
+        },
+        {
+          "text": "vbw milestone start records when the milestone started",
+          "check": "C876",
+          "plan": "P292.2"
+        },
+        {
+          "text": "every vbw prove records under the active milestone its wall time (started, ended) and its wait for other runs (wait, in seconds)",
+          "check": "C878",
+          "plan": "P292.4"
+        },
+        {
+          "text": "vbw ship prints where the milestone's time went: planning, building, fixing and QA (the wall time of the runs of each kind, less the proofs inside them), proofs (less their waits) and waits, each in minutes and as a share of VBW's own working time, the shares adding up to 100",
+          "check": "C877",
+          "plan": "P292.3"
+        },
+        {
+          "text": "the time between steps (start to ship less VBW's working time) is on a line of its own, outside the shares",
+          "check": "C877",
+          "plan": "P292.3"
+        },
+        {
+          "text": "the time lines come before the unit-time line, which stays last",
+          "check": "C877",
+          "plan": "P292.3"
+        },
+        {
+          "text": "a part with no recorded figure (a milestone started before VBW recorded starts and proofs) is shown as unknown, never 0, and so is the time between steps",
+          "check": "C877",
+          "plan": "P292.3"
+        },
+        {
+          "text": "tools/release-figures.sh compare PREVIOUS CURRENT prints the proof's total test time, the guard's time per command and vbw next on the big record, each beside the previous release's figure and version",
+          "check": "C879",
+          "plan": "P292.5"
+        },
+        {
+          "text": "each current figure is scaled to the previous release's machine by the bench's yardstick before the comparison; one more than 5% above the previous is named slower, and one slower only because the machine is is not",
+          "check": "C879",
+          "plan": "P292.5"
+        },
+        {
+          "text": "with no previous figures the comparison says so and still prints the current ones; it exits 0 either way",
+          "check": "C879",
+          "plan": "P292.5"
+        },
+        {
+          "text": "bash tools/test.sh --release ends with the comparison against tools/release-figures.json, the committed previous release's figures, and writes its own figures there for the next release",
+          "check": "C879",
+          "plan": "P292.5"
+        },
+        {
+          "text": "docs/costs.md's 'Where the time went' section names the parts, their shares of VBW's working time, the time between steps outside them, an unknown part, and that vbw milestone start and vbw prove record the times",
+          "check": "C880",
+          "plan": "P292.6"
+        }
+      ]
     }
   ],
   "phases": [
@@ -43215,6 +43783,134 @@
         "qa_findings": 0,
         "escalations": 2
       }
+    },
+    {
+      "id": "P289",
+      "title": "Rust proofs re-run only the checks that used a rebuilt crate",
+      "reqs": [
+        "R366"
+      ],
+      "milestone": "M73",
+      "goal": "In a Rust project whose workspace has a crate that stamps the commit into its build (a build script watching git), a proof after a new commit re-runs only the checks whose own Cargo run built or tested that crate, and reuses every other check's earlier result.",
+      "criteria": [
+        "Before the Linux rule is relied on, a probe on Linux (ext4 with the default relatime setting, current stable cargo) repeats D944's three-crate experiment (a crate with a build script that watches .git, a crate depending on it, a crate that does not) and its result is recorded as a decision: whether Cargo moves the access time of target/<profile>/build/<pkg>-<hash>/output on a fresh build or test that includes the package, when VBW has set that access time back before the unit runs.",
+        "In a fixture workspace shaped like D944's (stampy with a git-watching build script, other depending on stampy, loner depending on neither), each with its own check, after a new commit the next proof re-runs the checks of stampy and other and reuses loner's check; the proof report names the cause of each re-run (the crate's build that watches git).",
+        "The build-script output's access time is the trace for its package: the package's dependency files (*.d) and build outputs under the kept folders join a unit's read list only when that unit's Cargo run moved the trace; reads_depinfo no longer adds every kept *.d and build/*/output to every unit.",
+        "A unit whose Cargo run did not include the git-watching package gets no git read from that package: committing does not make its check re-run.",
+        "Where VBW cannot tell which unit used a package (the file system does not record reads, e.g. mounted noatime; no build-script output exists for the package; or two units of the same kept copy ran at the same time so the trace cannot be split), it keeps today's rule that every check of the copy used the build, and the proof report says so in one line naming which of these reasons applied.",
+        "A wrong attribution can only cost a re-run, never a wrong reuse: a test where the trace is ambiguous shows the check re-run, not reused.",
+        "docs/proof.md (today's text at line 1507, 'until VBW can tell which checks use that build') describes the new rule, its fallback and the line the proof prints when it falls back.",
+        "Bats tests cover: the per-unit attribution with access times set by the test (no real cargo needed for the rule itself), the noatime fallback, the no-trace fallback, the concurrent-units fallback, and a non-Rust project whose reads are unchanged; they pass under /bin/bash 3.2 and bash 5."
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 7 (324384 bytes)",
+        "files: more than 2 in a repository tracking 1407 files",
+        "risk: none",
+        "breaks: R258, R264, R274, R315, R317, R323, R324, R325, R329, R336, R338, R339, R363",
+        "guarded: R12 (C11), R25 (C24), R31 (C27), R32 (C28), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R132 (C199), R134 (C201), R135 (C202), R144 (C208, C209), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R216 (C491, C493), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R326 (C780), R328 (C783), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R337 (C810), R340 (C801), R341 (C817), R349 (C832), R350 (C829, C830), R351 (C833), R353 (C835, C836), R356 (C839, C840, C841, C842, C843), R359 (C846), R361 (C848), R362 (C849)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P290",
+      "title": "The guard answers every command and vbw next stays within its limit on GitHub's Macs",
+      "reqs": [
+        "R368",
+        "R367"
+      ],
+      "milestone": "M73",
+      "goal": "The Bash guard gives a clear answer for every command a builder runs under a lease, whatever the size of the script it names, and vbw next --json on the plans-heavy twin answers the approve step with its replan note within its R329 budget on this Mac and on GitHub's macOS runners.",
+      "criteria": [
+        "The M72 failure is reproduced by a test before any fix: under an open run, a builder's 'bash -n' on a 311 KB script (the size of tools/l3-suite.sh) makes the guard answer 'VBW guard: the guard failed while a run is open'; the cause is found (the candidate to confirm or rule out: the guard's script read grows faster than the script's size, D919, and passes the hook's 5-second CPU limit, ulimit -t 5) and recorded as a decision with the measurement.",
+        "After the fix the same command gets a normal guard answer (run, or refused with a reason and a Next: step), never the 'guard failed' line; the test shows it failing without the fix.",
+        "A script just under the size limit is judged like a small one, and its read cost grows no faster than its size: the hook bench gains cases near the limit (around 300 KB and around 500 KB) whose own CPU per call stays within their budgets.",
+        "A script above the size limit is refused by its size in one line that names the file, its size and the way out (run it in smaller parts); docs name the limit.",
+        "If the guard's own work is cut off for any reason while a run is open, the answer names what was being judged and what to do next, not a generic failure; no guard answer allows a call (standards rule kept).",
+        "Where vbw next --json spends its time on the replan case of tests/timed-big-record.bats (plans_timed) is measured with the kernel's time split (R361) on this Mac and on a GitHub macOS runner, and both splits are recorded as a decision.",
+        "The measured cost is cut so the replan case passes its 1500 ms budget (scaled by the yardstick) on this Mac and on the macOS shards of the pull request's CI run; only if the remaining time is shown by the split to be fixed machine cost (process and jq start-up) is the R329 budget restated, with the figures from both machines in the decision and the timed test changed to the restated figure.",
+        "No other R329 case (next, status, show roadmap, triage on the big record and the other plans_timed steps) gets slower: their times before and after are listed in the decision.",
+        "The guard and vbw next tests pass under /bin/bash 3.2 and bash 5; the release run's hook bench passes."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 15 (309019 bytes)",
+        "files: more than 2 in a repository tracking 1407 files",
+        "risk: CI (R367)",
+        "breaks: R249, R255, R273, R274, R315, R317, R319, R324, R329, R345",
+        "guarded: R13 (C12), R14 (C13), R15 (C14), R22 (C19), R23 (C20), R24 (C23), R26 (C22), R27 (C21), R35 (C31), R36 (C32), R37 (C35), R38 (C33, C34), R40 (C37), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R51 (C52, C53, C66), R53 (C54, C55), R55 (C56, C57), R61 (C73, C74, C75, C76, C77), R65 (C86, C87, C88, C89, C90), R67 (C96), R70 (C114), R71 (C115, C121), R72 (C116, C118), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R79 (C107), R81 (C109, C111, C112, C113), R83 (C119), R101 (C179), R106 (C164, C165), R107 (C166, C167), R111 (C171, C172, C173, C174, C175), R114 (C178), R119 (C180), R120 (C185), R128 (C200), R131 (C198), R132 (C199), R145 (C210), R147 (C212, C215, C237), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R151 (C231, C232), R153 (C235, C236, C239), R154 (C240), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R165 (C252), R166 (C253, C254, C255, C256, C267), R171 (C270), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R194 (C417, C418, C419), R198 (C423), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R210 (C474, C475, C476), R219 (C497, C498), R222 (C505), R224 (C512, C513, C514, C515, C516), R229 (C526, C527, C528, C529), R231 (C532, C533), R233 (C540, C541, C542, C543), R234 (C535, C536), R235 (C538, C539), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R243 (C558, C559, C561), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R254 (C583), R259 (C593, C594, C595), R261 (C598, C599, C600), R269 (C626, C627, C628, C629, C630), R270 (C631, C633), R275 (C646, C647), R276 (C642, C652), R282 (C681), R284 (C673, C674), R285 (C662, C663, C664), R287 (C655, C656, C657), R289 (C658, C659), R290 (C660, C661), R291 (C675, C676, C677), R292 (C670, C671, C672), R296 (C685, C686), R302 (C693), R308 (C704), R309 (C706), R310 (C707), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R322 (C744, C745, C746, C747), R326 (C780), R327 (C781), R335 (C799, C800), R348 (C831), R350 (C829, C830), R352 (C834), R354 (C837), R355 (C838), R356 (C839, C840, C841, C842, C843), R357 (C844), R358 (C845), R365 (C855, C856, C857, C858, C859)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P291",
+      "title": "A documentation plan is built after the code plan its check needs",
+      "reqs": [
+        "R369"
+      ],
+      "milestone": "M73",
+      "goal": "A documentation plan whose rules are checked by a check that a code plan of the same phase makes pass is built in a later wave than that code plan, so it closes in one build without a reset.",
+      "criteria": [
+        "In a fixture shaped like P286.2 and P287.2 (a docs plan and a code plan of one phase, the docs plan's check reading code the code plan writes), vbw next's build step lists the code plan and not the docs plan; once the code plan is done, the next build step lists the docs plan.",
+        "The docs plan then closes in its first build with no reset, shown by the record (no reset entry, plan done).",
+        "A docs plan whose check needs no code plan of the phase is still built in the first wave beside the code plans: phases without such a link get no slower.",
+        "The rule is decided by the kernel from the record (which check each plan's rules are checked by, and which plan makes that check pass), so it holds even when the Lead wrote no 'after' between the plans.",
+        "A circular wait is refused at planning, not found at build: if the code plan waits for a check that the docs plan makes pass (the D949 deadlock), vbw apply refuses the plan set in one message naming both plans and the check, with a Next: step.",
+        "The Lead's docs-plan rule (plugin/agents/lead.md:27-28) and the user docs describe the new order; the 'wait through vbw mutate refusals' advice is removed where the kernel now orders the plans.",
+        "Bats tests for the wave order, the unlinked docs plan, and the circular-wait refusal pass under /bin/bash 3.2 and bash 5."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 5 (247861 bytes)",
+        "files: more than 2 in a repository tracking 1407 files",
+        "risk: none",
+        "breaks: R247, R249, R255, R258, R264, R265, R286, R315, R317, R319, R323, R324, R333, R336, R338, R344, R345",
+        "guarded: R1 (C1), R2 (C2), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R33 (C29), R35 (C31), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R50 (C51), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R66 (C95), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R95 (C149, C150), R96 (C151, C152), R99 (C155), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R111 (C171, C172, C173, C174, C175), R116 (C182, C183), R118 (C184), R121 (C187, C188), R123 (C190, C191), R129 (C196), R130 (C197), R131 (C198), R134 (C201), R135 (C202), R145 (C210), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R171 (C270), R177 (C287, C288), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R182 (C322, C323, C324, C325), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R203 (C448, C449, C450), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R216 (C491, C493), R219 (C497, C498), R220 (C500, C502, C503), R228 (C522, C523, C524, C525), R230 (C530, C531), R236 (C537), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R259 (C593, C594, C595), R262 (C601), R263 (C602, C603, C604), R266 (C617, C618), R269 (C626, C627, C628, C629, C630), R272 (C635, C636, C637, C638), R277 (C648, C650), R278 (C649, C651), R279 (C678, C679, C680), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R298 (C688), R304 (C697, C698, C699), R306 (C701, C702, C705), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R326 (C780), R327 (C781), R337 (C810), R340 (C801), R342 (C818, C819, C820, C821), R343 (C822, C823), R348 (C831), R349 (C832), R360 (C847), R364 (C853, C854), R365 (C855, C856, C857, C858, C859)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P292",
+      "title": "Ship closes the milestone's todos and reports where its time went",
+      "reqs": [
+        "R370",
+        "R371"
+      ],
+      "milestone": "M73",
+      "goal": "A milestone started for backlog items records them, shows them in progress, and vbw ship closes exactly those and lists them, then reports how the milestone's time was spent; the maintainer's release run compares the release's speed figures with the previous release's.",
+      "criteria": [
+        "vbw milestone start accepts the todo ids the milestone is for; they are stored on the milestone in the record (one schema bump for this phase's new milestone keys, with existing records still valid).",
+        "milestone start refuses, in one line with a Next: step, a todo id that does not exist, is already done or dropped, or is named twice.",
+        "vbw show progress (and vbw status) lists the milestone's todos with each one's status.",
+        "vbw ship marks every listed todo that is still open or in progress as done, lists them in its message, and leaves a listed todo that was dropped during the milestone dropped, naming it as such.",
+        "No todo is closed because its id appears in requirement, milestone or decision text: a test with a requirement citing an open todo as later work (like R363 citing T366) ships with that todo still open (D957).",
+        "A milestone started with no todos ships with no todo changed, and the message says none were listed; the improvement loop's own todo handling (plugin/lib/loop-step.sh:264,275) is unchanged and closes no todo twice.",
+        "The /vbw:vibe path that starts a milestone for backlog items passes the chosen todo ids to vbw milestone start.",
+        "The milestone's start time is recorded, so its time can be measured from start to ship.",
+        "At ship VBW prints where the milestone's time went: planning, building, fixing and QA (agent wall time from the runs of each kind), proofs, and VBW's waits for other runs, each in minutes and as a share of VBW's own working time; the time between steps is shown on its own line outside the shares (D956); the shares add up to 100 per cent.",
+        "Proof wall time per milestone is recorded so the proofs line has a figure; a part with no recorded figure (for example runs from before this change) is shown as unknown, never as zero.",
+        "The maintainer's release run (tools/test.sh --release) prints the proof's total test time, the guard's time per command and vbw next on the big-record twin beside the previous release's figures, and names each figure that got slower; figures are compared after scaling by the bench's yardstick so a slower machine is not reported as a slower release.",
+        "The previous release's figures are kept in a committed maintainer file under tools/ and updated when a release is cut; with no previous figures the release run says so and still prints the current ones.",
+        "Bats tests cover the todo start refusals, the ship close and list, the mention-is-not-a-close case, the time report with fixed run and proof times, the unknown part, and the release comparison with a slower and a faster figure; they pass under /bin/bash 3.2 and bash 5."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 17 (278990 bytes)",
+        "files: more than 2 in a repository tracking 1407 files",
+        "risk: none",
+        "breaks: R247, R248, R249, R255, R258, R264, R265, R286, R315, R317, R319, R323, R324, R325, R329, R336, R338, R345",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R37 (C35), R38 (C33, C34), R39 (C36), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R49 (C48), R50 (C51), R55 (C56, C57), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R93 (C140, C141, C142, C143, C144), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R106 (C164, C165), R107 (C166, C167), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R121 (C187, C188), R122 (C189), R123 (C190, C191), R127 (C194), R131 (C198), R132 (C199), R133 (C195), R134 (C201), R135 (C202), R142 (C204, C205), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R163 (C250), R164 (C251), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R170 (C269), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R196 (C415, C416), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R217 (C494, C495), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R232 (C534), R236 (C537), R239 (C554, C555), R241 (C546, C547, C548, C549, C550), R244 (C562, C563), R245 (C564, C565), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R261 (C598, C599, C600), R269 (C626, C627, C628, C629, C630), R270 (C631, C633), R271 (C634), R272 (C635, C636, C637, C638), R279 (C678, C679, C680), R284 (C673, C674), R287 (C655, C656, C657), R291 (C675, C676, C677), R292 (C670, C671, C672), R298 (C688), R299 (C689, C690), R303 (C694, C695), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R307 (C703), R310 (C707), R312 (C710, C711), R316 (C719, C720, C721, C722, C723), R320 (C736, C737, C738, C739), R326 (C780), R327 (C781), R332 (C785, C786), R335 (C799, C800), R337 (C810), R348 (C831), R350 (C829, C830), R351 (C833), R361 (C848), R362 (C849), R364 (C853, C854), R365 (C855, C856, C857, C858, C859)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -115723,6 +116419,319 @@
         "tools/l3-results/addonlylift.json: the main session runs bash tools/l3-suite.sh addonlylift once P287.1 and P288.1 are built, commits the result with vbw commit, then runs vbw check --main",
         "Fix scenario_addonlylift's three judges, found by the main session's first run (2026-12-18 03:36, the flow itself passed: add-only register, amend moved it at 03:30:59, commit ce6641c bumped the header, plan done): (1) moved: read the amendment from the history of .vbw/record.json (git log -p), since a later approval clears amendments (R250); (2) header: list only hash lines of the P1.1 commits (the %B body lines were taken as revisions: fatal bad revision VBW-Plan:); (3) refused: the builder's own DEVN-04 report naming the add-only register (the plan's block note or the Dev's result) counts as well as a guard refusal, since a builder following dev.md reports before trying the edit; then the main session runs the scenario again"
       ]
+    },
+    {
+      "id": "P289.1",
+      "phase": "P289",
+      "title": "Measure Cargo's build-script trace on Linux",
+      "reqs": [
+        "R366"
+      ],
+      "files": [
+        "tools/probe-cargo-trace.sh",
+        "tools/probes/cargo-trace.json"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tools/probe-cargo-trace.sh: build D944's three-crate workspace in a scratch folder (stampy with a build.rs printing cargo:rerun-if-changed for .git/HEAD and .git/index, other depending on stampy, loner on neither), build it once, then for each of build and test -p loner, -p other, -p stampy and test --workspace set target/<profile>/build/stampy-*/output's access time back (touch -a -t) and report whether the fresh command moved it; print one JSON object {os, fs, mount, cargo, machine, date, evidence, moved}",
+        "Run it on Linux in Docker (current stable rust image) with the workspace in a named volume, so it sits on the Docker VM's ext4 with the default relatime (fs and mount options read from /proc/mounts), and on this Mac; write both runs to tools/probes/cargo-trace.json under runs[] with the evidence level",
+        "Record the Linux result as a decision (vbw decide: what moved, cargo version, mount options); if Linux does not move the trace for other, stampy or the workspace, block the plan with that finding (Linux keeps today's rule) instead of committing a file that pretends otherwise",
+        "C860 green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P289.2",
+      "phase": "P289",
+      "title": "A kept Cargo build counts only for the checks whose run used it",
+      "reqs": [
+        "R366"
+      ],
+      "files": [
+        "plugin/lib/reads.sh",
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/checks.sh"
+      ],
+      "after": [
+        "P289.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "reads.sh, reads_reset: set back the access time of every build-script output under the kept folders (each package's trace, listed once per copy beside STATE/kept) with the unit's other set-backs; a set-back that does not take leaves the unit with no read list",
+        "reads.sh, reads_depinfo and reads_collect: attribute per package. A package whose trace moved during the unit gives its dep-info sources, its package files and its rerun-if-changed reads, a git read included; one whose trace did not move gives none; a package without a build script gives its dep-info as before; a build script with no output, or another unit of the copy open at the same time, falls back to every package counted (or no list), with the reason in the read list in the proof's words ('no build-script output', 'ran at the same time')",
+        "proofreuse.sh and cmd-prove.sh: keep which package's build made a run read through git, name it in the re-run cause ('reads the project through git: the build of stampy watches git'), and print each fallback reason in one line per proof; a doubt always costs a run, never a reuse",
+        "C861 and C862 green under PATH=/bin:$PATH and bash 5, C802, C850 and C851 still green; measure the tracking time (prooftime.sh's tracking span) on the stamp fixture and on a larger workspace and record it as a decision (the known cost of the per-unit bookkeeping)"
+      ]
+    },
+    {
+      "id": "P289.3",
+      "phase": "P289",
+      "title": "The proof guide says which checks a kept Cargo build counts for",
+      "reqs": [
+        "R366"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [
+        "P289.2"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md, the 'Reuse of results' paragraph for Rust copies (line 1507): replace 'This lasts until VBW can tell which checks use that build' with the rule: a kept build counts as read only by the checks whose own Cargo run used it, judged by the access time of the package's build-script output, which VBW sets back before each check; a crate that stamps the commit re-runs only the checks that build or test it",
+        "Same paragraph: the three cases where VBW cannot tell, in the proof's words (this file system does not record which files are read; no build-script output; ran at the same time), that every check of the copy then counts the build as read, and that the proof says so in one line",
+        "C863 green and C852 still green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P290.1",
+      "phase": "P290",
+      "title": "The guard answers every command, a script near the size limit included",
+      "reqs": [
+        "R368"
+      ],
+      "files": [
+        "plugin/hooks/hooks.json",
+        "plugin/hooks/read.sh",
+        "plugin/hooks/guard-read.jq",
+        "plugin/hooks/programs.jq",
+        "plugin/hooks/guard-bash.jq",
+        "tools/bench-hooks.sh",
+        "docs/guards.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Find the M72 cause: measure the guard's own CPU, step by step, on bash -n and bash FILE of tools/l3-suite.sh (311 KB) under a lease (D919's candidate: the script read grows faster than the script's size and passes ulimit -t 5); record the cause and the figures as a decision",
+        "Fix the cause in the script read (programs.jq, guard-read.jq, read.sh) so its cost grows in step with the script's size; C864's 311 KB case gets the guard's own answer",
+        "A guard cut off by its CPU limit (SIGXCPU) while a run is open blocks the call with an answer naming the script or command it was judging and a Next: step, told apart from a crash (R165's generic answer stays for a crash); no answer allows",
+        "tools/bench-hooks.sh: inputs script300 and script500 (l3-suite-shaped scripts just under 512 KB), each with a budget of its own in step with its size; docs/guards.md: the Time limit paragraph's new answer beside the 512 KB size rule",
+        "C864, C865 and C866 green under PATH=/bin:$PATH and bash 5; bash tools/bench-hooks.sh and tests/timed-guard-script.bats pass; R165, R255 and R273 cases still green"
+      ]
+    },
+    {
+      "id": "P290.2",
+      "phase": "P290",
+      "title": "vbw next answers the approve step in fewer processes",
+      "reqs": [
+        "R367"
+      ],
+      "files": [
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/steps.sh",
+        "plugin/lib/road.sh",
+        "plugin/lib/interview.sh",
+        "plugin/lib/sessions.sh",
+        "plugin/lib/cmd-config.sh",
+        "plugin/lib/next.jq",
+        "tests/timed-big-record.bats"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "Measure on this Mac: the kernel's time split (VBW_TIMES_FILE, R361) and a per-call jq profile of vbw next --json on the plans-heavy twin's replan step, plus every R249 and R329 case's time before; make the plans_timed cases print the kernel's split in their verdict lines so the pull request's CI log carries the runner's split; record the figures as a decision",
+        "Cut the small jq starts: fold the reads cmd-next.sh and its helpers make of small inputs (settings, profile and models, interview, lease, steps and run times, the pass's own output fields) into the passes already running, to at most 20 jq starts for the approve step with and without the replan note, two record-sized at most",
+        "Re-measure every R249 and R329 case on this Mac and list before and after in the decision; restate the 1500 ms budget in tests/timed-big-record.bats only if the split shows the remainder is fixed machine cost (process and jq start-up), with both machines' figures in the decision",
+        "C867 green, C782 still green, tests/timed-big-record.bats passes under PATH=/bin:$PATH and bash 5"
+      ]
+    },
+    {
+      "id": "P291.1",
+      "phase": "P291",
+      "title": "The kernel builds a docs plan after the code plans its checks need",
+      "reqs": [
+        "R369"
+      ],
+      "files": [
+        "plugin/lib/record.sh",
+        "plugin/lib/next.jq",
+        "plugin/lib/cmd-apply.sh"
+      ],
+      "after": [
+        "P290.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record.sh: one definition of a docs plan's implied waits (the code plans of its phase, not done, that serve the requirement of a check its rules name, or whose rules name a check sharing a check file with one of those checks), used by wave and waves so vbw next, vbw show contract's waves and the road agree; vbw run start build is unchanged",
+        "next.jq: the build step holds a docs plan until its implied waits are done; a docs plan with none builds in the first wave beside the code plans",
+        "cmd-apply.sh: refuse a plan set where a code plan awaits a check a docs plan of its phase makes pass while that docs plan waits for it, in one line naming both plans and the check and saying they would wait for each other, with a Next: step (drop the awaits, or move that rule to the code plan); nothing written",
+        "C868 green; mutate-docs-plan, apply-docs-plan, contract-waves and road-waves tests still green under PATH=/bin:$PATH and bash 5"
+      ]
+    },
+    {
+      "id": "P291.2",
+      "phase": "P291",
+      "title": "The Lead's rules and the workflow guide describe the docs-plan order",
+      "reqs": [
+        "R369"
+      ],
+      "files": [
+        "plugin/agents/lead.md",
+        "docs/workflows.md"
+      ],
+      "after": [
+        "P291.1"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "plugin/agents/lead.md rule 4: VBW builds a docs plan after the code plan its checks need, with no after written; drop 'While the check reads code of a plan not done, vbw mutate refuses and the docs plan waits for that plan', keeping vbw mutate's words (waits for, needs no break of it, recorded break covers it) for a check reading code of another phase's plan",
+        "docs/workflows.md (the build step and the docs-plan part of The mutation check, near line 505): the order, its two links, the first-wave case, and vbw apply's refusal of plans that would wait for each other",
+        "C869 green and the R342 spec case still green"
+      ]
+    },
+    {
+      "id": "P292.1",
+      "phase": "P292",
+      "title": "Schema 25: a milestone's todos and start, a proof's time",
+      "reqs": [
+        "R370",
+        "R371"
+      ],
+      "files": [
+        "plugin/lib/record.jq",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.sh",
+        "docs/record.md"
+      ],
+      "after": [
+        "P291.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "record-schema.jq: row 25 'a milestone's todos or start time, or a proof's time', present when the milestone has todos or started, or costs has proofs; VBW_SCHEMA_MAX=25 in record.sh",
+        "record.jq: milestone keys [\"id\",\"title\",\"status\",\"todos\",\"started\"] (any other refused); todos a non-empty list of distinct existing todo ids; started an ISO-8601 UTC time; costs keys [\"runs\",\"milestones\",\"proofs\"]; a proofs entry exactly [\"ended\",\"milestone\",\"session\",\"started\",\"wait\"] with an existing milestone, a string or null session, ISO times and a non-negative wait. These three lists are the only string lists added or changed: the R248 pin in tests/standards.bats was moved at planning to that shape (digest 0180ea82...), and a prototype that matches it is in .vbw/runtime/scratch/p292plug/plugin/lib/record.jq",
+        "docs/record.md: the milestone row (todos, started), the costs row (proofs entries with wait) and the Versioning rows milestone.todos, milestone.started and costs.proofs at 25",
+        "C870, C871 and C875 green; record-schema, record-schema-docs, version-mismatch and record-v4-compat tests and tools/check-schema-pins.sh pass under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P292.2",
+      "phase": "P292",
+      "title": "Milestone start takes the backlog items and records its start",
+      "reqs": [
+        "R370",
+        "R371"
+      ],
+      "files": [
+        "plugin/lib/cmd-milestone.sh",
+        "plugin/lib/cmd-status.sh",
+        "plugin/bin/vbw",
+        "plugin/skills/vibe/SKILL.md"
+      ],
+      "after": [
+        "P292.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-milestone.sh and the help line in plugin/bin/vbw: vbw milestone start TITLE [TODO...] refuses a todo that does not exist, is done or dropped, or is named twice, in one line naming it with a Next: step, before any write; otherwise records milestone.todos, puts each in progress, names them in its line, and records milestone.started",
+        "cmd-status.sh: list the milestone's todos with each one's status, only when it has any, so other status output is unchanged",
+        "plugin/skills/vibe/SKILL.md milestone step: when the milestone is for backlog items, pass their ids (vbw milestone start \"<title>\" <todo ids>); the loop's own milestone start (loop-step.sh) stays without todos, so its item's todo is closed once, by the loop",
+        "C872 and C876 green; big-milestone, unit-time, cost-milestones and human-later tests still green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P292.3",
+      "phase": "P292",
+      "title": "Ship closes the milestone's todos and says where its time went",
+      "reqs": [
+        "R370",
+        "R371"
+      ],
+      "files": [
+        "plugin/lib/cmd-ship.sh",
+        "plugin/lib/shiptime.sh"
+      ],
+      "after": [
+        "P292.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-ship.sh: in the ship's record update, mark every listed todo still open or in progress done, leave a dropped one dropped, read no todo id from any text; the message lists the closed todos, names a dropped one, or says no todos were listed",
+        "plugin/lib/shiptime.sh (new): from the milestone's costs.runs, costs.proofs and milestone.started, the wall time of each part (plan and map runs as planning, build, fix, QA), proofs carved out of the run around them and waits out of the proofs, in minutes with shares of VBW's working time that add up to 100 (largest remainder), and start-to-ship less that working time as the between-steps line; a part with no recorded figure, and the between-steps line, unknown when the milestone has no recorded start",
+        "cmd-ship.sh prints the time lines after the shipped line and before the unit-time line, which stays last",
+        "C873 and C877 green; loop-ship-local, unit-time and cost-milestones tests still green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P292.4",
+      "phase": "P292",
+      "title": "Every proof records its wall time and its wait",
+      "reqs": [
+        "R371"
+      ],
+      "files": [
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/prooftime.sh"
+      ],
+      "after": [
+        "P292.1",
+        "P289.2"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "prooftime.sh: the proof's wall span and the time it waited for other runs (machine slots, the proof lock), from the clock it already keeps",
+        "cmd-prove.sh: append {milestone, session, started, ended, wait} to costs.proofs in the proof's own record write, no extra write",
+        "C878 green; proof-speed, step-proof and unit-time tests still green under PATH=/bin:$PATH"
+      ]
+    },
+    {
+      "id": "P292.5",
+      "phase": "P292",
+      "title": "The release run sets its speed beside the previous release's",
+      "reqs": [
+        "R371"
+      ],
+      "files": [
+        "tools/release-figures.sh",
+        "tools/release-figures.json",
+        "tools/test.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tools/release-figures.sh compare PREVIOUS CURRENT: lines 'proof test time', 'guard per command' and 'vbw next on the big record', each current figure scaled to the previous release's machine by the bench's yardstick and printed beside the previous one with its version; more than 5% above it is named slower; no previous file says so and still prints the current ones; exit 0",
+        "tools/test.sh --release: gather the current figures (the proof's total unit time, the hook bench's median guard case own CPU per call and its yardstick, vbw next on the plans-heavy twin's replan case), print the comparison against tools/release-figures.json at the end, then write the current figures there for the next release",
+        "tools/release-figures.json: 2.1.44's figures (D955's measurements, D934's guard medians, the bench yardstick) with their sources recorded in a decision",
+        "C879 green; bash tools/test.sh --lint clean; release-run and release-reuse tests still green"
+      ]
+    },
+    {
+      "id": "P292.6",
+      "phase": "P292",
+      "title": "The guides describe milestone todos and where the time went",
+      "reqs": [
+        "R370",
+        "R371"
+      ],
+      "files": [
+        "docs/next.md",
+        "docs/costs.md"
+      ],
+      "after": [
+        "P292.2",
+        "P292.3",
+        "P292.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/next.md: vbw milestone start TITLE [TODO...], its refusals, the todos in progress and in vbw status, vbw ship marking them done and listing them, and that a mention never closes a todo",
+        "docs/costs.md: a 'Where the time went' section: the parts (planning, building, fixing, QA, proofs, waits), their shares of VBW's working time, the time between steps outside them, an unknown part, and that vbw milestone start and vbw prove record the times",
+        "C874 and C880 green under PATH=/bin:$PATH"
+      ]
     }
   ],
   "fixes": [
@@ -128603,6 +129612,38 @@
       "text": "Release order from 2.1.45: biggest measured cost first, so each release is faster than the one before. 2.1.45: per-check Rust attribution (T366), vbw next within its limit on GitHub's Macs (T376), guard crash on a large script (T375), docs plans after their code plans (T374), ship closes its todos (T372), and where a milestone's time goes plus release speed figures (T377). 2.1.46: smaller first proofs (finer library reads, version bump re-runs nothing that does not check the version). 2.1.47: split the longest test units. Then measure again and take the next biggest cost. Every release states proof test time, guard ms per command and vbw next on the big record against the previous release; a slower one needs a reason",
       "why": "Owner asked 2026-12-18 for an order where each version makes VBW faster, and said go. Measured: first proofs re-run 725 to 781 of about 1000 tests (58 to 61 min), one library edit re-ran 239 tests and a version bump 83, 28 units over 120 s (longest 486 s), vbw next 1.7 s on the big record against 1.5 s; the Rust project's copies re-run every check after a commit-stamping crate builds",
       "at": "2026-12-18T10:31:21Z"
+    },
+    {
+      "id": "D956",
+      "text": "R371's time report: shares are out of VBW's own working time (planning, building, fixing, QA, proofs, VBW's waits for other runs), with the time between steps on its own line outside the shares",
+      "why": "Shares stay comparable from one milestone to the next whether or not the user stepped away (M72: 42 min inside 7 runs of 2 h 15 min start to ship); time waiting for the user still shows. Architect's recommendation, decided under the owner's standing delegation",
+      "at": "2026-12-18T10:39:22Z"
+    },
+    {
+      "id": "D957",
+      "text": "R370: a milestone remembers the todos it was started for (shown in progress, as the loop already does) and vbw ship closes exactly those; no todo is closed by reading (Tnnn) mentions in text",
+      "why": "Mentions are ambiguous: R363 cites T366 as later work and M66's title cites the still-open T351, and VBW has no command to reopen a todo, so a wrong close is costly. Architect's recommendation, decided under the owner's standing delegation; R370 reworded to match",
+      "at": "2026-12-18T10:39:24Z"
+    },
+    {
+      "id": "D958",
+      "at": "2026-12-18T11:29:49Z",
+      "text": "Contract approved: 356 requirements, 852 checks, 838 plans (bf1af5b7b9da)",
+      "plans": [
+        "P289.1",
+        "P289.2",
+        "P289.3",
+        "P290.1",
+        "P290.2",
+        "P291.1",
+        "P291.2",
+        "P292.1",
+        "P292.2",
+        "P292.3",
+        "P292.4",
+        "P292.5",
+        "P292.6"
+      ]
     }
   ],
   "commands": {

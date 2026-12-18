@@ -680,3 +680,45 @@ older_refuses() {
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   jq -e '(.plans[0].mutations | length) == 2 and (.plans[0].mutations[1].digests | type == "array" and length == 1 and .[0].file == "src/pay.sh")' .vbw/record.json || { jq -c '.plans[0].mutations' .vbw/record.json; false; }
 }
+
+# R370 and R371 (T372, T377): one schema for the milestone's new keys and the proofs' times. A
+# milestone's todos (milestone.todos, the ids it was started for), its start (milestone.started) and
+# a proof's time (costs.proofs[]: {milestone, session, started, ended, wait}) are schema 25, one row.
+TODOS='.todos = [{id: "T1", text: "a", status: "in_progress"}, {id: "T2", text: "b", status: "open"}]'
+
+@test "R370 schema: a milestone's todos are schema 25, the row a milestone's todos or start time, or a proof's time; the validator takes distinct existing todo ids and refuses any other milestone key; docs/record.md gives the key and the row; a VBW that reads up to 24 asks to be updated" {
+  [ "$(schema_of '{milestone: {id: "M1", title: "t", status: "active", todos: ["T1"]}}')" = 25 ]
+  [ "$(schema_of '{milestone: {id: "M1", title: "t", status: "active"}}')" = 4 ]
+  [ "$(table 'schema_features[] | select(.schema == 25) | .feature')" = '"a milestone'"'"'s todos or start time, or a proof'"'"'s time"' ] || { table 'schema_features[] | select(.schema == 25)'; false; }
+  edit "$TODOS"' | .milestone.todos = ["T1", "T2"] | .schema = 25'
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  local bad
+  for bad in '.milestone.todos = []' '.milestone.todos = ["T9"]' '.milestone.todos = ["T1", "T1"]' '.milestone.todos = "T1"' '.milestone.todos = ["x"]' '.milestone.extra = 1'; do
+    run validate <(jq "$bad" .vbw/record.json)
+    [ "$output" != "[]" ] || { echo "the validator accepted a milestone whose $bad"; false; }
+  done
+  older_refuses 24
+  local doc="$REPO_ROOT/docs/record.md"
+  grep -E '^\| *`milestone` *\|' "$doc" | grep -qE '`todos(\[\])?`|"todos"' || { echo "docs/record.md's milestone row does not give todos"; false; }
+  awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc" | grep -qE '^\|[^|]*`milestone\.todos`[^|]*\| *25 *\|' || { echo "the Versioning table has no milestone.todos row for 25"; false; }
+}
+
+@test "R371 schema: a milestone's start and a proof's time are schema 25; the validator pins a proof's milestone, session, started, ended and wait and the start's time; docs/record.md gives them" {
+  [ "$(schema_of '{milestone: {id: "M1", title: "t", status: "active", started: "2026-12-18T10:00:00Z"}}')" = 25 ]
+  [ "$(schema_of '{costs: {runs: [], milestones: {}, proofs: []}}')" = 25 ]
+  edit '.milestone.started = "2026-12-18T10:00:00Z"
+    | .costs = ((.costs // {}) + {proofs: [{milestone: "M1", session: null, started: "2026-12-18T10:05:00Z", ended: "2026-12-18T10:06:00Z", wait: 0},
+        {milestone: "M1", session: "s1", started: "2026-12-18T10:07:00Z", ended: "2026-12-18T10:09:00Z", wait: 12.5}]}) | .schema = 25'
+  [ "$(validate)" = "[]" ] || { validate; false; }
+  local bad
+  for bad in '.milestone.started = "yesterday"' '.costs.proofs[0] |= del(.wait)' '.costs.proofs[0].wait = -1' '.costs.proofs[0].milestone = "M9"' \
+             '.costs.proofs[0].extra = 1' '.costs.proofs[0].ended = "x"' '.costs.proofs[0].session = 1' '.costs.proofs = {}' '.costs.extra = []'; do
+    run validate <(jq "$bad" .vbw/record.json)
+    [ "$output" != "[]" ] || { echo "the validator accepted $bad"; false; }
+  done
+  local doc="$REPO_ROOT/docs/record.md"
+  grep -E '^\| *`milestone` *\|' "$doc" | grep -qE '`started`|"started"' || { echo "docs/record.md's milestone row does not give started"; false; }
+  grep -E '^\| *`costs` *\|' "$doc" | grep -qE '`proofs(\[\])?`|"proofs"' || { echo "docs/record.md's costs row does not give proofs"; false; }
+  grep -E '^\| *`costs` *\|' "$doc" | grep -qF '"wait"' || { echo "docs/record.md's costs row does not give a proof's wait"; false; }
+  awk '/^## Versioning/ { on = 1 } /^## Consent/ { on = 0 } on' "$doc" | grep -qE '^\|[^|]*`costs\.proofs`[^|]*\| *25 *\|' || { echo "the Versioning table has no costs.proofs row for 25"; false; }
+}

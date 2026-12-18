@@ -385,3 +385,37 @@ one_read() {
   jq -e '(.[0].p == ["a"]) and (map(select(.id == "PB")) | .[0].p == ["b"]) and (map(.id) | index("PN") | not) and length == 4' "$TEST_ROOT/packs3.out" > /dev/null \
     || { echo "the plans' packs are not the ones their files match:"; cat "$TEST_ROOT/packs3.out"; false; }
 }
+
+# R367 (T376): vbw next --json on the plans-heavy twin answered the approve step with its replan
+# note in about 1.19 s on the nominal Mac and in 1714 and 1706 ms on GitHub's macOS runners, over
+# its 1.5 s (tests/timed-big-record.bats). The kernel's own time split (R361) put 94% of it in
+# child processes: the two record-sized jq passes (about 0.54 s) and about 47 small jq starts
+# (about 0.45 s), and a runner starts processes slowest (D915). The cut is fewer processes: after
+# a warm digest, vbw next --json starts jq at most 20 times for the approve step, with and without
+# the replan note (46 and 49 before), and still reads the record through at most two record-sized
+# calls (R329).
+
+# starts ACTION: after a warm digest, vbw next --json answers ACTION in at most 20 jq starts, at most
+# two of them record-sized.
+starts() {
+  (cd "$BIG" && "$VBW" status > /dev/null 2>&1 < /dev/null) || true
+  counted next --json
+  [ "$CODE" -eq 0 ] || { echo "$OUT"; return 1; }
+  printf '%s' "$OUT" | jq -e --arg a "$1" '.action == $a' > /dev/null || { echo "not the $1 step: $(printf '%s' "$OUT" | jq -c '{action, instruction}')"; return 1; }
+  [ "$(calls calls)" -le 20 ] || { echo "vbw next --json started jq $(calls calls) times for the $1 step:"; cat "$TEST_ROOT/calls.log"; return 1; }
+  [ "$(calls big)" -le 2 ] || { echo "vbw next --json parsed the record $(calls big) times for the $1 step:"; cat "$TEST_ROOT/big.log"; return 1; }
+}
+
+@test "R367 starts: the approve step, with and without the replan note, is answered on the large twin with at most 20 jq starts, two of them record-sized at most" {
+  shim
+  kept_bulk
+  export SHIM_BIG=100000
+  twin_doc > "$TEST_ROOT/doc.json"
+  (cd "$BIG" && "$VBW" apply < "$TEST_ROOT/doc.json" > /dev/null) || { echo "the large twin could not be planned"; false; }
+  starts approve
+  (cd "$BIG" && "$VBW" approve > /dev/null) || { echo "the large twin could not be approved"; false; }
+  jq -nc '{plans: [{id: "P52.2", phase: "P52", title: "Note b", reqs: ["R53"], files: ["src/b2.txt"], after: [], role: "dev", tasks: ["write b2", "check b2", "note b2"]}]}' > "$TEST_ROOT/patch.json"
+  (cd "$BIG" && "$VBW" apply --patch < "$TEST_ROOT/patch.json" > /dev/null) || { echo "the large twin could not be changed"; false; }
+  starts approve
+  printf '%s' "$OUT" | jq -e '.detail.changed == true' > /dev/null || { echo "not the approve step of a changed contract: $(printf '%s' "$OUT" | jq -c .detail)"; false; }
+}
