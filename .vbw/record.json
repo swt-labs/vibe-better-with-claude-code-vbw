@@ -123634,105 +123634,105 @@
       "id": "F591",
       "req": "R103",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C160 fail (exit 1)"
     },
     {
       "id": "F592",
       "req": "R111",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C171 fail (exit 1)"
     },
     {
       "id": "F593",
       "req": "R144",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C208 fail (exit 1)"
     },
     {
       "id": "F594",
       "req": "R166",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C253 fail (exit 1)"
     },
     {
       "id": "F595",
       "req": "R175",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C274 fail (exit 1)"
     },
     {
       "id": "F596",
       "req": "R176",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C277 fail (exit 1)"
     },
     {
       "id": "F597",
       "req": "R181",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C317 fail (exit 1)"
     },
     {
       "id": "F598",
       "req": "R182",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C323 fail (exit 1)"
     },
     {
       "id": "F599",
       "req": "R221",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C504 fail (exit 1)"
     },
     {
       "id": "F600",
       "req": "R257",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C588 fail (exit 1)"
     },
     {
       "id": "F601",
       "req": "R305",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C700 fail (exit 1)"
     },
     {
       "id": "F602",
       "req": "R312",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C710 fail (exit 1), C711 fail (exit 1)"
     },
     {
       "id": "F603",
       "req": "R317",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C724 fail (exit 1), C726 fail (exit 1), C727 fail (exit 1), C728 fail (exit 1), C729 fail (exit 1)"
     },
     {
       "id": "F604",
       "req": "R350",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C829 fail (exit 1), C830 fail (exit 1)"
     },
     {
       "id": "F605",
       "command": "test",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "test fail",
       "files": [
         "tests/fix-done-reach.bats",
@@ -148272,6 +148272,17 @@
         "ended": "2026-12-18T15:38:52Z",
         "cost": {
           "usd": 0.41482
+        }
+      },
+      {
+        "id": "fix-20261218T164817Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T16:48:17Z",
+        "ended": "2026-12-18T17:10:02Z",
+        "cost": {
+          "usd": 0.76094
         }
       }
     ],
