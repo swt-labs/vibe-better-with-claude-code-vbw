@@ -126,6 +126,13 @@ ship_m1() {
   printf '%s\n' "$output" | grep -qi 'no todos' || { echo "the ship does not say no todos were listed: $output"; false; }
 }
 
+@test "R370 none: a milestone whose listed todos were all closed by hand before the ship says none needed closing, never that no todos were listed" {
+  edit_record '.milestone += {todos: ["T1", "T2"]} | (.todos[] | select(.id == "T1" or .id == "T2")).status = "done" | .schema = 25'
+  ship_m1
+  ! printf '%s\n' "$output" | grep -qi 'no todos were listed' || { echo "the ship says no todos were listed though two were: $output"; false; }
+  line_with todos 'none needed closing' T1 T2 > /dev/null || { echo "the ship does not say none needed closing, naming T1 and T2: $output"; false; }
+}
+
 @test "R370 vibe: the /vbw:vibe milestone step passes the backlog items it starts a milestone for to vbw milestone start" {
   local skill="$PLUGIN_ROOT/skills/vibe/SKILL.md"
   grep -qE 'vbw milestone start "<title>"[^`]*(<todo|T[0-9])' "$skill" || { echo "the vibe skill's milestone step names no todo ids"; grep -n 'milestone start' "$skill"; false; }
