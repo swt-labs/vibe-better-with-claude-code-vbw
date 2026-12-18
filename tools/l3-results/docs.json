@@ -1,11 +1,11 @@
 {
   "scenario": "docs",
   "fixture": "greet.sh already in the repo; one auto requirement: docs/USAGE.md documents it",
-  "cost_usd": 0.83,
+  "cost_usd": 0.71,
   "evidence_level": "L3",
-  "claude_version": "2.1.348",
+  "claude_version": "2.1.352",
   "permission_mode": "auto",
-  "at": "2026-12-15T21:00:17Z",
+  "at": "2026-12-18T19:38:02Z",
   "passed": true,
   "facts": {
     "built_by_agent_type": "docs",

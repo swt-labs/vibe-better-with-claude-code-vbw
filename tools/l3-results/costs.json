@@ -1,16 +1,18 @@
 {
   "scenario": "costs",
   "fixture": "greet.sh from an empty project (the greenfield request); the working tree's status line on; the user answers with VBW's recommendations",
-  "cost_usd": 0.69,
+  "cost_usd": 0.52,
   "evidence_level": "L3",
-  "at": "2026-10-21T13:56:28Z",
+  "claude_version": "2.1.352",
+  "permission_mode": "auto",
+  "at": "2026-12-18T19:38:39Z",
   "passed": true,
   "facts": {
     "statusline_on": true,
-    "run_id": "build-20261021T135445Z",
-    "run_cost_usd": 0.044189,
-    "milestone_cost_usd": 0.686791,
-    "session_cost_usd": 0.69,
+    "run_id": "build-20261218T193705Z",
+    "run_cost_usd": 0.093312,
+    "milestone_cost_usd": 0.520407,
+    "session_cost_usd": 0.52,
     "unknown_runs": 0
   },
   "not_tested": [
