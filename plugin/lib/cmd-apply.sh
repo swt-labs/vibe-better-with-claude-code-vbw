@@ -412,6 +412,12 @@ apply_amend() {
     printf 'nothing to amend: the plans and checks named already hold those files and awaited checks\n'
     return 0
   fi
+  refused=$(printf '%s' "$record" | jq -r --slurpfile f_d "$df" "$AMEND_JQ"'refusals($f_d[0])') \
+    || apply_internal "cannot read the amendment"
+  if [ -n "$refused" ]; then
+    vbw_guard_drop "$df"
+    apply_refuse "$(printf '%s' "$refused" | head -n 1)"
+  fi
   record_update "$AMEND_JQ"'$f_d[0] as $d | . as $r0 | adds($d) as $a
     | [$a[] | select(.kind == "plans" and (.id as $i | any($r0.plans[]; .id == $i and .status == "building"))) | (.files + .moves)[]] as $la
     | [$a[] | select(.kind == "plans" and (.id as $i | any($r0.plans[]; .id == $i and .status == "building"))) | .moves[]] as $lm
