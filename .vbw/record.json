@@ -28073,6 +28073,38 @@
           "plan": "P286.2"
         }
       ]
+    },
+    {
+      "id": "R364",
+      "text": "vbw apply --amend that adds a file to a plan's files also takes it off that plan's add-only list, so the plan's builder may edit the file's existing lines; while another plan of the same run appends to that file, the amend is refused naming those plans and the way out (build the plan in a run of its own once they finish), and never answers 'amended' while the builder stays refused (field report from a user project on 2.1.42, 2026-12-17) (T371)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M72",
+      "rules": []
+    },
+    {
+      "id": "R365",
+      "text": "The Lead plans a file as add-only only when appending lines is all its plan does to it: a file whose project rules require editing existing lines on every change (a version or date in its header, a change-log row), as the project's checks or conventions show, is a full plan file; and an agent refused for editing an add-only file is told the way out, vbw apply --amend (field report from a user project on 2.1.42, 2026-12-17) (T368)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M72",
+      "rules": []
+    },
+    {
+      "id": "R366",
+      "text": "vbw mutate counts a break as caught only when its check ran to its end and failed: a check that timed out, was killed or gave no result leaves the break neither caught nor survived, the break is refused with that reason and asked again, and the record keeps each break result's status and seconds (field report from a user project on 2.1.37, 2026-12-11) (T347)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M72",
+      "rules": []
+    },
+    {
+      "id": "R367",
+      "text": "A caught break keeps the last lines of its check's failing output in the record, bounded in size, and vbw show plan prints them beside the break, so a reader can tell a break caught by a test's judgement from one caught because the code did not compile (field report from a user project on 2.1.37, 2026-12-11) (T348)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M72",
+      "rules": []
     }
   ],
   "phases": [
@@ -127366,6 +127398,12 @@
       "id": "D943",
       "at": "2026-12-17T23:29:43Z",
       "text": "Shipped M71 Guard headroom and reliable releases (T329, T364, T363, T362, T365, T360): 7 requirements proven or accepted"
+    },
+    {
+      "id": "D944",
+      "text": "T366's premise holds on macOS (cargo 1.94.1): a build script's target/<profile>/build/<pkg>-<hash>/output has its access time moved by every cargo build or test whose crate graph includes that package, fresh or not, and by no other",
+      "why": "Probe 2026-12-18 on this Mac, a three-crate workspace (stampy with a build script, other depending on it, loner not): with the output's access time set back, build and test -p loner left it, build and test -p other, -p stampy and test --workspace moved it, all on fresh builds. Linux (relatime) still to be checked when T366 is planned",
+      "at": "2026-12-18T02:49:28Z"
     }
   ],
   "commands": {
@@ -143194,6 +143232,17 @@
         "ended": "2026-12-17T23:29:25Z",
         "cost": {
           "usd": 0.583278
+        }
+      },
+      {
+        "id": "plan-20261218T024838Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M72",
+        "started": "2026-12-18T02:48:38Z",
+        "ended": "2026-12-18T02:51:11Z",
+        "cost": {
+          "usd": 2.039061
         }
       }
     ],
