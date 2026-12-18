@@ -97,7 +97,11 @@ STATUS_MS="${VBW_STATUSLINE_BUDGET_MS:-60}"
 HANDBACK_MS="${VBW_HANDBACK_BUDGET_MS:-10}"
 RUNS="${VBW_BENCH_RUNS:-100}"
 PLUGIN="${VBW_BENCH_PLUGIN_ROOT:-$ROOT/plugin}"
-GUARD_INPUTS="git npm big interp script strings folders read answer tools"
+GUARD_INPUTS="git npm big interp script strings folders read answer tools script300 script500"
+# script300 and script500 (R368): a shell script of about 300 KB and about 500 KB run by name, each just under the 512 KB size limit and
+# shaped like tools/l3-suite.sh (a double-quoted string with a command substitution that holds quotes and ends a line with a backslash,
+# which the guard once read in cubic time, M72). Each costs seconds of CPU, so each runs once, in the base project, over a few runs, and
+# has a budget of its own in step with its size: BUDGET_MS times 0.36 for each KB (9 ms a KB at 25 ms).
 SIZES="51 500 2000"
 # The reference workload's nominal cost (R222): CPU ms per call of the workload in the
 # reference block below, on the two nominal machines, measured NOMINAL_WHEN. This is a
@@ -171,16 +175,19 @@ case "${VBW_BENCH_REFERENCE:-}" in
     exit 2 ;;
 esac
 
+# bigscript INPUT: whether INPUT is one of the two big-script inputs, measured in the base project only.
+bigscript() { case "$1" in script300 | script500) return 0 ;; esac; return 1; }
+
 # case_labels: the label of every case, in the order the bench runs them.
 case_labels() {
   local input n
   for input in $GUARD_INPUTS; do printf 'guard (%s)\n' "$input"; done
-  for input in $GUARD_INPUTS; do printf 'guard (%s, large record)\n' "$input"; done
+  for input in $GUARD_INPUTS; do bigscript "$input" || printf 'guard (%s, large record)\n' "$input"; done
   printf '%s\n' 'guard (tools, main session)'
   printf '%s\n' 'guard (cross-project)'
   printf '%s\n' 'guard (loop)' 'guard (loop, large record)'
   for n in $SIZES; do
-    for input in $GUARD_INPUTS; do printf 'guard (%s, %s checks)\n' "$input" "$n"; done
+    for input in $GUARD_INPUTS; do bigscript "$input" || printf 'guard (%s, %s checks)\n' "$input" "$n"; done
   done
   printf '%s\n' 'status line' 'status line (large record)' 'status line (step running)' 'status line (VBW off)' 'status line (no project)' 'status line (loaded copy)'
 }
@@ -452,6 +459,9 @@ jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_
 # The same by name for a long script that holds many strings and comments (R354): the guard hides their
 # inside before it looks for file-writing calls, so this measures that pass over a script of some size.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "python3 .vbw/runtime/scratch/y.py"}}' > ".vbw/runtime/scratch/bench-hooks/strings.json"
+# The same for a shell script of about 300 KB and one of about 500 KB (R368): bash FILE reads the whole file.
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "bash .vbw/runtime/scratch/s300.sh"}}' > ".vbw/runtime/scratch/bench-hooks/script300.json"
+jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "bash .vbw/runtime/scratch/s500.sh"}}' > ".vbw/runtime/scratch/bench-hooks/script500.json"
 # A build agent changing folder: pushd DIR, a write, popd, then git -C DIR checkout -- PATH (R322): the guard follows
 # the folder as a stack and reads the git command's paths from its -C folder.
 jq -nc --arg d "$work" '{tool_name: "Bash", cwd: $d, session_id: "bench", agent_id: "x1", agent_type: "workflow-subagent", tool_input: {command: "pushd src > /dev/null && printf x > pay.py; popd > /dev/null && git -C src checkout -- pay.py"}}' > ".vbw/runtime/scratch/bench-hooks/folders.json"
@@ -738,6 +748,28 @@ ypy() {
     printf "text_%d = \"\"\"\nopen questions 2 and 3 are marked decided, and Amendment 9 makes the rest final\nso the ledger stays open (D%d)\n\"\"\"\n", i, i
   } print "print(open(\"src/pay.py\").read())" }'
 }
+# l3script KB: a shell script of about KB thousand bytes in the shape of tools/l3-suite.sh: functions whose calls hold a double-quoted
+# command substitution with quotes inside it, the line ending in a backslash, then a single-quoted word, echo lines and an assignment.
+# Nothing in it writes a file, so the guard reads all of it and allows it.
+l3script() {
+  awk -v kb="$1" 'BEGIN {
+    total = kb * 1000; n = 0
+    while (total > 0) {
+      n++
+      b = sprintf("step_%d() {\n  local a=\"$1\" q=0\n  result_write balanced \"$a\" \"${cost_usd:-0}\" \"$passed\" \\\n    \"$(jq -n --arg a \"$autonomy\" --argjson q \"$qa_bg\" --arg s \"$stopped\" \\\n      '"'"'{autonomy: $a, qa_background: $q, stopped_at: $s}'"'"')\" \\\n    '"'"'[\"acceptance itself (the run stops at accept)\",\"hands-off and guided\"]'"'"'\n  echo \"step %d: a line the build prints here\"\n  v%d=$(date +%%s) # a value the build reads\n}\n", n, n, n)
+      printf "%s", b
+      total -= length(b)
+    }
+  }'
+}
+# put_big INPUT: the script of script300 or script500 in the base project, as a plain path (R357).
+put_big() {
+  mkdir -p .vbw/runtime/scratch/bench-hooks/.vbw/runtime/scratch
+  case "$1" in
+    script300) l3script 300 > .vbw/runtime/scratch/bench-hooks/.vbw/runtime/scratch/s300.sh ;;
+    script500) l3script 500 > .vbw/runtime/scratch/bench-hooks/.vbw/runtime/scratch/s500.sh ;;
+  esac
+}
 # put_script DIR script|strings: .vbw/runtime/scratch/x.py (script) or y.py (strings) in the project at
 # DIR, one of the folders the cases measure. Each write names its folder as a plain path (R357).
 put_script() {
@@ -767,10 +799,11 @@ put_script() {
 # the project at DIR; LABEL is the empty string, or ", large record".
 status=0
 guards() {
-  local dir="$1" label="$2" inputs="${3:-$GUARD_INPUTS}" input tool event hook shell total own line baseline file budget
+  local dir="$1" label="$2" inputs="${3:-$GUARD_INPUTS}" input tool event hook shell total own line baseline file budget runs=$RUNS
   export CLAUDE_PROJECT_DIR="$dir"
   baseline="jq -nc 'input | empty' - \"$dir/.vbw/record.json\" \"$CLAUDE_PLUGIN_ROOT/hooks/end.json\" 2>/dev/null || true"
   for input in $inputs; do
+    if bigscript "$input"; then [ "$dir" = "$work" ] || continue; fi
     selected "guard ($input$label)" || continue
     tool=$(jq -r .tool_name "$work/$input.json")
     event=PreToolUse
@@ -780,9 +813,16 @@ guards() {
     # A script file read by name (R255) pays the second pass, as the cross-project case does, and
     # its git lookup is skipped for scratch files: two passes are two budgets.
     budget=$BUDGET_MS
-    case "$input" in script|strings) budget=$(perl -e 'print $ARGV[0] * 2' -- "$BUDGET_MS") ;; esac
+    RUNS=$runs
+    case "$input" in
+      script|strings) budget=$(perl -e 'print $ARGV[0] * 2' -- "$BUDGET_MS") ;;
+      script300) budget=$(perl -e 'printf "%.0f", $ARGV[0] * 300 * 0.36' -- "$BUDGET_MS") ;;
+      script500) budget=$(perl -e 'printf "%.0f", $ARGV[0] * 500 * 0.36' -- "$BUDGET_MS") ;;
+    esac
+    case "$input" in script300 | script500) [ "$RUNS" -le 5 ] || RUNS=5 ;; esac
     file="$work/$input.json"
     if [ "$input" = script ] || [ "$input" = strings ]; then put_script "$dir" "$input"; fi
+    if bigscript "$input"; then put_big "$input"; fi
     if [ "$dir" != "$work" ]; then
       # The input of the base project with its folder swapped for DIR, in one fixed file measured in turn.
       jq -c --arg o "$work" --arg d "$dir" 'walk(if type == "string" and startswith($o) then $d + .[($o | length):] else . end)' \
@@ -800,6 +840,7 @@ guards() {
       "$input" "$label" "$own" "$shell" "$budget")
     verdict "$line" "$own" "$budget"
     refline "guard ($input$label)" "$budget"
+    RUNS=$runs
   done
 }
 

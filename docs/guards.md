@@ -118,9 +118,16 @@ Nothing ever answers allow.
 
 **Time limit.** A guard may use 5 seconds of CPU time, set with the shell's own
 `ulimit -t 5` at the start of the hook command. Past that the shell stops the
-guard, and the call is treated as a failed guard (blocked during a run). A
-healthy guard takes a few milliseconds, so waiting on a busy machine does not
-count: only CPU time does.
+guard. During a run the call is blocked with an answer that names the script or
+the command the guard was judging and gives the next step, for example `VBW
+guard: the guard ran past its CPU time limit while judging the script
+<file>, so this call is blocked` followed by `Next: split the script into
+smaller parts or simplify it, then retry`; outside a run the call goes through,
+as for any failed guard. A guard that crashes is told apart: it keeps the
+generic answer above. A healthy guard takes a few milliseconds, and the read of
+a script costs in step with its size (a 311 KB script takes about 1.5 seconds
+of CPU time, one just under the 512 KB limit about 3.5), so waiting on a busy
+machine does not count: only CPU time does.
 
 **If you are blocked.** Claude's own Bash calls may be blocked too, so run the
 check yourself in a terminal, in the project folder:
