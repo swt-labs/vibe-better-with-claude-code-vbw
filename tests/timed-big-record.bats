@@ -82,6 +82,23 @@ plans_timed() {
     || { echo "vbw next --json did not answer the $1 step"; return 1; }
   TIMED_KIND=process
   BIG="$PLANS" timed 1500 next --json
+  split_line "$1"
+}
+
+# split_line STEP: the kernel's own time split of one vbw next --json on the plans-heavy twin
+# (R361, VBW_TIMES_FILE: the shell's own CPU and its child processes', the mean of three runs),
+# written to the log beside the case's verdict line, so the pull request's CI log carries the
+# runner's split (R367, T376).
+split_line() {
+  local times="$BATS_TEST_TMPDIR/vbw.split" i shell=0 children=0 cycle
+  for i in 1 2 3; do
+    : > "$times"
+    (cd "$PLANS" && VBW_TIMES_FILE="$times" "$VBW" next --json > /dev/null 2>&1 < /dev/null) || true
+    cycle=$(timed_times_sum "$times")
+    shell=$(perl -e 'printf "%.1f", $ARGV[0] + $ARGV[1]' -- "$shell" "${cycle% *}")
+    children=$(perl -e 'printf "%.1f", $ARGV[0] + $ARGV[1]' -- "$children" "${cycle#* }")
+  done
+  perl -e 'printf "kernel split of vbw next --json (%s step): shell %.1f ms, children %.1f ms (CPU, mean of 3)\n", $ARGV[0], $ARGV[1] / 3, $ARGV[2] / 3' -- "$1" "$shell" "$children" >&3
 }
 
 @test "R329: vbw next --json on the plans-heavy twin answers the contract step within 1.5 s" {
