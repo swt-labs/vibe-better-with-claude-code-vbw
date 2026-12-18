@@ -126319,6 +126319,13 @@
       "sort": "later",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T381",
+      "text": "The release's proof-time figure (R371, tools/release-figures.sh) sums each unit's wall time from the last proof, so the load of the machine during that proof swings it (2.1.45: C261 took 262 s in the proof, 77 s alone; D970). Measure it so a busy machine cannot make a release look slower: units' CPU time, or the units timed alone, or scaled by a yardstick taken during the proof. Before 2.1.46's figures (D955)",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -132169,6 +132176,12 @@
       "id": "D972",
       "at": "2026-12-18T19:31:44Z",
       "text": "Shipped M73 Faster for every release: per-check Cargo reads, vbw next on GitHub's Macs, and where a milestone's time goes (T366, T376, T375, T374, T372, T377): 6 requirements proven or accepted"
+    },
+    {
+      "id": "D973",
+      "text": "2.1.45's slower proof test time (24655 s against 22103 s) is machine load plus 20 new units, not slower code",
+      "why": "A/B on this Mac, interleaved, /bin/bash: tests/proof-causes.bats (C261, the unit that grew most: 134.5 s in 2.1.44's proof, 261.6 s in 2.1.45's) took 78 and 79 s on the 2.1.44 tree and 76 and 77 s on 2.1.45's, load 8-10 both times. The 20 new units add 369 s; the 2100 s growth of the 831 shared units is the proofs' load (other VBW runs; proof 2 waited 39 min). The figure sums wall time per unit under parallel contention, so it measures the machine as much as VBW: T381",
+      "at": "2026-12-18T20:16:04Z"
     }
   ],
   "commands": {
