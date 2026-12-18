@@ -254,10 +254,7 @@ cmd_prove() {
 # (reads_depinfo): the reason, the packages, and that every unit of the copy counts the build as
 # read. A doubt costs a run, never a reuse.
 prove_build_notes() {
-  local r
-  build_notes=$(for r in "$@"; do
-    [ -z "$r" ] || printf '%s\n' "$r"
-  done | jq -rs '[.[] | objects | .[]? | objects | .reads | objects | .reasons // [] | .[]]
+  build_notes=$(printf '%s\n' "$@" | jq -rs '[.[] | objects | .[]? | objects | .reads | objects | .reasons // [] | .[]]
       | group_by(.why)[] | "  \(.[0].why) (\(map(.pkg) | unique | join(", "))): every check of the copy counts that build as read"' 2> /dev/null) || build_notes=''
   [ -z "$build_notes" ] || build_notes+=$'\n'
 }
