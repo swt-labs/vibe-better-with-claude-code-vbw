@@ -43117,7 +43117,15 @@
         "guarded: R4 (C4), R5 (C5), R8 (C8), R13 (C12), R14 (C13), R15 (C14), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R28 (C25), R31 (C27), R34 (C30), R37 (C35), R39 (C36), R40 (C37), R42 (C38), R44 (C44, C45), R45 (C39, C40, C41), R48 (C49, C50), R50 (C51), R51 (C52, C53, C66), R59 (C68, C92), R60 (C72, C94), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R64 (C84, C85), R65 (C86, C87, C88, C89, C90), R67 (C96), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R72 (C116, C118), R73 (C98), R74 (C99, C100), R75 (C101), R76 (C102, C103), R77 (C104), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R95 (C149, C150), R96 (C151, C152), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R106 (C164, C165), R107 (C166, C167), R111 (C171, C172, C173, C174, C175), R116 (C182, C183), R118 (C184), R120 (C185), R121 (C187, C188), R122 (C189), R123 (C190, C191), R128 (C200), R129 (C196), R130 (C197), R134 (C201), R135 (C202), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R150 (C223, C224, C225, C226, C227, C228, C229, C230), R151 (C231, C232), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R162 (C249), R163 (C250), R165 (C252), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R171 (C270), R173 (C281, C282, C283, C284, C285, C286, C289), R177 (C287, C288), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R184 (C328, C329, C330, C331, C332, C333), R185 (C334, C335, C336, C337, C338, C339, C340, C341), R186 (C344, C345, C346), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R189 (C360, C361, C362, C363, C364, C365, C366, C367, C368, C369, C370, C371, C372), R190 (C374, C375, C376, C377, C378, C379, C380, C381, C382, C383, C384, C385, C386, C387, C388), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R196 (C415, C416), R197 (C413, C414), R198 (C423), R199 (C424, C425, C430), R200 (C426, C427, C431), R201 (C428, C429), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R205 (C455, C456, C457, C458, C467), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R215 (C488, C489), R216 (C491, C493), R219 (C497, C498), R220 (C500, C502, C503), R222 (C505), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R231 (C532, C533), R233 (C540, C541, C542, C543), R234 (C535, C536), R237 (C544), R238 (C545), R239 (C554, C555), R240 (C556, C557), R241 (C546, C547, C548, C549, C550), R242 (C551, C552, C553), R243 (C558, C559, C561), R244 (C562, C563), R245 (C564, C565), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R254 (C583), R255 (C584), R259 (C593, C594, C595), R261 (C598, C599, C600), R262 (C601), R263 (C602, C603, C604), R264 (C613, C614, C615, C616), R265 (C605, C606, C609, C610, C611, C612), R266 (C617, C618), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R271 (C634), R272 (C635, C636, C637, C638), R275 (C646, C647), R276 (C642, C652), R277 (C648, C650), R278 (C649, C651), R285 (C662, C663, C664), R287 (C655, C656, C657), R288 (C667, C668, C669), R289 (C658, C659), R290 (C660, C661), R292 (C670, C671, C672), R293 (C682), R296 (C685, C686), R297 (C687), R304 (C697, C698, C699), R306 (C701, C702, C705), R312 (C710, C711), R316 (C719, C720, C721, C722, C723), R317 (C724, C725, C726, C727, C728, C729), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R322 (C744, C745, C746, C747), R324 (C759, C760, C761, C762, C763, C764, C765, C766, C767, C768, C769, C770, C771, C772, C773, C774, C776), R333 (C789, C790, C791, C792), R336 (C806, C807, C808, C809), R337 (C810), R338 (C811, C812, C813, C814, C815, C816), R340 (C801), R342 (C818, C819, C820, C821), R343 (C822, C823), R344 (C825), R347 (C827, C828), R348 (C831), R349 (C832), R355 (C838), R357 (C844), R358 (C845), R359 (C846), R360 (C847)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-18T03:29:07Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P288.3: The main session runs the scenario and commits the result. An agent cannot run the real Claude Code TUI, and P287.1 and P288.1 must be built first."
+        }
+      ]
     }
   ],
   "plans": [
@@ -115208,7 +115216,7 @@
         "docs/record.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/workflows.md, the vbw apply --amend row: a file named that is among the plan's adds is moved from adds to files (recorded 'file FILE moved from adds to files'), off lease.adds too while the plan builds; refused while another building plan of the run adds lines to it, and the plan then builds in a run of its own once those finish and the run ends",
@@ -115440,13 +115448,57 @@
       "after": [
         "P287.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "tools/l3-suite.sh: addonlylift_seed, an approved plan P1.1 whose task adds one entry to docs/register.md, which the plan lists in its adds, while the project's own rule (stated in CLAUDE.md and asserted by its check) requires the register's header date line to change on every change of the register",
         "tools/l3-suite.sh: scenario_addonlylift drives /vbw:vibe through the build and judges in the record and git, never on screen text: the builder's edit of the register refused (refused=true), the amendment 'file docs/register.md moved from adds to files' on P1.1 (moved=true), the header line changed in a commit of P1.1 (header=true, read with git -C \"$dir\" show or log), and P1.1 done in the same session (done_p=true); result_write addonlylift with facts refused_edit, moved, header_in_commit and plan_done and a not-tested list; addonlylift added to ALL and to the header's scenario list",
         "tools/l3-results/addonlylift.json: the main session runs bash tools/l3-suite.sh addonlylift once P287.1 and P288.1 are built, commits the result with vbw commit, then runs vbw check --main"
-      ]
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T03:26:53Z",
+          "head": "4bee9549fa289343d0b50359d6a87d962c8cf3eb",
+          "first": true,
+          "checks": {
+            "C858": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R365",
+            "k": 5
+          },
+          "what": "the scenario's plan-done judgement set done_p=yes instead of true",
+          "files": [
+            "tools/l3-suite.sh"
+          ],
+          "checks": {
+            "C858": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T03:28:29Z",
+          "head": "6922edfdbcb62687a5a160d8ffb1e28914fce07e",
+          "tree": "f92c6bd522b66970ccccd3845d320fa7d1df3dda",
+          "contract": "02acc683953cdd26572a9fdd993e68a11fd82ac0df474c63bfba95cd48c2832f",
+          "digests": [
+            {
+              "file": "tools/l3-suite.sh",
+              "sha256": "d7a3af5f8b88b322cf088ca9343acfa06f3d0980e3bf3ee5ea4620763564c6d4"
+            }
+          ],
+          "runs": {
+            "C858": {
+              "status": "fail",
+              "seconds": 0.4
+            }
+          }
+        }
+      ],
+      "note": "The main session runs the scenario and commits the result. An agent cannot run the real Claude Code TUI, and P287.1 and P288.1 must be built first.",
+      "blocked_task": 3
     }
   ],
   "fixes": [
@@ -144122,6 +144174,17 @@
         "ended": "2026-12-18T03:23:03Z",
         "cost": {
           "usd": 1.714879
+        }
+      },
+      {
+        "id": "build-20261218T032629Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M72",
+        "started": "2026-12-18T03:26:29Z",
+        "ended": "2026-12-18T03:29:21Z",
+        "cost": {
+          "usd": 1.256762
         }
       }
     ],
