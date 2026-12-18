@@ -28089,22 +28089,6 @@
       "status": "open",
       "milestone": "M72",
       "rules": []
-    },
-    {
-      "id": "R366",
-      "text": "vbw mutate counts a break as caught only when its check ran to its end and failed: a check that timed out, was killed or gave no result leaves the break neither caught nor survived, the break is refused with that reason and asked again, and the record keeps each break result's status and seconds (field report from a user project on 2.1.37, 2026-12-11) (T347)",
-      "proof": "auto",
-      "status": "open",
-      "milestone": "M72",
-      "rules": []
-    },
-    {
-      "id": "R367",
-      "text": "A caught break keeps the last lines of its check's failing output in the record, bounded in size, and vbw show plan prints them beside the break, so a reader can tell a break caught by a test's judgement from one caught because the code did not compile (field report from a user project on 2.1.37, 2026-12-11) (T348)",
-      "proof": "auto",
-      "status": "open",
-      "milestone": "M72",
-      "rules": []
     }
   ],
   "phases": [
@@ -121588,7 +121572,7 @@
       "text": "vbw mutate records a break as caught when its check TIMED OUT (reported by a user project 2026-12-11 on 2.1.37; confirmed by reading: mutate_record in cmd-mutate.sh maps every status but pass to red, checks.sh gives timeout a status of its own). The same goes for a check that was killed or never gave a result. Adopt: such a break is neither red nor a survivor, it is refused and asked again; and the record keeps each result's status and seconds. A trust fault, so early in 2.1.39",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T348",
