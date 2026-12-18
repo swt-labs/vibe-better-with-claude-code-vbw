@@ -122812,6 +122812,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T379",
+      "text": "Split the longest test units (2.1.47, D955): 28 units over 120 s in M72's proof (C217 486 s, tests/standards-selftest.bats 328 s, C304 242 s); split each so no single unit holds the proof's end, keeping one test file per requirement area",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
