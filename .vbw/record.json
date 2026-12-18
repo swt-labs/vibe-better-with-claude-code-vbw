@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261218T045959Z",
+    "kind": "qa",
+    "started_at": "2026-12-18T04:59:59Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 788.50543
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -43131,7 +43140,22 @@
           "to": "deep",
           "reason": "Dev blocked P288.3: the main session runs the scenario, commits its result and runs vbw check --main"
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "54d75e7b64802eb22b38ab8014967726997af74ef0a858bb423f6969c099e1de",
+        "at": "2026-12-18T05:02:18Z",
+        "note": "30/30 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 2
+      }
     }
   ],
   "plans": [
