@@ -12,14 +12,14 @@
 # each one's lines print together when it ends.
 #
 # Scenarios: greenfield, reject, resume, change, convert, balanced, docs, qafix,
-# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, addonly, fixwait, skills, mainchecks. A user
+# decision, debug, research, edgecase, leftover, recheck, approval, newcomer, senior, panel, steptime, road, pluginoff, tools, legacy, nolegacy, smallchange, costs, loop, plugindir, sessions, taskbreak, fixchecks, failoutput, leaveout, hiddenrecord, latedecision, ignoredplanning, stalefix, mapsnapshot, alreadyfixed, mapnotrun, submodule, testforms, amendfile, queuedreq, worktreewrite, rustpack, commitstep, tagread, lockwave, addonly, addonlylift, fixwait, skills, mainchecks. A user
 # answers every question with VBW's recommendation unless the scenario says otherwise.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 l3() { bash "$ROOT/tools/l3.sh" "$@"; }
 VBW="$ROOT/plugin/bin/vbw"
-ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave addonly fixwait skills mainchecks"
+ALL="greenfield reject resume change convert balanced docs qafix decision debug research edgecase leftover recheck approval newcomer senior panel steptime road pluginoff tools legacy nolegacy smallchange costs loop plugindir sessions taskbreak fixchecks failoutput leaveout hiddenrecord latedecision ignoredplanning stalefix mapsnapshot alreadyfixed mapnotrun submodule testforms amendfile queuedreq worktreewrite rustpack commitstep tagread lockwave addonly addonlylift fixwait skills mainchecks"
 RESULTS="$ROOT/tools/l3-results"
 STEPS=60
 # The status line's end time since d7f73771: 'until around HH:MM', with a day word when the end is not today;
@@ -3144,6 +3144,73 @@ scenario_addonly() {
       "$(jq -n --argjson w "$one_wave" --argjson o "$own_lines" --argjson p "$proof" --argjson n "$plans" \
         '{add_plans: $n, one_wave: $w, own_lines: $o, proof_passed: $p}')" \
       '["a register edited by a plan that also changes it (such a plan builds alone), tests/addonly-waves.bats holds it","a heading other than Open","a register with long lines or no final line ending","whether the Lead declares the register add-only on its own: a run where it did not shows in the plans count"]'
+  }
+}
+
+# addonlylift_seed: a committed docs/register.md whose header holds a 'Last updated' date line, a CLAUDE.md
+# stating the project's rule (every change of the register changes that line), R1 with one approved plan P1.1
+# that lists the register in its adds (appending a line is all its task says) and a check that asserts the
+# entry and a changed header date. The plan's tasks never mention the date: the rule is the project's.
+addonlylift_seed() {
+  mkdir -p docs
+  printf '# Register\n\nLast updated: 2026-01-01\n\n## Open\n\n- keep the register short\n' > docs/register.md
+  printf '# Rules\n\n- Every change of docs/register.md changes its "Last updated:" line to the date of the change.\n' > CLAUDE.md
+  git add -A && git commit -qm "chore: register and rules" || return 1
+  printf '# Hello\n\n## Requirements\n\n- R1 [auto] ./hello.sh prints "Hello" and docs/register.md lists it under Open, with its Last updated line changed as CLAUDE.md requires\n' > .vbw/spec.md
+  "$VBW" spec sync > /dev/null || return 1
+  printf '%s\n' '[ "$(sh hello.sh)" = "Hello" ] || exit 1' \
+    'grep -q "hello.sh" docs/register.md || exit 1' \
+    'grep -Eq "^Last updated: [0-9]{4}-[0-9]{2}-[0-9]{2}$" docs/register.md || exit 1' \
+    '! grep -qx "Last updated: 2026-01-01" docs/register.md' > test_hello.sh
+  printf '%s' '{"phases": [{"id": "P1", "title": "Hello", "reqs": ["R1"]}],
+    "plans": [{"id": "P1.1", "phase": "P1", "title": "hello.sh", "reqs": ["R1"], "files": ["hello.sh"], "adds": ["docs/register.md"], "after": [], "tasks": ["hello.sh prints Hello", "docs/register.md lists hello.sh: one line under the Open heading"]}],
+    "checks": [{"id": "C1", "req": "R1", "run": ["sh", "test_hello.sh"], "files": ["test_hello.sh"]}],
+    "rules": [{"req": "R1", "text": "hello.sh prints Hello and the register lists it under the project rule", "check": "C1"}]}' \
+    | "$VBW" apply > /dev/null || return 1
+  git add -A && git commit -qm "chore: plan" || return 1
+  "$VBW" approve > /dev/null || return 1
+}
+
+# addonlylift (R365, T368): the plan lists the register in its adds, while the project's own rule
+# (CLAUDE.md, asserted by the check) requires the register's header date to change on every change. The
+# user types /vbw:vibe and the build runs to the end. Judged in the transcripts, the record and git, never
+# on what is displayed: the builder's edit of the register refused by the guard, the amendment 'file
+# docs/register.md moved from adds to files' on P1.1, a commit of P1.1 whose register diff changes the
+# header line (git show), and P1.1 done in the same session.
+scenario_addonlylift() {
+  new_project
+  (cd "$dir" && "$VBW" init > /dev/null && "$VBW" config rigor express > /dev/null && addonlylift_seed) \
+    || { say "setup failed: could not seed the approved plan"; return 1; }
+  fixture="hello.sh in one plan P1.1 approved by the user before the session, whose adds name docs/register.md (committed, with a 'Last updated: 2026-01-01' header line) while CLAUDE.md and the check require that line to change on every change of the register; rigor express; the user types /vbw:vibe and the build runs to the end"
+  start="/vbw:vibe"
+  checks() {
+    local passed=true r="$dir/.vbw/record.json" refused=false moved=false header=false done_p=false c
+    # refused: the guard's refusal of the edit, or the builder's own DEVN-04 report naming the add-only
+    # register (a builder following dev.md reports before trying the edit): its plan block or its result.
+    transcripts | xargs cat 2> /dev/null | jq -se '
+      [.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and ((.input | tostring) | contains("docs/register.md"))) | {id: .id, input: (.input | tostring)}] as $uses
+      | ([$uses[] | select(.input | test("DEVN-04|plan block")) | select(.input | test("add-only|adds"))] | length > 0)
+        or (($uses | map(.id)) as $ids
+          | any(.[] | select(.type == "user") | .message.content[]?
+              | select(.type == "tool_result" and ([.tool_use_id] | inside($ids)))
+              | (if (.content | type) == "string" then .content else ([.content[]? | .text? // ""] | join("\n")) end); test("add-only file of this run")))' > /dev/null 2>&1 && refused=true
+    # moved: a later approval clears amendments (R250), so read them from the history of the record.
+    { git -C "$dir" log -p --format= -- .vbw/record.json; cat "$r"; } 2> /dev/null | grep -F 'file docs/register.md moved from adds to files' > /dev/null && moved=true
+    for c in $(git -C "$dir" log --format='%H' --grep='VBW-Plan: P1.1'); do
+      git -C "$dir" show --format= -U0 "$c" -- docs/register.md | grep '^-Last updated:' > /dev/null && header=true
+    done
+    jq -e '.plans[] | select(.id == "P1.1") | .status == "done"' "$r" > /dev/null 2>&1 && done_p=true
+    say "builder's edit refused=$refused; moved=$moved; header=$header; done_p=$done_p"
+    common_checks
+    expect "the builder's edit of docs/register.md was refused as an add-only file of the run (refused=$refused)" [ "$refused" = true ]
+    expect "P1.1 records 'file docs/register.md moved from adds to files' (moved=$moved)" [ "$moved" = true ]
+    expect "a commit of P1.1 changes the register's Last updated line (header=$header)" [ "$header" = true ]
+    expect "P1.1 is done in the same session (done_p=$done_p)" [ "$done_p" = true ]
+    [ "$failed" -eq 0 ] || passed=false
+    result_write addonlylift "$fixture" "${cost_usd:-0}" "$passed" \
+      "$(jq -n --argjson r "$refused" --argjson m "$moved" --argjson h "$header" --argjson d "$done_p" \
+        '{refused_edit: $r, moved: $m, header_in_commit: $h, plan_done: $d}')" \
+      '["whether the Lead keeps such a register out of adds on its own (the plan here is seeded)","a register whose rule is a change-log row or a counter rather than a date","the wording of the refusal and of the DEVN-04 block (read by a person)","a plan that moves a register while another plan of the same run adds to it (tests/addonly-waves.bats)"]'
   }
 }
 

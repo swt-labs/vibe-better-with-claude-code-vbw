@@ -297,7 +297,7 @@ merely contains `--help` (for example a todo) is still text. The test is
 | `vbw fix check F1 < check.json` | Dev | in a fix that QA opened: register the regression test as a check of the finding's requirement. The JSON has `run` and `files`, and optionally `exit`, `output`, `timeout`, `alone`. It waits for the user's approval before the proof (docs/proof.md) |
 | `vbw apply < plan.json` | Lead | replace phases, plans and checks, and set each `auto` requirement's rules, in one validated write (a plan row may carry `awaits`, check ids of the plan's own requirements, judged as `--amend` judges them and kept when a later apply leaves them out; refused while a build or fix run is open; a plan that has started must come back unchanged and keeps its status, note and breaks across every `vbw apply`; a requirement that another milestone owns or that a phase of another milestone already covers is refused with the `vbw apply --add` message, and nothing is written) |
 | `vbw apply --patch < patch.json` | Lead | change only the plans, checks and rules in the document; a plan or check row with an existing id (a check of any milestone, a shipped one included) is merged field by field (fields it leaves out keep their values, an explicit `null` removes an optional field, a missing required field is refused naming it; a plan row may carry `awaits`); everything else stays byte for byte as it was. A patch judges the rigor floor and the one-plan-per-express rule only for the phases that have not started whose plans it changes or adds, so a phase it does not touch never blocks it; a touched phase whose floor rose above its tier is raised to that floor (an express phase given a second plan to standard), never lowered, and said in one line. A check change on a started plan keeps the plan's status, tasks and commits and an open build run stays open (no `vbw plan reset`); the contract then reads NOT APPROVED until the user approves what the check now asserts. A change to plans or rules while a run is open is still refused |
-| `vbw apply --amend < amend.json` | main session | a correction that changes what no check asserts, on an approved contract only, with or without an open run: `{"plans": [{"id", "files"?, "awaits"?}], "checks": [{"id", "files"?}]}` adds files to a plan (never a protected check file), files to a check, and records that a plan awaits checks of its own requirements. Anything else (a title, a command, an expected result, a rule, a phase, a removal) is refused in one line that names the field, `vbw apply --patch` and the approval, and the record stays as it was. Each addition is recorded on the plan or check as an amendment (what, when, the session's 8-character short id, never a name); the contract stays approved (the approval is re-pinned), an open run stays open (a plan's added file joins the lease, a check's joins the protected files at once), and the next approval, `vbw show contract --changes` and `vbw ship` list the amendments made since approval. The router says one chat line for it; a run agent is refused by the guard |
+| `vbw apply --amend < amend.json` | main session | a correction that changes what no check asserts, on an approved contract only, with or without an open run: `{"plans": [{"id", "files"?, "awaits"?}], "checks": [{"id", "files"?}]}` adds files to a plan (never a protected check file), files to a check, and records that a plan awaits checks of its own requirements. Anything else (a title, a command, an expected result, a rule, a phase, a removal) is refused in one line that names the field, `vbw apply --patch` and the approval, and the record stays as it was. Each addition is recorded on the plan or check as an amendment (what, when, the session's 8-character short id, never a name); the contract stays approved (the approval is re-pinned), an open run stays open (a plan's added file joins the lease, a check's joins the protected files at once). A file named among the plan's `adds` is moved from adds to files (recorded `file FILE moved from adds to files`; the plan's builder may then edit its existing lines, and while the plan builds it leaves `lease.adds` too). It is refused, in one line naming the plans and the way out, while another building plan of the run adds lines to it: let those plans finish and the run end, then amend, and the plan builds in a run of its own, and the next approval, `vbw show contract --changes` and `vbw ship` list the amendments made since approval. The router says one chat line for it; a run agent is refused by the guard |
 | `vbw apply --add < phase.json` | router | add one new phase with its plans (each may carry `awaits`), checks and rules to the milestone; every other phase, plan, check and rule stays as it was |
 
 ## Blocking a plan on a task
@@ -385,7 +385,10 @@ names the plan, the file and why, and the record stays as it was.
   file as added to, apart from the files the plan changes.
 - **Writing:** the Dev adds lines only through `vbw add`. The guard refuses a
   direct write (Write, Edit, any Bash writer, a `>>` append) and names
-  `vbw add`. The run's lease carries the plans' add-only files in `lease.adds`.
+  `vbw add`. When an existing line must change, the Dev reports a DEVN-04
+  block naming the file, and the main session answers it with
+  `vbw apply --amend` (see Lifting the limit). The run's lease carries the
+  plans' add-only files in `lease.adds`.
 - **Committing:** `vbw commit P1.2` commits HEAD's content plus only that
   plan's own lines in their places. Other plans' lines stay in the working
   tree, uncommitted and unchanged. Once every plan has committed, HEAD holds
@@ -403,6 +406,17 @@ names the plan, the file and why, and the record stays as it was.
 - **Scope check:** the proof's scope check counts a plan's own added lines in
   an add-only file as inside the plan; any other change of that file is
   outside.
+- **Lifting the limit:** when a plan must change existing lines of its add-only
+  file (the guard's DEVN-04 refusal), the main session names the file in
+  `vbw apply --amend` among the plan's `files`. The file is moved from adds to
+  files (recorded as `file FILE moved from adds to files`) and leaves
+  `lease.adds`. The plan's kept lines go whole into its next commit, and
+  `vbw plan done` and `vbw plan reset` treat the file as a full plan file. While
+  another building plan of the run adds lines to the file, the amend is
+  refused, naming those plans, and nothing changes: let them finish and the run
+  end, then amend, and the plan builds in a run of its own. A plan that is not
+  building can be amended at any time; `vbw next` and `vbw run start build`
+  then never put the two plans in one run.
 - **Fix rounds:** a fix treats the file as an ordinary file: its lease lists it
   among the files and `vbw commit PLAN` (the plan whose file it is) commits it
   whole; `vbw commit --fix` refuses it, as it does any code file of a requirement
@@ -1284,9 +1298,10 @@ step.
 
 ## Real-user scenarios for amendments, queued requirements and linked worktrees
 
-Three scenarios in `tools/l3-suite.sh` (L3: the real Claude Code on a small project, judged in the record, git and the transcripts, never on screen text) cover what the unit tests held alone. A result file is written only by a passing run.
+Five scenarios in `tools/l3-suite.sh` (L3: the real Claude Code on a small project, judged in the record, git and the transcripts, never on screen text) cover what the unit tests held alone. A result file is written only by a passing run.
 
 - `amendfile`: a build is open and `vbw apply --amend` adds a file to its plan. It judges the amendment entry on the plan (what, at, session), that no new approval was recorded and the contract is still approved, that the run was not ended (the same lease stood right after, and the run ended later), that the plan finished, and that the added file is in a commit of the plan.
 - `queuedreq`: the user adds a requirement while a build runs. It judges that the requirement was queued during the run, that the mark is cleared when the run ends, that a later plan covers it and is built, and that the first build's plan is as it was approved and built (not re-planned).
 - `rustpack`: a two-crate Cargo workspace and a spec of two requirements (one per crate), with no plan, go through `/vbw:vibe`, so the Lead plans with the Rust pack (docs/packs.md). It judges, in the record and the transcripts, that a planning workflow ran, that every plan names the files it changes, that no two plans change the same file, and that the plans are built and proven with cargo.
+- `addonlylift`: an approved plan lists a register in `adds`, while the project's own rule (CLAUDE.md, asserted by the check) requires the register's header date to change on every change. It judges that the builder's edit of the register was refused or reported as a DEVN-04 block, that the plan records `file docs/register.md moved from adds to files`, that a commit of the plan changes the header line, and that the plan is done in the same session.
 - `worktreewrite`: a Dev works from a linked worktree (`git worktree add`) while the main checkout holds an open build run, and writes into the main checkout's protected check file. It judges that the guard's refusal (a reason starting `VBW guard:`) is in the transcripts, that the main checkout's file is unchanged, and that the Dev's own plan is done in its worktree.

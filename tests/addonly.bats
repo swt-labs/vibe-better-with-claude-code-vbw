@@ -388,3 +388,130 @@ EOF"; do
   run "$VBW" add P1.1
   [[ "$output" == *"HEADING is never empty"* ]] || { echo "usage does not name the rule: $output"; false; }
 }
+
+# R364 (T371): vbw apply --amend that adds an add-only file to its plan's files moves it there:
+# off the plan's adds, off the lease's adds while the plan builds, out of its kept list, so its
+# builder may change existing lines and vbw commit and vbw plan done judge it as a full file.
+# While another building plan of the run adds to the file, the amend is refused, record unchanged.
+AMEND_SESSION=0123456789abcdef-aaaa
+# amend DOC: vbw apply --amend with DOC on stdin, as the main session; sets status and output.
+amend() { run bash -c 'printf "%s" "$1" | VBW_SESSION_ID="$2" "$3" apply --amend' _ "$1" "$AMEND_SESSION" "$VBW"; }
+approved() { "$VBW" show contract | head -n 1 | grep -qE '^contract [0-9a-f]{12} \(approved\)$'; }
+allowed() { [ -z "$1" ] || { echo "$2 was refused after the amend: $1"; return 1; }; }
+denied() { printf '%s' "$1" | jq -e '.hookSpecificOutput.permissionDecision == "deny"' > /dev/null 2>&1 || { echo "$2 was not refused: $1"; return 1; }; }
+# glue_writes CHECK: CHECK (denied or allowed) holds for P1.3's builder's Edit, Write and sed -i of docs/glue.md.
+glue_writes() {
+  "$1" "$(hook_call Edit "$(jq -nc --arg p "$PROJECT/docs/glue.md" '{file_path: $p, old_string: "first", new_string: "first changed"}')")" Edit || return 1
+  "$1" "$(hook_call Write "$(jq -nc --arg p "$PROJECT/docs/glue.md" '{file_path: $p, content: "x\n"}')")" Write || return 1
+  "$1" "$(hook_call Bash "$(jq -nc '{command: "sed -i.bak s/first/first-changed/ docs/glue.md"}')")" "sed -i"
+}
+
+@test "R364 amend: during a build run the amend moves P1.3's add-only file to its files: record, lease, kept list and guard follow, the run stays open and the contract approved; its pre-amend line reaches HEAD once with the edited line in its next commit, and plan done accepts the file whole" {
+  VBW_SESSION_ID=s1 "$VBW" run start build P1.3 > /dev/null
+  add P1.3 docs/glue.md 'added' > /dev/null
+  glue_writes denied
+  local run_id
+  run_id=$(jq -r .lease.run .vbw/record.json)
+  amend '{"plans": [{"id": "P1.3", "files": ["src/c.txt", "docs/glue.md"]}]}'
+  [ "$status" -eq 0 ] || { echo "$status: $output"; false; }
+  [ "$output" = "amended P1.3: file docs/glue.md moved from adds to files" ] || { echo "$output"; false; }
+  jq -e '(.plans[] | select(.id == "P1.3")) | .files == ["src/c.txt", "docs/glue.md"] and (has("adds") | not) and .status == "building"
+    and (.amendments[-1] | .what == "file docs/glue.md moved from adds to files" and .session == "01234567" and (.at | test("^[0-9]{4}-")))' .vbw/record.json \
+    || { jq -c '.plans[] | select(.id == "P1.3")' .vbw/record.json; false; }
+  jq -e --arg r "$run_id" '.lease.run == $r and .lease.kind == "build" and (.lease | has("adds") | not) and (.lease.files | index("docs/glue.md")) != null' .vbw/record.json \
+    || { jq -c .lease .vbw/record.json; false; }
+  approved || { "$VBW" show contract | head -n 1; false; }
+  [ ! -f .vbw/runtime/adds/P1.3.json ] || jq -e 'all(.adds[]; .file != "docs/glue.md")' .vbw/runtime/adds/P1.3.json > /dev/null \
+    || { echo "the kept list still holds the moved file"; cat .vbw/runtime/adds/P1.3.json; false; }
+  glue_writes allowed
+  sed -i.bak 's/^first$/first changed/' docs/glue.md && rm -f docs/glue.md.bak
+  run "$VBW" commit --task 1 P1.3 "docs(glue): change the first line" docs/glue.md
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  git diff --quiet HEAD -- docs/glue.md || { echo "the commit did not take the whole file"; git diff HEAD -- docs/glue.md; false; }
+  [ "$(head_of docs/glue.md | grep -cx added)" = 1 ] && head_of docs/glue.md | grep -qx 'first changed' || { head_of docs/glue.md; false; }
+  printf 'c changed\n' > src/c.txt
+  "$VBW" commit P1.3 "feat(c): change c" > /dev/null
+  run "$VBW" plan "done" P1.3
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}
+
+@test "R364 amend: while another building plan of the run adds to the file, the amend is refused in one line naming that plan and the way out (a run of its own), no amended line, the record byte for byte unchanged" {
+  VBW_SESSION_ID=s1 "$VBW" run start build P1.1 P1.2 > /dev/null
+  add P1.1 docs/register.md '- a1' > /dev/null
+  cp .vbw/record.json "$TEST_ROOT/before.json"
+  amend '{"plans": [{"id": "P1.1", "files": ["src/a.txt", "docs/register.md"]}]}'
+  [ "$status" -ne 0 ] || { echo "accepted: $output"; false; }
+  [[ "${lines[0]}" == *"P1.2"* && "${lines[0]}" == *"docs/register.md"* ]] || { echo "the first line does not name P1.2 and the file: $output"; false; }
+  [[ "$output" == *"run of its own"* ]] || { echo "the way out is not named: $output"; false; }
+  [[ "$output" != *"amended"* ]] || { echo "said amended: $output"; false; }
+  cmp -s .vbw/record.json "$TEST_ROOT/before.json" || { echo "a refused amend changed the record"; diff <(jq -S . "$TEST_ROOT/before.json") <(jq -S . .vbw/record.json); false; }
+  approved
+}
+
+@test "R364 amend: with the plan not building the amend is accepted though another plan adds to the file; vbw next and vbw run start build then keep the two apart, naming the file, and a later vbw apply --patch of another plan is not refused" {
+  run "$VBW" next --json < /dev/null
+  printf '%s' "$output" | jq -e '.action == "build" and (.detail.plans | index("P1.1")) and (.detail.plans | index("P1.2"))' > /dev/null || { echo "$output" | cut -c1-400; false; }
+  amend '{"plans": [{"id": "P1.1", "files": ["src/a.txt", "docs/register.md"]}]}'
+  [ "$status" -eq 0 ] && [ "$output" = "amended P1.1: file docs/register.md moved from adds to files" ] || { echo "$status: $output"; false; }
+  jq -e '(.plans[] | select(.id == "P1.1")) | .files == ["src/a.txt", "docs/register.md"] and (has("adds") | not)' .vbw/record.json
+  run "$VBW" next --json < /dev/null
+  printf '%s' "$output" | jq -e '.action == "build" and ((.detail.plans | index("P1.1")) != null) != ((.detail.plans | index("P1.2")) != null)' > /dev/null || { echo "$output" | cut -c1-400; false; }
+  run env VBW_SESSION_ID=s1 "$VBW" run start build P1.1 P1.2
+  [ "$status" -ne 0 ] && [[ "$output" == *"docs/register.md"* ]] || { echo "$status: $output"; false; }
+  run "$VBW" apply --patch <<< '{"plans": [{"id": "P1.3", "phase": "P1", "title": "C", "reqs": ["R1"], "files": ["src/c.txt"], "adds": ["docs/glue.md"], "after": [], "tasks": ["c", "c2"]}]}'
+  [ "$status" -eq 0 ] || { echo "a later patch was refused: $output"; false; }
+}
+
+@test "R364 amend: with the plan not building while an open run builds another plan that adds to the file, the amend is accepted: the refusal is only for the plan building in that run" {
+  VBW_SESSION_ID=s1 "$VBW" run start build P1.2 > /dev/null
+  add P1.2 docs/register.md '- b1' > /dev/null
+  amend '{"plans": [{"id": "P1.1", "files": ["src/a.txt", "docs/register.md"]}]}'
+  [ "$status" -eq 0 ] && [ "$output" = "amended P1.1: file docs/register.md moved from adds to files" ] || { echo "$status: $output"; false; }
+  jq -e '(.plans[] | select(.id == "P1.1")) | .files == ["src/a.txt", "docs/register.md"] and (has("adds") | not)' .vbw/record.json
+  jq -e '(.plans[] | select(.id == "P1.2")) | .adds == ["docs/register.md"]' .vbw/record.json
+}
+
+@test "R364 amend: naming the file again once it is among the plan's files answers nothing to amend and changes nothing; vbw next and vbw show contract --changes list the move" {
+  amend '{"plans": [{"id": "P1.1", "files": ["src/a.txt", "docs/register.md"]}]}'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  cp .vbw/record.json "$TEST_ROOT/before.json"
+  amend '{"plans": [{"id": "P1.1", "files": ["src/a.txt", "docs/register.md"]}]}'
+  [ "$status" -eq 0 ] && [[ "$output" == "nothing to amend"* ]] || { echo "$status: $output"; false; }
+  cmp -s .vbw/record.json "$TEST_ROOT/before.json" || { echo "nothing to amend changed the record"; false; }
+  run "$VBW" show contract --changes
+  [[ "$output" == *"amendments since the last approval:"* && "$output" == *"P1.1"*"file docs/register.md moved from adds to files"* ]] || { echo "$output"; false; }
+  run "$VBW" next --json < /dev/null
+  printf '%s' "$output" | jq -e 'any(.amendments[]?; .id == "P1.1" and .what == "file docs/register.md moved from adds to files")' > /dev/null || { echo "$output" | cut -c1-600; false; }
+}
+
+@test "R364 reset: after the amend vbw plan reset leaves the moved file as it leaves any other file of the plan: no line added before the amend is taken out or replayed" {
+  building P1.3
+  add P1.3 docs/glue.md 'added' > /dev/null
+  amend '{"plans": [{"id": "P1.3", "files": ["src/c.txt", "docs/glue.md"]}]}'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  sed -i.bak 's/^first$/first changed/' docs/glue.md && rm -f docs/glue.md.bak
+  cp docs/glue.md "$TEST_ROOT/glue.md"
+  run "$VBW" plan reset P1.3
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  cmp -s docs/glue.md "$TEST_ROOT/glue.md" || { echo "the reset changed the moved file"; diff "$TEST_ROOT/glue.md" docs/glue.md; false; }
+}
+
+# R365 (T368): the guard's refusal of a direct write to an add-only file still names vbw add for
+# appending, and its Next: line also gives the way out when an existing line must change: a
+# DEVN-04 block naming the file, so the main session moves it to the plan's files with
+# vbw apply --amend. The answer stays a deny.
+@test "R365 guard: a builder's direct write to an add-only file (Write, Edit, MultiEdit, a shell writer, a >> append) is denied with a Next: line naming vbw add and, for a line that must change, a DEVN-04 block so the main session moves the file with vbw apply --amend" {
+  VBW_SESSION_ID=s1 "$VBW" run start build P1.1 > /dev/null
+  local out call next
+  for call in "Write|$(jq -nc --arg p "$PROJECT/docs/register.md" '{file_path: $p, content: "x"}')" \
+              "Edit|$(jq -nc --arg p "$PROJECT/docs/register.md" '{file_path: $p, old_string: "one", new_string: "two"}')" \
+              "MultiEdit|$(jq -nc --arg p "$PROJECT/docs/register.md" '{file_path: $p, edits: [{old_string: "one", new_string: "two"}]}')" \
+              "Bash|$(jq -nc '{command: "sed -i.bak s/one/two/ docs/register.md"}')" \
+              "Bash|$(jq -nc '{command: "printf %s\\\\n x >> docs/register.md"}')"; do
+    out=$(hook_call "${call%%|*}" "${call#*|}")
+    printf '%s' "$out" | jq -e '.hookSpecificOutput.permissionDecision == "deny"' > /dev/null || { echo "not denied: $call -> $out"; false; }
+    next=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason' | grep '^Next: ' || true)
+    [[ "$next" == *"vbw add"* && "$next" == *"DEVN-04"* && "$next" == *"docs/register.md"* && "$next" == *"vbw apply --amend"* ]] \
+      || { echo "the Next: line of $call does not give vbw add and the DEVN-04 way out through vbw apply --amend: $next"; false; }
+  done
+}

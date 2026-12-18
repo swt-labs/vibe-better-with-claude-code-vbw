@@ -73,6 +73,8 @@
 . "$VBW_LIB/cmd-approve.sh"
 # shellcheck source=workspace.sh
 . "$VBW_LIB/workspace.sh"
+# shellcheck source=adds.sh
+. "$VBW_LIB/adds.sh"
 
 # foreign_reqs: the refusals --add and the full apply share. Only phases of other
 # milestones count as covering (a new phase may cover a requirement of this
@@ -127,6 +129,7 @@ apply_next() {
   case "$1" in
     *"is not an amendment"* | *"must be an array of objects"* | *"would lose "*) echo "send that change with vbw apply --patch, then the user approves it; --amend takes only files added to a plan or a check and the checks a plan awaits" ;;
     *" is a protected check file: "*) apply_protected_way "$1" ;;
+    *" out of its adds while "*) echo "let those plans finish and the run end (vbw run end), then amend again; the plan then builds in a run of its own" ;;
     *" adds "*": it is "*) echo "take that file out of the plan's adds (a file a plan changes goes in files; a check file, a workspace-wide file, a new or binary file and anything under .vbw/ is never add-only), then send the plan again" ;;
     "the contract is not approved"*) echo "send the change with vbw apply --patch, then the user approves it (vbw show contract)" ;;
     "a patch carries plans"*) echo "remove \"phases\" from the document, or send it to a full apply (vbw apply) to change phases" ;;
@@ -333,11 +336,19 @@ apply_write_test_files() {
 AMEND_JQ='def dedupe: reduce .[] as $x ([]; if index($x) then . else . + [$x] end);
   def newfiles($old; $new): [$new[]? | select(. as $f | ($old | index($f)) | not)] | dedupe;
   def adds($d): [(.plans[] | . as $p | ([$d.plans[]? | select(.id == $p.id)][0]) as $e | select($e != null)
-        | {kind: "plans", id, files: newfiles($p.files; $e.files), awaits: newfiles($p.awaits // []; $e.awaits)}),
+        | ([$e.files[]? | select(. as $f | ($p.adds // []) | index($f))] | dedupe) as $mv
+        | {kind: "plans", id, files: [newfiles($p.files; $e.files)[] | select(. as $f | $mv | index($f) | not)], moves: $mv, awaits: newfiles($p.awaits // []; $e.awaits)}),
       (.checks[] | . as $c | ([$d.checks[]? | select(.id == $c.id)][0]) as $e | select($e != null)
-        | {kind: "checks", id, files: newfiles($c.files // []; $e.files), awaits: []})]
-    | map(select((.files | length) + (.awaits | length) > 0));
-  def whats: [.files[] | "file \(.) added"] + [.awaits[] | "awaits \(.)"];
+        | {kind: "checks", id, files: newfiles($c.files // []; $e.files), moves: [], awaits: []})]
+    | map(select((.files | length) + (.moves | length) + (.awaits | length) > 0));
+  def whats: [.files[] | "file \(.) added"] + [.moves[] | "file \(.) moved from adds to files"] + [.awaits[] | "awaits \(.)"];
+  def refusals($d): . as $r | if .lease != null and .lease.kind == "build" then
+      adds($d)[] | select(.kind == "plans" and .moves != []) | . as $x
+      | select(any($r.plans[]; .id == $x.id and .status == "building"))
+      | $x.moves[] | . as $f
+      | ([$r.plans[] | select(.id != $x.id and .status == "building" and ((.adds // []) | index($f)))] | map(.id)) as $o
+      | select($o != []) | "\($x.id) cannot take \($f) out of its adds while \($o | join(", ")) of the open run \(if ($o | length) == 1 then "adds" else "add" end) to it"
+    else empty end;
 '
 
 # apply_amend: vbw apply --amend < DOC, the main session's fourth mode (R250). DOC holds
@@ -349,8 +360,16 @@ AMEND_JQ='def dedupe: reduce .[] as $x ([]; if index($x) then . else . + [$x] en
 # Each addition is recorded on the plan or check as an amendment {what, at, session}, the
 # session by its 8-character short id, never a name (D445). Everything else is refused in one
 # line that sends it to vbw apply --patch and the user's approval, the record unchanged.
+# A file named among a plan's files that the plan has in its adds is a move (R364): recorded
+# and printed as 'file F moved from adds to files', it leaves plan.adds (the key goes when none
+# remain) and joins plan.files, and for a building plan of the open build run leaves lease.adds
+# and joins lease.files; then, under the adds lock, adds_forget_file drops the plan's kept lines
+# for it. A record 2.1.42 left with the file in both lists is repaired when it is named again.
+# The move is refused, the record untouched, when the plan builds in the open run and another
+# building plan lists the file in its adds: the way out is to let those plans finish and the
+# run end, then amend again (the plan then builds in a run of its own).
 apply_amend() {
-  local doc=$1 record problem sess adds
+  local doc=$1 record problem sess adds refused moved mp mf
   printf '%s' "$doc" | jq -e 'type == "object"' > /dev/null 2>&1 || apply_refuse "apply needs a JSON object on stdin"
   record=$(record_read)
   contract_approved "$(contract_hash "$record")" \
@@ -393,14 +412,33 @@ apply_amend() {
     printf 'nothing to amend: the plans and checks named already hold those files and awaited checks\n'
     return 0
   fi
+  refused=$(printf '%s' "$record" | jq -r --slurpfile f_d "$df" "$AMEND_JQ"'refusals($f_d[0])') \
+    || apply_internal "cannot read the amendment"
+  if [ -n "$refused" ]; then
+    vbw_guard_drop "$df"
+    apply_refuse "$(printf '%s' "$refused" | head -n 1)"
+  fi
   record_update "$AMEND_JQ"'$f_d[0] as $d | . as $r0 | adds($d) as $a
-    | [$a[] | select(.kind == "plans" and (.id as $i | any($r0.plans[]; .id == $i and .status == "building"))) | .files[]] as $la
+    | [$a[] | select(.kind == "plans" and (.id as $i | any($r0.plans[]; .id == $i and .status == "building"))) | (.files + .moves)[]] as $la
+    | [$a[] | select(.kind == "plans" and (.id as $i | any($r0.plans[]; .id == $i and .status == "building"))) | .moves[]] as $lm
     | reduce $a[] as $x (.; (.[$x.kind][] | select(.id == $x.id))
-        |= (.files += $x.files | (if ($x.awaits | length) > 0 then .awaits = ((.awaits // []) + $x.awaits) else . end)
+        |= (.files = ((.files + $x.files + $x.moves) | dedupe)
+            | (if ($x.moves | length) > 0 then .adds = ((.adds // []) - $x.moves) | (if .adds == [] then del(.adds) else . end) else . end)
+            | (if ($x.awaits | length) > 0 then .awaits = ((.awaits // []) + $x.awaits) else . end)
             | .amendments = ((.amendments // []) + [$x | whats[] | {what: ., at: $at, session: (if $s == "" then null else $s[0:8] end)}])))
-    | if .lease != null and .lease.kind == "build" and (.lease.files | type) == "array" then .lease.files = ((.lease.files + $la) | dedupe) else . end' \
+    | if .lease != null and .lease.kind == "build" and (.lease.files | type) == "array" then .lease.files = ((.lease.files + $la) | dedupe) else . end
+    | if .lease != null and .lease.kind == "build" and (.lease.adds | type) == "array" then .lease.adds = (.lease.adds - $lm) | (if .lease.adds == [] then del(.lease.adds) else . end) else . end' \
     --slurpfile f_d "$df" --arg at "$(vbw_now)" --arg s "$sess"
+  moved=$(printf '%s' "$record" | jq -r --slurpfile f_d "$df" "$AMEND_JQ"'adds($f_d[0])[] | . as $x | $x.moves[] | "\($x.id)\t\(.)"') \
+    || apply_internal "cannot read the amendment"
   vbw_guard_drop "$df"
+  if [ -n "$moved" ]; then
+    adds_lock
+    while IFS=$'\t' read -r mp mf; do adds_forget_file "$mp" "$mf"; done <<EOF
+$moved
+EOF
+    adds_unlock
+  fi
   approve_repin "$(record_read)"
   printf '%s\n' "$adds" | sed 's/^/amended /'
 }
