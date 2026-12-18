@@ -121647,7 +121647,7 @@
       "text": "vbw apply --patch on a check of an earlier milestone (2026-12-16, M69): the patch judges only the active milestone's checks as existing, so a run-only row (as tools/check-suite-dups.sh --patch prints it) is refused as new and lacking req, and a row sent with req then replaces the old check whole, dropping its files and timeout silently. Merge field by field for every check of the record (R266), or refuse with the reason; and make check-suite-dups --patch print a patch apply takes",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T363",
