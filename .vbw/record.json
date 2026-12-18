@@ -121430,7 +121430,7 @@
       "text": "Bash guard headroom (2026-12-09): after M64 the guard's own CPU per call on the nominal M1 Max is 23.4 to 24.9 ms against its 25 ms budget (git and folders cases, every record size), and 0.78 to 0.85 of the bench reference on GitHub's macOS runner. Find where the per-call compile goes (VBW_BENCH_STEPS=compile) and win back at least 15%, so the release bench on CI is not decided by noise",
       "sort": "next",
       "size": "medium",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T330",
