@@ -97,6 +97,10 @@ cmd_ship() {
   local total
   # shellcheck source=costs.sh
   . "$VBW_LIB/costs.sh"
+  local todo_closed todo_dropped now
+  now=$(vbw_now)
+  todo_closed=$(jq -c '. as $r | [(.milestone.todos // [])[] as $t | $r.todos[] | select(.id == $t and (.status | IN("open", "in_progress"))) | .id]' "$VBW_RECORD")
+  todo_dropped=$(jq -c '. as $r | [(.milestone.todos // [])[] as $t | $r.todos[] | select(.id == $t and .status == "dropped") | .id]' "$VBW_RECORD")
   total=$(costs_milestone_total "$VBW_RECORD" "$(jq -r .milestone.id "$VBW_RECORD")")
   record_update "$VBW_JQ_DEFS"'.milestone.id as $m | .milestone.status = "shipped"
     | if $total == null then . else .costs.milestones[$m] = ((.costs.milestones[$m] // {baseline: {}}) + {total: $total}) end
@@ -104,14 +108,19 @@ cmd_ship() {
     | [.requirements[] | select(.milestone == $m and .later == true) | .id] as $moved
     | .shipped += [{id: .milestone.id, title: .milestone.title, at: $at}]
     | del(.recommendation)
+    | (.todos[] | select(.id as $t | $closed | index($t))).status = "done"
     | .decisions += [{id: (.decisions | next_id("D")), at: $at,
         text: ("Shipped \(.milestone.id) \(.milestone.title): \([.requirements[] | select(.milestone == $m and (.status | IN("proven", "accepted")))] | length) requirement\(if ([.requirements[] | select(.milestone == $m and (.status | IN("proven", "accepted")))] | length) == 1 then "" else "s" end) proven or accepted"
           + (if ($moved | length) > 0 then "; moved to the next milestone to judge: \($moved | join(", "))" else "" end))}]' \
-    --arg at "$(vbw_now)" --argjson total "$total"
+    --arg at "$now" --argjson total "$total" --argjson closed "$todo_closed"
   record_commit "chore(vbw): ship $(jq -r .milestone.id "$VBW_RECORD")"
   # The amendments made since the last approval (R250), in the lines vbw show contract --changes prints.
   contract_amendments_block "$(record_read)"
   jq -r '"shipped \(.milestone.id) \(.milestone.title)"' "$VBW_RECORD"
+  jq -rn --argjson c "$todo_closed" --argjson d "$todo_dropped" '
+    if ($c | length) + ($d | length) == 0 then "todos: no todos were listed for this milestone"
+    else (if ($c | length) > 0 then "todos done: \($c | join(", "))" else empty end),
+      (if ($d | length) > 0 then "todos dropped, left dropped: \($d | join(", "))" else empty end) end'
   # The test suite's cost, and how the milestone changed it (unittime.sh): a report, never a gate.
   # shellcheck source=unittime.sh
   . "$VBW_LIB/unittime.sh"
