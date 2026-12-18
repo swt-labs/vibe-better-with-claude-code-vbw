@@ -121569,7 +121569,7 @@
       "text": "Idea from a user project (2026-12-11, 2.1.37; to judge by measurement, not accepted): vbw mutate spends nearly all its time waiting there. Four plans' mutate --run jobs together: 3 pairs of breaks in 60 min, 3580 s of it waits, 15 s breaks, 65 s copies and tracking; two others 1728 of 2087 s and 3449 of 3762 s. Two suspected causes: one plan's breaks queue behind another command's check (waiting for another VBW command's check break0), and each proof copy compiles its Cargo workspaces from nothing. Measure both first. The sender suggests cloning a warm target folder and keeping the kept copies' targets between runs; both meet R73 (a proof never reads build output left over), so a fix must keep that: a compile cache keyed by content, for example",
       "sort": "next",
       "size": "medium",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T346",
