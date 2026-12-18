@@ -11562,7 +11562,7 @@
   "milestone": {
     "id": "M72",
     "title": "Add-only files that can be lifted and honest break results (T371, T368, T347, T348)",
-    "status": "active"
+    "status": "shipped"
   },
   "shipped": [
     {
@@ -11914,6 +11914,11 @@
       "id": "M71",
       "title": "Guard headroom and reliable releases (T329, T364, T363, T362, T365, T360)",
       "at": "2026-12-17T23:29:43Z"
+    },
+    {
+      "id": "M72",
+      "title": "Add-only files that can be lifted and honest break results (T371, T368, T347, T348)",
+      "at": "2026-12-18T05:03:52Z"
     }
   ],
   "requirements": [
@@ -128511,6 +128516,11 @@
       "text": "Keep the main session's fix to tools/l3-suite.sh (P288.3's file) made outside its plan: two quiet greps in scenario_addonlylift's judges replaced by greps that read to the end",
       "why": "Run 2 of addonlylift showed refused, header and done true and the move in the record history, but the moved judge read false: grep -q closed the pipe and git log failed with SIGPIPE under set -o pipefail (exit 141, reproduced); tools/check-pipefail-grep.sh flags both lines and tests/standards.bats would fail the proof on them. Decided under the owner's standing delegation",
       "at": "2026-12-18T03:50:02Z"
+    },
+    {
+      "id": "D954",
+      "at": "2026-12-18T05:03:52Z",
+      "text": "Shipped M72 Add-only files that can be lifted and honest break results (T371, T368, T347, T348): 2 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -152192,6 +152202,10 @@
             "usd": 1.2,
             "at": "2026-12-18T02:47:17Z"
           }
+        },
+        "total": {
+          "usd": 25.884279,
+          "sessions": 49
         }
       }
     }
