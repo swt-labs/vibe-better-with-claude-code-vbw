@@ -121668,7 +121668,7 @@
       "text": "R326 on GitHub's macOS runner (2.1.42 CI run 50002367977, after M70/T358): a reuse-all vbw prove took 1928 and 1972 ms CPU against 1776 while the process reference read ratio 1.05 and 0.96 and the jq one about 1; this Mac gives 1375 ms on 2.1.41 and 2.1.42 alike (D914). Earlier runner figures: 1790 (2.1.41), 2191 (2.1.42 attempt 2). What the runner does slower is neither process starts, git, file walks nor jq: profile the case on the runner (VBW_BENCH_STEPS-style split: bash interpretation, hashing, perl, git) and give R326 the reference of its own kind, never a wider budget",
       "sort": "next",
       "size": "medium",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T366",
