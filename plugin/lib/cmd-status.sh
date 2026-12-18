@@ -54,7 +54,7 @@ cmd_status() {
   # record is read once, and only when the milestone has todos.
   local mtodos=
   if printf '%s' "$slim" | jq -e '(.milestone.todos // []) | length > 0' > /dev/null; then
-    mtodos=$(record_read | jq -r '. as $r | "todos: \([.milestone.todos[] | . as $id | ([$r.todos[] | select(.id == $id)][0].status // "unknown") as $s | "\($id) \($s | sub("_"; " "))"] | join(", "))"')
+    mtodos=$(record_read | jq -r '. as $r | "todos: \([.milestone.todos[] | . as $id | ([$r.todos[] | select(.id == $id)][0].status // "unknown") as $s | "\($id) \($s | sub("_"; " "))"] | join(", "))"') || return $?
   fi
   # A blocked plan: its named task (when there is one) and the reason, kept by the slim record.
   printf '%s\n' "$slim" | jq -r --arg mtodos "$mtodos" --argjson iv "$interview" --arg pdone "$pdone" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
