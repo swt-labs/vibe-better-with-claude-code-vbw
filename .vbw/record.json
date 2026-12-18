@@ -28272,6 +28272,54 @@
           "main": true
         }
       ]
+    },
+    {
+      "id": "R366",
+      "text": "A kept Cargo build's outputs and dependency files count as read only by the checks whose own Cargo run used that package: Cargo moves the access time of a package's build-script output on every build or test whose crate graph includes it, fresh or not (D944, macOS, cargo 1.94.1; measured on Linux before it is relied on), so a copy that built a commit-stamping crate re-runs only the checks that used it and reuses the rest; where VBW cannot tell (no such trace, a file system that does not record reads) it keeps today's rule that every check of the copy used the build, and says so (user project's 2.1.43 feedback, R363 follow-up) (T366)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M73",
+      "rules": []
+    },
+    {
+      "id": "R367",
+      "text": "vbw next --json on the plans-heavy twin answers the approve step with its replan note within its R329 budget on GitHub's macOS runners as on this Mac: where the time goes is measured with the kernel's time split (R361), and the cost is cut, or the budget restated from measurements on both machines (main's CI after the 2.1.43 merge: 1714 and 1706 ms against 1605 and 1500 ms scaled) (T376)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M73",
+      "rules": []
+    },
+    {
+      "id": "R368",
+      "text": "The Bash guard answers every command a builder runs under a lease and never fails with an error: a command naming a very large script (bash -n on a 311 KB script errored in M72) is judged like a small one, or refused by size with the way out named; the cause of the M72 error is found and pinned by a test (T375)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M73",
+      "rules": []
+    },
+    {
+      "id": "R369",
+      "text": "A documentation plan whose rules are checked by a check that a code plan of the same phase makes pass is built after that code plan, never in the same wave, so it closes in one build without a reset (P286.2 in M71 and P287.2 in M72 were built beside their code plans and had to be reset) (T374)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M73",
+      "rules": []
+    },
+    {
+      "id": "R370",
+      "text": "vbw ship marks done each open todo its milestone delivered (cited as (Tnnn) by a proven or accepted requirement of the milestone, or by the milestone's title) and lists them in its message; a todo cited only as a later follow-up stays open (shipping M67 to M71 left 39 delivered todos open, and planning re-proposed built work) (T372)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M73",
+      "rules": []
+    },
+    {
+      "id": "R371",
+      "text": "At ship VBW reports where the milestone's time went: planning, building, fixing and QA (agent wall time), proofs and waits, each in minutes and as a share of the whole; and the maintainer's release run prints the proof's total test time, the guard's time per command and vbw next on the big-record twin beside the previous release's figures, naming each that got slower (owner 2026-12-18, D955) (T377)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M73",
+      "rules": []
     }
   ],
   "phases": [
@@ -144532,6 +144580,17 @@
         "ended": "2026-12-18T05:03:19Z",
         "cost": {
           "usd": 0.761426
+        }
+      },
+      {
+        "id": "plan-20261218T103409Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T10:34:09Z",
+        "ended": "2026-12-18T10:39:00Z",
+        "cost": {
+          "usd": 1.825096
         }
       }
     ],
