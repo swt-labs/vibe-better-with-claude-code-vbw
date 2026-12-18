@@ -122798,6 +122798,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T377",
+      "text": "Where a milestone's time goes, and release speed figures (owner 2026-12-18, D955): at ship, report planning, building, fixing and QA agent time, proof time and waits, as minutes and shares; the release run prints the proof's total test time, the guard's ms per command and vbw next on the big-record twin beside the previous release's figures, so each release says whether it got faster",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
@@ -128528,6 +128535,12 @@
       "id": "D954",
       "at": "2026-12-18T05:03:52Z",
       "text": "Shipped M72 Add-only files that can be lifted and honest break results (T371, T368, T347, T348): 2 requirements proven or accepted"
+    },
+    {
+      "id": "D955",
+      "text": "Release order from 2.1.45: biggest measured cost first, so each release is faster than the one before. 2.1.45: per-check Rust attribution (T366), vbw next within its limit on GitHub's Macs (T376), guard crash on a large script (T375), docs plans after their code plans (T374), ship closes its todos (T372), and where a milestone's time goes plus release speed figures (T377). 2.1.46: smaller first proofs (finer library reads, version bump re-runs nothing that does not check the version). 2.1.47: split the longest test units. Then measure again and take the next biggest cost. Every release states proof test time, guard ms per command and vbw next on the big record against the previous release; a slower one needs a reason",
+      "why": "Owner asked 2026-12-18 for an order where each version makes VBW faster, and said go. Measured: first proofs re-run 725 to 781 of about 1000 tests (58 to 61 min), one library edit re-ran 239 tests and a version bump 83, 28 units over 120 s (longest 486 s), vbw next 1.7 s on the big record against 1.5 s; the Rust project's copies re-run every check after a commit-stamping crate builds",
+      "at": "2026-12-18T10:31:21Z"
     }
   ],
   "commands": {
