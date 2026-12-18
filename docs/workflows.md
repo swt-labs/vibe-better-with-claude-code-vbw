@@ -385,7 +385,10 @@ names the plan, the file and why, and the record stays as it was.
   file as added to, apart from the files the plan changes.
 - **Writing:** the Dev adds lines only through `vbw add`. The guard refuses a
   direct write (Write, Edit, any Bash writer, a `>>` append) and names
-  `vbw add`. The run's lease carries the plans' add-only files in `lease.adds`.
+  `vbw add`. When an existing line must change, the Dev reports a DEVN-04
+  block naming the file, and the main session answers it with
+  `vbw apply --amend` (see Lifting the limit). The run's lease carries the
+  plans' add-only files in `lease.adds`.
 - **Committing:** `vbw commit P1.2` commits HEAD's content plus only that
   plan's own lines in their places. Other plans' lines stay in the working
   tree, uncommitted and unchanged. Once every plan has committed, HEAD holds
