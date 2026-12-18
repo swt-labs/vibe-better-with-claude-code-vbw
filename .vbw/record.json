@@ -118202,7 +118202,7 @@
       "after": [
         "P292.1"
       ],
-      "status": "blocked",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-ship.sh: in the ship's record update, mark every listed todo still open or in progress done, leave a dropped one dropped, read no todo id from any text; the message lists the closed todos, names a dropped one, or says no todos were listed",
@@ -118210,8 +118210,331 @@
         "cmd-ship.sh prints the time lines after the shipped line and before the unit-time line, which stays last",
         "C873 and C877 green; loop-ship-local, unit-time and cost-milestones tests still green under PATH=/bin:$PATH"
       ],
-      "note": "C873 is green, but C877 is red because of the wrong schema value in the check file (line 186). cost-milestones R173 cases 9 and 10 also fail, from P292.4's proofs.",
-      "blocked_task": 4
+      "red_runs": [
+        {
+          "at": "2026-12-18T14:56:04Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "first": false,
+          "checks": {
+            "C873": "green",
+            "C877": "green"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R370",
+            "k": 7
+          },
+          "what": "closes only open todos, not in-progress",
+          "files": [
+            "plugin/lib/cmd-ship.sh"
+          ],
+          "checks": {
+            "C873": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:00:51Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-ship.sh",
+              "sha256": "ab54e4f45a696526e1af8451c617f3276090ae431b9ad1a5131423117ef19b07"
+            }
+          ],
+          "runs": {
+            "C873": {
+              "status": "fail",
+              "seconds": 16.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R370",
+            "k": 8
+          },
+          "what": "dropped todo is not named",
+          "files": [
+            "plugin/lib/cmd-ship.sh"
+          ],
+          "checks": {
+            "C873": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:00:54Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-ship.sh",
+              "sha256": "c46c84951134883ec7a495f2af064909bad5ebaa6a98cce4a059fdedcb61dbef"
+            }
+          ],
+          "runs": {
+            "C873": {
+              "status": "fail",
+              "seconds": 16.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R370",
+            "k": 9
+          },
+          "what": "closes a todo whose id a requirement mentions",
+          "files": [
+            "plugin/lib/cmd-ship.sh"
+          ],
+          "checks": {
+            "C873": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:00:58Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-ship.sh",
+              "sha256": "efabcb357baa1bc7053f302f02960b1df1c9c1fd546af87b0675b5c100c0f383"
+            }
+          ],
+          "runs": {
+            "C873": {
+              "status": "fail",
+              "seconds": 16.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R370",
+            "k": 10
+          },
+          "what": "no-todos message is silent",
+          "files": [
+            "plugin/lib/cmd-ship.sh"
+          ],
+          "checks": {
+            "C873": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:01:02Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-ship.sh",
+              "sha256": "f30d8b465683cc34ff5322ee5974f28c509cb1518203ccadafa0b779bfce9930"
+            }
+          ],
+          "runs": {
+            "C873": {
+              "status": "fail",
+              "seconds": 16.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 4
+          },
+          "what": "no largest-remainder top-up of the shares",
+          "files": [
+            "plugin/lib/shiptime.sh"
+          ],
+          "checks": {
+            "C877": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T15:01:06Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/shiptime.sh",
+              "sha256": "bc41a90fef9fa9d83ea548c56a6df6cc791f8acf7436c34596642c976769c5b7"
+            }
+          ],
+          "runs": {
+            "C877": {
+              "status": "pass",
+              "seconds": 16.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 5
+          },
+          "what": "between-steps ignores working time",
+          "files": [
+            "plugin/lib/shiptime.sh"
+          ],
+          "checks": {
+            "C877": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:01:10Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/shiptime.sh",
+              "sha256": "0640aa0a096a010eb86c73b217168badc4ffe30cab735b110586b937b3355e89"
+            }
+          ],
+          "runs": {
+            "C877": {
+              "status": "fail",
+              "seconds": 16.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 7
+          },
+          "what": "planning with no runs shows 0, not unknown",
+          "files": [
+            "plugin/lib/shiptime.sh"
+          ],
+          "checks": {
+            "C877": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T15:01:13Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/shiptime.sh",
+              "sha256": "d315ff6ba776384516916aebb0c91f989da4a049ae9e6d72eeaf09ae0dbbc523"
+            }
+          ],
+          "runs": {
+            "C877": {
+              "status": "pass",
+              "seconds": 16.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 6
+          },
+          "what": "time lines after the unit-time line",
+          "files": [
+            "plugin/lib/cmd-ship.sh"
+          ],
+          "checks": {
+            "C877": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:01:17Z",
+          "head": "9116b101e4653e87615a6367c05bac13ca82c110",
+          "tree": "c47cd2cc0e95021539c72f602e23c415f9bd9e8d",
+          "contract": "9a85d46a54d2e77d1b6f8950914669d889c2451bdf627aa6081644e45dd12301",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-ship.sh",
+              "sha256": "95bd5c74edc17f636fbfd44bd7646ee049e3195df9a4f74ce02d04fb8c3d4ffc"
+            }
+          ],
+          "runs": {
+            "C877": {
+              "status": "fail",
+              "seconds": 11.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 4
+          },
+          "what": "no largest-remainder top-up of the shares",
+          "files": [
+            "plugin/lib/shiptime.sh"
+          ],
+          "checks": {
+            "C877": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:03:01Z",
+          "head": "00834e3fd36870772617a2b1b9e9592d081cd301",
+          "tree": "f440cc74be2044df8bf8ab17d4ca504c35b66a06",
+          "contract": "38c6973dca9b580a62f18c425ba645048a309d26501a7c8353f97acab67de2ea",
+          "digests": [
+            {
+              "file": "plugin/lib/shiptime.sh",
+              "sha256": "bc41a90fef9fa9d83ea548c56a6df6cc791f8acf7436c34596642c976769c5b7"
+            }
+          ],
+          "runs": {
+            "C877": {
+              "status": "fail",
+              "seconds": 14.9
+            }
+          },
+          "strengthened": [
+            "tests/milestone-ship.bats"
+          ],
+          "pending": [
+            "tests/milestone-ship.bats"
+          ]
+        },
+        {
+          "rule": {
+            "req": "R371",
+            "k": 7
+          },
+          "what": "planning with no runs shows 0, not unknown",
+          "files": [
+            "plugin/lib/shiptime.sh"
+          ],
+          "checks": {
+            "C877": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T15:03:05Z",
+          "head": "00834e3fd36870772617a2b1b9e9592d081cd301",
+          "tree": "f440cc74be2044df8bf8ab17d4ca504c35b66a06",
+          "contract": "38c6973dca9b580a62f18c425ba645048a309d26501a7c8353f97acab67de2ea",
+          "digests": [
+            {
+              "file": "plugin/lib/shiptime.sh",
+              "sha256": "d315ff6ba776384516916aebb0c91f989da4a049ae9e6d72eeaf09ae0dbbc523"
+            }
+          ],
+          "runs": {
+            "C877": {
+              "status": "fail",
+              "seconds": 14.7
+            }
+          },
+          "strengthened": [
+            "tests/milestone-ship.bats"
+          ],
+          "pending": [
+            "tests/milestone-ship.bats"
+          ]
+        }
+      ]
     },
     {
       "id": "P292.4",
@@ -147510,6 +147833,17 @@
         "ended": "2026-12-18T13:43:10Z",
         "cost": {
           "usd": 1.502568
+        }
+      },
+      {
+        "id": "build-20261218T145528Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T14:55:28Z",
+        "ended": "2026-12-18T15:03:35Z",
+        "cost": {
+          "usd": 1.06399
         }
       }
     ],
