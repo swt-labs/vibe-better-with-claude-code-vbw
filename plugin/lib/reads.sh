@@ -241,6 +241,33 @@ reads_unbuild() {
     | .lists |= with_entries(select($ids[.key]))' "$st/written.json" > "$st/written.tmp" && mv "$st/written.tmp" "$st/written.json"
 }
 
+# reads_traces COPY DIR [TEST...]: the build-script outputs under the kept build folder DIR of COPY,
+# NUL-separated, relative to COPY, that pass the find TESTs. A package's output is its trace (R366):
+# Cargo opens it on every build or test whose crate graph includes the package, fresh or not, and on
+# no other (D944, D959). Up to cargo 1.94 it is build/PKG-HASH/output; from 1.100 (the new build-dir
+# layout) build/PKG/HASH/run/stdout.
+reads_traces() {
+  local copy=$1 d=$2
+  shift 2
+  (cd "$copy" && find "$d" -type f \( -path '*/build/*/output' -o -path '*/build/*/*/run/stdout' \) "$@" -print0)
+}
+
+# reads_trace_reset COPY STATE: set back the access time of every trace of every kept build folder
+# (STATE/kept), listed once per copy beside the other set-backs, and check that it took: fails when a
+# trace still looks read (the unit then has no read list, as for any set-back that fails).
+reads_trace_reset() {
+  local copy=$1 st=$2 d b
+  [ -f "$st/kept" ] || return 0
+  : > "$st/traces" || return 1
+  while IFS= read -r -d '' d && IFS= read -r -d '' b; do
+    [ -d "$copy/$d" ] || continue
+    reads_traces "$copy" "$d" >> "$st/traces" || return 1
+  done < "$st/kept"
+  [ -s "$st/traces" ] || return 0
+  (cd "$copy" && xargs -0 -r touch -h -a -t "$READS_OLD" -- < "$st/traces") 2> /dev/null || return 1
+  [ -z "$(reads_names "$copy" "$st/traces" 1 "-maxdepth 0" -anewer "$st/ref" | tr '\0' '\n')" ] || return 1
+}
+
 # reads_reset COPY STATE: before a run (STATE absolute). The first call also
 # records the copy's tracked files and folders (they never change: the copy is
 # a detached checkout) and the build output it was made with. Each call first
@@ -308,6 +335,7 @@ reads_reset() {
   reads_touch "$st/dirs" "$copy"
   touch -a -t "$READS_OLD" "$copy/.git" 2> /dev/null || return 1
   reads_subgits "$copy" | xargs -0 -r touch -a -t "$READS_OLD" 2> /dev/null || return 1
+  reads_trace_reset "$copy" "$st" || return 1
 }
 
 # reads_ignored COPY: the wholly git-ignored folders of the copy, each "./"-prefixed and NUL-
