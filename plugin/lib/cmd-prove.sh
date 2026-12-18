@@ -216,18 +216,21 @@ cmd_prove() {
   RECORD_DEFER=1 record_update "$VBW_JQ_DEFS$(cat "$VBW_LIB/prove.jq")" --slurpfile ev "$evf" --argjson cap "$VBW_FIX_CAP" --slurpfile cur "$curf" --arg at "$at"
   # The record as this proof leaves it, without the evidence or the schema (D296): the
   # next prove's "nothing committed" cause fires only while this fingerprint still holds
-  # (R175, R103). The write of own below can raise the schema (copy_slots).
-  fp=$(proofreuse_record_fp < "$VBW_RECORD") || return $?
+  # (R175, R103). It is taken with this proof's costs line in, as the write below leaves
+  # the record, so that write never breaks it. The write of own can raise the schema (copy_slots).
   prooftime_step record
   # The split, its wall time read after the record step: the wall covers every step but
   # the units' own tracking; the write of the split, the commit and the summary follow it.
   own=$(prooftime_total) || return $?
   # The proof's wall time and its wait join costs.proofs in this same write (R371).
   proof=$(prooftime_proof) || return $?
-  record_update '.evidence.record = $fp | .evidence.own = $own
-    | if (.milestone | type) == "object" and (.milestone.id // null) != null
+  local sid costs
+  sid=$(vbw_session) || return $?
+  costs='if (.milestone | type) == "object" and (.milestone.id // null) != null
       then .costs.proofs = ((.costs.proofs // []) + [{milestone: .milestone.id, session: ($sid | if . == "" then null else . end)} + $proof | {milestone, session, started, ended, wait}])
-      else . end' --arg fp "$fp" --argjson own "$own" --argjson proof "$proof" --arg sid "$(vbw_session)"
+      else . end'
+  fp=$(jq -c --arg sid "$sid" --argjson proof "$proof" "$costs" "$VBW_RECORD" | proofreuse_record_fp) || return $?
+  record_update ".evidence.record = \$fp | .evidence.own = \$own | $costs" --arg fp "$fp" --argjson own "$own" --argjson proof "$proof" --arg sid "$sid"
   vbw_guard_drop "$evf"
   vbw_guard_drop "$curf"
   # The evidence is part of the plan of record: commit it, so a proof never
