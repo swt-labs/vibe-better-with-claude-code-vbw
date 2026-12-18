@@ -1,6 +1,15 @@
 {
   "schema": 24,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261218T192830Z",
+    "kind": "qa",
+    "started_at": "2026-12-18T19:28:30Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 837.962161
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -43841,12 +43850,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
-        "tree": "c39d98d480947be7f2cf004c44a830eb7b692d5f8f05374847c51a9a56df2cf7",
-        "at": "2026-12-18T18:24:41Z",
-        "note": "17/18 checks",
-        "rounds": 1
+        "tree": "866d97ac3ba46906836b873ebec817fbbde9b3ec6508e1722272d3e69c279e40",
+        "at": "2026-12-18T19:30:35Z",
+        "note": "6/6 checks (re-check round 2)"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -123787,7 +123803,7 @@
       "req": "R366",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "The proof guide and the plan promise a fallback that the code does not do. docs/proof.md line 1507 says that when another check of the copy ran at the same time, every check of the copy counts the build as read and the proof says so in one line; P289.2 task 2 and 3 say the read list carries the reason 'ran at the same time' and the proof prints it. The string 'ran at the same time' appears nowhere in plugin/lib. What happens is that reads_reset marks the copy 'lost' when a unit began before the last was collected (reads.sh line 282) and reads_collect then fails (line 750), so that unit has no read list and re-runs with the cause 'no read list'; no line is printed and the build is not counted as read. Re-running is safe (R366.8 allows 'no read list'), but the document states a line the user relies on that is never printed. The test hides it: tests/proofcopy-cargo-keep.bats line 630 passes when the result is null (['${lines[0]}' = null] || ...), so the 'ran at the same time' branch can never fail, and the docs test only greps the words. Fix either way: (a) make the proof print the reason line for this case, or (b) change docs/proof.md and the plan wording to say that such a check has no read list and runs again. A regression test must fail when the guide names a proof line that the proof does not print (for the concurrent case: assert the exact outcome, not 'null or reason').",
       "phase": "P289",
       "files": [
