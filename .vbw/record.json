@@ -116540,13 +116540,392 @@
       "after": [
         "P289.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "reads.sh, reads_reset: set back the access time of every build-script output under the kept folders (each package's trace, listed once per copy beside STATE/kept) with the unit's other set-backs; a set-back that does not take leaves the unit with no read list",
         "reads.sh, reads_depinfo and reads_collect: attribute per package. A package whose trace moved during the unit gives its dep-info sources, its package files and its rerun-if-changed reads, a git read included; one whose trace did not move gives none; a package without a build script gives its dep-info as before; a build script with no output, or another unit of the copy open at the same time, falls back to every package counted (or no list), with the reason in the read list in the proof's words ('no build-script output', 'ran at the same time')",
         "proofreuse.sh and cmd-prove.sh: keep which package's build made a run read through git, name it in the re-run cause ('reads the project through git: the build of stampy watches git'), and print each fallback reason in one line per proof; a doubt always costs a run, never a reuse",
         "C861 and C862 green under PATH=/bin:$PATH and bash 5, C802, C850 and C851 still green; measure the tracking time (prooftime.sh's tracking span) on the stamp fixture and on a larger workspace and record it as a decision (the known cost of the per-unit bookkeeping)"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T13:06:09Z",
+          "head": "7a0555c084db18f89a0356752b8528ebe25bf7b9",
+          "first": true,
+          "checks": {
+            "C861": "red",
+            "C862": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R366",
+            "k": 3
+          },
+          "what": "the reset touches the trace's modification time, not its access time, so the set-back does not take",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:22:57Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "725da395c41293a5f8ce879aa0239c7f3674c0150ce2fd2ba2ae41697ae61d42"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "fail",
+              "seconds": 30.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 4
+          },
+          "what": "a moved trace no longer counts: the unit whose run moved it gets none of the package's reads",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:01Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "6b44a035c376474ba767d43f34696111ccbe013d7dee165874137b822f0cde0c"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "fail",
+              "seconds": 30.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 5
+          },
+          "what": "every package counts for every unit, moved trace or not",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:05Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "f4bfc0ee0e8d082a04eb1c6cd26733fbc8e55d9d315d28c991806d49d6f67140"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "fail",
+              "seconds": 31.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 6
+          },
+          "what": "a package without a build script no longer counts for every unit",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T13:23:08Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "f69423169796c5f006c86668c07a552a42555641f8cb58dc243a680373e61452"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "pass",
+              "seconds": 31.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 7
+          },
+          "what": "a package whose script left no output is no longer counted or named",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:12Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "a713f21105b14171103e6662b4072ceddb7cac4622e5aac4e82623248d344634"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "fail",
+              "seconds": 21.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 8
+          },
+          "what": "a unit that began while another of the copy was open is no longer lost",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:16Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "53675e0a81562e97640bb207d02ddcc0ecdea70d00478ef4acc0efe7198949d3"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "fail",
+              "seconds": 29.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 9
+          },
+          "what": "every read list names a build reason, a project without Cargo.toml included",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:20Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "a7a1832234c0e8478c8422b2c696dded44c411df633eea0220c0fafb488ce833"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "fail",
+              "seconds": 31.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 10
+          },
+          "what": "every trace counts as moved, so loner's check counts stampy's build and cannot be reused",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C862": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:24Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "58c9e4a49f597e8bfe6537e5768f37f55772a7112df6c559dfefb49205ef7d5d"
+            }
+          ],
+          "runs": {
+            "C862": {
+              "status": "fail",
+              "seconds": 35.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 11
+          },
+          "what": "a re-run no longer names the package whose build made it read through git",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C862": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:28Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "d32a2fc83a8de1b1ac70a8f0f9695f6f2d203d9b5d7b72ef2f72d424c481e0ed"
+            }
+          ],
+          "runs": {
+            "C862": {
+              "status": "fail",
+              "seconds": 39.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 12
+          },
+          "what": "the proof no longer prints the line for a build with no output",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C862": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:32Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "353b802769d4b824959c0869f02df951bcbc13b1999f300442c31bfc9f7ce12d"
+            }
+          ],
+          "runs": {
+            "C862": {
+              "status": "fail",
+              "seconds": 34.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 13
+          },
+          "what": "the probe's words for a file system that records no reads change",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C862": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:23:36Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "7c83493d3531335f5917b067ec051d9fdf973c3022d7f265657f6ec4085d1e91"
+            }
+          ],
+          "runs": {
+            "C862": {
+              "status": "fail",
+              "seconds": 40.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R366",
+            "k": 6
+          },
+          "what": "a package without a build script no longer counts for every unit",
+          "files": [
+            "plugin/lib/reads.sh"
+          ],
+          "checks": {
+            "C861": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:26:06Z",
+          "head": "3e5c066965ccc7f6c2dcc30c9feced8fbd6368bb",
+          "tree": "6dc200ffdec5da94af8be14ba5a29458643a5894",
+          "contract": "5a58091dee8b1b2ba86b69d458e745cf8b80156506d15215cf2a8b07dad20102",
+          "digests": [
+            {
+              "file": "plugin/lib/reads.sh",
+              "sha256": "f69423169796c5f006c86668c07a552a42555641f8cb58dc243a680373e61452"
+            }
+          ],
+          "runs": {
+            "C861": {
+              "status": "fail",
+              "seconds": 23.5
+            }
+          },
+          "strengthened": [
+            "tests/proofcopy-cargo-keep.bats"
+          ],
+          "pending": [
+            "tests/proofcopy-cargo-keep.bats"
+          ]
+        }
       ]
     },
     {
@@ -117022,13 +117401,235 @@
       "after": [
         "P290.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "record.sh: one definition of a docs plan's implied waits (the code plans of its phase, not done, that serve the requirement of a check its rules name, or whose rules name a check sharing a check file with one of those checks), used by wave and waves so vbw next, vbw show contract's waves and the road agree; vbw run start build is unchanged",
         "next.jq: the build step holds a docs plan until its implied waits are done; a docs plan with none builds in the first wave beside the code plans",
         "cmd-apply.sh: refuse a plan set where a code plan awaits a check a docs plan of its phase makes pass while that docs plan waits for it, in one line naming both plans and the check and saying they would wait for each other, with a Next: step (drop the awaits, or move that rule to the code plan); nothing written",
         "C868 green; mutate-docs-plan, apply-docs-plan, contract-waves and road-waves tests still green under PATH=/bin:$PATH and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-18T13:05:59Z",
+          "head": "7a0555c084db18f89a0356752b8528ebe25bf7b9",
+          "first": true,
+          "checks": {
+            "C868": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R369",
+            "k": 1
+          },
+          "what": "serving the requirement of a docs check no longer makes a code plan awaited",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C868": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:13:34Z",
+          "head": "a6149ed86fa6efd905d1043a5ff28880e3aa22c7",
+          "tree": "9559d294bfdb1b7b02c337a695bfe1b9a19a40fb",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "6bcd5a78a4bea51bba05e0a9b7540b1f6e0bb13ae4e14857f6782bbfc574eeab"
+            }
+          ],
+          "runs": {
+            "C868": {
+              "status": "fail",
+              "seconds": 20.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 2
+          },
+          "what": "a shared check file no longer links a docs plan to a code plan",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C868": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:13:39Z",
+          "head": "a6149ed86fa6efd905d1043a5ff28880e3aa22c7",
+          "tree": "9559d294bfdb1b7b02c337a695bfe1b9a19a40fb",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "67e28af479af5f07d7c7cb55fed6761052c8b84af8e4804bd11a018527f9695b"
+            }
+          ],
+          "runs": {
+            "C868": {
+              "status": "fail",
+              "seconds": 20.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 3
+          },
+          "what": "every code plan of the phase is awaited by the docs plan, linked or not",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C868": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:13:43Z",
+          "head": "a6149ed86fa6efd905d1043a5ff28880e3aa22c7",
+          "tree": "9559d294bfdb1b7b02c337a695bfe1b9a19a40fb",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "f96a294fadcdd4335f2e21640f3308fda53c284cd9f85e21f10c4a385fec859f"
+            }
+          ],
+          "runs": {
+            "C868": {
+              "status": "fail",
+              "seconds": 20.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 4
+          },
+          "what": "a done code plan still holds its docs plan back",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C868": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-18T13:13:47Z",
+          "head": "a6149ed86fa6efd905d1043a5ff28880e3aa22c7",
+          "tree": "9559d294bfdb1b7b02c337a695bfe1b9a19a40fb",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "9d3d08556678ad76e0fdd98a231bb18b556e1a09f5d5ec8d878ae6f6769a9d2c"
+            }
+          ],
+          "runs": {
+            "C868": {
+              "status": "pass",
+              "seconds": 25.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 5
+          },
+          "what": "the refusal looks at docs plans that do not wait for the code plan",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C868": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:13:51Z",
+          "head": "a6149ed86fa6efd905d1043a5ff28880e3aa22c7",
+          "tree": "9559d294bfdb1b7b02c337a695bfe1b9a19a40fb",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "328eedd1379be28643159bedfd3d40757fd97ac8dae85c26c858327617088c4e"
+            }
+          ],
+          "runs": {
+            "C868": {
+              "status": "fail",
+              "seconds": 25.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 4
+          },
+          "what": "a docs plan also waits for itself, so it is never listed",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C868": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:17:33Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "69d5a5e5c2c70c8864b0bed335628b8c9a57a2352ab048f2781f9730383ab4f5"
+            }
+          ],
+          "runs": {
+            "C868": {
+              "status": "fail",
+              "seconds": 1.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R369",
+            "k": 4
+          },
+          "what": "a docs plan also waits for itself, so it is never listed (valid syntax)",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C868": "red"
+          },
+          "result": "red",
+          "at": "2026-12-18T13:18:04Z",
+          "head": "fd25e5dd769f26e92e958f7bf237eff76753e00f",
+          "tree": "1e3d4219fa1666f4232a9b75a5ab881e51a67e7a",
+          "contract": "4f0b1af2bc98d1c932016fa806fcea11d3b946df1eeb7b24de8d3c8a003f7f29",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "0c03216f3528895863fe3991fb4c69b2518bdf8cc2115ab634eff061d9b00b41"
+            }
+          ],
+          "runs": {
+            "C868": {
+              "status": "fail",
+              "seconds": 10.5
+            }
+          }
+        }
       ]
     },
     {
@@ -130308,6 +130909,12 @@
       "text": "2.1.44's CI: rerun the failed macOS shard 1 once (R329 vbw next timing cases) instead of holding the release for R367",
       "why": "Same cause as T376/R367: main's CI after the 2.1.43 merge failed the same R329 cases (1706 to 1714 ms) with none of 2.1.44's changes; 2.1.44 touches no file vbw next runs (adds.sh, cmd-apply.sh, common.jq, prompts); every R329 case passed on this Mac under /bin/bash at 05:33; on PR 773 they measured 1557 to 1764 ms against 1500 ms. The cause (about 47 jq starts, slow process starts on GitHub's Macs, D915) is being cut in 2.1.45's P290.2. Decided under the owner's standing delegation",
       "at": "2026-12-18T12:31:23Z"
+    },
+    {
+      "id": "D965",
+      "text": "P289.2 task 4 (R366) tracking cost of the per-unit trace bookkeeping, measured on this Mac (M1 Max, macOS, /bin/bash) at L1 by timing the added commands alone on a kept target/ with 200 packages (200 build-script outputs, 200 dep-info files), not by the proof's tracking span: reset adds one find of the traces (16 ms), one touch -a of them (7 ms) and one find -anewer that checks the set-back took (19 ms, through reads_names), about 45 ms a unit; collection adds one find -anewer of the traces (19 ms) before the existing dep-info reads, about 20 ms a unit; so about 65 ms a unit at 200 packages, and about 10 ms (three process starts) on the one-package stamp fixture, where C861 and C862 pass in 23 s and 35 s as before. The cost grows with the number of build-script packages, not with tracked files. C861 and C862 green under PATH=/bin:$PATH and bash 5, C802 C850 C851 green.",
+      "why": "The known cost of per-package attribution (R366): each unit sets back, checks and reads every trace once; the proof's own tracking span was not isolated, so a figure at that level is not claimed",
+      "at": "2026-12-18T13:18:00Z"
     }
   ],
   "commands": {
@@ -146307,6 +146914,17 @@
         "ended": "2026-12-18T13:04:47Z",
         "cost": {
           "usd": 12.530044
+        }
+      },
+      {
+        "id": "build-20261218T130516Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T13:05:16Z",
+        "ended": "2026-12-18T13:26:38Z",
+        "cost": {
+          "usd": 2.725063
         }
       }
     ],
