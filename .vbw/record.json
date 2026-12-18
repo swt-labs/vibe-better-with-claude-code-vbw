@@ -122805,6 +122805,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T378",
+      "text": "Smaller first proofs (2.1.46, D955): one library edit re-ran 239 tests (plugin/lib/adds.sh, M72) and a version bump re-runs 83 tests that read plugin.json at every release; credit a test only with the library code and version reads its result depends on, so a first proof after a small change re-runs far fewer than 725 of 1028 units",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
