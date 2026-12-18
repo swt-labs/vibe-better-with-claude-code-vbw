@@ -123787,7 +123787,7 @@
       "req": "R366",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "The proof guide and the plan promise a fallback that the code does not do. docs/proof.md line 1507 says that when another check of the copy ran at the same time, every check of the copy counts the build as read and the proof says so in one line; P289.2 task 2 and 3 say the read list carries the reason 'ran at the same time' and the proof prints it. The string 'ran at the same time' appears nowhere in plugin/lib. What happens is that reads_reset marks the copy 'lost' when a unit began before the last was collected (reads.sh line 282) and reads_collect then fails (line 750), so that unit has no read list and re-runs with the cause 'no read list'; no line is printed and the build is not counted as read. Re-running is safe (R366.8 allows 'no read list'), but the document states a line the user relies on that is never printed. The test hides it: tests/proofcopy-cargo-keep.bats line 630 passes when the result is null (['${lines[0]}' = null] || ...), so the 'ran at the same time' branch can never fail, and the docs test only greps the words. Fix either way: (a) make the proof print the reason line for this case, or (b) change docs/proof.md and the plan wording to say that such a check has no read list and runs again. A regression test must fail when the guide names a proof line that the proof does not print (for the concurrent case: assert the exact outcome, not 'null or reason').",
       "phase": "P289",
       "files": [
@@ -123800,7 +123800,7 @@
       "req": "R369",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "A plan set the kernel now stalls without refusing it. docs_waits (plugin/lib/record.sh) makes a docs plan wait for every code plan of its phase that serves the requirement of a check its rules name, and wave reads that wait like an after. If the Lead wrote the opposite order by hand (code plan P1.1 with after [P1.2], P1.2 a docs plan on the same requirement), each plan waits for the other. I ran waves() on that record: with no after it gives [[P1.1],[P1.2]]; with P1.1 after P1.2 it gives [] (nothing is ever built). That order built fine before this phase. vbw apply refuses only the awaits case (apply_wait_problem, cmd-apply.sh), so this one is found at build, not at planning, which the phase's criterion 5 says a circular wait must not be. A regression test should apply a docs plan and a code plan of one requirement where the code plan lists the docs plan in after (directly or through a chain), and expect vbw apply to refuse in one line naming both plans with a Next: step (or, if the explicit after is meant to win, the implied wait to be dropped and the build step to list the docs plan first), writing nothing.",
       "phase": "P291",
       "files": [
@@ -123814,7 +123814,7 @@
       "req": "R370",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "vbw ship says 'todos: no todos were listed for this milestone' whenever nothing was closed or dropped, including when todos WERE listed on the milestone but were all already done (for example closed by hand with vbw todo done during the milestone). Then the line is false: the milestone lists them. plugin/lib/cmd-ship.sh (the jq after the 'shipped' line) tests only length(closed)+length(dropped)==0, not whether milestone.todos is empty. Regression test: start a milestone with T1 T2, mark both done by hand, ship, and expect the message to say none needed closing (or name them as already done), never 'no todos were listed'.",
       "phase": "P292",
       "files": [
@@ -123826,7 +123826,7 @@
       "req": "R371",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "docs/record.md, costs row, still says 'Only vbw run start, vbw run end, vbw ship and vbw milestone start write it' (the costs key). This phase made vbw prove write costs.proofs (plugin/lib/cmd-prove.sh, commit eba3ffc0), so the sentence is now false for a user or contributor relying on it. Fix: add vbw prove to that list. Regression test: a docs check that the costs row names vbw prove among the writers (e.g. in tests/record-schema-docs.bats or the R371 schema case).",
       "phase": "P292",
       "files": [
@@ -148397,6 +148397,17 @@
         "ended": "2026-12-18T18:26:43Z",
         "cost": {
           "usd": 2.226404
+        }
+      },
+      {
+        "id": "fix-20261218T182716Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M73",
+        "started": "2026-12-18T18:27:16Z",
+        "ended": "2026-12-18T18:32:31Z",
+        "cost": {
+          "usd": 0.463335
         }
       }
     ],
