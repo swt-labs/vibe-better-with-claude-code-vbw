@@ -28,6 +28,7 @@ PROOFTIME_FILE=''
 PROOFTIME_T0=''
 PROOFTIME_AT=''
 PROOFTIME_NS=''
+PROOFTIME_STARTED=''
 
 # prooftime_detect: which clock this machine has (date's %N where it is
 # honoured, else perl's Time::HiRes, else whole seconds); decided once, in the
@@ -69,6 +70,7 @@ prooftime_ms() {
 prooftime_begin() {
   prooftime_detect
   PROOFTIME_T0=$(prooftime_clock)
+  PROOFTIME_STARTED=$(vbw_now)
   PROOFTIME_AT=$PROOFTIME_T0
   PROOFTIME_FILE=''
   if [ -n "${VBW_RUNTIME:-}" ] && mkdir -p "$VBW_RUNTIME" 2> /dev/null && : > "$VBW_RUNTIME/prooftime.$$" 2> /dev/null; then
@@ -168,6 +170,17 @@ prooftime_split() {
     | {steps: (reduce $l[] as $e ([]; if any(.[]; .k == $e.k) then map(if .k == $e.k then .v += $e.v else . end) else . + [$e] end)
                | map(.v |= (. * 1000 | round / 1000))),
        wall: ($wall / 1000)}'
+}
+
+# prooftime_proof: the proof's own entry for costs.proofs, {started, ended,
+# wait}: the kernel's clock when the timer opened and now, and the seconds the
+# command waited for other runs (machine slots and the project's check gate:
+# the spans SLOTS_SPANS holds once checks_end has run, overlaps counted once).
+# The caller adds the milestone and the session. Called after the record step.
+prooftime_proof() {
+  local w=0
+  [ -z "${SLOTS_SPANS:-}" ] || w=$(printf '%s' "$SLOTS_SPANS" | slots_joined)
+  jq -n -c --arg s "$PROOFTIME_STARTED" --arg e "$(vbw_now)" --argjson w "${w:-0}" '{started: $s, ended: $e, wait: $w}'
 }
 
 # prooftime_end: close the timer.
