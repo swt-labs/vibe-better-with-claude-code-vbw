@@ -120897,7 +120897,7 @@
       "text": "The cross-project guard resolves pushd and git -C like cd (F371: both are judged in the folder the call started in today); consider refusing a later relative write after a cd the guard cannot resolve, weighing false refusals of an ordinary cd \"$DIR\"",
       "sort": "next",
       "size": "small",
-      "status": "open"
+      "status": "done"
     },
     {
       "id": "T244",
