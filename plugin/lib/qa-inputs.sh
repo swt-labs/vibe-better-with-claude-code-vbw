@@ -28,7 +28,7 @@ QA_FP_VERSION=2
 #     digests are made of (files, checks, check files, auto requirements, plan); $res is
 #     project.results, or null while the contract naming it is not approved;
 #   qa_settle_in: the active milestone's passed phases, {id, qa, built}, what qa_settle reads;
-#   qa_prog($inputs; $cache): lib/qa.jq (run with --argjson fpv).
+#   qa_prog($inputs; $cache): lib/qa.jq (run with --argjson fpv), in qa_prog_defs, below.
 # shellcheck disable=SC2016
 VBW_QA_DEFS='def qa_listing($res): . as $r | $r.phases[] | select(.milestone == $r.milestone.id) | . as $ph
     | ([$r.checks[] | select(.req as $q | $ph.reqs | index($q))] | sort_by(.id)) as $ch
@@ -42,10 +42,14 @@ VBW_QA_DEFS='def qa_listing($res): . as $r | $r.phases[] | select(.milestone == 
               plans: [$r.plans[] | select(.phase == $ph.id) | {id, title, reqs: [.reqs[]? | select(. as $q | $aid | index($q))], files, after, tasks}]}} | tojson);
 def qa_settle_in: . as $r | [$r.phases[] | select(.milestone == $r.milestone.id and .qa.result == "pass")
     | {id, qa, built: (.id as $i | [$r.plans[] | select(.phase == $i)] | length > 0 and all(.[]; .status == "done"))}];
-def qa_prog($inputs; $cache):
-'"$(cat "$VBW_LIB/qa.jq")"'
-;
 '
+
+# qa_prog_defs: the definition of qa_prog($inputs; $cache), lib/qa.jq as a function (run with
+# --argjson fpv). Read where a program that calls it is built (R372), after VBW_QA_DEFS:
+# "$VBW_QA_DEFS$(qa_prog_defs)" is the whole set.
+qa_prog_defs() {
+  printf 'def qa_prog($inputs; $cache):\n%s\n;\n' "$(cat "$VBW_LIB/qa.jq")"
+}
 
 # vbw_scratch_json VAR VALUE: put VALUE in a new file inside .vbw/runtime, removed when the
 # command ends or fails (vbw_guard_add), and set VAR to its path. For a jq call that
@@ -291,7 +295,7 @@ qa_digests() {
   # Each repository's tree of the commit is read once for all the phases (qa_tree_load).
   qa_tree_load "$rev" "$lst"
   if [ "$pre" = 1 ]; then cl=$QA_PRE_CLOSURE
-  else cl=$(printf '%s' "$1" | jq -c --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_prog(null; null) | .closure') || return $?; fi
+  else cl=$(printf '%s' "$1" | jq -c --argjson fpv "$QA_FP_VERSION" "$VBW_JQ_DEFS$VBW_QA_DEFS$(qa_prog_defs)"'qa_prog(null; null) | .closure') || return $?; fi
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   dir=$(mktemp -d "$VBW_RUNTIME/qa.XXXXXX") || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
   vbw_guard_add dir "$dir"

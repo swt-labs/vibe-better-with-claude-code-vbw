@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_STEPS:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_STEPS=1
 # The step history and the running step's note (R190, docs/panel.md).
 #
 # History: $(git-common-dir)/vbw/steps.json, {"steps": [{kind, run, started_at,
@@ -83,9 +85,6 @@ def step_sentence($s; $t):
   + (if ($s.parts // null) != null and ($s.proof // null) == null and $s.kind != "proof" then " · \($s.parts.done) of \($s.parts.total)" else "" end)
   + " · " + step_words($s; $t);
 '
-
-# shellcheck source=road.sh
-. "$VBW_LIB/road.sh"
 
 # step_history_file: the history's path, empty outside a git repository.
 step_history_file() {
@@ -259,6 +258,21 @@ step_road() {
       | if $n.kind == "build" then .plans |= map(if .status == "done" and (.id as $i | any($n.ids[]?; . == $i)) then .status = "building" else . end) else . end' 2> /dev/null) || rec=$1
   fi
   road_compute "$rec" "$2" "${3:-}"
+}
+
+# road.sh is loaded by the first call of its two functions (R372): each stub below loads it, which
+# defines the real function over the stub (road.sh has no load-once line, so a stub defined after
+# road.sh loaded finds the real function again), and runs it. A command that never computes a
+# road never opens road.sh.
+road_compute() {
+  # shellcheck source=road.sh
+  . "$VBW_LIB/road.sh"
+  road_compute "$@"
+}
+road_expect_defs() {
+  # shellcheck source=road.sh
+  . "$VBW_LIB/road.sh"
+  road_expect_defs "$@"
 }
 
 # step_road_input: vbw next's answer for the road, {} when it cannot be judged.
@@ -456,6 +470,14 @@ step_proof_units_plan() {
     cd "$VBW_ROOT" || exit 1
     # shellcheck source=cmd-prove.sh
     . "$VBW_LIB/cmd-prove.sh"
+    # shellcheck source=proofreuse.sh
+    . "$VBW_LIB/proofreuse.sh"
+    # shellcheck source=proofcauses.sh
+    . "$VBW_LIB/proofcauses.sh"
+    # shellcheck source=testfiles.sh
+    . "$VBW_LIB/testfiles.sh"
+    # shellcheck source=prooftime.sh
+    . "$VBW_LIB/prooftime.sh"
     local causes alln=0
     # STEP_PLAN_HASH: vbw next hands the plan its slim record and the contract's hash (R329): the ties are then
     # read from the record only when a unit needs them, the record's fingerprint likewise, and the hash is not worked out again.

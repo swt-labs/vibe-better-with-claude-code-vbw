@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 # The road (R191, docs/next.md): the end of the milestone, one clock time. Sourced
 # by steps.sh; it needs steps.sh's step_history_file and VBW_STEP_DEFS, which are
-# loaded where it is, and loads lib/workspace.sh for the wave rule's workspace input.
-
-# shellcheck source=workspace.sh
-. "$VBW_LIB/workspace.sh"
+# loaded where it is. road_compute loads lib/workspace.sh for the wave rule's workspace input.
 
 # road_compute RECORD_JSON NEXT_JSON NOTE_JSON: print the road, {seconds, end,
 # rounds, basis, say}, or null. NOTE_JSON is the live step's note, empty when no
@@ -24,6 +21,8 @@ road_expect_defs() {
 road_compute() {
   local record="$1" next="$2" note="${3:-}" file runs expect out ws
   [ -f "$VBW_LIB/road.jq" ] && [ -f "$VBW_LIB/steps-expect.jq" ] || { echo null; return 0; }
+  # shellcheck source=workspace.sh
+  . "$VBW_LIB/workspace.sh"
   ws=$(printf '%s' "$record" | workspace_input 2> /dev/null) && [ -n "$ws" ] || { echo null; return 0; }
   [ -n "$note" ] || note=null
   file=$(step_history_file)

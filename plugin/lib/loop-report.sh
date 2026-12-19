@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # The loop's report (R179; docs/loop.md, The report). Sourced by the loop step.
 
-# shellcheck source=history.sh
-. "$VBW_LIB/history.sh"
-
 # loop_report_write RECORD_FILE: renders .vbw/loop-report.md from the record alone (plus the commits
 # of the record's own history, lib/history.sh, whose VBW-Plan trailer names a plan of an item's
 # milestone: the project's, then each submodule's, "(in SUB)" after its subject). Reads; the step
@@ -19,6 +16,8 @@ loop_report_write() {
   log=$(mktemp "$VBW_RUNTIME/report.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"
   vbw_guard_add file "$log"
   : > "$log"
+  # shellcheck source=history.sh
+  . "$VBW_LIB/history.sh"
   history_repos
   for r in "${HISTORY_REPOS[@]}"; do
     history_args_in "$r"

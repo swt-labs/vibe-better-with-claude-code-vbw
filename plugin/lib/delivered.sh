@@ -14,9 +14,6 @@
 # prove keeps the deviations in its evidence; lib/qa.jq gives each to QA with
 # the decision that covers it, if any.
 
-# shellcheck source=history.sh
-. "$VBW_LIB/history.sh"
-
 # DELIVERED_JQ, over git's stream (git log -z --topo-order --no-renames --raw:
 # per commit a header "hash, unit separator, commit time, unit separator,
 # VBW-Plan values, unit separator, VBW-Fix values", the values separated by
@@ -99,6 +96,8 @@ DELIVERED_DEFS='def deviation_line: "\(.file) (\(.plan)) \(.change) outside any 
 # the length of the history or the number of files.
 delivered_deviations() {
   local dir n out r g i=0 HISTORY_ARGS HISTORY_REPOS
+  # shellcheck source=history.sh
+  . "$VBW_LIB/history.sh"
   mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   dir=$(mktemp -d "$VBW_RUNTIME/delivered.XXXXXX") || vbw_die "cannot create a temporary folder in $VBW_RUNTIME"
   vbw_guard_add dir "$dir"
