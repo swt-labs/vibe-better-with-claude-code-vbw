@@ -136,7 +136,7 @@ milestone() { costs_json | jq -c --arg m "$1" '.milestones[] | select(.id == $m)
 
 @test "R173 (F143): a session whose dollar figure fell below its baseline counts from its first figure; the milestone ships with a non-negative total" {
   figures s1 1
-  jq '.costs = {runs: [], milestones: {M1: {baseline: {s1: {usd: 2, at: "2026-10-12T03:00:00Z"}}}}}' \
+  jq '.costs = ({runs: [], milestones: {M1: {baseline: {s1: {usd: 2, at: "2026-10-12T03:00:00Z"}}}}} + (.costs | {proofs} | with_entries(select(.value != null))))' \
     .vbw/record.json > "$TEST_ROOT/e.json" && cp "$TEST_ROOT/e.json" .vbw/record.json
   milestone M1 | jq -e '.usd == 1 and .sessions == 1' || { costs_json; false; }
   run "$VBW" ship
@@ -148,7 +148,7 @@ milestone() { costs_json | jq -c --arg m "$1" '.milestones[] | select(.id == $m)
   # A baseline written by an earlier VBW holds the context size as "in"; Claude Code's token fields
   # are per request, so the later, smaller figure must not read as a restarted session.
   figures s1 2.5
-  jq '.costs = {runs: [], milestones: {M1: {baseline: {s1: {usd: 2, in: 90000, out: 800, at: "2026-10-12T03:00:00Z"}}}}}' \
+  jq '.costs = ({runs: [], milestones: {M1: {baseline: {s1: {usd: 2, in: 90000, out: 800, at: "2026-10-12T03:00:00Z"}}}}} + (.costs | {proofs} | with_entries(select(.value != null))))' \
     .vbw/record.json > "$TEST_ROOT/e.json" && cp "$TEST_ROOT/e.json" .vbw/record.json
   milestone M1 | jq -e '.usd == 0.5 and .sessions == 1' || { costs_json; false; }
   run "$VBW" ship

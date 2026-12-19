@@ -8,6 +8,8 @@
 # alone after the rest: the speed checks run once per release, never in a proof.
 # When the last proof was full and passed on code that differs from the working
 # tree only in the version files and the changelog, --release runs just those.
+# The release run ends with the speed figures against the previous release's
+# (tools/release-figures.sh, tools/release-figures.json), then writes its own there.
 # --shard K/N runs share K of N of the release run, so CI can split it.
 # --lint runs only the shellcheck stage over tools/ (VBW's own `lint` project
 # command, so a proof re-runs it only when tools/ changed).
@@ -107,7 +109,16 @@ test_failed=0
 
 # run_benches: the hook bench, then the panel bench when node exists (the panel is JS).
 run_benches() {
-  if ! bash tools/bench-hooks.sh; then failed_benches="${failed_benches}failed: hook bench"$'\n'; fi
+  local rc=0
+  if [ "$release" = 1 ]; then
+    # The release run keeps the hook bench's output for its speed figures.
+    mkdir -p .vbw/runtime/scratch
+    bash tools/bench-hooks.sh > .vbw/runtime/scratch/release-bench.txt || rc=$?
+    cat .vbw/runtime/scratch/release-bench.txt
+  else
+    bash tools/bench-hooks.sh || rc=$?
+  fi
+  if [ "$rc" -ne 0 ]; then failed_benches="${failed_benches}failed: hook bench"$'\n'; fi
   if command -v node >/dev/null 2>&1; then
     if ! bash tools/bench-panel.sh; then failed_benches="${failed_benches}failed: panel bench"$'\n'; fi
   fi
@@ -116,6 +127,45 @@ run_benches() {
 # run_bats ARGS...: run bats, remember a failure without stopping the run.
 run_bats() {
   bats --print-output-on-failure "$@" || test_failed=1
+}
+
+# run_timed FILES...: the timed test files, alone; the release run keeps their output (tap, passing
+# tests' output shown) for its speed figures.
+run_timed() {
+  if [ "$release" = 1 ]; then
+    local rc=0
+    mkdir -p .vbw/runtime/scratch
+    bats --print-output-on-failure --tap --show-output-of-passing-tests "$@" > .vbw/runtime/scratch/release-timed.txt || rc=$?
+    cat .vbw/runtime/scratch/release-timed.txt
+    [ "$rc" -eq 0 ] || test_failed=1
+  else
+    run_bats "$@"
+  fi
+}
+
+# release_speed: the release run's closing report. Gathers the proof's total unit time (the last
+# proof's evidence), the guard's median own CPU per call and the bench's yardstick, and vbw next on
+# the plans-heavy twin's replan case; prints the comparison with tools/release-figures.json (the
+# previous release's), then writes these figures there for the next release. A figure that could
+# not be gathered is named and nothing is written.
+release_speed() {
+  local fig=tools/release-figures.sh file=tools/release-figures.json gm proof guard yard nextms new
+  proof=$(jq -c '.evidence // empty | select(type == "object")' .vbw/record.json 2>/dev/null \
+    | { . plugin/lib/unittime.sh; unittime_total; } | jq -r 'select(.units > 0) | .seconds') || proof=
+  gm=$(bash "$fig" guard .vbw/runtime/scratch/release-bench.txt 2>/dev/null) || gm=
+  guard=${gm% *}
+  yard=${gm#* }
+  nextms=$(bash "$fig" next .vbw/runtime/scratch/release-timed.txt 2>/dev/null) || nextms=
+  if [ -z "$proof" ] || [ -z "$gm" ] || [ -z "$nextms" ]; then
+    echo "release figures: not gathered (proof time '${proof}' s, guard '${guard}' ms, yardstick '${yard}' ms, vbw next '${nextms}' ms); $file is unchanged"
+    return 0
+  fi
+  new=$(jq -n --arg v "$(tr -d '[:space:]' < VERSION)" --argjson y "$yard" --argjson p "$proof" --argjson g "$guard" --argjson n "$nextms" \
+    '{version: $v, yardstick_ms: $y, figures: {proof_test_s: $p, guard_ms: $g, next_big_ms: $n}}')
+  printf '%s\n' "$new" > .vbw/runtime/scratch/release-figures.json
+  bash "$fig" compare "$file" .vbw/runtime/scratch/release-figures.json
+  printf '%s\n' "$new" > "$file"
+  echo "release figures: written to $file for the next release"
 }
 
 # finish: name each failed bench, then exit 1 when a bench or a test file failed.
@@ -229,8 +279,9 @@ if [ "$release" = 1 ]; then
     run_benches
     if [ -n "$timed" ]; then
       # shellcheck disable=SC2086 # the list is fixed paths without spaces
-      run_bats $timed
+      run_timed $timed
     fi
+    release_speed
     finish
   fi
 fi
@@ -268,6 +319,7 @@ fi
 run_bats --jobs "$(jobs_count)" "${rest[@]}"
 if [ "$release" = 1 ] && [ -n "$timed" ]; then
   # shellcheck disable=SC2086 # the list is fixed paths without spaces
-  run_bats $timed
+  run_timed $timed
 fi
+if [ "$release" = 1 ]; then release_speed; fi
 finish

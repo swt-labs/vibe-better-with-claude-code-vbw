@@ -169,6 +169,8 @@ apply_next() {
     *"the Architect may only raise a tier"*) echo "raise the phase's tier to its floor or higher, or leave the tier out" ;;
     # R342: the docs plan refusal (apply_docs_problem) takes an arm of its own: both ways out.
     *" is a docs plan for "*"documentation alone can never make"*) echo "add a plan that changes the code the check tests (role dev, on that requirement), or give the requirement a check that reads the documentation (a check that names the files or the folder its docs plans write)" ;;
+    # R369: a code plan awaiting a check its docs plan makes pass, while that docs plan waits for it.
+    *"would wait for each other"*) echo "drop the awaits (the code plan then closes without that check, and the docs plan builds after it), or move the rule that names the check to the code plan" ;;
     *"is express: one plan"*) echo "merge the phase's plans into one, or raise the phase's tier to standard" ;;
     *) echo "fix what the message names in the document, then run vbw apply again (vbw doctor checks the record)" ;;
   esac
@@ -205,6 +207,26 @@ apply_docs_problem() {
           | $r.checks[] | select(.req == $q)
           | [$p.id, $q, .id, ($df | join("\u001f")), (.run | join(" ")), ((.files // []) | join("\u001f"))] | join("\t")] | .[]' "$merged")
   return 0
+}
+
+# apply_wait_problem MERGED: the first code plan that awaits (awaits, R278) a check that a docs plan of its
+# phase makes pass (a check its own rules name) while that docs plan waits for the code plan (docs_waits,
+# R369: the build step holds a docs plan until the code plans its checks need are done), in one line
+# naming both plans and the check; nothing when there is none. The two would wait for each other. The same
+# when a code plan the docs plan waits for lists that docs plan in its after, directly or through a chain.
+apply_wait_problem() {
+  jq -r "$VBW_JQ_DEFS"'. as $r | docs_waits as $dw
+    | [$r.plans[] | select(.status != "done" and ((.awaits // []) | length) > 0) | . as $p
+        | $dw | to_entries[] | select(.value | index($p.id) != null) | .key as $d
+        | ($r.plans[] | select(.id == $d and .phase == $p.phase)) as $dp
+        | [$r | own_rules($d)[].check] | unique[] | select(. as $c | ($p.awaits | index($c)) != null) | . as $c
+        | "\($p.id) awaits \($c), which docs plan \($d) makes pass, and \($d) waits for \($p.id) (it builds after the code plan its checks need): the two plans would wait for each other"] as $a
+    | def anc($ids): ($ids + [$r.plans[] | select(.id as $i | $ids | index($i) != null) | (.after // [])[]] | unique) as $n
+        | if ($n | length) == ($ids | length) then $ids else anc($n) end;
+      [$dw | to_entries[] | .key as $d | .value[] | . as $p
+        | select(anc([$p]) | index($d) != null)
+        | "\($p) comes after docs plan \($d) (in after, directly or through other plans), and \($d) waits for \($p) (it builds after the code plan its checks need): the two plans would wait for each other"] as $b
+    | ($a + $b)[0] // empty' "$1" 2> /dev/null || apply_internal "cannot judge the plans' waits"
 }
 
 # apply_adds_problem MERGED WS: the first add-only entry (plans[].adds, R323) of the milestone's plans in
@@ -856,6 +878,7 @@ cmd_apply() {
   one=$(jq -c '[(.plans // [])[]? | .id]' "$df")
   [ "$add" = false ] && [ "$patch" = false ] || one=$(jq -c '[(.plans // [])[]? | .id]' "$pf")
   [ -n "$problem" ] || problem=$(apply_docs_problem "$merged" "$one") || true
+  [ -n "$problem" ] || problem=$(apply_wait_problem "$merged") || true
   rm -f "$merged"
   vbw_guard_drop "$merged"
   [ -z "$problem" ] || apply_refuse "$problem"

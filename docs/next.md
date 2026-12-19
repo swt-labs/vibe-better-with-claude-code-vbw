@@ -126,6 +126,28 @@ requirements that together name at most two files and no risk category or
 risk path, in a repository of any size. The router plans those the same way,
 adding the one phase with `vbw apply --add` (docs/rigor.md).
 
+## Starting a milestone for backlog items
+
+```
+vbw milestone start "Refunds" T12 T15
+```
+
+`vbw milestone start TITLE [TODO...]` names the backlog items (`vbw todo`) the
+milestone is for. VBW records them on the milestone, puts each one in progress
+and names them. `vbw status` lists them with each one's status.
+
+It refuses, in one line with a `Next:` step and with nothing changed, a todo
+that does not exist, is done or dropped, or is named twice.
+
+`vbw ship` marks every listed todo that is still open or in progress done, and
+lists them in its message. A listed todo you dropped during the milestone stays
+dropped, and the message names it. A milestone started with no todos ships with
+no todo changed, and the message says none were listed.
+
+A mention never closes a todo: an id that appears in requirement, milestone or
+decision text (for example "later work: T7") leaves that todo open. Only the
+list given to `vbw milestone start` is closed at ship.
+
 ## The commit step (needs you)
 
 When the project's pre-commit hook refuses a commit of VBW's files (a secret scanner, a linter, a formatter), VBW keeps the failure in `.vbw/runtime/commit-failed.json` and the hook's full text in `.vbw/runtime/output/commit-failed.log`. Until it is dealt with, `vbw next` returns the `commit` step before any other, so you are never asked for an approval that cannot be recorded; `vbw approve` refuses with the same reason and records nothing.

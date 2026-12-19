@@ -24,7 +24,7 @@ VBW_LOADED_PROOFREUSE=1
 VBW_COMMAND_TIMEOUT=3600
 # shellcheck disable=SC2034 # read by cmd_prove and cmd_fix
 PROVE_FLAT='map_values(if $off or (.reads | type) != "object" then . + {reads: null}
-  else . + {dirs: .reads.dirs, git: .reads.git, reads: .reads.files, kernel_reads: (.reads.kernel_reads // [])} end)'
+  else . + {dirs: .reads.dirs, git: .reads.git, git_by: (.reads.git_by // []), reads: .reads.files, kernel_reads: (.reads.kernel_reads // [])} end)'
 
 # The fingerprints of the units' approved definitions. PROOFREUSE_FPS is the map
 # unit key ("check:ID", "command:NAME", "file:PATH") -> fingerprint (a JSON
@@ -359,7 +359,7 @@ proofreuse_save() {
     def runs($kind; $res): $res | keys[] as $n | $res[$n] as $x
       | select($x.status != "skipped" and $x.status != "waiting")
       | {key: "\($kind):\($n)", value: {fp: ($f[0]["\($kind):\($n)"] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds,
-          tail: ($x.tail // ""), reads: ($x.reads // null), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false)}};
+          tail: ($x.tail // ""), reads: ($x.reads // null), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false), git_by: ($x.git_by // [])}};
     [runs("check"; $c[0]), runs("command"; $m[0])] | from_entries')
   proofreuse_merge "$new" "${6:-[]}"
 }
@@ -478,6 +478,9 @@ PROOFREUSE_RULE_JQ='def parent: if test("/") then sub("/[^/]*$"; "") else "." en
            elif ($e.reads | type) != "array" then "no read list"
            elif $e.fp != $fps[$k] then "definition changed"
            elif $e.git == true then "reads the project through git"
+             + (($e.git_by // []) as $gb | if ($gb | length) == 0 then ""
+                elif ($gb | length) == 1 then ": the build of \($gb[0]) watches git"
+                else ": the builds of \($gb | join(", ")) watch git" end)
            else null end) as $r1
           | if $r1 != null then {key: $k, why: $r1}
             else

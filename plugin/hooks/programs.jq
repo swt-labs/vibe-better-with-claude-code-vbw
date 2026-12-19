@@ -27,7 +27,7 @@ def strip_heredocs:
       (if (if .tabs then ($l | sub("^\t+"; "")) else $l end) == .end then .end = null else . end)
     else
       ([$l | match("(?<!<)<<(-?)\\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\\2")] | first) as $m
-      | .out += [$l]
+      | .out[.out | length] = $l
       | if $m == null then . else .end = $m.captures[2].string | .tabs = ($m.captures[0].string == "-") end
     end)
   | .out | join("\n");
@@ -36,8 +36,14 @@ def strip_heredocs:
 # time that grows with its offset, so a script masked whole costs the square of its size
 # (R273). The text is masked a line at a time instead: a line that leaves a quote character
 # unpaired is held and joined with the lines after it until one holds the character that
-# can pair it, and the held text is then masked again from its start, so a string that
-# spans lines is masked as one, with the pairing the whole text would get.
+# can pair it, and the held text is then masked again, so a string that spans lines is masked
+# as one, with the pairing the whole text would get. Only the held text from its first
+# unpaired quote on is masked again: what lies before that quote is final, as a later line
+# can only pair that quote or the ones after it. A script in which a quote stays unpaired for
+# hundreds of lines (one with nested quotes, "$(cmd "$a")") therefore costs in step with its
+# size, not with the cube of the held text (R368, M72: a 311 KB script).
+# mask_chunk gives {text, q} and, when a quote stays unpaired, f: its offset, with ftext, the
+# masked text before it, and fq, the number of strings found before it.
 def mask_chunk($base):
   . as $s
   # A text with a # also looks for a comment, in the same left-to-right scan that pairs the
@@ -46,28 +52,36 @@ def mask_chunk($base):
   # nothing (R308). A # after a quote character no string has paired is inside the string
   # that character opens: the line stays held (mask), and the held text is masked again
   # from its start, where that string is paired whole. A text without a # pays nothing new.
-  | (if contains("#") then "'[^']*'|\"(?:\\\\.|[^\"\\\\])*\"|(?<![^\\s;&|()])#[^\\n]*"
-     else "'[^']*'|\"(?:\\\\.|[^\"\\\\])*\"" end) as $re
+  | (if contains("#") then "'[^']*'|\"(?:\\\\(?:.|\\n)|[^\"\\\\])*\"|(?<![^\\s;&|()])#[^\\n]*"
+     else "'[^']*'|\"(?:\\\\(?:.|\\n)|[^\"\\\\])*\"" end) as $re
   | [match($re; "g")] as $ms
   | reduce range($ms | length) as $i ({text: "", pos: 0, q: []};
       $ms[$i] as $m | $s[.pos:$m.offset] as $pre
+      | (if .f == null then ([$pre | match("['\"]")] | first) else null end) as $u
+      | (if $u == null then . else .f = .pos + $u.offset | .ftext = .text + $pre[:$u.offset] | .fq = (.q | length) end)
       | if ($m.string | startswith("#")) then
           .text += $pre | .pos = $m.offset + $m.length
         else .text += $pre + (["\u0001", ($base + (.q | length)), "\u0002"] | J)
           | .q += [$m.string] | .pos = $m.offset + $m.length end)
-  | .text += $s[.pos:] | {text, q};
+  | $s[.pos:] as $post
+  | (if .f == null then ([$post | match("['\"]")] | first) else null end) as $u
+  | (if $u == null then . else .f = .pos + $u.offset | .ftext = .text + $post[:$u.offset] | .fq = (.q | length) end)
+  | .text += $post | del(.pos);
 
+# An array in the state of a reduce grows in place only through an index: `.k += [x]` copies the array each time (jq 1.7), so a
+# script of tens of thousands of lines paid the square of its size (R368). append(K; XS) puts XS at the end of the array under .K.
+def append($k; $xs): reduce $xs[] as $x (.; .[$k][.[$k] | length] = $x);
 def mask:
   def settle($c):
     (.q | length) as $b | ($c | mask_chunk($b)) as $r
     | ([$r.text | match("['\"]"; "g").string] | unique) as $left
-    | if $left == [] then .text += [$r.text] | .q += $r.q | .pend = null
-      else .pend = $c | .need = "[" + ($left | join("")) + "]" end;
-  reduce split("\n")[] as $l ({text: [], q: [], pend: null, need: null};
+    | if $left == [] then .text[.text | length] = (.pre + $r.text) | .pre = "" | append("q"; $r.q) | .pend = null
+      else .pre += $r.ftext | append("q"; $r.q[:$r.fq]) | .pend = $c[$r.f:] | .need = "[" + ($left | join("")) + "]" end;
+  reduce split("\n")[] as $l ({text: [], q: [], pend: null, need: null, pre: ""};
       if .pend == null then settle($l)
       elif .need as $n | $l | test($n) then settle(.pend + "\n" + $l)
       else .pend += "\n" + $l end)
-  | if .pend == null then . else (.q | length) as $b | (.pend | mask_chunk($b)) as $r | .text += [$r.text] | .q += $r.q end
+  | if .pend == null then . else (.q | length) as $b | (.pend | mask_chunk($b)) as $r | .text[.text | length] = (.pre + $r.text) | append("q"; $r.q) end
   | {text: (.text | join("\n")), q};
 
 def unquote: if startswith("'") then .[1:-1] else .[1:-1] | gsub("\\\\(?<c>.)"; .c) end;
@@ -135,7 +149,7 @@ def segments:
     ($l | [splits(sep)]) as $segs
     | ($l | [match(sep; "g").string]) as $sp
     | reduce range($segs | length) as $i (.;
-        (if $segs[$i] | test("\\S") then .out += [{seg: $segs[$i], sub: .stack}] else . end)
+        (if $segs[$i] | test("\\S") then .out[.out | length] = {seg: $segs[$i], sub: .stack} else . end)
         | ($sp[$i] // "") as $s
         | if $s == "(" then .n += 1 | .stack += [.n]
           elif $s == ")" then .stack |= .[:-1]
@@ -388,7 +402,7 @@ def with_cwd_state($st; resolve):
     | until(.frames[-1].path as $t | $p[:($t | length)] == $t; .frames |= .[:-1])
     | until(.frames[-1].path | length >= ($p | length); .frames += [.frames[-1] + {path: $p[:(.frames[-1].path | length) + 1]}])
     | .frames[-1] as $f
-    | .out += [$c + {cwd: $f.cwd} + (if $f.un != null then {unplaced: $f.un} else {} end) + ($c | git_folder($f; resolve) // {})]
+    | .out[.out | length] = ($c + {cwd: $f.cwd} + (if $f.un != null then {unplaced: $f.un} else {} end) + ($c | git_folder($f; resolve) // {}))
     | .frames[-1] |= step($c; resolve));
 def with_cwd($start; resolve):
   with_cwd_state({frames: [{path: [], cwd: $start, un: null, dirs: []}]}; resolve) | .out;
@@ -403,7 +417,7 @@ def heredocs($start; resolve):
   split("\n") | reduce .[] as $l ({cur: null, st: {frames: [{path: [], cwd: $start, un: null, dirs: []}]}, seg: [], out: []};
         if .cur != null then (.cur.delim) as $d |
             if ($l | test((["^[ \\t]*", $d, "[ \\t]*$"] | J))) then
-              .out += [{line: .cur.line, text: (.cur.body | join("\n")), quoted: .cur.quoted, cwd: .cur.cwd, unplaced: .cur.un}] | .cur = null
+              .out[.out | length] = {line: .cur.line, text: (.cur.body | join("\n")), quoted: .cur.quoted, cwd: .cur.cwd, unplaced: .cur.un} | .cur = null
             else .cur.body += [$l] end
         else
           .seg += [$l]

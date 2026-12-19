@@ -29,15 +29,26 @@
 # file of the folder, it names inside the project; left out when it lies outside both. A
 # dep-info source under the git folder is a git read too. A git read marks the run git: it is
 # never reused and vbw mutate --none on its check is accepted on its reason, marked git.
+# R366 (T366, a user project on 2.1.43: a commit-stamping crate made every check of its copy run
+# again at every proof): a package's build-script output is its trace. Cargo opens it on every
+# build or test whose crate graph includes the package, fresh or not, and on no other (D944), so
+# VBW sets its access time back before each unit, and the package's dep-info, build outputs and
+# rerun-if-changed reads (a git read included) join a unit's read list only when that unit moved
+# the trace. A package with no build script has no trace and is read by every unit, as before.
+# Where VBW cannot tell (the file system records no reads, the package has no build-script
+# output, or two units of the copy ran at the same time) every check of the copy counts the
+# build as read, or keeps no list, and the reason is said; a doubt costs a run, never a reuse.
 # L1: the kernel on fixture projects whose checks run tools/cargo.sh, a stand-in for cargo test:
 # it reads Cargo.toml, decides by file dates alone what to rebuild (find -newer opens no file),
 # writes rustc's dep-info beside each build, runs b's build script when any file of package b is
 # newer than its output (its output names each line of b/rerun.txt, when there is one, as a
 # rerun-if-changed path, @GITDIR@ the copy's git folder as git rev-parse --git-dir prints it, read
-# from .git only when named and only when the script runs), and writes dist/, build/ and
-# __pycache__/ outputs. CARGO_LOG gets one
-# line per run: the check's name, each crate compiled or fresh, each other build folder kept or
-# absent. The tests pass only where the stand-in passes; real cargo is the probe's.
+# from .git only when named and only when the script runs), reads that output when the script
+# does not run (as Cargo does, D944), and writes dist/, build/ and __pycache__/ outputs; or
+# tools/stamp.sh, the stamp workspace's stand-in for cargo test -p (stamp_project). CARGO_LOG
+# gets one line per run: the check's name, each crate compiled or fresh, each other build folder
+# kept or absent. The tests pass only where the stand-in passes; real cargo is the probe's
+# (tools/probe-cargo-trace.sh, tools/probes/cargo-trace.json).
 
 load helper
 load fixture-helper
@@ -128,6 +139,8 @@ if stale "$d/build/b-2/output" b/build.txt b/src/lib.txt b/proto/x.txt; then
   fi
   line="$line brun=ran"
 else
+  # Fresh, Cargo still reads the build script's output (the package's trace, D944).
+  cat "$d/build/b-2/output" > /dev/null
   line="$line brun=fresh"
 fi
 [ -z "${CARGO_LOG:-}" ] || printf '%s\n' "$line" >> "$CARGO_LOG"
@@ -147,11 +160,91 @@ SH
   "$VBW" config set check_jobs 1 > /dev/null
 }
 
+# stamp_project: D944's workspace. stampy's build script stamps the commit (its output watches git's
+# HEAD and index), other depends on stampy, loner on neither; notes.txt is outside every package.
+# C1, C2 and C3 run tools/stamp.sh, a stand-in for cargo test -p stampy, -p other and -p loner: it
+# compiles each crate of the graph when its source is newer than its build, writing rustc's
+# dep-info; runs stampy's build script (it reads .git, writes the script's dep-info and the output)
+# when the output is missing or older than stampy/build.txt, and otherwise reads the output, as
+# Cargo does for every run whose graph includes stampy (D944); a run of loner never opens it. With
+# stampy/no-output in the commit the script leaves no output behind. check_jobs 1: one kept copy.
+stamp_project() {
+  vbw_setup
+  vbw_git_project
+  "$VBW" init > /dev/null
+  printf '# Stamp\n\n## Requirements\n\n- R1 [auto] Each crate passes its tests\n' > .vbw/spec.md
+  "$VBW" spec sync > /dev/null
+  printf 'target/\n' > .gitignore
+  printf '[workspace]\nmembers = ["stampy", "other", "loner"]\n' > Cargo.toml
+  local p
+  for p in stampy other loner; do
+    mkdir -p "$p/src"
+    printf '[package]\nname = "%s"\n' "$p" > "$p/Cargo.toml"
+    printf '%s\n' "$p" > "$p/src/lib.txt"
+  done
+  printf 'stamp the commit\n' > stampy/build.txt
+  printf 'notes\n' > notes.txt
+  mkdir -p tools
+  cat > tools/stamp.sh << 'SH'
+d=target/debug
+case $2 in stampy) g=stampy ;; other) g="stampy other" ;; *) g=$2 ;; esac
+line=$1
+mkdir -p "$d/deps" "$d/build/stampy-1" "$d/build/stampy-2"
+for c in $g; do
+  o=$d/deps/lib$c.rlib
+  if [ ! -f "$o" ] || [ -n "$(find "$c/src/lib.txt" -newer "$o")" ]; then
+    cat "$c/src/lib.txt" > "$o"
+    printf '%s: %s\n' "$PWD/$o" "$c/src/lib.txt" > "$d/deps/lib$c.d"
+    line="$line $c=compiled"
+  else
+    line="$line $c=fresh"
+  fi
+done
+case " $g " in
+  *" stampy "*)
+    out=$d/build/stampy-2/output
+    if [ ! -f "$out" ] || [ -n "$(find stampy/build.txt -newer "$out")" ]; then
+      gd=$(cd "$(sed -n 's/^gitdir: //p' .git)" && pwd -P)
+      printf '%s: %s\n' "$PWD/$d/build/stampy-1/build_script_build-1" stampy/build.txt > "$d/build/stampy-1/build_script_build-1.d"
+      : > "$d/build/stampy-1/build_script_build-1"
+      printf 'cargo:rerun-if-changed=%s/HEAD\ncargo:rerun-if-changed=%s/index\n' "$gd" "$gd" > "$out"
+      line="$line stamp=ran"
+    else
+      cat "$out" > /dev/null
+      line="$line stamp=fresh"
+    fi
+    [ ! -f stampy/no-output ] || rm -f "$out"
+    ;;
+esac
+[ -z "${CARGO_LOG:-}" ] || printf '%s\n' "$line" >> "$CARGO_LOG"
+echo "test result: ok"
+SH
+  jq -nc '{phases: [{id: "P1", title: "Stamp", reqs: ["R1"], goal: "g", criteria: ["c"], tier: "standard"}],
+    plans: [{id: "P1.1", phase: "P1", title: "Crates", reqs: ["R1"], files: ["stampy/", "other/", "loner/"], after: [], role: "dev", tasks: ["crates"]}],
+    checks: [{id: "C1", req: "R1", run: ["sh", "tools/stamp.sh", "C1", "stampy"], files: ["tools/stamp.sh"]},
+             {id: "C2", req: "R1", run: ["sh", "tools/stamp.sh", "C2", "other"], files: ["tools/stamp.sh"]},
+             {id: "C3", req: "R1", run: ["sh", "tools/stamp.sh", "C3", "loner"], files: ["tools/stamp.sh"]}],
+    rules: [{req: "R1", text: "stampy passes", check: "C1"},
+            {req: "R1", text: "other passes", check: "C2"},
+            {req: "R1", text: "loner passes", check: "C3"}]}' | "$VBW" apply > /dev/null
+  jq '.plans[0].status = "done"' .vbw/record.json > "$TEST_ROOT/edit.json" && cp "$TEST_ROOT/edit.json" .vbw/record.json
+  rm -f .vbw/runtime/glance.json
+  git add -A && git commit -q -m "feat(stamp): start"
+  "$VBW" approve > /dev/null
+  "$VBW" config set check_jobs 1 > /dev/null
+}
+
 setup_file() {
   fixture_build cargo cargo_project cargo
   fixture_build maven cargo_project maven
   fixture_build config cargo_project config
   fixture_build rerun cargo_project rerun
+  fixture_build stamp stamp_project
+  # A touch that sets no access time (-a): a file system that records no reads (R366); made once
+  # for the file, as macOS checks a new executable on its first run.
+  mkdir -p "$BATS_FILE_TMPDIR/noreads"
+  printf '#!/bin/sh\nfor a in "$@"; do case "$a" in -*a*) exit 0 ;; esac; done\nexec %s "$@"\n' "$(command -v touch)" > "$BATS_FILE_TMPDIR/noreads/touch"
+  chmod +x "$BATS_FILE_TMPDIR/noreads/touch"
 }
 setup() {
   fixture_copy cargo
@@ -199,7 +292,8 @@ has() {
 # or an act after !: chmod-git or
 # rm-git (the copy's .git file unreadable or gone) or chmod-output (the output unreadable), undone
 # after the collection. @C@ is the copy's path as given, @P@ its real path, @G@ its git folder as
-# git rev-parse --git-dir prints it, @L@ the same folder through the link. Prints one line per
+# git rev-parse --git-dir prints it, @L@ the same folder through the link. Each round reads the
+# output, as a unit whose Cargo run includes package b does (R366). Prints one line per
 # ROUND: the read list's {files, git}, or null when the collection fails.
 rerun_rounds() {
   printf '%s\n' "$@" > "$TEST_ROOT/rounds"
@@ -223,6 +317,8 @@ rerun_rounds() {
           *) printf "cargo:rerun-if-changed=%s\n" "$e" >> "$o" ;;
         esac
       done
+      # The round is a unit whose Cargo run used package b: it read b'"'"'s build-script output (R366).
+      cat "$o" > /dev/null
       case $act in
         chmod-git) chmod 000 "$c/.git" ;;
         rm-git) mv "$c/.git" "$R363_LINK/dotgit" ;;
@@ -483,4 +579,118 @@ rerun_rounds() {
   printf '%s\n' "$para" | grep -qE "git folder[^.]*read through git" || { echo "a path in the git folder being a read through git is not said: $para"; false; }
   printf '%s\n' "$para" | grep -qF 'through git' || { echo "reading through git is not said: $para"; false; }
   printf '%s\n' "$para" | grep -qE 'every (check|proof)[^.]*every proof|runs? again at every proof' || { echo "running at every proof is not said: $para"; false; }
+}
+
+# --- R366: a kept build counts as read only by the checks whose Cargo run used it ------------
+
+# trace_rounds VARIANT STEP...: in the one kept copy of fixture VARIANT, after a cold build when the
+# fixture has a stand-in, one unit per STEP: reads_reset, the STEP (a shell line run in the copy, or
+# "-" for nothing), then reads_collect. Prints one line per STEP: the read list as compact JSON, or
+# null when the collection fails. The access times are set by the steps themselves: no real cargo.
+trace_rounds() {
+  variant "$1"
+  shift
+  printf '%s\n' "$@" > "$TEST_ROOT/steps"
+  export R366_STEPS="$TEST_ROOT/steps"
+  run vbw_kernel '. "$VBW_LIB/proofcopy.sh"; . "$VBW_LIB/reads.sh"; mkdir -p "$VBW_RUNTIME"
+    proofcopy_create_slots 1; c=$PROOF_COPY; s=$(dirname "$c")/reads
+    if [ -f "$c/tools/cargo.sh" ]; then
+      reads_reset "$c" "$s"; (cd "$c" && sh tools/cargo.sh test cold > /dev/null); reads_collect "$c" "$s" > /dev/null
+    fi
+    while IFS= read -r step; do
+      if [ "$step" = again ]; then reads_reset "$c" "$s"; continue; fi
+      reads_reset "$c" "$s"
+      [ "$step" = - ] || (cd "$c" && eval "$step") > /dev/null 2>&1
+      if list=$(reads_collect "$c" "$s"); then printf "%s\n" "$list" | jq -c .; else echo null; fi
+    done < "$R366_STEPS"'
+}
+
+@test "R366 reads: a unit that read package b's build-script output (its trace) gets b's dep-info sources, package files and git read; the next unit, which did not, gets none of them, while package a, which has no build script, is read by both" {
+  trace_rounds rerun 'cat target/debug/build/b-2/output' 'cat a/src/lib.txt' 'sh tools/cargo.sh test warm' -
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "${#lines[@]}" -eq 4 ] || { echo "$output"; false; }
+  # A unit that reads nothing of a's own still counts a's dep-info: a has no build script, so no trace to tell by.
+  printf '%s\n' "${lines[3]}" | jq -e '.git == false and .files == ["a/src/lib.txt"]' > /dev/null \
+    || { echo "a package without a build script is not counted by a unit that read nothing: ${lines[3]}"; false; }
+  printf '%s\n' "${lines[0]}" | jq -e '.git == true and (.files | index("b/build.txt") and index("b/proto/x.txt") and index("b/src/lib.txt") and index("Cargo.lock") and index("a/src/lib.txt"))' > /dev/null \
+    || { echo "a unit that read b's trace: ${lines[0]}"; false; }
+  printf '%s\n' "${lines[1]}" | jq -e '.git == false and (.files | index("a/src/lib.txt")) and all(.files[]; (startswith("b/") or . == "Cargo.lock") | not)' > /dev/null \
+    || { echo "a unit that did not read b's trace was given b's build: ${lines[1]}"; false; }
+  printf '%s\n' "${lines[2]}" | jq -e '.git == true and (.files | index("b/build.txt") and index("a/src/lib.txt"))' > /dev/null \
+    || { echo "a warm stand-in run (Cargo reads b's output, fresh): ${lines[2]}"; false; }
+}
+
+@test "R366 reads: a package whose build script left no output has no trace, so every unit of the copy counts its build as read and the list names the reason; two units of the copy at the same time never split a trace; a project without Cargo reads as before" {
+  trace_rounds rerun 'rm -f target/debug/build/b-2/output; cat a/src/lib.txt'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s\n' "${lines[0]}" | jq -e '(.files | index("b/build.txt") and index("b/proto/x.txt") and index("b/src/lib.txt")) and (tostring | test("no build-script output"))' > /dev/null \
+    || { echo "a package with no build-script output was left out, or no reason was given: ${lines[0]}"; false; }
+  # A second unit began in the copy before the first was collected: the trace cannot be split.
+  trace_rounds rerun again 'cat a/src/lib.txt'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  [ "${lines[0]}" = null ] || { echo "units at the same time: the check keeps no read list, expected null: ${lines[0]}"; false; }
+  trace_rounds maven 'cat a/src/lib.txt'
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+  printf '%s\n' "${lines[0]}" | jq -e '.files == ["a/src/lib.txt"] and .git == false and (tostring | test("build-script|same time") | not)' > /dev/null \
+    || { echo "a project without Cargo.toml: ${lines[0]}"; false; }
+}
+
+@test "R366 proof: in D944's workspace (stampy's build script watches git, other depends on stampy, loner on neither) a new commit re-runs the checks of stampy and other, each naming stampy's build as the cause, and reuses loner's check" {
+  variant stamp
+  prove_ok
+  if printf '%s\n' "$output" | grep -qF 'this file system does not record'; then skip "this file system records no reads"; fi
+  [ "$(runs)" -eq 3 ] || { cat "$CARGO_LOG"; false; }
+  local store
+  store="$(git rev-parse --path-format=absolute --git-common-dir)/vbw/runs.json"
+  jq -e '.runs["check:C3"] | .git == false and (.reads | type == "array")' "$store" > /dev/null || { jq -c '.runs["check:C3"]' "$store"; false; }
+  touch_file notes.txt two
+  prove_ok
+  [ "$(runs)" -eq 5 ] || { echo "loner's check ran again, or a check of stampy or other was reused"; printf '%s\n' "$output"; cat "$CARGO_LOG"; false; }
+  printf '%s\n' "$output" | grep -qE 'C1 pass .*ran: .*through git.*stampy' || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -qE 'C2 pass .*ran: .*through git.*stampy' || { echo "$output"; false; }
+  printf '%s\n' "$output" | grep -qE 'C3 pass .* reused' || { echo "$output"; false; }
+}
+
+@test "R366 proof: a package whose build script leaves no output makes every check of the copy count its build as read, and the proof says so in one line naming the reason; where the file system records no reads, every check runs and the proof says that instead" {
+  variant stamp
+  : > stampy/no-output
+  git add stampy/no-output && git commit -q -m "chore(stamp): stampy leaves no output"
+  prove_ok
+  if printf '%s\n' "$output" | grep -qF 'this file system does not record'; then skip "this file system records no reads"; fi
+  [ "$(printf '%s\n' "$output" | grep -c 'no build-script output')" -eq 1 ] || { echo "not one line naming the missing build-script output:"; printf '%s\n' "$output"; false; }
+  local before
+  before=$(runs)
+  touch_file notes.txt two
+  PATH="$BATS_FILE_TMPDIR/noreads:$PATH" prove_ok
+  [ "$(runs)" -eq $((before + 3)) ] || { echo "a check was reused where the file system records no reads"; printf '%s\n' "$output"; cat "$CARGO_LOG"; false; }
+  printf '%s\n' "$output" | grep -qF 'does not record which files are read' || { echo "$output"; false; }
+}
+
+@test "R366 measured: tools/probes/cargo-trace.json records D944's probe repeated on Linux (ext4, relatime, current stable cargo): a build's output keeps its set-back access time under build and test of loner, and loses it under build and test of other and stampy and test --workspace" {
+  local f="$REPO_ROOT/tools/probes/cargo-trace.json"
+  [ -f "$REPO_ROOT/tools/probe-cargo-trace.sh" ] || { echo "no tools/probe-cargo-trace.sh"; false; }
+  [ -f "$f" ] || { echo "no $f"; false; }
+  jq -e '[.runs[] | select(.os == "linux")] | length >= 1 and all(.[];
+      .fs == "ext4" and (.mount | test("(^|,)relatime(,|$)")) and (.mount | test("noatime") | not)
+      and (.cargo | test("^cargo [0-9]")) and (.machine | type == "string" and length > 0) and (.evidence | test("^L[0-9]"))
+      and (.date | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}"))
+      and .moved == {"build -p loner": false, "test -p loner": false, "build -p other": true, "test -p other": true,
+                     "build -p stampy": true, "test -p stampy": true, "test --workspace": true})' "$f" || { cat "$f"; false; }
+}
+
+@test "R366 docs: docs/proof.md's Reuse of results paragraph for Rust copies says a build counts as read only by the checks whose Cargo run used it, by the access time of its build-script output, and when every check of the copy still counts it as read and how the proof says so" {
+  local para
+  para=$(grep '^Reuse of results: a check in a Rust copy' "$REPO_ROOT/docs/proof.md")
+  [ -n "$para" ] || { echo "no Reuse of results paragraph for Rust copies"; false; }
+  ! printf '%s\n' "$para" | grep -qF 'until VBW can tell which checks use that build' || { echo "the paragraph still says VBW cannot tell: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'build-script output' || { echo "the trace (the build-script output) is not named: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'access time' || { echo "the access time is not named: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'only (by )?the checks whose' || { echo "only the checks whose Cargo run used the package is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'every check of the copy' || { echo "the fallback (every check of the copy) is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'does not record which files are read' || { echo "a file system that records no reads is not named: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'no build-script output' || { echo "a package with no build-script output is not named: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'ran at the same time' || { echo "units that ran at the same time are not named: $para"; false; }
+  printf '%s\n' "$para" | grep -qE 'says so in one line' || { echo "the line the proof prints is not said: $para"; false; }
+  printf '%s\n' "$para" | grep -qF 'keeps no read list' || { echo "the concurrent case (no read list, runs again) is not said: $para"; false; }
+  ! printf '%s\n' "$para" | grep -qE 'In three cases' || { echo "the paragraph still promises a line for three cases: $para"; false; }
 }

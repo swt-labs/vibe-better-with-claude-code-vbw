@@ -50,12 +50,19 @@ cmd_status() {
     }'
     return 0
   fi
+  # The milestone's todos with each one's status (R370): the slim record keeps no todo ids, so the
+  # record is read once, and only when the milestone has todos.
+  local mtodos=
+  if printf '%s' "$slim" | jq -e '(.milestone.todos // []) | length > 0' > /dev/null; then
+    mtodos=$(record_read | jq -r '. as $r | "todos: \([.milestone.todos[] | . as $id | ([$r.todos[] | select(.id == $id)][0].status // "unknown") as $s | "\($id) \($s | sub("_"; " "))"] | join(", "))"') || return $?
+  fi
   # A blocked plan: its named task (when there is one) and the reason, kept by the slim record.
-  printf '%s\n' "$slim" | jq -r --argjson iv "$interview" --arg pdone "$pdone" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
+  printf '%s\n' "$slim" | jq -r --arg mtodos "$mtodos" --argjson iv "$interview" --arg pdone "$pdone" --argjson step "$step" --argjson road "${road:-null}" "$VBW_STEP_DEFS"'.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur |
     "\(.project.name) · \(.milestone.id) \(.milestone.title) (\(.milestone.status))",
     "requirements: \([$cur[] | select(.status == "proven" or .status == "accepted")] | length)/\($cur | length) proven",
     ([.requirements[] | select(.queued) | .id] | if length > 0 then "queued: \(length) requirement\(if length == 1 then "" else "s" end) (\(join(", ")))" else empty end),
     "phases: \([.phases[] | select(.milestone == $m)] | length) · open fixes: \([.fixes[] | select(.status == "open")] | length) · open todos: \([.todos[] | select(.status == "open" or .status == "in_progress")] | length)",
+    (if $mtodos != "" then $mtodos else empty end),
     # A built plan whose awaited check has no passing result yet (R250), derived here, never stored.
     (. as $r | .plans[] | select(.status == "done") | . as $p
       | [(.awaits // [])[] | select(($r.evidence.checks[.].status // "") != "pass")] | select(length > 0)

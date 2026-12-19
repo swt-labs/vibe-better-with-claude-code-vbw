@@ -34,7 +34,7 @@ record_violation() {
 # the one definition (R247), so an older VBW says the project needs a newer VBW instead
 # of calling the record corrupt. Records of schemas 1 to 3 written by an older VBW
 # are read and become format 4 on their next write.
-VBW_SCHEMA_MAX=24
+VBW_SCHEMA_MAX=25
 
 # The schema of the record at FILE when it is a number above the highest this
 # VBW reads (written by a newer VBW); empty and status 1 otherwise. A
@@ -671,19 +671,9 @@ def shared_file($a; $b): first((($a.files // [])[], ($b.files // [])[] | select(
   (($a.files // [])[] as $x | ($b | plan_files)[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end),
   (($a.adds // [])[] as $x | ($b.files // [])[] as $y | if ($x | covers($y)) then $y elif ($y | covers($x)) then $x else empty end));
 def clash($a; $b): ([shared_file($a; $b)][0]) != null or clash_ws($a; $b) != null;
-def wave($done; $ws): [.[] | select(all((.after // [])[]; . as $a | any($done[]; . == $a)))]
+def wave($done; $ws): [.[] | select(all(((.after // []) + (.waits // []))[]; . as $a | any($done[]; . == $a)))]
   | map(ws_plan($ws))
   | reduce .[] as $p ({ids: [], acc: []}; if any(.acc[]; clash(.; $p)) then . else .ids += [$p.id] | .acc += [$p] end) | .ids;
-# waves($m; $ws): on the record, the milestone'"'"'s build waves as vbw next schedules them
-# (blocked plans are skipped): the ids of the plans each wave runs, in wave order.
-# The approval'"'"'s waves line (vbw show contract) and the road (lib/road.jq) both use it.
-def waves($m; $ws): . as $r
-  | {done: [.plans[] | select(.status == "done" or .status == "waiting") | .id],
-     left: [.plans[] | select(.status != "done" and .status != "blocked" and .status != "waiting" and (.phase as $p | any($r.phases[]; .id == $p and .milestone == $m)))], w: []}
-  | until(.left | length == 0; .done as $d
-      | (.left | wave($d; $ws)) as $ids
-      | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)
-  | .w;
 # own_rules($p): on the record, the one definition of a plan'"'"'s own rules (R209), as
 # [{req, n, text, check, plan}] (n: the rule'"'"'s number in its requirement, retired rules
 # counted; plan: the plan the rule names, null when it names none). The live rules of
@@ -714,4 +704,32 @@ def strengthen_files($p): . as $r
 def owed_rules($p): . as $r | ([.plans[] | select(.id == $p)][0]) as $pl
   | ([$r.phases[] | select(.id == $pl.phase)][0].tier // "") as $tier
   | if $pl == null or ($tier | IN("standard", "deep") | not) then [] else own_rules($p) end;
+# docs_waits (R369, T374), on the record: the one definition of what a docs plan (role docs) implies it
+# waits for, as {docs plan id: [code plan ids]}: the code plans (any other role) of its phase that are
+# not done and that serve the requirement of a check its own rules (own_rules) name, or whose own rules
+# name a check sharing a check file with one of those checks. Docs plans that are done or blocked, or
+# that have no such code plan, are left out. with_waits($r) puts each as "waits" on the plans of a list
+# (an in-memory field, never written), which wave reads as it reads after; vbw next, the approval'"'"'s
+# waves line and the road (waves) all go through it, so they agree.
+def docs_waits: . as $r
+  | [$r.plans[] | select(.role == "docs" and .status != "done" and .status != "blocked") | . as $d
+      | ([$r | own_rules($d.id)[].check] | unique) as $dc
+      | select(($dc | length) > 0)
+      | [$r.checks[] | select(.id as $i | $dc | index($i) != null)] as $dk
+      | {key: $d.id, value: [$r.plans[] | select(.role != "docs" and .status != "done" and .phase == $d.phase) | . as $p
+          | select(any($dk[]; .req as $q | $p.reqs | index($q) != null)
+              or (([$r | own_rules($p.id)[].check] | unique) as $pc
+                  | any($r.checks[] | select(.id as $i | $pc | index($i) != null) | (.files // [])[]; . as $f | any($dk[] | (.files // [])[]; . == $f)))) | .id]}
+      | select(.value | length > 0)] | from_entries;
+def with_waits($r): ($r | docs_waits) as $dw | map(if $dw[.id] != null then . + {waits: $dw[.id]} else . end);
+# waves($m; $ws): on the record, the milestone'"'"'s build waves as vbw next schedules them
+# (blocked plans are skipped): the ids of the plans each wave runs, in wave order.
+# The approval'"'"'s waves line (vbw show contract) and the road (lib/road.jq) both use it.
+def waves($m; $ws): . as $r
+  | {done: [.plans[] | select(.status == "done" or .status == "waiting") | .id],
+     left: ([.plans[] | select(.status != "done" and .status != "blocked" and .status != "waiting" and (.phase as $p | any($r.phases[]; .id == $p and .milestone == $m)))] | with_waits($r)), w: []}
+  | until(.left | length == 0; .done as $d
+      | (.left | wave($d; $ws)) as $ids
+      | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)
+  | .w;
 '"$(cat "$VBW_LIB/rigor-defs.jq")"

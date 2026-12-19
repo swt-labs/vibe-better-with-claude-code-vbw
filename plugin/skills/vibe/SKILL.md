@@ -165,7 +165,7 @@ wrong: ask what, then `vbw req reject <id> "<their words>"`. Skip for now: `vbw 
 **ship** (needs user): summarize what was delivered (`vbw status`, `vbw show roadmap`); with `detail.later`, name them and ask once: ship now and judge them in the next milestone, or judge them now. Otherwise ask whether to ship. Yes: `vbw ship`; then follow `vbw:whats-next` (the ship never waits for it).
 
 **milestone** (needs user): ask what next milestone is about,
-`vbw milestone start "<title>"`, then `spec`.
+`vbw milestone start "<title>"`, then `spec`. When the milestone is for backlog items, pass their ids: `vbw milestone start "<title>" <todo ids>` (they go in progress; `vbw ship` marks them done).
 
 **Changing the plan** (add, change or drop mid-way): `vbw spec add`, or edit `.vbw/spec.md` and `vbw spec sync`. `vbw next` then asks for planning again; the approval menu follows.
 

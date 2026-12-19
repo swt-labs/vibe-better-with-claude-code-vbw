@@ -195,8 +195,8 @@ teardown_file() { fixture_teardown; }
 
 @test "#738: a proof's copy_slots makes the record schema 11; evidence whose own has no copy_slots still reads; a malformed copy_slots makes the record corrupt" {
   prove_ok
-  jq -e '.schema == 11' .vbw/record.json || { echo "schema $(jq .schema .vbw/record.json), not 11"; false; }
-  jq -L "$PLUGIN_ROOT/lib" 'include "record-schema"; del(.evidence.own.copy_slots) | .schema = schema_of' .vbw/record.json > "$TEST_ROOT/edit.json" && cp "$TEST_ROOT/edit.json" .vbw/record.json
+  jq -L "$PLUGIN_ROOT/lib" -e 'include "record-schema"; del(.costs) | schema_of == 11' .vbw/record.json || { echo "schema without costs not 11"; false; }
+  jq -L "$PLUGIN_ROOT/lib" 'include "record-schema"; del(.evidence.own.copy_slots, .costs) | .schema = schema_of' .vbw/record.json > "$TEST_ROOT/edit.json" && cp "$TEST_ROOT/edit.json" .vbw/record.json
   jq -e '.schema < 10' .vbw/record.json
   vbw_run show evidence
   [ "$status" -eq 0 ] || { echo "$output"; false; }

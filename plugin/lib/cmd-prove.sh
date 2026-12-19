@@ -35,7 +35,7 @@ cmd_prove() {
   esac
   vbw_require_project
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
-  local cur causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own awaited left
+  local cur causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own proof awaited left build_notes=''
   # This session's Stop hook waits while the mark names a live process (R98).
   if [ -n "$(vbw_session)" ]; then
     mark="$VBW_RUNTIME/proving.$(vbw_session)"
@@ -147,6 +147,8 @@ cmd_prove() {
     | with_entries(if .value.status == "waiting" and (.key | IN($ids[])) then .value += {status: "skipped", left: true, tail: "left to the main session: it runs vbw check --main between the waves, and vbw prove outside a run"} else . end)') || return $?
   fi
   commands=$(prove_stamp "$record" command "$commands" "$at" "$WHY_COMMANDS") || return $?
+  # Where VBW could not tell which units used a kept build, a read list says so: one line (R366).
+  prove_build_notes "$checks" "$commands" "$files"
   # A reused pass ended as the check expects: its exit status is the expected one.
   vbw_arg record "$record"
   checks=$(proofreuse_join "$(printf '%s' "$record" | jq -c '[.checks[].id]')" "$REUSE_CHECKS" "$checks" \
@@ -214,13 +216,21 @@ cmd_prove() {
   RECORD_DEFER=1 record_update "$VBW_JQ_DEFS$(cat "$VBW_LIB/prove.jq")" --slurpfile ev "$evf" --argjson cap "$VBW_FIX_CAP" --slurpfile cur "$curf" --arg at "$at"
   # The record as this proof leaves it, without the evidence or the schema (D296): the
   # next prove's "nothing committed" cause fires only while this fingerprint still holds
-  # (R175, R103). The write of own below can raise the schema (copy_slots).
-  fp=$(proofreuse_record_fp < "$VBW_RECORD") || return $?
+  # (R175, R103). It is taken with this proof's costs line in, as the write below leaves
+  # the record, so that write never breaks it. The write of own can raise the schema (copy_slots).
   prooftime_step record
   # The split, its wall time read after the record step: the wall covers every step but
   # the units' own tracking; the write of the split, the commit and the summary follow it.
   own=$(prooftime_total) || return $?
-  record_update '.evidence.record = $fp | .evidence.own = $own' --arg fp "$fp" --argjson own "$own"
+  # The proof's wall time and its wait join costs.proofs in this same write (R371).
+  proof=$(prooftime_proof) || return $?
+  local sid costs
+  sid=$(vbw_session) || return $?
+  costs='if (.milestone | type) == "object" and (.milestone.id // null) != null
+      then .costs.proofs = ((.costs.proofs // []) + [{milestone: .milestone.id, session: ($sid | if . == "" then null else . end)} + $proof | {milestone, session, started, ended, wait}])
+      else . end'
+  fp=$(jq -c --arg sid "$sid" --argjson proof "$proof" "$costs" "$VBW_RECORD" | proofreuse_record_fp) || return $?
+  record_update ".evidence.record = \$fp | .evidence.own = \$own | $costs" --arg fp "$fp" --argjson own "$own" --argjson proof "$proof" --arg sid "$sid"
   vbw_guard_drop "$evf"
   vbw_guard_drop "$curf"
   # The evidence is part of the plan of record: commit it, so a proof never
@@ -232,10 +242,21 @@ cmd_prove() {
   VBW_DIE_HOOK=; proofcopy_warn_stale
   [ -z "$mark" ] || vbw_guard_drop "$mark"
   local rc=0
+  [ -z "$build_notes" ] || vbw_out '%s' "$build_notes"
   prove_summary "$causes" || rc=$?
   slots_say
   [ -n "$CHECKS_NICE" ] || printf 'nice was not found: units ran at normal priority\n' >&2
   return "$rc"
+}
+
+# prove_build_notes RESULTS...: sets build_notes (cmd_prove's own) to one line for each reason a
+# read list of this proof names for a kept build it could not attribute to the units that used it
+# (reads_depinfo): the reason, the packages, and that every unit of the copy counts the build as
+# read. A doubt costs a run, never a reuse.
+prove_build_notes() {
+  build_notes=$(printf '%s\n' "$@" | jq -rs '[.[] | objects | .[]? | objects | .reads | objects | .reasons // [] | .[]]
+      | group_by(.why)[] | "  \(.[0].why) (\(map(.pkg) | unique | join(", "))): every check of the copy counts that build as read"' 2> /dev/null) || build_notes=''
+  [ -z "$build_notes" ] || build_notes+=$'\n'
 }
 
 # prove_save: the results of the units this proof ran (checks, commands, files) go to the

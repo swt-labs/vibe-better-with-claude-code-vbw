@@ -4,7 +4,15 @@
 # (jq ... | { . read.sh; }), so that no process starts for it. The guard prints either nothing,
 # one decision (a deny JSON line), or a request, and always ends with the line vbw-guard-done.
 # - The end line missing (jq failed, was not found, or ran past its time limit): exit 1. The
-#   command's fail-closed handler then answers: blocked during a run, silent otherwise.
+#   command's fail-closed handler then answers: blocked during a run, silent otherwise. The Bash
+#   command (vbw_sk=1) has the guard's error text come down the pipe too, and during a run (o=1) a
+#   guard that died with no line of error text was stopped by its CPU limit (the shell gives no
+#   status through a pipe), so the answer names the command and a next step (vbw_cut, R368): the
+#   command the guard said it was judging (its vbw-judging line), else, with exit 6, the one the
+#   handler reads from the hook's own input, which the guard had not yet read. A second pass or a
+#   script read stopped by the limit (the status 152, or 137 where the hard limit is the soft one)
+#   is named the same way. A crash keeps the generic answer. Exit 5 is an answer already given
+#   (on stdout as a deny, else on stderr): the command exits 2 without its generic line.
 # - A decision: printed as it is.
 # - A request: line 1 vbw-read, line 2 the hook input as one JSON line, then one line
 #   target<TAB>absolute path<TAB>refusal per write target (one inside the hook's own folder too, since a project nested there is its own). The
@@ -28,22 +36,54 @@
 #   (R273: the read costs in step with the size, and a huge script is not worth it). The git lookup and
 #   the read happen on this path only. The hook command's variables p (project), s (session
 #   folder), r (record), g (glance) and o (run open) are the guard's own.
-# Prints only the answer. The whole reader is parameter expansion, tests, read and printf.
+# Each second pass runs as $({ ...; } 2> /dev/null): a shell such as dash (Linux's sh) writes its own
+# note on a child stopped by a signal ("CPU time limit exceeded") to the stderr of the shell that
+# waits, which would reach Claude beside the answer. The guard commands in hooks.json run their
+# pipeline the same way, with this reader's own stderr kept on fd 3.
+# Prints only the answer. The whole reader is parameter expansion, tests, read and printf; only a call that was
+# cut off by its CPU limit starts jq, to build its answer.
+
+# vbw_cut KIND NAME: the guard was cut off by its CPU limit (SIGXCPU; SIGKILL where the hard limit
+# is the soft one) while a run is open: block the call with an answer naming what it was judging,
+# the script or the command, and the next step (R368). A crash keeps the generic answer. The
+# answer is a deny; when jq cannot build it, exit 5 with the same words on stderr, which the
+# hook command turns into exit 2 without adding its generic line.
+vbw_cut() {
+  jq -nc --arg kind "$1" --arg name "$2" \
+    '"the guard ran past its CPU time limit while judging the \($kind) \($name | if length > 200 then .[:200] + "..." else . end), so this call is blocked\nNext: split the \($kind) into smaller parts or simplify it, then retry; vbw doctor shows the guard if this keeps happening" as $m
+     | {hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: ("VBW guard: " + $m)},
+        systemMessage: ("VBW guard blocked this call: " + ($m | split("\n")[0]))}' 2> /dev/null && exit 0
+  echo "VBW guard: the guard ran past its CPU time limit while judging the $1 ${2%%"$vbw_nl"*}, so this call is blocked. Next: split the $1 into smaller parts or simplify it, then retry; vbw doctor shows the guard if this keeps happening" >&2
+  exit 5
+}
 
 vbw_nl='
 '
 vbw_tab='	'
-vbw_hook='' vbw_deny='' vbw_reqs='' vbw_scripts='' vbw_read=0 vbw_done=0
+# The handler sources this file once more with vbw_cutnow=1 and the hook's input line in vbw_in: the cut-off answer, nothing read.
+if [ "${vbw_cutnow:-}" = 1 ]; then
+  vbw_cut command "$(printf '%s\n' "${vbw_in:-}" | jq -r '.tool_input.command // empty' 2> /dev/null)"
+fi
+
+vbw_hook='' vbw_deny='' vbw_reqs='' vbw_scripts='' vbw_read=0 vbw_done=0 vbw_err=0 vbw_judging=''
 while IFS= read -r vbw_line; do
   case $vbw_line in
     vbw-guard-done) vbw_done=1; break ;;
+    "vbw-judging "*) vbw_judging=${vbw_line#vbw-judging } ;;
     vbw-read) vbw_read=1; IFS= read -r vbw_hook || exit 1 ;;
     "target$vbw_tab"*) vbw_reqs=$vbw_reqs$vbw_line$vbw_nl ;;
     "script$vbw_tab"*) vbw_scripts=$vbw_scripts${vbw_line#script"$vbw_tab"}$vbw_nl ;;
-    *) vbw_deny=$vbw_line ;;
+    "{"*) vbw_deny=$vbw_line ;;
+    *) vbw_err=1 ;;
   esac
 done
-[ "$vbw_done" = 1 ] || exit 1
+if [ "$vbw_done" != 1 ]; then
+  if [ "${vbw_sk:-0}" = 1 ] && [ "${o:-0}" = 1 ] && [ "$vbw_err" = 0 ]; then
+    [ -z "$vbw_judging" ] || vbw_cut command "$(printf '%s\n' "$vbw_judging" | jq -r 'fromjson' 2> /dev/null)"
+    exit 6
+  fi
+  exit 1
+fi
 if [ "$vbw_read" != 1 ]; then
   [ -z "$vbw_deny" ] || printf '%s\n' "$vbw_deny"
   exit 0
@@ -92,10 +132,11 @@ while [ -n "$vbw_rest" ]; do
   vbw_gl=$vbw_p/.vbw/runtime/glance.json
   if [ -f "$vbw_gl" ] && [ -r "$vbw_gl" ] && [ "$vbw_gl" -nt "$vbw_p/.vbw/record.json" ]; then vbw_g=$vbw_gl; fi
   if [ -e "$vbw_p/.vbw/runtime/run-open" ]; then vbw_o=1; fi
-  if vbw_out=$(printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "$vbw_g" --arg root "$vbw_p" --arg dir "$vbw_p" --arg open "$vbw_o" \
-      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "$vbw_p/.vbw/record.json" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json" --args "$@" 2> /dev/null); then
+  if vbw_out=$({ printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "$vbw_g" --arg root "$vbw_p" --arg dir "$vbw_p" --arg open "$vbw_o" \
+      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "$vbw_p/.vbw/record.json" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json" --args "$@"; } 2> /dev/null); then
     [ -z "$vbw_out" ] || { printf '%s\n' "$vbw_out"; exit 0; }
-  elif [ "$vbw_o" = 1 ]; then
+  elif vbw_rc=$?; [ "$vbw_o" = 1 ]; then
+    case $vbw_rc in 137 | 152) vbw_cut command "$(printf '%s\n' "$vbw_hook" | jq -r '.tool_input.command // .tool_input.file_path // empty' 2> /dev/null)" ;; esac
     echo "VBW guard: the guard failed while a run is open, so this call is blocked. Next: run vbw doctor to see why, then retry" >&2
     exit 4
   fi
@@ -135,10 +176,11 @@ while [ -n "$vbw_rest" ]; do
   fi
   set -- --arg interp "$vbw_int" --arg written "$vbw_wr" --arg abs "$vbw_abs" --arg cwd "$vbw_cwd" --arg mode "$vbw_mode"
   if [ -f "$vbw_abs" ] && [ -r "$vbw_abs" ]; then set -- "$@" --rawfile script "$vbw_abs"; else set -- "$@" --arg missing 1; fi
-  if vbw_out=$(printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "${g:-/dev/null}" --arg root "${p:-.}" --arg dir "${s:-.}" --arg open "${o:-0}" "$@" \
-      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "${r:-/dev/null}" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json" 2> /dev/null); then
+  if vbw_out=$({ printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "${g:-/dev/null}" --arg root "${p:-.}" --arg dir "${s:-.}" --arg open "${o:-0}" "$@" \
+      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "${r:-/dev/null}" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json"; } 2> /dev/null); then
     [ -z "$vbw_out" ] || { printf '%s\n' "$vbw_out"; exit 0; }
-  elif [ "${o:-0}" = 1 ]; then
+  elif vbw_rc=$?; [ "${o:-0}" = 1 ]; then
+    case $vbw_rc in 137 | 152) vbw_cut script "$vbw_wr" ;; esac
     echo "VBW guard: the guard failed while a run is open, so this call is blocked. Next: run vbw doctor to see why, then retry" >&2
     exit 4
   fi
