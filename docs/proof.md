@@ -1670,6 +1670,19 @@ never from file names, and not from the `files` a check declares. A check that
 declares no files is judged by what it read, like any other, and a documentation
 file a check reads is on its read list like any other file.
 
+**What the kernel opens.** A kernel command opens only the library files its
+path uses (`plugin/lib/*.sh`), so an edit to one library file re-runs only the
+units that run a command using it. `vbw version`, `vbw help` and an unknown
+command open `core.sh` and nothing else. A command file (`cmd-*.sh`) loads a
+library in the function or branch that runs it. For example, a plain
+`vbw commit`, `vbw apply` and `vbw plan done` of a plan without add-only files
+never open `adds.sh`; `vbw add` and a plan with add-only files do. After an edit
+to `plugin/lib/adds.sh`, a test that runs only `vbw apply` keeps its reused
+result, and a test that reads `adds.sh` runs again, with the file named as the
+reason. `tests/lib-reads.bats` is the table that pins this: it walks a project
+from init to ship and fails when a command opens a library file its path never
+runs.
+
 **When a result is reused.** A check's last pass is reused when the check has a
 read list and nothing on it has changed since that pass.
 
