@@ -245,8 +245,9 @@ testfiles_save() {
   new=$(jq -nc --slurpfile r <(printf '%s' "$2") --slurpfile f <(printf '%s' "$PROOFREUSE_FPS") --arg tree "$3" --arg at "$4" '
     [$r[0] | keys[] as $p | .[$p] as $x
      | select($x.status != "skipped" and $x.status != "waiting")
-     | {key: ("file:" + $p), value: {fp: ($f[0]["file:" + $p] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds, tail: ($x.tail // ""),
-         reads: (if $x.reads == null then null else ($x.reads + [$p] | unique) end), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false)}}]
+     | {key: ("file:" + $p), value: ({fp: ($f[0]["file:" + $p] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds, tail: ($x.tail // ""),
+         reads: (if $x.reads == null then null else ($x.reads + [$p] | unique) end), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false)}
+         + (if ($x.scaled | type) == "number" then {scaled: $x.scaled} else {} end))}]
     | from_entries')
   proofreuse_merge "$new"
 }
