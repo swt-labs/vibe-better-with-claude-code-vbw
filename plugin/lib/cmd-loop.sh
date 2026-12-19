@@ -75,6 +75,12 @@ loop_next() {
   if printf '%s' "$rec" | jq -e '.loop.ended != null' > /dev/null; then
     loop_ended_answer "$rec"; return 0
   fi
+  # shellcheck source=cmd-approve.sh
+  . "$VBW_LIB/cmd-approve.sh"
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
+  # shellcheck source=sessions.sh
+  . "$VBW_LIB/sessions.sh"
   loop_step
 }
 
