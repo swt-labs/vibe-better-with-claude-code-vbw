@@ -1340,18 +1340,39 @@ For every check run fresh, use `vbw prove --full` (see
 
 #### A version bump
 
+A release bump (`bash tools/bump-version.sh`, plus the release's changelog
+entry) changes five version files and the changelog:
+
+- `VERSION`
+- `plugin/VERSION`
+- `plugin/.claude-plugin/plugin.json`
+- `.claude-plugin/marketplace.json`
+- `marketplace.json`
+- `plugin/CHANGELOG.md`
+
+A bump alone re-runs only the units that depend on the version. Every other
+unit is reused. That includes a unit whose kernel writes a record and a unit
+that runs the kernel of a linked copy of the plugin (a test that makes the copy
+with `tests/plugin-copy.bash`: neither the copy nor a command run from it reads
+the plugin's `VERSION` or `CHANGELOG.md`).
+
+- A unit that reads a version file itself runs again. Its reason reads `reads
+  the version: <file>`, with the file it read: `plugin/.claude-plugin/plugin.json`,
+  `plugin/VERSION` or `marketplace.json`. A command reads the version itself
+  when it prints or compares it, such as `vbw version` or the status line.
+- A unit that reads the content of `plugin/CHANGELOG.md` runs again. Its reason
+  reads `plugin/CHANGELOG.md changed`.
+- Any other change to a version file runs its readers again, with `<file>
+  changed`. Examples are a renamed field of `marketplace.json` and
+  `plugin/VERSION` holding more than a version.
+
 Every record write reads the version in `plugin/.claude-plugin/plugin.json`
 (the writer file). That read is the kernel's own, not the unit's. When a unit
 runs, VBW sets `VBW_KERNEL_READS` to a file; the kernel logs each of its own
 reads of `plugin.json` there, and `vbw version` logs nothing. The proof then
-leaves those reads out of what the unit depends on.
-
-- A change of only the version value reruns only the units that read the
-  version themselves. Their reason reads `reads the version:
-  plugin/.claude-plugin/plugin.json`. Every other unit is reused, including
-  one whose only contact with `plugin.json` is the kernel's read.
-- Any other change to `plugin.json` reruns every unit that read it, through the
-  kernel or itself. The reason reads `<file> changed`.
+leaves those reads out of what the unit depends on. Kernels that record the
+writer version at the same moment leave the access time of `plugin.json` where
+it was and log every read.
 
 `vbw prove` names each unit that ran again and why.
 
