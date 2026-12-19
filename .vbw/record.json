@@ -119710,13 +119710,267 @@
         "tools/check-plugin-copies.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tests/plugin-copy.bash (new, loaded with 'load plugin-copy'): vbw_plugin_copy DEST [FILE...] makes every folder of $PLUGIN_ROOT a real folder in DEST and every file a link to the plugin's own, each named FILE a real copy; it refuses a name that is not a file of the plugin and a DEST that exists, naming it, and makes no copy. A working prototype is at .vbw/runtime/scratch/p294/plugin-copy.bash",
         "vbw_plugin_copy_check: each copy leaves a stamp in $TEST_ROOT; the check fails naming every file of the copied plugin changed since its copy (a write through a link). tests/helper.bash's vbw_teardown already runs it when it is defined (changed at planning), so the report is automatic",
         "tools/check-plugin-copies.sh ROOT (new): names file and line of each cp -R, -r or -a of the whole plugin ($PLUGIN_ROOT, $PLUGIN_ROOT/, $PLUGIN_ROOT/.) in ROOT/tests/*.bats and *.bash, except tests/plugin-copy.bash, skipping comments; exits 0 when none, 1 when some; shellcheck clean",
         "C885, C886 and C887 green; the 30 test files converted at planning to vbw_plugin_copy pass under PATH=/bin:$PATH and bash 5 from a path with a space, and leave the real plugin unchanged"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-19T15:34:45Z",
+          "head": "45df177365e239699a08bd798692f8fdf9c33e19",
+          "first": true,
+          "checks": {
+            "C885": "red",
+            "C886": "red",
+            "C887": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R372",
+            "k": 14
+          },
+          "what": "named files stay links instead of real copies",
+          "files": [
+            "tests/plugin-copy.bash"
+          ],
+          "checks": {
+            "C885": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:11Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tests/plugin-copy.bash",
+              "sha256": "20db2e7d791219514a54bfdbc803c8a6197cdca6811f8278b6b62e922c943b5f"
+            }
+          ],
+          "runs": {
+            "C885": {
+              "status": "fail",
+              "seconds": 4.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 15
+          },
+          "what": "making the copy reads lib/adds.sh",
+          "files": [
+            "tests/plugin-copy.bash"
+          ],
+          "checks": {
+            "C885": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:15Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tests/plugin-copy.bash",
+              "sha256": "6380eda3c2b4badb2c3ae92a478fb12e5566b08ad6fb6bc4fa987afd4fa657c7"
+            }
+          ],
+          "runs": {
+            "C885": {
+              "status": "fail",
+              "seconds": 5.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R373",
+            "k": 1
+          },
+          "what": "making the copy reads CHANGELOG.md",
+          "files": [
+            "tests/plugin-copy.bash"
+          ],
+          "checks": {
+            "C887": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:19Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tests/plugin-copy.bash",
+              "sha256": "c8febf60d8ff333ebdfdc82fc928ae4c99b969b6a29dce90f615eac92ea8b268"
+            }
+          ],
+          "runs": {
+            "C887": {
+              "status": "fail",
+              "seconds": 4.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 16
+          },
+          "what": "the check no longer fails on a changed plugin file",
+          "files": [
+            "tests/plugin-copy.bash"
+          ],
+          "checks": {
+            "C885": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:23Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tests/plugin-copy.bash",
+              "sha256": "39e1f98495c414f3d872d6a0daa1d9395d61de949829ec730164dcabe31f51c9"
+            }
+          ],
+          "runs": {
+            "C885": {
+              "status": "fail",
+              "seconds": 5.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 17
+          },
+          "what": "a folder is accepted as a named file",
+          "files": [
+            "tests/plugin-copy.bash"
+          ],
+          "checks": {
+            "C885": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:27Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tests/plugin-copy.bash",
+              "sha256": "8cb73ad5586c44d04e2ff206b456b36bd94f8d813032a9ca82c230b2317c18ef"
+            }
+          ],
+          "runs": {
+            "C885": {
+              "status": "fail",
+              "seconds": 6.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 18
+          },
+          "what": "links are relative to the copy, so a copied fixture's links break",
+          "files": [
+            "tests/plugin-copy.bash"
+          ],
+          "checks": {
+            "C885": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:32Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tests/plugin-copy.bash",
+              "sha256": "e10e22b960b1915f3c3bd9de2138316c13eb596cd45b9adfbf716b43afb499e4"
+            }
+          ],
+          "runs": {
+            "C885": {
+              "status": "fail",
+              "seconds": 6.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 19
+          },
+          "what": "the check fails on a tree with no copy",
+          "files": [
+            "tools/check-plugin-copies.sh"
+          ],
+          "checks": {
+            "C886": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:36Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tools/check-plugin-copies.sh",
+              "sha256": "2893456bb4f76af3e6683b6ddcb3374dd424e8e89e21262ab29e0d670523795c"
+            }
+          ],
+          "runs": {
+            "C886": {
+              "status": "fail",
+              "seconds": 6.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 20
+          },
+          "what": "cp -r is no longer detected",
+          "files": [
+            "tools/check-plugin-copies.sh"
+          ],
+          "checks": {
+            "C886": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:59:40Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tools/check-plugin-copies.sh",
+              "sha256": "c306df5d9cee33231c3c83439a23948c93ac0fddfeac3e6b1e60ae9efd9bb020"
+            }
+          ],
+          "runs": {
+            "C886": {
+              "status": "fail",
+              "seconds": 5.0
+            }
+          }
+        }
       ]
     },
     {
@@ -119807,12 +120061,180 @@
         "tools/test.sh"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "tools/release-figures.sh compare: a release file may hold proof_basis {id, label, seconds, missing}; print 'proof test time (LABEL)' with that figure, compared like for like (scaled by the yardstick, more than 5% slower named slower) when the previous release has the same basis id, and 'new basis, no like-for-like previous figure' when it has another or none; then 'proof test time, wall clock (s)' against the previous wall figure; a figure with missing units says it is incomplete and how many; files without proof_basis compare as before",
         "tools/test.sh release_speed: take the figure from unittime_basis_total and write proof_basis beside the figures in tools/release-figures.json; the script's header says how the figure is measured and why it is not wall time",
         "C891 green (the R374 release cases of tests/release-figures.bats); the R371 cases still green; bash tools/test.sh --lint clean"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-19T15:34:50Z",
+          "head": "45df177365e239699a08bd798692f8fdf9c33e19",
+          "first": true,
+          "checks": {
+            "C891": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R374",
+            "k": 5
+          },
+          "what": "slower threshold 5% raised to 50%",
+          "files": [
+            "tools/release-figures.sh"
+          ],
+          "checks": {
+            "C891": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:37:35Z",
+          "head": "5473f945f79c55dcc5854dab7f625d774797a418",
+          "tree": "f1329defd46fd02c4c5bfe804bd2a31cb79cb7b1",
+          "contract": "d1ee9c1670a9b3883500978813cee0e00e16e2f98d896ce003df4d665f391384",
+          "digests": [
+            {
+              "file": "tools/release-figures.sh",
+              "sha256": "93c8c3d52bee0dec24eaba874b763ad9e68a25342fb5c2f757368da32e75e413"
+            }
+          ],
+          "runs": {
+            "C891": {
+              "status": "fail",
+              "seconds": 2.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 6
+          },
+          "what": "new-basis wording replaced",
+          "files": [
+            "tools/release-figures.sh"
+          ],
+          "checks": {
+            "C891": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:37:39Z",
+          "head": "5473f945f79c55dcc5854dab7f625d774797a418",
+          "tree": "f1329defd46fd02c4c5bfe804bd2a31cb79cb7b1",
+          "contract": "d1ee9c1670a9b3883500978813cee0e00e16e2f98d896ce003df4d665f391384",
+          "digests": [
+            {
+              "file": "tools/release-figures.sh",
+              "sha256": "01e4b4c0205f681c2bd263126fdf7cceacd9e7782a5ac6a78043924e9257706f"
+            }
+          ],
+          "runs": {
+            "C891": {
+              "status": "fail",
+              "seconds": 3.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 7
+          },
+          "what": "incomplete note never printed for few units",
+          "files": [
+            "tools/release-figures.sh"
+          ],
+          "checks": {
+            "C891": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:37:44Z",
+          "head": "5473f945f79c55dcc5854dab7f625d774797a418",
+          "tree": "f1329defd46fd02c4c5bfe804bd2a31cb79cb7b1",
+          "contract": "d1ee9c1670a9b3883500978813cee0e00e16e2f98d896ce003df4d665f391384",
+          "digests": [
+            {
+              "file": "tools/release-figures.sh",
+              "sha256": "02a27e3faebb680f80c4d3c5ed6d8be965449377f773a6c159aa168a3cfb9534"
+            }
+          ],
+          "runs": {
+            "C891": {
+              "status": "fail",
+              "seconds": 3.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 8
+          },
+          "what": "release run takes the figure from unittime_total and writes no proof_basis",
+          "files": [
+            "tools/test.sh"
+          ],
+          "checks": {
+            "C891": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-19T15:37:49Z",
+          "head": "5473f945f79c55dcc5854dab7f625d774797a418",
+          "tree": "f1329defd46fd02c4c5bfe804bd2a31cb79cb7b1",
+          "contract": "d1ee9c1670a9b3883500978813cee0e00e16e2f98d896ce003df4d665f391384",
+          "digests": [
+            {
+              "file": "tools/test.sh",
+              "sha256": "943a2aee9a41b01d2e20e5d7f69f4c05ca89aba48b1050c443a1114df29ac563"
+            }
+          ],
+          "runs": {
+            "C891": {
+              "status": "pass",
+              "seconds": 3.7
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 8
+          },
+          "what": "release run takes the figure from unittime_total and writes no proof_basis",
+          "files": [
+            "tools/test.sh"
+          ],
+          "checks": {
+            "C891": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T15:38:42Z",
+          "head": "064f57ed10e96a2a7fef32575224ed7eb35dab1d",
+          "tree": "a2b0a00e4c6166f0db5cdfb54df8b2082d6a1698",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "tools/test.sh",
+              "sha256": "943a2aee9a41b01d2e20e5d7f69f4c05ca89aba48b1050c443a1114df29ac563"
+            }
+          ],
+          "runs": {
+            "C891": {
+              "status": "fail",
+              "seconds": 2.2
+            }
+          },
+          "strengthened": [
+            "tests/release-figures.bats"
+          ],
+          "pending": [
+            "tests/release-figures.bats"
+          ]
+        }
       ]
     },
     {
@@ -149361,6 +149783,17 @@
         "ended": "2026-12-19T15:30:29Z",
         "cost": {
           "usd": 16.033091
+        }
+      },
+      {
+        "id": "build-20261219T153417Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T15:34:17Z",
+        "ended": "2026-12-19T16:00:30Z",
+        "cost": {
+          "usd": 1.528885
         }
       }
     ],
