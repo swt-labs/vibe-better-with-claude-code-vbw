@@ -128833,6 +128833,13 @@
       "sort": "next",
       "size": "medium",
       "status": "open"
+    },
+    {
+      "id": "T384",
+      "text": "Share yardstick samples between back-to-back units of a proof job slot (D985 option not built in M74): today each unit samples the perl yardstick before and after, about 3-4% of a full proof's CPU; one sample serving as the after of one unit and the before of the next roughly halves it, kept only if tests/timed-proof-load.bats stays within its 15% bar",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
