@@ -121000,12 +121000,20 @@
         "P293.3",
         "P295.1"
       ],
-      "status": "planned",
+      "status": "done",
       "red_runs": [
         {
           "at": "2026-12-19T21:15:03Z",
           "head": "04688782b8cb2e7c5d6bfbb886cfd0cf2d6658fd",
           "first": true,
+          "checks": {
+            "C890": "red"
+          }
+        },
+        {
+          "at": "2026-12-19T22:11:06Z",
+          "head": "30da62160be8e3097059ffbf05dcdb2d5f419221",
+          "first": false,
           "checks": {
             "C890": "red"
           }
@@ -121017,6 +121025,155 @@
         "checks.sh and proofreuse.sh: each unit's result holds the figure the chosen basis needs beside its seconds, and a reused result keeps the figure of the proof that ran it; the new key raises the record schema with its record-schema.jq row, record.jq keys and docs/record.md row (M51)",
         "unittime.sh: unittime_basis_total reads an evidence object and prints {basis: {id, label}, seconds, units, missing}, the label being the words the release run prints beside the figure, a unit without a figure counted in missing and never as zero",
         "testfiles.sh: testfiles_save keeps a test file run's scaled figure in the store, so a reused test file counts with the figure of the proof that ran it; then C890 green (the R374 basis and timed cases of tests/proof-basis.bats) and C570 green (the R248 shape pin of tests/standards.bats, moved to schema 26 with the digest tools/check-record-shape.sh prints); record-schema, record-schema-docs, version-mismatch, reads-reuse and unit-time tests pass under PATH=/bin:$PATH and bash 5"
+      ],
+      "mutations": [
+        {
+          "task": 4,
+          "what": "a test file run's scaled figure is not kept in the store",
+          "files": [
+            "plugin/lib/testfiles.sh"
+          ],
+          "checks": {
+            "C890": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T22:21:17Z",
+          "head": "668f8019d878fd6bccc52c8883f7913a75d208ce",
+          "tree": "6ffb7309a36c8284b2b20148a528f819b60d3a5e",
+          "contract": "7d6c3378683aafffbe02153576f35a9fa921fe62201b54833b06df91f466c3ad",
+          "digests": [
+            {
+              "file": "plugin/lib/testfiles.sh",
+              "sha256": "d417c7ac9dbb00cd66bc7eb3b04bd58ebd1c6cc389d067c1994e677c11a0b7bb"
+            }
+          ],
+          "runs": {
+            "C890": {
+              "status": "fail",
+              "seconds": 12.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 1
+          },
+          "what": "no unit result carries scaled (checks_result never adds it)",
+          "files": [
+            "plugin/lib/checks.sh"
+          ],
+          "checks": {
+            "C890": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T22:22:01Z",
+          "head": "668f8019d878fd6bccc52c8883f7913a75d208ce",
+          "tree": "6ffb7309a36c8284b2b20148a528f819b60d3a5e",
+          "contract": "7d6c3378683aafffbe02153576f35a9fa921fe62201b54833b06df91f466c3ad",
+          "digests": [
+            {
+              "file": "plugin/lib/checks.sh",
+              "sha256": "3b2958824abd3c49910f4e8a5c65f6ea78e97543cd9f8cd36c5e07e36326b3d3"
+            }
+          ],
+          "runs": {
+            "C890": {
+              "status": "fail",
+              "seconds": 14.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 2
+          },
+          "what": "a reused unit no longer keeps its scaled figure",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C890": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T22:22:05Z",
+          "head": "668f8019d878fd6bccc52c8883f7913a75d208ce",
+          "tree": "6ffb7309a36c8284b2b20148a528f819b60d3a5e",
+          "contract": "7d6c3378683aafffbe02153576f35a9fa921fe62201b54833b06df91f466c3ad",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "7d3d5514ff1e336411d82946acd68329c51739444fba7a71aa74b3d7aa36708a"
+            }
+          ],
+          "runs": {
+            "C890": {
+              "status": "fail",
+              "seconds": 14.5
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 3
+          },
+          "what": "a unit with no figure counts as zero, not missing",
+          "files": [
+            "plugin/lib/unittime.sh"
+          ],
+          "checks": {
+            "C890": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T22:22:10Z",
+          "head": "668f8019d878fd6bccc52c8883f7913a75d208ce",
+          "tree": "6ffb7309a36c8284b2b20148a528f819b60d3a5e",
+          "contract": "7d6c3378683aafffbe02153576f35a9fa921fe62201b54833b06df91f466c3ad",
+          "digests": [
+            {
+              "file": "plugin/lib/unittime.sh",
+              "sha256": "aaf29677bab890c84fa2f0a489c9d1aeec897496e4af82906f4a26f8e25072ad"
+            }
+          ],
+          "runs": {
+            "C890": {
+              "status": "fail",
+              "seconds": 14.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 4
+          },
+          "what": "the proof-time figure's basis is named wall, as the timed file's judged figure would be if it swung with load",
+          "files": [
+            "plugin/lib/unittime.sh"
+          ],
+          "checks": {
+            "C890": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T22:22:14Z",
+          "head": "668f8019d878fd6bccc52c8883f7913a75d208ce",
+          "tree": "6ffb7309a36c8284b2b20148a528f819b60d3a5e",
+          "contract": "7d6c3378683aafffbe02153576f35a9fa921fe62201b54833b06df91f466c3ad",
+          "digests": [
+            {
+              "file": "plugin/lib/unittime.sh",
+              "sha256": "8add3232de41c38846060c9320e0edad55f060fc7aec72e95d79c0ee358b4420"
+            }
+          ],
+          "runs": {
+            "C890": {
+              "status": "fail",
+              "seconds": 14.8
+            }
+          }
+        }
       ]
     },
     {
@@ -150903,6 +151060,17 @@
         "ended": "2026-12-19T21:35:50Z",
         "cost": {
           "usd": 0.046181
+        }
+      },
+      {
+        "id": "build-20261219T221031Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T22:10:31Z",
+        "ended": "2026-12-19T22:23:10Z",
+        "cost": {
+          "usd": 0.912814
         }
       }
     ],
