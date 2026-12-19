@@ -19,6 +19,8 @@ cmd_approve() {
   esac
   vbw_require_project
   local record problems hash fp
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   # A record commit the project's hook refused stands in the way (R287): one more try through the
   # hooks, then the same reason as vbw next's step, before anything is written.
   commit_failure_retry
@@ -58,6 +60,10 @@ approve_text() {
 # command or test-file form not consented to yet is approved on its own, with its decision ("Project
 # commands approved WHO: ...", WHO the approver's words, empty for the user) and commit first (F200).
 approve_record() {
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   local record=$1 hash=$2 who="${4:-}" pending changed=null
   if contract_approved "$hash"; then
     pending=$(approve_pending "$record")
@@ -93,6 +99,10 @@ approve_record() {
 # the amended contract's hash and shape and the approved-contract snapshot are written for it, as the
 # approval wrote them for the contract before. No decision and no commit: nobody was asked.
 approve_repin() {
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   consent_grant contract "$(contract_hash "$1")" "$(printf '%s' "$1" | jq -c \
     '{requirements: (.requirements | length), checks: (.checks | length), plans: (.plans | length)}')"
   consent_grant shape "$(contract_shape "$1")" '{}'
@@ -105,6 +115,8 @@ approve_repin() {
 # approved content can be read back), so a later added-to file is told from a waiting one (R269).
 approve_snapshot() {
   local doc blobs commit
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   doc=$(contract_doc "$1")
   blobs=$(contract_blobs "$1")
   commit=$(git -C "$VBW_ROOT" rev-parse --verify -q HEAD 2> /dev/null) || commit=
@@ -184,6 +196,10 @@ approve_problems() {
 
 # Consent to every project command, by argv hash, and to the test file form.
 approve_commands() {
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   local name argv a
   if printf '%s' "$1" | jq -e 'has("test_files")' > /dev/null; then
     consent_grant test_files "$(test_files_hash "$1")" "$(printf '%s' "$1" | jq -c '.test_files')"

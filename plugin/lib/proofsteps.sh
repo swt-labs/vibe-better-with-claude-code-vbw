@@ -62,6 +62,8 @@ proofsteps_unlock() {
 # array) a proof will run, one per line: those whose exact argv the user approved.
 proofsteps_command_names() {
   local name argv a
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   while IFS= read -r -d '' name; do
     argv=()
     while IFS= read -r -d '' a; do argv+=("$a"); done \

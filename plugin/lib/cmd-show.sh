@@ -81,9 +81,13 @@ cmd_show() {
       ;;
     unverified)
       [ $# -le 1 ] || vbw_usage_error "usage: vbw show unverified [MILESTONE]"
+      # shellcheck source=contract.sh
+      . "$VBW_LIB/contract.sh"
       contract_unverified_claims "$record" "${1:-}" | jq -r '"\(.plan) task\(.task) (\(.milestone)): \(.none)"'
       ;;
     contract)
+      # shellcheck source=contract.sh
+      . "$VBW_LIB/contract.sh"
       if [ "${1:-}" = --changes ]; then
         show_contract_changes "$record"
         return 0

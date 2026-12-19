@@ -115,6 +115,8 @@ cmd_ship() {
     --arg at "$now" --argjson total "$total" --argjson closed "$todo_closed"
   record_commit "chore(vbw): ship $(jq -r .milestone.id "$VBW_RECORD")"
   # The amendments made since the last approval (R250), in the lines vbw show contract --changes prints.
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   contract_amendments_block "$(record_read)"
   jq -r '"shipped \(.milestone.id) \(.milestone.title)"' "$VBW_RECORD"
   jq -rn --argjson c "$todo_closed" --argjson d "$todo_dropped" --slurpfile r "$VBW_RECORD" '

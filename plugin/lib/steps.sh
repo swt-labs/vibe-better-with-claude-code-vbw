@@ -466,6 +466,8 @@ step_proof_units_plan() {
     testfiles_plan "$1" "$alln"
     [ -z "$causes" ] || prove_plan_all "$1"
     # The same list the proof itself names (held checks and unapproved commands left out), in one jq.
+    # shellcheck source=contract.sh
+    . "$VBW_LIB/contract.sh"
     CHECK_HELD=$(contract_held "$1" "${STEP_PLAN_HASH:-}")
     jq -nc --slurpfile u <(prove_unit_names "$1") --slurpfile t <(prove_plan_object "$1" "$causes" | prooftime_top) '{units: $u[0], top: $t[0]}'
   ) 2> /dev/null || echo '{"units": [], "top": null}'

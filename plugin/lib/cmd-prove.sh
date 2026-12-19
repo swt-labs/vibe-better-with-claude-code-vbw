@@ -310,6 +310,8 @@ prove_stopped() {
 # approved in PCU_SKIPPED ({name: result}). NAMES: JSON array of the command names to run.
 prove_command_units() {
   local name argv a limit
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   PCU_UNITS='[]' PCU_SKIPPED='{}'
   limit=$(printf '%s' "$1" | jq -r --argjson d "$VBW_COMMAND_TIMEOUT" '.settings.command_timeout // $d') || return $?
   while IFS= read -r -d '' name; do

@@ -33,6 +33,10 @@ checks_begin() {
 # Sets CHECK_HASH. Called directly, never in $(...).
 checks_approved() {
   local waiting cls=""
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   # shellcheck disable=SC2034 # read by the commands that source this file
   CHECK_HASH=$(contract_hash "$1")
   CHECK_WAITING="" CHECK_JUDGED='{}'

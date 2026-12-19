@@ -212,6 +212,8 @@ doctor_project() {
     doctor_line info "not a VBW project yet (/vbw:init)"
     return 0
   fi
+  # shellcheck source=record.sh
+  . "$VBW_LIB/record.sh"
   local v n
   if n=$(record_newer_schema "$VBW_RECORD"); then
     doctor_line fail "this project needs a newer VBW: its record was written with schema $n, this VBW reads up to schema $VBW_SCHEMA_MAX" "update VBW with /vbw:update"
@@ -246,6 +248,8 @@ doctor_project() {
     doctor_line warn "a run is open ($(jq -r .lease.run "$VBW_RECORD"))" "if no VBW workflow is running: vbw run end"
   fi
   local rec pend
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   rec=$(cat "$VBW_RECORD")
   pend=$(approve_pending "$rec")
   if [ "$(contract_state "$rec" "$(contract_hash "$rec")")" = approved ]; then doctor_line ok "the contract is approved"

@@ -14,7 +14,7 @@ cmd_spec() {
       ;;
     *) vbw_usage_error "usage: vbw spec check | sync | add auto|human TEXT" ;;
   esac
-  vbw_require_project
+  vbw_find_project
   local parsed
   parsed=$(spec_parse)
   case "$sub" in
@@ -63,6 +63,8 @@ spec_parse() {
 # has a rules field; projects approved before rules existed are untouched (D53).
 spec_sync() {
   local reqs blocked sf
+  # shellcheck source=record.sh
+  . "$VBW_LIB/record.sh"
   reqs=$(printf '%s' "$1" | jq -c '.requirements')
   # A requirement removed from the spec takes its checks with it, and the plans
   # that only served it, unless such a plan has already started: that work is
@@ -246,6 +248,8 @@ spec_sync_test_files() {
 # Insert "- R<next> [PROOF] TEXT" at the end of the Requirements section, then sync.
 spec_add() {
   local parsed="$1" proof="$2" text id end line spec="$VBW_DIR/spec.md" tmp
+  # shellcheck source=record.sh
+  . "$VBW_LIB/record.sh"
   text=$(printf '%s' "$3" | tr -s '[:space:]' ' ')
   text=${text# }
   text=${text% }

@@ -1033,6 +1033,8 @@ proofcopy_unjudge() {
 # bytes differ from the approved ones.
 proofcopy_verify() {
   local f bad=""
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   [ "$(VBW_ROOT="$PROOF_COPY" contract_hash "$2")" != "$1" ] || return 0
   while IFS= read -r -d '' f; do
     cmp -s "$VBW_ROOT/$f" "$PROOF_COPY/$f" 2> /dev/null || bad="$bad $f"

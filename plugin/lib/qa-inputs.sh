@@ -245,8 +245,12 @@ qa_listing_of() {
     printf '%s\n' "$QA_LISTING_VAL"
     return 0
   fi
-  if printf '%s' "$1" | jq -e '(.project.results // []) != []' > /dev/null && contract_waiting "$1" > /dev/null; then
-    res=$(printf '%s' "$1" | jq -c '.project.results') || return $?
+  if printf '%s' "$1" | jq -e '(.project.results // []) != []' > /dev/null; then
+    # shellcheck source=contract.sh
+    . "$VBW_LIB/contract.sh"
+    if contract_waiting "$1" > /dev/null; then
+      res=$(printf '%s' "$1" | jq -c '.project.results') || return $?
+    fi
   fi
   printf '%s' "$1" | jq -r --argjson res "$res" "$VBW_JQ_DEFS$VBW_QA_DEFS"'qa_listing($res)'
 }

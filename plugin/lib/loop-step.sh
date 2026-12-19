@@ -33,6 +33,8 @@ loop_delegate() {
 # it approved, 1 when not (the step is then worked out as ever).
 loop_delegate_ahead() {
   local record=$1 hash
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   printf '%s' "$record" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null
     and .lease == null and (.milestone.status | IN("parked", "shipped") | not)
     and all(.requirements[]; .milestone != null)
@@ -50,6 +52,8 @@ loop_delegate_ahead() {
 # did, 1 when not (nothing changes). HASH is the contract's hash when the caller has it.
 loop_approve_contract() {
   local record=$1 hash=${2:-} text problems
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   # A check that fails names nothing: only one that ran and named nothing approves.
   problems=$(approve_problems "$record") && [ -z "$problems" ] || return 1
   loop_matches "$record" || return 1
@@ -88,6 +92,8 @@ loop_delegate_files() {
   who=$(printf '%s' "$record" | jq -r '"loop started \(.loop.started_at), items \([.loop.items[].id] | join(", "))"')
   text="Strengthened check files approved by the loop on the user's behalf ($who): ${files[*]}"
   problems=$(approve_problems "$record") && [ -z "$problems" ] || return 1
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   approve_record "$record" "$(contract_hash "$record")" "$text" "by the loop on the user's behalf ($who)" > /dev/null
 }
 

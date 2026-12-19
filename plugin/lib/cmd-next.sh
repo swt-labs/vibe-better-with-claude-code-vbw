@@ -157,6 +157,8 @@ def record_work:
 # the command ends). Exits like record_read when the record cannot be read.
 next_prepare() {
   vbw_require_project
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   record_warm
   NP_RECORD=$(record_read) || return $?
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME"
@@ -236,6 +238,10 @@ next_judge() {
   local added="[]" effort record slim hash counts approved=false changed=false legacy=false waiting="" pfile problems="" holder prev=/dev/null adoc=/dev/null
   local QA_PRE_LISTING QA_PRE_CLOSURE QA_PRE_SETTLE fixdone out digests cachef wok=0 mf ws commit_failed session hok=0 shape="" cls die
   record=$NP_WORK slim=$NP_SLIM
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   # The contract's hash, and its shape while the hash is not approved, from the pass's core lines.
   hash=$(contract_hash_from "$NP_CORE" "$NP_FILES") || return $?
   ND_HASH=$hash
@@ -306,11 +312,11 @@ next_judge() {
     --argjson code_changed "$changed" --argjson legacy "$legacy" --slurpfile in <(printf '%s' "$digests") --rawfile chraw "$cachef" --argjson fpv "$QA_FP_VERSION" --rawfile praw "$pfile" --arg session "$session" --arg holder "$holder" --argjson next_phase "$NP_NEXT_PHASE" --slurpfile tiers "$VBW_LIB/tiers.json" --slurpfile mf <(printf '%s' "$mf") \
     --argjson want_step "${NP_WANT_STEP:-0}" --argjson want_road "${NP_WANT_ROAD:-0}" --slurpfile note <(printf '%s' "$note") \
     --rawfile hraw "$hist" --rawfile rraw "$runs" \
-    "$INTERVIEW_DEFS"'(interview_view(interview_private($praw))) as $profile
+    "$VBW_JQ_INCLUDE$INTERVIEW_DEFS"'(interview_view(interview_private($praw))) as $profile
     | ([$chraw | try fromjson catch null | if type == "object" then . else null end]) as $ch
     | ([$hraw | try fromjson catch null | select(type == "object" and (.steps | type) == "array")]) as $h
     | ([$rraw | try fromjson catch null | select(type == "object" and (.runs | type) == "object")]) as $runs
-    | '"$VBW_JQ_DEFS$VBW_QA_DEFS$VBW_STEP_DEFS$VBW_STEP_SIZE_DEFS$(road_expect_defs)$NEXT_PACKS_DEFS$RED_FIRST_DEFS"'. as $work | [qa_prog($in[0]; $ch[0])] as $qa
+    | '"$VBW_JQ_BODY$VBW_QA_DEFS$VBW_STEP_DEFS$VBW_STEP_SIZE_DEFS$(road_expect_defs)$NEXT_PACKS_DEFS$RED_FIRST_DEFS"'. as $work | [qa_prog($in[0]; $ch[0])] as $qa
     | def next_prog:
 '"$(cat "$VBW_LIB/next.jq")"'
 ;

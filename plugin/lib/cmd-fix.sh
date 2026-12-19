@@ -300,6 +300,8 @@ cmd_fix_done_body() {
     for id in "${ids[@]}"; do
       served=$(printf '%s' "$served" | jq -c --slurpfile s <(cmd_fix_checks "$record" "$id" | jq -R . | jq -sc 'map(select(length > 0))') '. + $s[0] | unique')
     done
+    # shellcheck source=contract.sh
+    . "$VBW_LIB/contract.sh"
     held=$(contract_held "$record")
     # Check files new or changed since the approval wait for it, whatever opened the fix.
     wait_files=$(contract_waiting "$record") || wait_files=

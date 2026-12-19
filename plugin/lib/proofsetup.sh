@@ -30,6 +30,8 @@ proofsetup_fp() {
   proofsetup_load "$1"
   [ ${#PROOFSETUP_ARGV[@]} -gt 0 ] || return 0
   local h
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   h=$(vbw_sha256_argv "${PROOFSETUP_ARGV[@]}")
   if consent_has command "$h"; then vbw_out '%s\n' "$h"; fi
   return 0
@@ -47,6 +49,8 @@ proofsetup_run() {
   proofsetup_load "$record"
   [ ${#PROOFSETUP_ARGV[@]} -gt 0 ] || return 0
   words=$(proofsetup_words)
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   if ! consent_has command "$(vbw_sha256_argv "${PROOFSETUP_ARGV[@]}")"; then
     vbw_out 'setup: %s is not approved, so it does not run; the approval menu approves it\n' "$words"
     return 0

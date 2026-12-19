@@ -418,7 +418,18 @@ vbw_project() {
   VBW_RUNTIME="$VBW_DIR/runtime"
 }
 
+# vbw_require_project: the project of this command, with the record library loaded (once): a
+# command that reads or writes the record takes it here (R372); consent.sh, contract.sh and
+# adds.sh are loaded where their functions run. A command with paths that never touch the
+# record (vbw spec check) uses vbw_find_project and loads record.sh where it needs it.
 vbw_require_project() {
+  vbw_find_project
+  # shellcheck source=record.sh
+  . "$VBW_LIB/record.sh"
+}
+
+# vbw_find_project: set the project (VBW_ROOT, VBW_RECORD, VBW_RUNTIME) or die; no library loaded.
+vbw_find_project() {
   local up l
   vbw_project
   # Inside a submodule (its .git is a file whose gitdir: line names a folder under

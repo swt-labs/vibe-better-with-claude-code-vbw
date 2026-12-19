@@ -87,6 +87,8 @@ mutate_digests() {
 # naming that break's target and time; nothing runs or is recorded.
 mutate_same_bytes() {
   local plan="$1" target="$2" head="$3" tree="$4" bytesum="$5" record="$6" hit='' e m names c
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   c=$(contract_hash "$record") || c=''
   hit=$(printf '%s' "$record" | jq -L "$VBW_LIB" -r --arg p "$plan" --arg h "$head" --arg t "$tree" --arg c "$c" --argjson d "$bytesum" 'include "record-schema";
     [.plans[] | select(.id == $p) | (.mutations // [])[]
@@ -291,6 +293,8 @@ mutate_task_by() {
   else
     mutate_usage "$btarget is neither a rule (R1.2) nor a task (task1)"
   fi
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   c=$(contract_hash "$record") || c=''
   verdict=$(printf '%s' "$record" | jq -c --arg p "$plan" --arg bp "$bplan" --arg bt "$btarget" --arg kind "$bkind" --arg q "$bq" --argjson k "$bk" --arg c "$c" '
     . as $r

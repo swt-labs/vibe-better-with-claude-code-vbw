@@ -651,6 +651,8 @@ proofreuse_names() {
   printf '%s' "$1" | jq -e '.commands | has("quick") and has("test")' > /dev/null || return 0
   while IFS= read -r -d '' a; do argv+=("$a"); done \
     < <(printf '%s' "$1" | jq -j '.commands.quick[] + "\u0000"')
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   if consent_has command "$(vbw_sha256_argv "${argv[@]}")"; then
     # shellcheck disable=SC2034 # read by cmd_prove
     QUICK_STANDIN=true

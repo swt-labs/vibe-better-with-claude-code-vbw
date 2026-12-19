@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_RECORD:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_RECORD=1
 # The single writer of .vbw/record.json. Every mutation goes through
 # record_update: lock, apply one jq program, validate, rename into place.
 
@@ -603,6 +605,17 @@ record_commit() {
   [ "$rc" = 0 ] || [ "$strict" = 0 ]
 }
 
+# The rigor definitions (rigor-defs.jq) come into every program that starts with VBW_JQ_DEFS through
+# jq's own include, so jq reads that file where such a program runs and this file reads it never (R372):
+# the folder in the include is VBW_LIB, a jq string (a backslash or a quote in it is escaped). An include
+# must come before every definition, so a program that has other definitions before VBW_JQ_DEFS starts
+# with VBW_JQ_INCLUDE and carries VBW_JQ_BODY (VBW_JQ_DEFS without the include) where it carried VBW_JQ_DEFS.
+VBW_JQ_SEARCH=$VBW_LIB
+case $VBW_LIB in *[\\\"]*) VBW_JQ_SEARCH=$(printf '%s' "$VBW_LIB" | sed 's/[\\"]/\\&/g') ;; esac
+# shellcheck disable=SC2034 # used by cmd-next.sh
+VBW_JQ_INCLUDE='include "rigor-defs" {search: "'"$VBW_JQ_SEARCH"'"};
+'
+
 # jq helper, prepended to update filters: the next free id with prefix P;
 # next_fix_id: the next fix id, past those a parked milestone freed (T163).
 # shellcheck disable=SC2016,SC2034 # jq text, not shell; used by the cmd-*.sh files
@@ -611,7 +624,7 @@ record_commit() {
 # covers the other ("*" is any file). wave($done; $ws): of these plans, the next
 # build wave: those whose after-plans are all in $done, no two clashing (see clash).
 # vbw next and the approval's waves line both use it (D166).
-VBW_JQ_DEFS='def next_id($p): (([.[]?.id | ltrimstr($p) | tonumber?] | max) // 0) + 1 | "\($p)\(.)";
+VBW_JQ_BODY='def next_id($p): (([.[]?.id | ltrimstr($p) | tonumber?] | max) // 0) + 1 | "\($p)\(.)";
 def next_fix_id: (.fixes + [(.parked // [])[].ids[]? | select(startswith("F")) | {id: .}]) | next_id("F");
 def covers($p): . as $e | $e == $p or (($e | endswith("/")) and ($p | startswith($e)));
 # tf_forms: the test file forms of a record or a parsed spec, always an array of
@@ -732,4 +745,5 @@ def waves($m; $ws): . as $r
       | (.left | wave($d; $ws)) as $ids
       | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)
   | .w;
-'"$(cat "$VBW_LIB/rigor-defs.jq")"
+'
+VBW_JQ_DEFS=$VBW_JQ_INCLUDE$VBW_JQ_BODY
