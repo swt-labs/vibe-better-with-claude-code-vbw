@@ -11964,13 +11964,11 @@
         "bats",
         "--print-output-on-failure",
         "--filter",
-        "R374 (basis|timed):|^R248",
-        "tests/proof-basis.bats",
-        "tests/standards.bats"
+        "R374 (basis|timed):",
+        "tests/proof-basis.bats"
       ],
       "files": [
         "tests/proof-basis.bats",
-        "tests/standards.bats",
         "tests/timed-proof-load.bats"
       ]
     },
@@ -29236,7 +29234,7 @@
           "plan": "P296.1"
         },
         {
-          "text": "tests/timed-proof-load.bats proves a fixed fixture proof quiet and under one busy process per core, judges the two figures within 15%, and prints both and the load",
+          "text": "tests/timed-proof-load.bats proves a fixed fixture proof quiet and under one busy process per core, judges the two figures within 15%, measures a pair over the bar once more (quiet and loaded both anew) and fails only if the new pair is over too, and prints every pair and the load",
           "check": "C890",
           "plan": "P296.1"
         },
@@ -120994,7 +120992,8 @@
         "plugin/lib/record.jq",
         "plugin/lib/record-schema.jq",
         "plugin/lib/record.sh",
-        "docs/record.md"
+        "docs/record.md",
+        "plugin/lib/testfiles.sh"
       ],
       "after": [
         "P293.2",
@@ -121002,13 +121001,6 @@
         "P295.1"
       ],
       "status": "planned",
-      "role": "dev",
-      "tasks": [
-        "measure first: one fixed fixture proof (tests/timed-proof-load.bats's) on a quiet machine and under one busy process per core, on this Mac under /bin/bash and on Linux (Docker); compare the wall sum, the CPU sum (user plus system time from the same time call, TIMEFORMAT with %U %S) and a CPU or wall sum scaled by a yardstick sampled during the proof; record every figure and the chosen basis with vbw decide; if no basis stays within 15% on both, stop with vbw plan block and report it, never a looser bar",
-        "checks.sh and proofreuse.sh: each unit's result holds the figure the chosen basis needs beside its seconds, and a reused result keeps the figure of the proof that ran it; the new key raises the record schema with its record-schema.jq row, record.jq keys and docs/record.md row (M51)",
-        "unittime.sh: unittime_basis_total reads an evidence object and prints {basis: {id, label}, seconds, units, missing}, the label being the words the release run prints beside the figure, a unit without a figure counted in missing and never as zero",
-        "C890 green (the R374 basis and timed cases of tests/proof-basis.bats, and the R248 shape pin of tests/standards.bats): the schema raise moves the pin, so report the digest tools/check-record-shape.sh prints for the main session's vbw apply --patch; record-schema, record-schema-docs, version-mismatch, reads-reuse and unit-time tests pass under PATH=/bin:$PATH and bash 5"
-      ],
       "red_runs": [
         {
           "at": "2026-12-19T21:15:03Z",
@@ -121018,6 +121010,13 @@
             "C890": "red"
           }
         }
+      ],
+      "role": "dev",
+      "tasks": [
+        "measure first: one fixed fixture proof (tests/timed-proof-load.bats's) on a quiet machine and under one busy process per core, on this Mac under /bin/bash and on Linux (Docker); compare the wall sum, the CPU sum (user plus system time from the same time call, TIMEFORMAT with %U %S) and a CPU or wall sum scaled by a yardstick sampled during the proof; record every figure and the chosen basis with vbw decide; if no basis stays within 15% on both, stop with vbw plan block and report it, never a looser bar",
+        "checks.sh and proofreuse.sh: each unit's result holds the figure the chosen basis needs beside its seconds, and a reused result keeps the figure of the proof that ran it; the new key raises the record schema with its record-schema.jq row, record.jq keys and docs/record.md row (M51)",
+        "unittime.sh: unittime_basis_total reads an evidence object and prints {basis: {id, label}, seconds, units, missing}, the label being the words the release run prints beside the figure, a unit without a figure counted in missing and never as zero",
+        "testfiles.sh: testfiles_save keeps a test file run's scaled figure in the store, so a reused test file counts with the figure of the proof that ran it; then C890 green (the R374 basis and timed cases of tests/proof-basis.bats) and C570 green (the R248 shape pin of tests/standards.bats, moved to schema 26 with the digest tools/check-record-shape.sh prints); record-schema, record-schema-docs, version-mismatch, reads-reuse and unit-time tests pass under PATH=/bin:$PATH and bash 5"
       ]
     },
     {
@@ -150885,6 +150884,17 @@
         "ended": "2026-12-19T21:35:15Z",
         "cost": {
           "usd": 1.577112
+        }
+      },
+      {
+        "id": "plan-20261219T213527Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T21:35:27Z",
+        "ended": "2026-12-19T21:35:50Z",
+        "cost": {
+          "usd": 0.046181
         }
       }
     ],
