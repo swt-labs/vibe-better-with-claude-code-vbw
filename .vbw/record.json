@@ -119854,13 +119854,172 @@
       "after": [
         "P293.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "cmd-next.sh and cmd-status.sh: each library they load at the top (12 in cmd-next.sh) moves into the functions or branches that call it, or keeps a comment beside it saying why every path needs it",
         "cmd-prove.sh, cmd-check.sh, cmd-mutate.sh, cmd-fix.sh and cmd-show.sh: the same",
         "the other command files (cmd-plan, cmd-apply, cmd-approve, cmd-config, cmd-run, cmd-doctor, cmd-auto, cmd-loop, cmd-ship, cmd-qa, cmd-req, cmd-milestone, cmd-init and the rest): the same; cmd-approve.sh reads spec.jq and cmd-config.sh reads profiles.json where they are used, not when the file loads",
         "C882 green (the R372 commands cases of tests/lib-reads.bats); every kernel command test passes under PATH=/bin:$PATH and bash 5, no 'command not found' on any path"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-19T17:46:17Z",
+          "head": "b311681d1ff450928f9db06e6e660f437dee375f",
+          "first": true,
+          "checks": {
+            "C882": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R372",
+            "k": 8
+          },
+          "what": "cmd-prove.sh loads fixjob.sh at the top, a library its code never runs",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C882": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-19T19:30:40Z",
+          "head": "9e2315afff4720bb29df8ef494b3aa624234d5b3",
+          "tree": "a25636e14855a6b61aa5c126746639608cae32e4",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "cd389e78fcc4d7cc79105c2f1c522b9b8f63eb93ef285aa80bcdca714382f142"
+            }
+          ],
+          "runs": {
+            "C882": {
+              "status": "pass",
+              "seconds": 28.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 9
+          },
+          "what": "cmd-config.sh reads profiles.json when it loads",
+          "files": [
+            "plugin/lib/cmd-config.sh"
+          ],
+          "checks": {
+            "C882": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T19:30:44Z",
+          "head": "9e2315afff4720bb29df8ef494b3aa624234d5b3",
+          "tree": "a25636e14855a6b61aa5c126746639608cae32e4",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-config.sh",
+              "sha256": "58d93f07ce45e389b535c4206611c067521f6622f46421e75ac87e21671f0414"
+            }
+          ],
+          "runs": {
+            "C882": {
+              "status": "fail",
+              "seconds": 28.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 8
+          },
+          "what": "cmd-prove.sh loads legacy-review.sh at the top, a library its code never runs",
+          "files": [
+            "plugin/lib/cmd-prove.sh"
+          ],
+          "checks": {
+            "C882": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T19:31:51Z",
+          "head": "9e2315afff4720bb29df8ef494b3aa624234d5b3",
+          "tree": "a25636e14855a6b61aa5c126746639608cae32e4",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-prove.sh",
+              "sha256": "64dd960a54cf3f961ef5d0c845d68f75eb60c07d286edaea3c3ed0fdd7daaa0b"
+            }
+          ],
+          "runs": {
+            "C882": {
+              "status": "fail",
+              "seconds": 25.6
+            }
+          }
+        },
+        {
+          "task": 1,
+          "what": "cmd-status.sh loads legacy-review.sh at the top, a library vbw status never runs",
+          "files": [
+            "plugin/lib/cmd-status.sh"
+          ],
+          "checks": {
+            "C882": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T19:32:36Z",
+          "head": "9e2315afff4720bb29df8ef494b3aa624234d5b3",
+          "tree": "a25636e14855a6b61aa5c126746639608cae32e4",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-status.sh",
+              "sha256": "c607ef20d33c5db77c188f68045fb3816263b212131d29d14489251543081ff5"
+            }
+          ],
+          "runs": {
+            "C882": {
+              "status": "fail",
+              "seconds": 25.5
+            }
+          }
+        },
+        {
+          "task": 4,
+          "none": "caught by P293.2 R372.8 (recorded 2026-12-19T19:31:51Z)",
+          "by": {
+            "plan": "P293.2",
+            "target": "R372.8",
+            "at": "2026-12-19T19:31:51Z"
+          },
+          "at": "2026-12-19T19:32:46Z"
+        },
+        {
+          "task": 2,
+          "none": "caught by P293.2 R372.8 (recorded 2026-12-19T19:31:51Z)",
+          "by": {
+            "plan": "P293.2",
+            "target": "R372.8",
+            "at": "2026-12-19T19:31:51Z"
+          },
+          "at": "2026-12-19T19:32:51Z"
+        },
+        {
+          "task": 3,
+          "none": "caught by P293.2 R372.9 (recorded 2026-12-19T19:30:44Z)",
+          "by": {
+            "plan": "P293.2",
+            "target": "R372.9",
+            "at": "2026-12-19T19:30:44Z"
+          },
+          "at": "2026-12-19T19:33:00Z"
+        }
       ]
     },
     {
@@ -119892,13 +120051,115 @@
       "after": [
         "P293.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "checks.sh (reads.sh, slots.sh, proofsteps.sh, prooftime.sh), proofsteps.sh, proofcopy.sh, proofreuse.sh, proofsetup.sh, proofcauses.sh, reads.sh and testfiles.sh load another library only in the functions or branches that call it, or keep a comment beside the load saying why every path needs it",
         "steps.sh, road.sh, mutate-queue.sh, delivered.sh, loop-report.sh, loop-step.sh, loop.sh and loop-park.sh: the same; qa-inputs.sh reads qa.jq where it is used, not when it loads",
         "a library loaded from inside a function keeps its variables global and keeps its state on a second load (R299): tests/lib-load-once.bats passes unchanged",
         "C883 green (the R372 libraries cases of tests/lib-reads.bats); the proof, check, mutate and loop tests pass under PATH=/bin:$PATH and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-19T17:46:22Z",
+          "head": "b311681d1ff450928f9db06e6e660f437dee375f",
+          "first": true,
+          "checks": {
+            "C883": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R372",
+            "k": 10
+          },
+          "what": "delivered.sh loads history.sh at the top again, though only delivered_deviations uses it",
+          "files": [
+            "plugin/lib/delivered.sh"
+          ],
+          "checks": {
+            "C883": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T19:30:58Z",
+          "head": "9e2315afff4720bb29df8ef494b3aa624234d5b3",
+          "tree": "a25636e14855a6b61aa5c126746639608cae32e4",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/delivered.sh",
+              "sha256": "28114f6e5c68a28cf1ca4302968eeb8d74220252645528500fe63e5522852d77"
+            }
+          ],
+          "runs": {
+            "C883": {
+              "status": "fail",
+              "seconds": 33.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 11
+          },
+          "what": "qa-inputs.sh reads qa.jq when it loads again",
+          "files": [
+            "plugin/lib/qa-inputs.sh"
+          ],
+          "checks": {
+            "C883": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T19:31:02Z",
+          "head": "9e2315afff4720bb29df8ef494b3aa624234d5b3",
+          "tree": "a25636e14855a6b61aa5c126746639608cae32e4",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/qa-inputs.sh",
+              "sha256": "197f6ec3880710e735a11567f0c9c1afd88b93d4f7726f1aa0affe419c8ffa59"
+            }
+          ],
+          "runs": {
+            "C883": {
+              "status": "fail",
+              "seconds": 32.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 12
+          },
+          "what": "proofsetup.sh declares an array at its top, which a load from inside a function makes local",
+          "files": [
+            "plugin/lib/proofsetup.sh"
+          ],
+          "checks": {
+            "C883": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T19:31:06Z",
+          "head": "9e2315afff4720bb29df8ef494b3aa624234d5b3",
+          "tree": "a25636e14855a6b61aa5c126746639608cae32e4",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/proofsetup.sh",
+              "sha256": "e9b3c0b34ca12407cf2c39380a1b6a4262b9c75a02505866bd460c5f7a866ad7"
+            }
+          ],
+          "runs": {
+            "C883": {
+              "status": "fail",
+              "seconds": 33.1
+            }
+          }
+        }
       ]
     },
     {
@@ -150027,6 +150288,17 @@
         "ended": "2026-12-19T17:45:06Z",
         "cost": {
           "usd": 8.503985
+        }
+      },
+      {
+        "id": "build-20261219T174522Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T17:45:22Z",
+        "ended": "2026-12-19T19:56:09Z",
+        "cost": {
+          "usd": 19.792691
         }
       }
     ],
