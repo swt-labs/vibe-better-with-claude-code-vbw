@@ -44522,7 +44522,21 @@
         "guarded: R1 (C1), R2 (C2), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R55 (C56, C57), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R119 (C180), R127 (C194), R131 (C198), R133 (C195), R134 (C201), R135 (C202), R142 (C204, C205), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R320 (C736, C737, C738, C739), R326 (C780), R327 (C781), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R337 (C810), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R349 (C832), R350 (C829, C830), R351 (C833), R353 (C835, C836), R356 (C839, C840, C841, C842, C843), R359 (C846), R361 (C848), R362 (C849), R363 (C850, C851, C852), R364 (C853, C854), R366 (C860, C861, C862, C863), R369 (C868, C869)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "escalations": [
+        {
+          "at": "2026-12-19T21:12:27Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P296.1: Measured (D984): no basis stays within 15% on both the Mac and Linux. CPU time (user+system) passes on the Mac (worst of 64 pairs 9.7%) but fails on Linux in Docker (+47-51%, all 64 pairs over 15%). CPU scaled by a yardstick timed before and after every unit is the nearest: Mac worst 9.2%, Linux worst 15.4% / 12.4% / 11.4% over three sets of 64 pairs (1 of 192 pairs over 15%), at about 3-4% extra CPU on a full proof. Wall time and wall scaled by a yardstick fail by 100% or more. Stopped as the plan says, no looser bar. A decision is needed: accept that yardstick basis with its 1-in-192 miss, set a different bar or platform scope for the timed file, or drop R374."
+        },
+        {
+          "at": "2026-12-19T21:12:49Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P296.1: Measured and recorded as D984, but no basis stays within 15% on both platforms, so the plan says to stop and block.; task 2: Not started: it depends on the basis task 1 was to choose.; task 3: Not started: it depends on the basis task 1 was to choose.; task 4: Not started: it depends on tasks 2 and 3."
+        }
+      ]
     }
   ],
   "plans": [
@@ -120878,11 +120892,73 @@
       "after": [
         "P293.4"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md, section 'A version bump': name the five version files (VERSION, plugin/VERSION, plugin/.claude-plugin/plugin.json, .claude-plugin/marketplace.json, marketplace.json) and plugin/CHANGELOG.md, each in backticks, and say what a bump alone re-runs: the units that read the version themselves ('reads the version: <file>') and the units that read the changelog's content, every other unit reused, a test on a linked plugin copy among them",
         "C889 green (the R373 docs case of tests/prove-version-bump.bats)"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R373",
+            "k": 7
+          },
+          "what": "the bullet naming plugin/VERSION now names plugin/VERSIONS",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C889": "green"
+          },
+          "result": "survivor",
+          "at": "2026-12-19T20:48:44Z",
+          "head": "4fabb1fd292d1611b636b62886a5a46560cc1ac4",
+          "tree": "f2e60b6e316b95468e2f142ea54add54c821eecc",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "6c1d9b6b0335afa9e451ae1386da980a0f53f4414d0a2809d97d8827d1a37721"
+            }
+          ],
+          "runs": {
+            "C889": {
+              "status": "pass",
+              "seconds": 10.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R373",
+            "k": 7
+          },
+          "what": "plugin/VERSION is named plugin/VERSIONS in the bullet and in the prose",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C889": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T20:49:28Z",
+          "head": "4fabb1fd292d1611b636b62886a5a46560cc1ac4",
+          "tree": "f2e60b6e316b95468e2f142ea54add54c821eecc",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "4b4134bcad8593861a2a2d0427c8bdb0127c0c3b73f6cf3bab65908ffc9b6259"
+            }
+          ],
+          "runs": {
+            "C889": {
+              "status": "fail",
+              "seconds": 17.0
+            }
+          }
+        }
       ]
     },
     {
@@ -120907,14 +120983,16 @@
         "P293.3",
         "P295.1"
       ],
-      "status": "planned",
+      "status": "blocked",
       "role": "dev",
       "tasks": [
         "measure first: one fixed fixture proof (tests/timed-proof-load.bats's) on a quiet machine and under one busy process per core, on this Mac under /bin/bash and on Linux (Docker); compare the wall sum, the CPU sum (user plus system time from the same time call, TIMEFORMAT with %U %S) and a CPU or wall sum scaled by a yardstick sampled during the proof; record every figure and the chosen basis with vbw decide; if no basis stays within 15% on both, stop with vbw plan block and report it, never a looser bar",
         "checks.sh and proofreuse.sh: each unit's result holds the figure the chosen basis needs beside its seconds, and a reused result keeps the figure of the proof that ran it; the new key raises the record schema with its record-schema.jq row, record.jq keys and docs/record.md row (M51)",
         "unittime.sh: unittime_basis_total reads an evidence object and prints {basis: {id, label}, seconds, units, missing}, the label being the words the release run prints beside the figure, a unit without a figure counted in missing and never as zero",
         "C890 green (the R374 basis and timed cases of tests/proof-basis.bats, and the R248 shape pin of tests/standards.bats): the schema raise moves the pin, so report the digest tools/check-record-shape.sh prints for the main session's vbw apply --patch; record-schema, record-schema-docs, version-mismatch, reads-reuse and unit-time tests pass under PATH=/bin:$PATH and bash 5"
-      ]
+      ],
+      "note": "Measured and recorded as D984, but no basis stays within 15% on both platforms, so the plan says to stop and block.; task 2: Not started: it depends on the basis task 1 was to choose.; task 3: Not started: it depends on the basis task 1 was to choose.; task 4: Not started: it depends on tasks 2 and 3.",
+      "blocked_task": 1
     },
     {
       "id": "P296.2",
@@ -134387,6 +134465,12 @@
       "text": "P295.1 cause 7 of 7 (1 unit): tests/readme.bats:21 reads plugin.json for its .name to check the install line of README.md; the unit never prints or compares the version, but the file is the same, so a version bump runs it again with 'reads the version'. A fix is to read the name from a file a bump does not write (the marketplace's plugins[0].name is also a version file, so a test change cannot avoid all five); left as it is: one unit, and R373's rules do not require it.",
       "why": "Found by reading tests/readme.bats; the unit has no kernel reads and no status line.",
       "at": "2026-12-19T20:33:37Z"
+    },
+    {
+      "id": "D984",
+      "text": "P296.1 task 1 (measured, 2026-12-19): no proof-time basis stays within 15% on both this Mac (/bin/bash 3.2) and Linux (Docker, ubuntu 24.04, arm64 VM); stopped, not looser. Fixture: tests/timed-proof-load.bats's (6 units of a 400000-step sh loop), 8 quiet and 8 loaded proofs (one busy perl per core) on each platform, every quiet/loaded pair compared (64 pairs per set). Means quiet vs loaded: WALL sum Mac 9.1 s vs 22.2 s (+143%), Linux 3.2 s vs 26.8-30.9 s (+700%): fails. CPU sum (user+system from the same time call, TIMEFORMAT %R %U %S) Mac 8.45 vs 8.98 s (+6%, worst pair 9.7%: passes), Linux 3.30 vs 4.82-4.86 s (+47-51%, worst pair 60-64%, all 64 pairs over 15%: fails; the VM's vCPUs share the host). Wall scaled by a yardstick (wall x yardstick cpu/wall): Mac +100%, Linux +600%: fails. CPU scaled by a fixed yardstick (a perl 4M-step loop timed before and after every unit, the unit's CPU over the mean of the two samples): Mac mean +5.4%, worst pair 9.2% (0 of 64 over 15%); Linux three sets of 64 pairs: mean -0.5%/+0.7%/+4.2% (4M-step yardstick x2, 12M x1), worst pair 15.4%/12.4%/11.4%, 1 of 192 pairs over 15%, 16 of 192 over 10%; a yardstick after the unit only: worst 18.8-21.1%; before only 22.7-23.5%; a proof-wide sampler (a 2M-step sample every 0.1 s): Linux worst 17.8%, bias -7%. Cost of the nearest candidate: two yardstick runs of about 0.1 s CPU per unit (about 210 s of CPU on the 1050 units of this repo's full proof, about 3-4%), and it still misses the bar on 1 of 192 Linux pairs on a host at load average 10-25.",
+      "why": "The plan's rule: if no basis stays within 15% on both, stop with vbw plan block and report it, never a looser bar. Scratch driver: .vbw/runtime/scratch/p296/measure.bats (the raw logs are in .vbw/runtime/scratch/p296/out/).",
+      "at": "2026-12-19T21:12:19Z"
     }
   ],
   "commands": {
@@ -150736,6 +150820,17 @@
         "ended": "2026-12-19T20:46:41Z",
         "cost": {
           "usd": 2.678212
+        }
+      },
+      {
+        "id": "build-20261219T204655Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T20:46:55Z",
+        "ended": "2026-12-19T21:13:29Z",
+        "cost": {
+          "usd": 1.618374
         }
       }
     ],
