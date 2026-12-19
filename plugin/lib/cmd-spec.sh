@@ -139,6 +139,8 @@ spec_test_files_refusal() {
     [ -z "$hit" ] || { printf '%s\n' "$hit"; return 0; }
   fi
   printf '%s' "$1" | jq -e '.test_files | type == "array" and length > 1' > /dev/null || return 0
+  # shellcheck source=record.sh
+  . "$VBW_LIB/record.sh"
   # shellcheck source=testfiles.sh
   . "$VBW_LIB/testfiles.sh"
   testfiles_owned "$1" | jq -r --slurpfile s <(printf '%s' "$1") '$s[0] as $s

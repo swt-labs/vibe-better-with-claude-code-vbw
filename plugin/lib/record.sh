@@ -746,4 +746,5 @@ def waves($m; $ws): . as $r
       | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)
   | .w;
 '
+# shellcheck disable=SC2034 # used by the cmd-*.sh files
 VBW_JQ_DEFS=$VBW_JQ_INCLUDE$VBW_JQ_BODY
