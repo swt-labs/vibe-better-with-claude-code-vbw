@@ -2,41 +2,27 @@
 # vbw next [--json]: the next lifecycle step (docs/next.md), from the record,
 # the approval state of its contract, and whether the code changed since proof.
 
-# shellcheck source=interview.sh
-. "$VBW_LIB/interview.sh"
-# shellcheck source=qa-inputs.sh
-. "$VBW_LIB/qa-inputs.sh"
-# shellcheck source=effort.sh
-. "$VBW_LIB/effort.sh"
-# shellcheck source=cmd-approve.sh
-. "$VBW_LIB/cmd-approve.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
+# The one exception loads here: vbw next, vbw status and vbw ship judge the standing commit failure on every path (R287),
+# and a test makes one of its functions fail (R350) after this file loads, which a load made later would undo.
 # shellcheck source=commit-failure.sh
-. "$VBW_LIB/commit-failure.sh"
-# shellcheck source=steps.sh
-. "$VBW_LIB/steps.sh"
-# shellcheck source=sessions.sh
-. "$VBW_LIB/sessions.sh"
-# shellcheck source=cmd-check.sh
-. "$VBW_LIB/cmd-check.sh"
-# shellcheck source=workspace.sh
-. "$VBW_LIB/workspace.sh"
-# shellcheck source=fixjob.sh
-. "$VBW_LIB/fixjob.sh"
-# shellcheck source=skills.sh
-. "$VBW_LIB/skills.sh"
-# shellcheck source=plan-run.sh
-. "$VBW_LIB/plan-run.sh"
+. "$VBW_LIB/commit-failure.sh" # every path of vbw next, vbw status and vbw ship reads commit_failure_json
 
 # next_holder SESSION: the display name of the lease's session (the pass's own line), empty
 # without a lease session.
 next_holder() {
-  [ -z "$1" ] || holder_display "$1"
+  [ -n "$1" ] || return 0
+  # shellcheck source=sessions.sh
+  . "$VBW_LIB/sessions.sh"
+  holder_display "$1"
 }
 
 # qa_state RECORD [DIGESTS]: lib/qa.jq's answer (closure, recheck, standing, interleaved, problems).
 # The one judgment of whether a pass stands; a pass of another fingerprint
 # version is first fingerprinted again at its own commit (qa_settle).
 qa_state() {
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
   local d="${2:-}"
   [ -n "$d" ] || d=$(qa_digests "$1") || return $?
   qa_settle "$1" "$d" || return $?
@@ -53,6 +39,8 @@ qa_deviations() {
 # standing pass holds in qa.tree (D91). A pass that stands across a fingerprint
 # version is held by the qa.tree it has.
 qa_combined() {
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
   local d="${2:-}"
   [ -n "$d" ] || d=$(qa_digests "$1") || return $?
   qa_state "$1" "$d" | jq -c --slurpfile dg <(printf '%s' "$d") --slurpfile rc <(printf '%s' "$1") '$dg[0] as $d | $rc[0] as $r | . as $s | $d | map_values(.combined)
@@ -159,13 +147,17 @@ next_prepare() {
   vbw_require_project
   # shellcheck source=contract.sh
   . "$VBW_LIB/contract.sh"
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
+  # shellcheck source=cmd-approve.sh
+  . "$VBW_LIB/cmd-approve.sh"
   record_warm
   NP_RECORD=$(record_read) || return $?
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME"
   NP_PASS=$(mktemp "$VBW_RUNTIME/pass.XXXXXX") || vbw_die "cannot create a temporary file in $VBW_RUNTIME"
   vbw_guard_add file "$NP_PASS"
   approve_spec_file
-  printf '%s' "$NP_RECORD" | jq -r --argjson fpv "$QA_FP_VERSION" --rawfile spec "$AP_SPEC" --argjson has_spec "$AP_HAS" "$VBW_JQ_DEFS$VBW_QA_DEFS$VBW_CONTRACT_DEFS$APPROVE_DEFS$VBW_NEXT_PASS" > "$NP_PASS" || vbw_die "record is corrupt: the contract cannot be read ($VBW_RECORD)" 3
+  printf '%s' "$NP_RECORD" | jq -r --argjson fpv "$QA_FP_VERSION" --rawfile spec "$AP_SPEC" --argjson has_spec "$AP_HAS" "$VBW_JQ_DEFS$VBW_QA_DEFS$(qa_prog_defs)$VBW_CONTRACT_DEFS$(approve_defs)$VBW_NEXT_PASS" > "$NP_PASS" || vbw_die "record is corrupt: the contract cannot be read ($VBW_RECORD)" 3
   # The small lines in one go (a group, so the reads share one open file); a reason's newline was \002 and the joint \001.
   {
     IFS= read -r NP_FACTS && IFS= read -r NP_LISTING && IFS= read -r NP_LISTING_RES && IFS= read -r NP_CLOSURE \
@@ -208,6 +200,8 @@ next_road_input() {
 # running job, else the latest one when its process is gone; JSON null when there is none or
 # it finished (a finished job's fixes are recorded, nothing is left to name).
 next_fixdone() {
+  # shellcheck source=fixjob.sh
+  . "$VBW_LIB/fixjob.sh"
   local j
   j=$(fixjob_running) || return $?
   [ -n "$j" ] || j=$(fixjob_latest)
@@ -242,6 +236,22 @@ next_judge() {
   . "$VBW_LIB/consent.sh"
   # shellcheck source=contract.sh
   . "$VBW_LIB/contract.sh"
+  # shellcheck source=interview.sh
+  . "$VBW_LIB/interview.sh"
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
+  # shellcheck source=effort.sh
+  . "$VBW_LIB/effort.sh"
+  # shellcheck source=cmd-approve.sh
+  . "$VBW_LIB/cmd-approve.sh"
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
+  # shellcheck source=road.sh
+  . "$VBW_LIB/road.sh"
+  # shellcheck source=workspace.sh
+  . "$VBW_LIB/workspace.sh"
+  # shellcheck source=cmd-check.sh
+  . "$VBW_LIB/cmd-check.sh" # every path of next_judge reads RED_FIRST_DEFS, the red-first jq definitions
   # The contract's hash, and its shape while the hash is not approved, from the pass's core lines.
   hash=$(contract_hash_from "$NP_CORE" "$NP_FILES") || return $?
   ND_HASH=$hash
@@ -316,7 +326,7 @@ next_judge() {
     | ([$chraw | try fromjson catch null | if type == "object" then . else null end]) as $ch
     | ([$hraw | try fromjson catch null | select(type == "object" and (.steps | type) == "array")]) as $h
     | ([$rraw | try fromjson catch null | select(type == "object" and (.runs | type) == "object")]) as $runs
-    | '"$VBW_JQ_BODY$VBW_QA_DEFS$VBW_STEP_DEFS$VBW_STEP_SIZE_DEFS$(road_expect_defs)$NEXT_PACKS_DEFS$RED_FIRST_DEFS"'. as $work | [qa_prog($in[0]; $ch[0])] as $qa
+    | '"$VBW_JQ_BODY$VBW_QA_DEFS$(qa_prog_defs)$VBW_STEP_DEFS$VBW_STEP_SIZE_DEFS$(road_expect_defs)$NEXT_PACKS_DEFS$RED_FIRST_DEFS"'. as $work | [qa_prog($in[0]; $ch[0])] as $qa
     | def next_prog:
 '"$(cat "$VBW_LIB/next.jq")"'
 ;
@@ -391,14 +401,24 @@ next_tracked() {
 # read only for its manifest. A project with no match gets neither packs nor packs_root.
 next_with_root() {
   local mf sk=""
+  # shellcheck source=workspace.sh
+  . "$VBW_LIB/workspace.sh"
   mf=$(next_manifests) || return $?
   # The granted skills (R320), at the plan action only and only in this answer: the kept one holds none.
-  case $1 in *'"action":"plan"'*) sk=$(skills_granted_json "$NP_SLIM") || exit $? ;; esac
+  case $1 in
+    *'"action":"plan"'*)
+      # shellcheck source=skills.sh
+      . "$VBW_LIB/skills.sh"
+      sk=$(skills_granted_json "$NP_SLIM") || exit $?
+      ;;
+  esac
   [ -n "$sk" ] || sk=null
   # The skills of the plans a build or fix step serves (R321), with their texts: only in this answer too.
   local dl=""
   case $1 in
     *'"action":"build"'* | *'"action":"fix"'*)
+      # shellcheck source=skills.sh
+      . "$VBW_LIB/skills.sh"
       dl=$(skills_delivery_json "$1" "$NP_SKILLED" "$(printf '%s' "$NP_SLIM" | jq -c '.settings.skills // []')") || exit $?
       ;;
   esac
@@ -425,6 +445,12 @@ cmd_next() {
   # Only the command asks for the step and the road (below): their size and sums are worked
   # out in the same run that judges the answer, from the live step's note.
   if [ "$main" = 1 ]; then
+    # shellcheck source=steps.sh
+    . "$VBW_LIB/steps.sh"
+    # shellcheck source=sessions.sh
+    . "$VBW_LIB/sessions.sh"
+    # shellcheck source=plan-run.sh
+    . "$VBW_LIB/plan-run.sh"
     NP_NOTE=$(step_live_note "$NP_LEASE_RUN") || exit $?
     NP_WANT_STEP=1 NP_WANT_ROAD=1
   fi
