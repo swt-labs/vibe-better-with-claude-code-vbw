@@ -128,8 +128,11 @@ basis_figures() {
 }
 
 @test "R374 release: the release run takes the figure from unittime_basis_total and writes its basis beside the figures in tools/release-figures.json" {
-  grep -qF 'unittime_basis_total' "$REPO_ROOT/tools/test.sh" || { echo "tools/test.sh --release does not take the figure from unittime_basis_total"; false; }
-  grep -qF 'proof_basis' "$REPO_ROOT/tools/test.sh" || { echo "tools/test.sh --release does not write proof_basis"; false; }
+  # The code, not the header's words: a comment naming the function or the key is no use of it.
+  local code
+  code=$(grep -v '^[[:space:]]*#' "$REPO_ROOT/tools/test.sh")
+  grep -qF 'unittime_basis_total' <<< "$code" || { echo "tools/test.sh --release does not take the figure from unittime_basis_total"; false; }
+  grep -qF 'proof_basis:' <<< "$code" || { echo "tools/test.sh --release does not write proof_basis"; false; }
 }
 
 @test "R374 docs: docs/proof.md says how the proof-time figure is measured and why it is not wall time" {
