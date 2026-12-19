@@ -119574,13 +119574,235 @@
       "after": [
         "P294.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "plugin/bin/vbw loads only core.sh for every command, with a comment saying why every command needs it (the jq floor, usage errors, timers); vbw version, vbw help, --help, a command's --help and an unknown command open no other library file",
         "record.sh, consent.sh and contract.sh are loaded only where their functions are called, through one load-once way (for example a small loader in core.sh, or the project setup loading record.sh); each keeps R299's load-once rule; record.sh stops reading rigor-defs.jq when it loads and reads it where the jq programs that need it run",
         "adds.sh is loaded only on add-only paths: vbw commit of a plan with add-only files, plan done and reset of such a plan, the apply --amend that moves an add-only file to the files; cmd-add.sh keeps it at its top",
         "C881 green (the R372 entry, adds and reuse cases of tests/lib-reads.bats); tests/addonly.bats, lib-load-once, help-every-command, kernel-commit and the other kernel command tests pass under PATH=/bin:$PATH and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-19T16:02:03Z",
+          "head": "6f7247e2899574821601c050e619781092688818",
+          "first": true,
+          "checks": {
+            "C881": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R372",
+            "k": 1
+          },
+          "what": "vbw help loads record.sh",
+          "files": [
+            "plugin/bin/vbw"
+          ],
+          "checks": {
+            "C881": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T17:33:00Z",
+          "head": "2f89dce873a39fd6ac276c4b1018eb0698d29ddf",
+          "tree": "be897691376daf54ac871f7aa047dcbc79e6e103",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/bin/vbw",
+              "sha256": "1ecbf6c398b608fb720a4f61c589b5df0f1e0147b1ebe0427ca83a96dd38af55"
+            }
+          ],
+          "runs": {
+            "C881": {
+              "status": "fail",
+              "seconds": 60.9
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 2
+          },
+          "what": "bin/vbw loads consent.sh for every command with no reason beside it",
+          "files": [
+            "plugin/bin/vbw"
+          ],
+          "checks": {
+            "C881": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T17:33:04Z",
+          "head": "2f89dce873a39fd6ac276c4b1018eb0698d29ddf",
+          "tree": "be897691376daf54ac871f7aa047dcbc79e6e103",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/bin/vbw",
+              "sha256": "7493083b50406856a947fc51d2fa7c41780436afd8d91c7c33c4021be4b56166"
+            }
+          ],
+          "runs": {
+            "C881": {
+              "status": "fail",
+              "seconds": 62.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 3
+          },
+          "what": "every project command also loads contract.sh, which most never run",
+          "files": [
+            "plugin/lib/core.sh"
+          ],
+          "checks": {
+            "C881": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T17:33:08Z",
+          "head": "2f89dce873a39fd6ac276c4b1018eb0698d29ddf",
+          "tree": "be897691376daf54ac871f7aa047dcbc79e6e103",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/core.sh",
+              "sha256": "ac734f14255b3492d85a1ceea24f6c11596d8a226bd5f7821d4b77d32ac4dc77"
+            }
+          ],
+          "runs": {
+            "C881": {
+              "status": "fail",
+              "seconds": 61.6
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 4
+          },
+          "what": "consent.sh reads rigor-defs.jq when it loads",
+          "files": [
+            "plugin/lib/consent.sh"
+          ],
+          "checks": {
+            "C881": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T17:33:12Z",
+          "head": "2f89dce873a39fd6ac276c4b1018eb0698d29ddf",
+          "tree": "be897691376daf54ac871f7aa047dcbc79e6e103",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/consent.sh",
+              "sha256": "4a0e7a0b65020d2407f2850438cb907902c9aaec38460aff1ed697aec1c83e21"
+            }
+          ],
+          "runs": {
+            "C881": {
+              "status": "fail",
+              "seconds": 58.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 5
+          },
+          "what": "vbw commit loads adds.sh for every plan",
+          "files": [
+            "plugin/lib/cmd-commit.sh"
+          ],
+          "checks": {
+            "C881": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T17:33:16Z",
+          "head": "2f89dce873a39fd6ac276c4b1018eb0698d29ddf",
+          "tree": "be897691376daf54ac871f7aa047dcbc79e6e103",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-commit.sh",
+              "sha256": "02a01168f609963a0e4b7dd108f49c03b44a12fc79441247c49e5cc271a24f3e"
+            }
+          ],
+          "runs": {
+            "C881": {
+              "status": "fail",
+              "seconds": 60.8
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 6
+          },
+          "what": "plan reset of a plan with add-only files no longer loads adds.sh",
+          "files": [
+            "plugin/lib/cmd-plan.sh"
+          ],
+          "checks": {
+            "C881": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T17:33:21Z",
+          "head": "2f89dce873a39fd6ac276c4b1018eb0698d29ddf",
+          "tree": "be897691376daf54ac871f7aa047dcbc79e6e103",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-plan.sh",
+              "sha256": "59b0e9a7b65fe68bc2b8f0faeae8d9bb62e00751832af4057708072415b032f3"
+            }
+          ],
+          "runs": {
+            "C881": {
+              "status": "fail",
+              "seconds": 52.2
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 7
+          },
+          "what": "vbw apply loads adds.sh at its top",
+          "files": [
+            "plugin/lib/cmd-apply.sh"
+          ],
+          "checks": {
+            "C881": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T17:33:25Z",
+          "head": "2f89dce873a39fd6ac276c4b1018eb0698d29ddf",
+          "tree": "be897691376daf54ac871f7aa047dcbc79e6e103",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/cmd-apply.sh",
+              "sha256": "4c0fe75be0129c42cd75b792a6a8a41fa043c385f206065de656af092e398adc"
+            }
+          ],
+          "runs": {
+            "C881": {
+              "status": "fail",
+              "seconds": 66.3
+            }
+          }
+        }
       ]
     },
     {
@@ -149794,6 +150016,17 @@
         "ended": "2026-12-19T16:00:30Z",
         "cost": {
           "usd": 1.528885
+        }
+      },
+      {
+        "id": "build-20261219T160043Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T16:00:43Z",
+        "ended": "2026-12-19T17:45:06Z",
+        "cost": {
+          "usd": 8.503985
         }
       }
     ],
