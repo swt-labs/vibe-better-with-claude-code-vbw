@@ -8,6 +8,7 @@
 # kernel.
 
 load helper
+load plugin-copy
 
 # The counting kernel is made once for the file (macOS checks a new executable on its
 # first run): it logs each call to $VBW_CALLS, then runs the real kernel.
@@ -29,7 +30,7 @@ setup() {
   printf '# Shop\n\n## Requirements\n\n- R1 [auto] A customer can pay\n' > .vbw/spec.md
   "$VBW" spec sync > /dev/null
   # A copy of the plugin whose bin/vbw logs each call, then runs the real kernel.
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plug"
+  vbw_plugin_copy "$TEST_ROOT/plug"
   rm "$TEST_ROOT/plug/bin/vbw"
   ln -s "$COUNTING_VBW" "$TEST_ROOT/plug/bin/vbw"
   export VBW_CALLS="$TEST_ROOT/calls"

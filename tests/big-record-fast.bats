@@ -12,6 +12,7 @@
 # twins (tests/big-record-helper.bash) with a jq on PATH that counts its calls.
 
 load helper
+load plugin-copy
 load big-record-helper
 load fixture-helper
 
@@ -142,7 +143,7 @@ calls() { [ -f "$TEST_ROOT/$1.log" ] && wc -l < "$TEST_ROOT/$1.log" | tr -d ' ' 
 
 @test "R249 digest: the validator's own text is part of the digest: a changed record.jq, record-schema.jq or interview.json validates the unchanged record again" {
   shim
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.jq lib/record-schema.jq lib/interview.json
   local copy="$TEST_ROOT/plugin/bin/vbw" f
   (cd "$BIG" && "$copy" show roadmap > /dev/null)
   for f in record.jq record-schema.jq interview.json; do

@@ -17,6 +17,7 @@
 # reads the env file, as Claude Code does.
 
 load helper
+load plugin-copy
 load approve-choice-helper
 
 # The installed release's stand-in kernel is made once for the file (macOS checks a new
@@ -137,7 +138,7 @@ vbw_path_lines() {
   vbw_git_project
   local tree="$TEST_ROOT/it's my tree/plugin"
   mkdir -p "$(dirname "$tree")"
-  cp -R "$PLUGIN_ROOT" "$tree"
+  vbw_plugin_copy "$tree"
   printf 'export OTHER_PLUGIN=1\n' > "$CLAUDE_ENV_FILE"
   loaded
   run session_start "$tree"
@@ -303,7 +304,7 @@ vbw_path_lines() {
 installed_copy() {
   REAL="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw/9.9.8"
   mkdir -p "$(dirname "$REAL")"
-  cp -R "$PLUGIN_ROOT" "$REAL"
+  vbw_plugin_copy "$REAL" .claude-plugin/plugin.json
   jq '.version = "9.9.8"' "$PLUGIN_ROOT/.claude-plugin/plugin.json" > "$REAL/.claude-plugin/plugin.json"
 }
 # others: the env file's lines VBW did not write, as the test put them there.

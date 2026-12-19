@@ -16,6 +16,7 @@
 # fixture project with one mutation break.
 
 load helper
+load plugin-copy
 load fixture-helper
 
 LIB_JQ='include "record-schema";'
@@ -231,7 +232,7 @@ max_read() { sed -n 's/^VBW_SCHEMA_MAX=//p' "$PLUGIN_ROOT/lib/record.sh"; }
 
 @test "R247 (T221): a kernel whose VBW_SCHEMA_MAX is 12 reading the record this VBW's vbw mutate wrote (schema 15 or above) says the project needs a newer VBW (exit 4), never that it is corrupt; the validator pins the break's shape" {
   jq -e '.schema == 23' .vbw/record.json
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=12/' "$TEST_ROOT/plugin/lib/record.sh"
   grep -qx 'VBW_SCHEMA_MAX=12' "$TEST_ROOT/plugin/lib/record.sh"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
@@ -383,7 +384,7 @@ leaks() {
     run validate <(jq --argjson b "$bad" '.project.workspace_files = $b' .vbw/record.json)
     [[ "$output" == *"project.workspace_files"* ]] || { echo "the validator accepted $bad: $output"; false; }
   done
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=16/' "$TEST_ROOT/plugin/lib/record.sh"
   cp .vbw/record.json "$TEST_ROOT/kept.json"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
@@ -414,7 +415,7 @@ leaks() {
     run validate <(jq --argjson b "$bad" '.fixes[0].files = $b' .vbw/record.json)
     [[ "$output" == *"F1 files"* ]] || { echo "the validator accepted $bad: $output"; false; }
   done
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=17/' "$TEST_ROOT/plugin/lib/record.sh"
   cp .vbw/record.json "$TEST_ROOT/kept.json"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
@@ -448,7 +449,7 @@ leaks() {
   done
   run validate <(jq --arg n "$(printf 'a%.0s' $(seq 1 64))" '.settings.skills = [$n]' .vbw/record.json)
   [ "$output" = "[]" ] || { echo "a 64-character name was refused: $output"; false; }
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=18/' "$TEST_ROOT/plugin/lib/record.sh"
   cp .vbw/record.json "$TEST_ROOT/kept.json"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
@@ -461,7 +462,7 @@ leaks() {
 # record as it stands (exit 4), never calling it corrupt, and leaves it unchanged.
 older_refuses() {
   rm -rf "$TEST_ROOT/plugin"
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak "s/^VBW_SCHEMA_MAX=.*\$/VBW_SCHEMA_MAX=$1/" "$TEST_ROOT/plugin/lib/record.sh"
   cp .vbw/record.json "$TEST_ROOT/kept.json"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null
@@ -601,7 +602,7 @@ older_refuses() {
 
 @test "R286 schema: a VBW that reads up to schema 14 refuses this VBW's schema-15 record with the R272 line, never calling it corrupt, and leaves it unchanged" {
   jq -e '.schema >= 15' .vbw/record.json || { jq .schema .vbw/record.json; false; }
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=14/' "$TEST_ROOT/plugin/lib/record.sh"
   cp .vbw/record.json "$TEST_ROOT/kept.json"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null

@@ -11,6 +11,7 @@
 # retires it: it was written for the work before the ship.
 
 load helper
+load plugin-copy
 load fixture-helper
 load rigor-helper
 
@@ -168,7 +169,7 @@ EOF
   jq -e '.schema == 1 or .schema == 4' .vbw/record.json
   recommend '{"top": {"text": "Finish the receipt", "reason": "Last open one.", "size": "small", "source": "R2"}, "runners": []}' > /dev/null
   jq -e '.schema >= 3' .vbw/record.json
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/old-plugin"
+  vbw_plugin_copy "$TEST_ROOT/old-plugin" lib/record.sh
   sed 's/^VBW_SCHEMA_MAX=.*/VBW_SCHEMA_MAX=2/' "$PLUGIN_ROOT/lib/record.sh" > "$TEST_ROOT/old-plugin/lib/record.sh"
   run "$TEST_ROOT/old-plugin/bin/vbw" status < /dev/null
   [ "$status" -eq 4 ] || { echo "$output"; false; }

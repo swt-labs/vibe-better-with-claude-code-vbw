@@ -237,6 +237,7 @@
     "tests/legacy-review-linux.bats",
     "tests/legacy-review.bats",
     "tests/lib-load-once.bats",
+    "tests/lib-reads.bats",
     "tests/lock-exclusive.bats",
     "tests/loop-approve-waits.bats",
     "tests/loop-approve.bats",
@@ -388,6 +389,7 @@
     "tests/plan-run-once.bats",
     "tests/plan-scope.bats",
     "tests/planning-number.bats",
+    "tests/plugin-copy.bats",
     "tests/plugindir-bench.bats",
     "tests/plugindir-docs.bats",
     "tests/plugindir-doctor.bats",
@@ -396,6 +398,7 @@
     "tests/profile-architect-qa.bats",
     "tests/profile-lead-opus.bats",
     "tests/profile-levels.bats",
+    "tests/proof-basis.bats",
     "tests/proof-build-dirs.bats",
     "tests/proof-cause-tree-docs.bats",
     "tests/proof-cause-tree.bats",
@@ -572,6 +575,7 @@
     "tests/testfiles-form.bats",
     "tests/testfiles-run.bats",
     "tests/testfiles-vbw.bats",
+    "tests/timed-proof-load.bats",
     "tests/todo-commit.bats",
     "tests/todo-sort.bats",
     "tests/tools-docs.bats",
@@ -11825,6 +11829,177 @@
       ],
       "files": [
         "tests/milestone-ship.bats"
+      ]
+    },
+    {
+      "id": "C881",
+      "req": "R372",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R372 (entry|adds|reuse):",
+        "tests/lib-reads.bats"
+      ],
+      "files": [
+        "tests/lib-reads.bats"
+      ]
+    },
+    {
+      "id": "C882",
+      "req": "R372",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R372 commands:",
+        "tests/lib-reads.bats"
+      ],
+      "files": [
+        "tests/lib-reads.bats"
+      ]
+    },
+    {
+      "id": "C883",
+      "req": "R372",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R372 libraries:",
+        "tests/lib-reads.bats"
+      ],
+      "files": [
+        "tests/lib-reads.bats"
+      ]
+    },
+    {
+      "id": "C884",
+      "req": "R372",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R372 docs:",
+        "tests/lib-reads.bats"
+      ],
+      "files": [
+        "tests/lib-reads.bats"
+      ]
+    },
+    {
+      "id": "C885",
+      "req": "R372",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R372 copy:",
+        "tests/plugin-copy.bats"
+      ],
+      "files": [
+        "tests/plugin-copy.bats"
+      ]
+    },
+    {
+      "id": "C886",
+      "req": "R372",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R372 copies:",
+        "tests/standards.bats"
+      ],
+      "files": [
+        "tests/standards.bats"
+      ]
+    },
+    {
+      "id": "C887",
+      "req": "R373",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R373 copy:",
+        "tests/plugin-copy.bats"
+      ],
+      "files": [
+        "tests/plugin-copy.bats"
+      ]
+    },
+    {
+      "id": "C888",
+      "req": "R373",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R373 (bump|other|race):",
+        "tests/prove-version-bump.bats"
+      ],
+      "files": [
+        "tests/prove-version-bump.bats"
+      ]
+    },
+    {
+      "id": "C889",
+      "req": "R373",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R373 docs:",
+        "tests/prove-version-bump.bats"
+      ],
+      "files": [
+        "tests/prove-version-bump.bats"
+      ]
+    },
+    {
+      "id": "C890",
+      "req": "R374",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R374 (basis|timed):|^R248",
+        "tests/proof-basis.bats",
+        "tests/standards.bats"
+      ],
+      "files": [
+        "tests/proof-basis.bats",
+        "tests/standards.bats",
+        "tests/timed-proof-load.bats"
+      ]
+    },
+    {
+      "id": "C891",
+      "req": "R374",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R374 release:",
+        "tests/release-figures.bats"
+      ],
+      "files": [
+        "tests/release-figures.bats"
+      ]
+    },
+    {
+      "id": "C892",
+      "req": "R374",
+      "run": [
+        "bats",
+        "--print-output-on-failure",
+        "--filter",
+        "R374 docs:",
+        "tests/release-figures.bats"
+      ],
+      "files": [
+        "tests/release-figures.bats"
       ]
     }
   ],
@@ -28884,6 +29059,213 @@
           "plan": "P292.6"
         }
       ]
+    },
+    {
+      "id": "R372",
+      "text": "A vbw command reads only the kernel library files its own work uses, so an edit to one library file re-runs only the proof's units that run a command using it: a test that runs only commands which never use a library file keeps its reused result after that file changes (M72: one edit to plugin/lib/adds.sh re-ran 239 units)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M74",
+      "rules": [
+        {
+          "text": "vbw version, vbw help, --help, a command's --help and an unknown command open no kernel library file but core.sh",
+          "check": "C881",
+          "plan": "P293.1"
+        },
+        {
+          "text": "plugin/bin/vbw loads for every command only library files every command uses, a comment beside each saying why",
+          "check": "C881",
+          "plan": "P293.1"
+        },
+        {
+          "text": "no command path loads core.sh, record.sh, consent.sh, contract.sh or adds.sh without running their code",
+          "check": "C881",
+          "plan": "P293.1"
+        },
+        {
+          "text": "core.sh, record.sh, consent.sh, contract.sh and adds.sh read no library file when they load (record.sh's rigor-defs.jq is read where it is used)",
+          "check": "C881",
+          "plan": "P293.1"
+        },
+        {
+          "text": "a plain vbw commit, plan done and plan reset of a plan without add-only files, vbw apply and vbw apply --patch never open adds.sh and still succeed",
+          "check": "C881",
+          "plan": "P293.1"
+        },
+        {
+          "text": "vbw add, and the commit, plan done and plan reset of a plan with add-only files, and the amend that moves an add-only file to the files, open adds.sh and behave as before",
+          "check": "C881",
+          "plan": "P293.1"
+        },
+        {
+          "text": "after an edit to plugin/lib/adds.sh a proof reuses a test that runs only a plain vbw apply, and runs again one that reads adds.sh, naming the file",
+          "check": "C881",
+          "plan": "P293.1"
+        },
+        {
+          "text": "no command file (plugin/lib/cmd-*.sh) loads a library on a path that never runs its code, unless the comment beside the load says why every path needs it",
+          "check": "C882",
+          "plan": "P293.2"
+        },
+        {
+          "text": "no command file reads a library file when it loads (cmd-approve.sh's spec.jq and cmd-config.sh's profiles.json are read where they are used)",
+          "check": "C882",
+          "plan": "P293.2"
+        },
+        {
+          "text": "no other library file loads a library on a path that never runs its code, unless the comment beside the load says why every path needs it",
+          "check": "C883",
+          "plan": "P293.3"
+        },
+        {
+          "text": "no other library file reads a library file when it loads (qa-inputs.sh's qa.jq is read where it is used)",
+          "check": "C883",
+          "plan": "P293.3"
+        },
+        {
+          "text": "a library loaded from inside a function keeps the variables its load sets global, and a second load keeps their values (R299)",
+          "check": "C883",
+          "plan": "P293.3"
+        },
+        {
+          "text": "docs/proof.md says a kernel command opens only the library files its path uses, so an edit to one re-runs only the units that use it",
+          "check": "C884",
+          "plan": "P293.4"
+        },
+        {
+          "text": "vbw_plugin_copy DEST FILE... makes every folder real and every other file a link to the plugin's own, each named file a real copy, and the kernel started from DEST runs on DEST's lib and plugin.json",
+          "check": "C885",
+          "plan": "P294.1"
+        },
+        {
+          "text": "making the copy reads no plugin file but the named ones, and a command run from the copy reads only the files it opens",
+          "check": "C885",
+          "plan": "P294.1"
+        },
+        {
+          "text": "a write through a link to a file the test did not name is reported by vbw_plugin_copy_check and by vbw_teardown, naming the file; a write to a named file or a removed link is not",
+          "check": "C885",
+          "plan": "P294.1"
+        },
+        {
+          "text": "vbw_plugin_copy refuses a name that is not a file of the plugin, a folder, and a DEST that exists, naming it, and makes no copy",
+          "check": "C885",
+          "plan": "P294.1"
+        },
+        {
+          "text": "a copy made by a fixture's builder works in each test's own copy of the fixture",
+          "check": "C885",
+          "plan": "P294.1"
+        },
+        {
+          "text": "no test or test helper copies the whole plugin with cp: tools/check-plugin-copies.sh passes on the project",
+          "check": "C886",
+          "plan": "P294.1"
+        },
+        {
+          "text": "tools/check-plugin-copies.sh exits 1 naming file and line of each whole-plugin copy, and leaves alone a copy of part of the plugin, a comment and the helper itself",
+          "check": "C886",
+          "plan": "P294.1"
+        }
+      ]
+    },
+    {
+      "id": "R373",
+      "text": "A version bump alone (the five version files and plugin/CHANGELOG.md, as tools/bump-version.sh writes them) re-runs only the proof's units whose results depend on the version: a vbw command reads VBW's version only when it prints or compares it, so a test whose commands never do keeps its reused result after the bump (today 83 units re-run at every release because they read plugin.json)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M74",
+      "rules": [
+        {
+          "text": "a command run from a linked copy of the plugin, and making the copy, never read the plugin's VERSION or CHANGELOG.md",
+          "check": "C887",
+          "plan": "P294.1"
+        },
+        {
+          "text": "after tools/bump-version.sh alone, the units that read the version themselves run again, each with 'reads the version: <file>' for plugin.json, plugin/VERSION and marketplace.json",
+          "check": "C888",
+          "plan": "P295.1"
+        },
+        {
+          "text": "a unit that reads the changelog's content runs again after the bump with 'plugin/CHANGELOG.md changed'",
+          "check": "C888",
+          "plan": "P295.1"
+        },
+        {
+          "text": "every other unit is reused after the bump, a unit whose kernel writes a record and one running the kernel of a linked plugin copy among them",
+          "check": "C888",
+          "plan": "P295.1"
+        },
+        {
+          "text": "any other change to a version file (a renamed field of marketplace.json, plugin/VERSION holding more than a version) runs its readers again with '<file> changed'",
+          "check": "C888",
+          "plan": "P295.1"
+        },
+        {
+          "text": "kernels that record the writer version at the same moment leave plugin.json's access time where it was and log every read",
+          "check": "C888",
+          "plan": "P295.1"
+        },
+        {
+          "text": "docs/proof.md's section 'A version bump' names the five version files and plugin/CHANGELOG.md and says what a bump alone re-runs",
+          "check": "C889",
+          "plan": "P295.2"
+        }
+      ]
+    },
+    {
+      "id": "R374",
+      "text": "The release's proof-time figure (tools/release-figures.sh, R371, D955) is measured so that the machine's load cannot make a release look slower: the same proof on an idle machine and under a fixed extra load gives figures within 15% of each other, and the release run prints how the figure was measured beside it (2.1.45: C261 took 262 s in the proof and 77 s alone, D973)",
+      "proof": "auto",
+      "status": "open",
+      "milestone": "M74",
+      "rules": [
+        {
+          "text": "after a proof every unit it ran has a figure on the chosen basis (not wall time, named in words) and none is missing",
+          "check": "C890",
+          "plan": "P296.1"
+        },
+        {
+          "text": "a unit reused by a later proof counts with the figure of the proof that ran it",
+          "check": "C890",
+          "plan": "P296.1"
+        },
+        {
+          "text": "a unit with no figure on the basis (run before it was measured) counts as missing, never as zero; an evidence with no unit gives zero units",
+          "check": "C890",
+          "plan": "P296.1"
+        },
+        {
+          "text": "tests/timed-proof-load.bats proves a fixed fixture proof quiet and under one busy process per core, judges the two figures within 15%, and prints both and the load",
+          "check": "C890",
+          "plan": "P296.1"
+        },
+        {
+          "text": "the proof-time figure is printed with its basis beside it and compared like for like with a previous release on the same basis, more than 5% slower after scaling named slower",
+          "check": "C891",
+          "plan": "P296.2"
+        },
+        {
+          "text": "against a previous release on another basis or on none, the figure reads 'new basis, no like-for-like previous figure' and the wall figure is still compared",
+          "check": "C891",
+          "plan": "P296.2"
+        },
+        {
+          "text": "a figure some units have no value for says it is incomplete, with the number of those units",
+          "check": "C891",
+          "plan": "P296.2"
+        },
+        {
+          "text": "the release run takes the figure from unittime_basis_total and writes its basis beside the figures in tools/release-figures.json",
+          "check": "C891",
+          "plan": "P296.2"
+        },
+        {
+          "text": "docs/proof.md says how the proof-time figure is measured and why it is not wall time",
+          "check": "C892",
+          "plan": "P296.3"
+        }
+      ]
     }
   ],
   "phases": [
@@ -44021,6 +44403,126 @@
         "qa_findings": 2,
         "escalations": 2
       }
+    },
+    {
+      "id": "P293",
+      "title": "Each vbw command loads only the kernel library files its own work uses",
+      "reqs": [
+        "R372"
+      ],
+      "milestone": "M74",
+      "goal": "A vbw command opens only the kernel library files (plugin/lib/*.sh and *.jq) that the path it takes actually calls into. An edit to one library file then re-runs only the proof units that run a command using that file.",
+      "criteria": [
+        "Every library file the plugin/bin/vbw entry sources for all commands (lines 10-17: core.sh, record.sh, consent.sh, contract.sh) is either used by every command, with the reason given in a comment there, or is loaded only by the commands and paths that call it. vbw version and vbw help open no library file besides those the entry itself needs.",
+        "A plain vbw commit (a plan with no add-only files), vbw plan done or reset on a plan without adds, and vbw apply with no amendment that moves a file from adds to files never open plugin/lib/adds.sh. Each of the same commands on a plan that has add-only files does open it and behaves as before: R364's move and the add-only commit still pass their existing tests.",
+        "vbw add, whose whole job is adds, opens adds.sh on every call, as before.",
+        "The same rule covers every other top-level source in the plugin/lib/cmd-*.sh files (cmd-next.sh sources 12 files, cmd-prove.sh 11, cmd-show.sh and cmd-fix.sh 9 each). Each library file is loaded only on the paths whose work calls it, or the comment beside it says why every path needs it.",
+        "A library loaded late, from inside a function, keeps R299's load-once rule. A variable it sets when it loads stays global (not local to the function that loaded it), and a second load keeps the state the first one set. tests/lib-load-once.bats passes unchanged.",
+        "A pinned table test (a new file for the R372 area, for example tests/lib-reads.bats) runs a fixed list of command calls in a tracked fixture (a test project whose file reads are recorded), covering each command, each adds/no-adds path above, an error path and a --help path. For each call it asserts exactly which plugin/lib files the call opened. A new top-level source fails that test and names the file and the command. The test fails before the change: it is red first.",
+        "No command dies with 'command not found' after the change. Every existing test of the kernel commands passes under PATH=\"/bin:$PATH\" (macOS bash 3.2) and under bash 5.",
+        "Measured after the full proof, recorded as a decision: the number of proof units whose read list holds plugin/lib/adds.sh, before (489 on 2026-12-19) and after. Every unit left holding it runs a command on an add-only path or calls vbw add, or the decision names why it reads adds.sh.",
+        "docs/proof.md says that a kernel command opens only the library files its path uses, so an edit to one library file re-runs only the units that use it."
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 61 (1135188 bytes)",
+        "files: more than 2 in a repository tracking 1415 files",
+        "risk: none",
+        "breaks: R107, R121, R123, R132, R150, R162, R165, R170, R173, R184, R185, R190, R216, R241, R247, R249, R258, R261, R264, R265, R272, R274, R279, R285, R286, R303, R315, R317, R319, R323, R324, R325, R329, R333, R336, R338, R345, R367, R370, R371",
+        "guarded: R1 (C1), R2 (C2), R3 (C3), R10 (C9), R11 (C10), R12 (C11), R13 (C12), R14 (C13), R16 (C15), R22 (C19), R23 (C20), R24 (C23), R25 (C24), R26 (C22), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R35 (C31), R36 (C32), R37 (C35), R38 (C33, C34), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R58 (C62, C63, C64, C67), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R71 (C115, C121), R73 (C98), R74 (C99, C100), R75 (C101), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R102 (C158, C159), R103 (C160), R104 (C161, C162), R105 (C163), R106 (C164, C165), R109 (C168), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R113 (C177), R115 (C181), R116 (C182, C183), R118 (C184), R119 (C180), R127 (C194), R129 (C196), R130 (C197), R131 (C198), R134 (C201), R135 (C202), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R154 (C240), R156 (C242, C243), R157 (C244), R158 (C245), R159 (C246), R160 (C247, C263, C264), R161 (C248, C265, C266), R163 (C250), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R171 (C270), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R207 (C461, C462, C463), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R217 (C494, C495), R218 (C496), R220 (C500, C502, C503), R221 (C504), R223 (C507, C508, C509), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R229 (C526, C527, C528, C529), R230 (C530, C531), R232 (C534), R236 (C537), R238 (C545), R244 (C562, C563), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R266 (C617, C618), R267 (C619, C620, C621), R268 (C622, C623, C624, C625), R269 (C626, C627, C628, C629, C630), R270 (C631, C633), R277 (C648, C650), R278 (C649, C651), R282 (C681), R284 (C673, C674), R287 (C655, C656, C657), R288 (C667, C668, C669), R291 (C675, C676, C677), R292 (C670, C671, C672), R293 (C682), R294 (C683), R295 (C684), R296 (C685, C686), R297 (C687), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R306 (C701, C702, C705), R309 (C706), R310 (C707), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R318 (C730), R320 (C736, C737, C738, C739), R321 (C740, C741, C742, C743), R326 (C780), R327 (C781), R328 (C783), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R337 (C810), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R342 (C818, C819, C820, C821), R343 (C822, C823), R346 (C824), R348 (C831), R349 (C832), R350 (C829, C830), R351 (C833), R352 (C834), R353 (C835, C836), R356 (C839, C840, C841, C842, C843), R359 (C846), R360 (C847), R361 (C848), R362 (C849), R363 (C850, C851, C852), R364 (C853, C854), R366 (C860, C861, C862, C863), R369 (C868, C869)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P294",
+      "title": "Tests use a linked copy of the plugin, so a test reads only the plugin files it runs",
+      "reqs": [
+        "R372",
+        "R373"
+      ],
+      "milestone": "M74",
+      "goal": "A test that needs its own copy of the plugin builds it through one shared helper. Files the test does not change stay links back to the real ones, so the proof sees only the plugin files the test actually runs or reads, not every file in the plugin.",
+      "criteria": [
+        "tests/helper.bash gains one helper (for example vbw_plugin_copy DEST [FILE...]). It builds DEST as real folders holding links to the plugin's files. Each named FILE becomes a real copy that the test may change. A kernel started from DEST/bin/vbw finds DEST/lib and DEST/.claude-plugin and runs from DEST.",
+        "A test cannot change the real plugin by writing to a linked file. The helper makes such a write either impossible or loud: a case writes into a file that was not named and asserts that the real plugin's file is unchanged and that the write was refused or reported.",
+        "Every whole-plugin copy in tests/*.bats (cp -R \"$PLUGIN_ROOT\", 35 lines in 32 files on 2026-12-19, for example tests/bench-limits.bats:21, tests/briefs-decisions.bats:137, tests/record-schema.bats:234, tests/version-mismatch.bats:32) uses the helper. Each one names only the files it changes, such as plugin.json for an older or newer plugin, or a removed packs folder.",
+        "A copy that must hold real files, such as the 'versioned' fixture in tests/prove-version-bump.bats (a project that commits its own copy of the plugin), says so in a comment and copies only what that fixture's tests read.",
+        "A standards lint, run by tests/standards.bats, fails on any whole-plugin cp -R of $PLUGIN_ROOT outside the helper and names the file and line. It is red first on a planted copy.",
+        "Every converted test file passes under PATH=\"/bin:$PATH\" and under bash 5, from a checkout path containing a space.",
+        "Measured after the full proof, recorded as a decision: for one converted unit (for example tests/statusline.bats), the read list before (every plugin file) and after (only the files it runs). Also the number of units whose read list holds plugin/VERSION and plugin/CHANGELOG.md, before (57) and after."
+      ],
+      "proposed": "deep",
+      "tier": "deep",
+      "reasons": [
+        "requirements: 2",
+        "files: 2 (0 bytes)",
+        "risk: none",
+        "breaks: none",
+        "tests: project test command",
+        "raised by the Architect"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P295",
+      "title": "A version bump re-runs only the tests that print or compare the version",
+      "reqs": [
+        "R373"
+      ],
+      "milestone": "M74",
+      "goal": "After a version bump alone (the five version files and plugin/CHANGELOG.md, as tools/bump-version.sh writes them), vbw prove re-runs only the units whose results depend on the version and reuses every other one.",
+      "criteria": [
+        "Each of the 38 units that read plugin/.claude-plugin/plugin.json but not plugin/VERSION (2026-12-19 run store) is either shown, by the line that does it, to print or compare the version, or no longer reads it. This covers C253 tests/reads-reuse.bats, C261 tests/proof-causes.bats, C281 and C282 (cost), C31 tests/qa-model.bats, C39 tests/check-alone-contract.bats and C862 (cargo). The cause of each read with no print or compare is recorded as a decision.",
+        "When two kernel processes of one unit record the writer version at the same moment (record_version_read, plugin/lib/record.sh:64-87), plugin.json's access time ends where it was before either process ran. A test runs such parallel calls and is red first if this race is real. If it is not real, a decision records the measurement that shows it.",
+        "A new case in tests/prove-version-bump.bats runs tools/bump-version.sh (or the same edits) in the fixture after a proof. The next vbw prove re-runs exactly the units that print or compare the version, each with the reason 'reads the version: <file>', and reuses every other unit, including units that run commands from the plugin copy.",
+        "Edge case: a unit that reads plugin/CHANGELOG.md for its content (a check of the changelog itself) re-runs after the bump, and its reason names the file. A unit that only has the changelog inside a linked plugin copy does not read it and is reused.",
+        "Error case: any change to a version file other than its version value (for example a renamed field in plugin.json or marketplace.json) still re-runs every unit that read that file, with the reason '<file> changed', as R279 states today.",
+        "docs/proof.md, section 'A version bump' (lines 1341-1356), names all five version files and plugin/CHANGELOG.md and says what a bump alone re-runs.",
+        "Measured on VBW's own record after the full proof, recorded as a decision: the number of units a bump alone would re-run, before (83 at the D955 measurement, 95 readers of plugin.json on 2026-12-19) and after, with each unit that is left named with the line that prints or compares the version."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 3 (229507 bytes)",
+        "files: more than 2 in a repository tracking 1415 files",
+        "risk: none",
+        "breaks: R121, R123, R132, R150, R165, R170, R216, R241, R247, R249, R258, R264, R265, R272, R274, R279, R286, R303, R315, R317, R319, R323, R324, R325, R329, R336, R338, R345, R370, R371",
+        "guarded: R1 (C1), R2 (C2), R12 (C11), R22 (C19), R23 (C20), R25 (C24), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R134 (C201), R135 (C202), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R326 (C780), R327 (C781), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R337 (C810), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R349 (C832), R351 (C833), R353 (C835, C836), R356 (C839, C840, C841, C842, C843), R359 (C846), R361 (C848), R362 (C849), R363 (C850, C851, C852), R366 (C860, C861, C862, C863), R369 (C868, C869)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
+    },
+    {
+      "id": "P296",
+      "title": "A proof-time figure the machine's load cannot swing",
+      "reqs": [
+        "R374"
+      ],
+      "milestone": "M74",
+      "goal": "The release's proof-time figure changes by at most 15% between a quiet machine and the same machine under a fixed extra load, and the release run prints how the figure was measured beside it.",
+      "criteria": [
+        "Measure first, recorded as a decision with the figures: one fixed fixture proof is run on a quiet machine and under a fixed extra load (named exactly, for example one busy process per CPU core), on this Mac (Apple Silicon, /bin/bash 3.2) and on Linux. Each candidate basis is compared: the sum of wall-clock seconds per unit (today's figure), the sum of each unit's CPU seconds (user plus system time from the same bash time call, TIMEFORMAT with %U %S, plugin/lib/checks.sh:392 and 425-457), and a CPU or wall sum scaled by a yardstick (a fixed reference workload) sampled during the proof. The basis chosen is the one within 15% on both systems. A basis that fails on either system is not used.",
+        "The proof records, for each unit it runs, the figure the chosen basis needs, beside the wall seconds it records now. If that adds a key to the record's evidence, the record schema is raised with its table row and docs/record.md row (the M51 rule that a new key needs a bump), and tests/record-schema.bats passes.",
+        "A reused unit is counted with the figure from the proof that ran it. A unit whose evidence has no figure on the new basis (it was run before this change) is never counted as zero. The release run gives the number of such units and says that the figure is incomplete.",
+        "tools/release-figures.json stores the basis next to each release's figures. tools/release-figures.sh compare prints the basis beside the proof-time figure, for example 'proof test time (CPU seconds of every unit's processes, summed)'. When the previous release's basis differs, it prints 'new basis, no like-for-like previous figure' instead of a percentage and still prints the wall figure against the previous one.",
+        "tests/release-figures.bats has cases for: the basis printed beside the figure, a previous figure on another basis, a figure that is incomplete, and the existing 5% slower rule on a like-for-like basis. Each case is red first.",
+        "A timed test file (run by the release run, not by vbw prove) runs a small fixed fixture proof on a quiet machine and under the fixed extra load. It asserts that the two figures are within 15% of each other, and prints both figures and the load used.",
+        "docs/proof.md (unit time) and the release-run notes say how the proof-time figure is measured and why it is not wall time."
+      ],
+      "tier": "deep",
+      "reasons": [
+        "requirements: 1",
+        "files: 11 (451130 bytes)",
+        "files: more than 2 in a repository tracking 1415 files",
+        "risk: none",
+        "breaks: R121, R123, R132, R150, R164, R165, R170, R173, R190, R216, R241, R247, R248, R249, R258, R264, R265, R272, R274, R279, R286, R303, R315, R317, R319, R323, R324, R325, R329, R336, R338, R345, R370, R371",
+        "guarded: R1 (C1), R2 (C2), R12 (C11), R13 (C12), R14 (C13), R22 (C19), R23 (C20), R25 (C24), R27 (C21), R28 (C25), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R40 (C37), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R55 (C56, C57), R61 (C73, C74, C75, C76, C77), R62 (C78, C79, C80, C81, C82, C83, C93), R65 (C86, C87, C88, C89, C90), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R83 (C119), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R99 (C155), R100 (C156), R101 (C179), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R119 (C180), R127 (C194), R131 (C198), R133 (C195), R134 (C201), R135 (C202), R142 (C204, C205), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R178 (C290, C291, C292, C293, C294, C295, C296, C311), R179 (C297, C298, C299, C300, C301, C302, C303, C304, C305, C306, C312), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R225 (C517, C518, C519), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R320 (C736, C737, C738, C739), R326 (C780), R327 (C781), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R337 (C810), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R349 (C832), R350 (C829, C830), R351 (C833), R353 (C835, C836), R356 (C839, C840, C841, C842, C843), R359 (C846), R361 (C848), R362 (C849), R363 (C850, C851, C852), R364 (C853, C854), R366 (C860, C861, C862, C863), R369 (C868, C869)",
+        "tests: project test command"
+      ],
+      "predicted": "deep"
     }
   ],
   "plans": [
@@ -119008,6 +119510,330 @@
           }
         }
       ]
+    },
+    {
+      "id": "P293.1",
+      "phase": "P293",
+      "title": "The kernel's entry and the add-only commands load only what they use",
+      "reqs": [
+        "R372"
+      ],
+      "files": [
+        "plugin/bin/vbw",
+        "plugin/lib/core.sh",
+        "plugin/lib/record.sh",
+        "plugin/lib/consent.sh",
+        "plugin/lib/contract.sh",
+        "plugin/lib/adds.sh",
+        "plugin/lib/cmd-add.sh",
+        "plugin/lib/cmd-apply.sh",
+        "plugin/lib/cmd-approve.sh",
+        "plugin/lib/cmd-auto.sh",
+        "plugin/lib/cmd-check.sh",
+        "plugin/lib/cmd-commit.sh",
+        "plugin/lib/cmd-config.sh",
+        "plugin/lib/cmd-decide.sh",
+        "plugin/lib/cmd-doctor.sh",
+        "plugin/lib/cmd-fix.sh",
+        "plugin/lib/cmd-init.sh",
+        "plugin/lib/cmd-interview.sh",
+        "plugin/lib/cmd-legacy.sh",
+        "plugin/lib/cmd-loop.sh",
+        "plugin/lib/cmd-milestone.sh",
+        "plugin/lib/cmd-mutate.sh",
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/cmd-qa.sh",
+        "plugin/lib/cmd-recommend.sh",
+        "plugin/lib/cmd-report.sh",
+        "plugin/lib/cmd-req.sh",
+        "plugin/lib/cmd-root.sh",
+        "plugin/lib/cmd-rtk.sh",
+        "plugin/lib/cmd-run.sh",
+        "plugin/lib/cmd-ship.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/lib/cmd-spec.sh",
+        "plugin/lib/cmd-status.sh",
+        "plugin/lib/cmd-statusline.sh",
+        "plugin/lib/cmd-suggest.sh",
+        "plugin/lib/cmd-tier.sh",
+        "plugin/lib/cmd-todo.sh",
+        "plugin/lib/cmd-tools.sh",
+        "plugin/lib/cmd-triage.sh",
+        "plugin/lib/cmd-workflows.sh",
+        "plugin/lib/checks.sh",
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/proofsetup.sh",
+        "plugin/lib/proofsteps.sh",
+        "plugin/lib/proofcopy.sh",
+        "plugin/lib/qa-inputs.sh",
+        "plugin/lib/steps.sh",
+        "plugin/lib/loop-step.sh"
+      ],
+      "after": [
+        "P294.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "plugin/bin/vbw loads only core.sh for every command, with a comment saying why every command needs it (the jq floor, usage errors, timers); vbw version, vbw help, --help, a command's --help and an unknown command open no other library file",
+        "record.sh, consent.sh and contract.sh are loaded only where their functions are called, through one load-once way (for example a small loader in core.sh, or the project setup loading record.sh); each keeps R299's load-once rule; record.sh stops reading rigor-defs.jq when it loads and reads it where the jq programs that need it run",
+        "adds.sh is loaded only on add-only paths: vbw commit of a plan with add-only files, plan done and reset of such a plan, the apply --amend that moves an add-only file to the files; cmd-add.sh keeps it at its top",
+        "C881 green (the R372 entry, adds and reuse cases of tests/lib-reads.bats); tests/addonly.bats, lib-load-once, help-every-command, kernel-commit and the other kernel command tests pass under PATH=/bin:$PATH and bash 5"
+      ]
+    },
+    {
+      "id": "P293.2",
+      "phase": "P293",
+      "title": "Command files load their libraries only on the paths that use them",
+      "reqs": [
+        "R372"
+      ],
+      "files": [
+        "plugin/lib/cmd-add.sh",
+        "plugin/lib/cmd-apply.sh",
+        "plugin/lib/cmd-approve.sh",
+        "plugin/lib/cmd-auto.sh",
+        "plugin/lib/cmd-check.sh",
+        "plugin/lib/cmd-commit.sh",
+        "plugin/lib/cmd-config.sh",
+        "plugin/lib/cmd-decide.sh",
+        "plugin/lib/cmd-doctor.sh",
+        "plugin/lib/cmd-fix.sh",
+        "plugin/lib/cmd-init.sh",
+        "plugin/lib/cmd-interview.sh",
+        "plugin/lib/cmd-legacy.sh",
+        "plugin/lib/cmd-loop.sh",
+        "plugin/lib/cmd-milestone.sh",
+        "plugin/lib/cmd-mutate.sh",
+        "plugin/lib/cmd-next.sh",
+        "plugin/lib/cmd-plan.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/cmd-qa.sh",
+        "plugin/lib/cmd-recommend.sh",
+        "plugin/lib/cmd-report.sh",
+        "plugin/lib/cmd-req.sh",
+        "plugin/lib/cmd-root.sh",
+        "plugin/lib/cmd-rtk.sh",
+        "plugin/lib/cmd-run.sh",
+        "plugin/lib/cmd-ship.sh",
+        "plugin/lib/cmd-show.sh",
+        "plugin/lib/cmd-spec.sh",
+        "plugin/lib/cmd-status.sh",
+        "plugin/lib/cmd-statusline.sh",
+        "plugin/lib/cmd-suggest.sh",
+        "plugin/lib/cmd-tier.sh",
+        "plugin/lib/cmd-todo.sh",
+        "plugin/lib/cmd-tools.sh",
+        "plugin/lib/cmd-triage.sh",
+        "plugin/lib/cmd-workflows.sh"
+      ],
+      "after": [
+        "P293.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "cmd-next.sh and cmd-status.sh: each library they load at the top (12 in cmd-next.sh) moves into the functions or branches that call it, or keeps a comment beside it saying why every path needs it",
+        "cmd-prove.sh, cmd-check.sh, cmd-mutate.sh, cmd-fix.sh and cmd-show.sh: the same",
+        "the other command files (cmd-plan, cmd-apply, cmd-approve, cmd-config, cmd-run, cmd-doctor, cmd-auto, cmd-loop, cmd-ship, cmd-qa, cmd-req, cmd-milestone, cmd-init and the rest): the same; cmd-approve.sh reads spec.jq and cmd-config.sh reads profiles.json where they are used, not when the file loads",
+        "C882 green (the R372 commands cases of tests/lib-reads.bats); every kernel command test passes under PATH=/bin:$PATH and bash 5, no 'command not found' on any path"
+      ]
+    },
+    {
+      "id": "P293.3",
+      "phase": "P293",
+      "title": "The other library files load libraries only on the paths that use them",
+      "reqs": [
+        "R372"
+      ],
+      "files": [
+        "plugin/lib/checks.sh",
+        "plugin/lib/delivered.sh",
+        "plugin/lib/loop-park.sh",
+        "plugin/lib/loop-report.sh",
+        "plugin/lib/loop-step.sh",
+        "plugin/lib/loop.sh",
+        "plugin/lib/mutate-queue.sh",
+        "plugin/lib/proofcauses.sh",
+        "plugin/lib/proofcopy.sh",
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/proofsetup.sh",
+        "plugin/lib/proofsteps.sh",
+        "plugin/lib/reads.sh",
+        "plugin/lib/road.sh",
+        "plugin/lib/steps.sh",
+        "plugin/lib/testfiles.sh",
+        "plugin/lib/qa-inputs.sh"
+      ],
+      "after": [
+        "P293.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "checks.sh (reads.sh, slots.sh, proofsteps.sh, prooftime.sh), proofsteps.sh, proofcopy.sh, proofreuse.sh, proofsetup.sh, proofcauses.sh, reads.sh and testfiles.sh load another library only in the functions or branches that call it, or keep a comment beside the load saying why every path needs it",
+        "steps.sh, road.sh, mutate-queue.sh, delivered.sh, loop-report.sh, loop-step.sh, loop.sh and loop-park.sh: the same; qa-inputs.sh reads qa.jq where it is used, not when it loads",
+        "a library loaded from inside a function keeps its variables global and keeps its state on a second load (R299): tests/lib-load-once.bats passes unchanged",
+        "C883 green (the R372 libraries cases of tests/lib-reads.bats); the proof, check, mutate and loop tests pass under PATH=/bin:$PATH and bash 5"
+      ]
+    },
+    {
+      "id": "P293.4",
+      "phase": "P293",
+      "title": "docs/proof.md: a command opens only the library files its path uses",
+      "reqs": [
+        "R372"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md, where read lists are explained: a kernel command opens only the library files its path uses, so an edit to one library file re-runs only the units that run a command using it; name tests/lib-reads.bats as the table that pins it",
+        "C884 green (the R372 docs case of tests/lib-reads.bats)"
+      ]
+    },
+    {
+      "id": "P294.1",
+      "phase": "P294",
+      "title": "One helper makes a linked copy of the plugin for tests",
+      "reqs": [
+        "R372",
+        "R373"
+      ],
+      "files": [
+        "tests/plugin-copy.bash",
+        "tools/check-plugin-copies.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tests/plugin-copy.bash (new, loaded with 'load plugin-copy'): vbw_plugin_copy DEST [FILE...] makes every folder of $PLUGIN_ROOT a real folder in DEST and every file a link to the plugin's own, each named FILE a real copy; it refuses a name that is not a file of the plugin and a DEST that exists, naming it, and makes no copy. A working prototype is at .vbw/runtime/scratch/p294/plugin-copy.bash",
+        "vbw_plugin_copy_check: each copy leaves a stamp in $TEST_ROOT; the check fails naming every file of the copied plugin changed since its copy (a write through a link). tests/helper.bash's vbw_teardown already runs it when it is defined (changed at planning), so the report is automatic",
+        "tools/check-plugin-copies.sh ROOT (new): names file and line of each cp -R, -r or -a of the whole plugin ($PLUGIN_ROOT, $PLUGIN_ROOT/, $PLUGIN_ROOT/.) in ROOT/tests/*.bats and *.bash, except tests/plugin-copy.bash, skipping comments; exits 0 when none, 1 when some; shellcheck clean",
+        "C885, C886 and C887 green; the 30 test files converted at planning to vbw_plugin_copy pass under PATH=/bin:$PATH and bash 5 from a path with a space, and leave the real plugin unchanged"
+      ]
+    },
+    {
+      "id": "P295.1",
+      "phase": "P295",
+      "title": "A version-only change of any version file re-runs only the tests that read the version",
+      "reqs": [
+        "R373"
+      ],
+      "files": [
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/record.sh"
+      ],
+      "after": [
+        "P293.1",
+        "P293.3",
+        "P294.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "for each of the 38 units that read plugin.json but not plugin/VERSION (run store of 2026-12-19: C200 C203 C219 C241 C253 C256 C261 C281 C282 C29 C3 C31 C328 C329 C335 C378 C381 C39 C395 C404 C512 C513 C516 C556 C631 C632 C637 C676 C717 C862 and the files bench-select, kernel-core, kernel-prove, loop-stop-hook, panel-suite, readme, statusline-step-miss, update-notice), find the line that reads it: one that prints or compares the version (the status line, session start, doctor, report), or the cause; record each cause with vbw decide",
+        "record_version_read: kernels of one unit recording the writer version at the same moment never take another kernel's read for the access time to put back (for example a lock held around the stamp, the read and the restore), so plugin.json's access time ends where it was; every read is still logged",
+        "proofreuse.sh: the version-only rule covers all five version files: a JSON file whose only change is its version values (.version and .plugins[].version) and a plain file whose old and new contents are each one version give 'reads the version: <file>' to the units that read it themselves; any other change keeps '<file> changed'",
+        "C888 green (the R373 bump, other and race cases of tests/prove-version-bump.bats); the R279 cases, proofreuse-rule, reads-reuse and release-reuse tests pass under PATH=/bin:$PATH and bash 5"
+      ]
+    },
+    {
+      "id": "P295.2",
+      "phase": "P295",
+      "title": "docs/proof.md: what a version bump re-runs",
+      "reqs": [
+        "R373"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [
+        "P293.4"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md, section 'A version bump': name the five version files (VERSION, plugin/VERSION, plugin/.claude-plugin/plugin.json, .claude-plugin/marketplace.json, marketplace.json) and plugin/CHANGELOG.md, each in backticks, and say what a bump alone re-runs: the units that read the version themselves ('reads the version: <file>') and the units that read the changelog's content, every other unit reused, a test on a linked plugin copy among them",
+        "C889 green (the R373 docs case of tests/prove-version-bump.bats)"
+      ]
+    },
+    {
+      "id": "P296.1",
+      "phase": "P296",
+      "title": "The proof records each test's time on a basis the machine's load cannot swing",
+      "reqs": [
+        "R374"
+      ],
+      "files": [
+        "plugin/lib/checks.sh",
+        "plugin/lib/cmd-prove.sh",
+        "plugin/lib/unittime.sh",
+        "plugin/lib/proofreuse.sh",
+        "plugin/lib/record.jq",
+        "plugin/lib/record-schema.jq",
+        "plugin/lib/record.sh",
+        "docs/record.md"
+      ],
+      "after": [
+        "P293.2",
+        "P293.3",
+        "P295.1"
+      ],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "measure first: one fixed fixture proof (tests/timed-proof-load.bats's) on a quiet machine and under one busy process per core, on this Mac under /bin/bash and on Linux (Docker); compare the wall sum, the CPU sum (user plus system time from the same time call, TIMEFORMAT with %U %S) and a CPU or wall sum scaled by a yardstick sampled during the proof; record every figure and the chosen basis with vbw decide; if no basis stays within 15% on both, stop with vbw plan block and report it, never a looser bar",
+        "checks.sh and proofreuse.sh: each unit's result holds the figure the chosen basis needs beside its seconds, and a reused result keeps the figure of the proof that ran it; the new key raises the record schema with its record-schema.jq row, record.jq keys and docs/record.md row (M51)",
+        "unittime.sh: unittime_basis_total reads an evidence object and prints {basis: {id, label}, seconds, units, missing}, the label being the words the release run prints beside the figure, a unit without a figure counted in missing and never as zero",
+        "C890 green (the R374 basis and timed cases of tests/proof-basis.bats, and the R248 shape pin of tests/standards.bats): the schema raise moves the pin, so report the digest tools/check-record-shape.sh prints for the main session's vbw apply --patch; record-schema, record-schema-docs, version-mismatch, reads-reuse and unit-time tests pass under PATH=/bin:$PATH and bash 5"
+      ]
+    },
+    {
+      "id": "P296.2",
+      "phase": "P296",
+      "title": "The release run prints the proof-time figure with how it was measured",
+      "reqs": [
+        "R374"
+      ],
+      "files": [
+        "tools/release-figures.sh",
+        "tools/test.sh"
+      ],
+      "after": [],
+      "status": "planned",
+      "role": "dev",
+      "tasks": [
+        "tools/release-figures.sh compare: a release file may hold proof_basis {id, label, seconds, missing}; print 'proof test time (LABEL)' with that figure, compared like for like (scaled by the yardstick, more than 5% slower named slower) when the previous release has the same basis id, and 'new basis, no like-for-like previous figure' when it has another or none; then 'proof test time, wall clock (s)' against the previous wall figure; a figure with missing units says it is incomplete and how many; files without proof_basis compare as before",
+        "tools/test.sh release_speed: take the figure from unittime_basis_total and write proof_basis beside the figures in tools/release-figures.json; the script's header says how the figure is measured and why it is not wall time",
+        "C891 green (the R374 release cases of tests/release-figures.bats); the R371 cases still green; bash tools/test.sh --lint clean"
+      ]
+    },
+    {
+      "id": "P296.3",
+      "phase": "P296",
+      "title": "docs/proof.md: how the proof-time figure is measured",
+      "reqs": [
+        "R374"
+      ],
+      "files": [
+        "docs/proof.md"
+      ],
+      "after": [
+        "P295.2"
+      ],
+      "status": "planned",
+      "role": "docs",
+      "tasks": [
+        "docs/proof.md, unit time and the release run: the proof-time figure, the basis it is measured on, why it is not wall time (a busy machine stretches wall seconds: C261 took 262 s in the 2.1.45 proof and 77 s alone), and that a unit run before the change has no figure and makes the figure incomplete",
+        "C892 green (the R374 docs case of tests/release-figures.bats)"
+      ]
     }
   ],
   "fixes": [
@@ -148501,6 +149327,17 @@
         "ended": "2026-12-18T19:31:16Z",
         "cost": {
           "usd": 0.734045
+        }
+      },
+      {
+        "id": "plan-20261219T141914Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T14:19:14Z",
+        "ended": "2026-12-19T15:30:29Z",
+        "cost": {
+          "usd": 16.033091
         }
       }
     ],

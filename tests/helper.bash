@@ -45,8 +45,13 @@ vbw_setup() {
 }
 
 vbw_teardown() {
+  local rc=0
   cd / || true
+  # A test that made a linked copy of the plugin (tests/plugin-copy.bash, R372) fails here,
+  # naming the file, when a file of the real plugin changed under it (a write through a link).
+  if declare -F vbw_plugin_copy_check > /dev/null; then vbw_plugin_copy_check || rc=1; fi
   [ -z "${TEST_ROOT:-}" ] || rm -rf "$TEST_ROOT"
+  return "$rc"
 }
 
 # A git repository with one commit, as most kernel tests need. Refused inside the project this

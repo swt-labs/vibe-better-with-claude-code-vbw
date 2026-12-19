@@ -15,6 +15,7 @@
 # 7.7.7; the setting is run with sh -c, as Claude Code runs it.
 
 load helper
+load plugin-copy
 
 # The git that logs its calls (to git.log beside its folder) and fails is made once for
 # the file (macOS checks a new executable on its first run); the case links it in.
@@ -45,7 +46,7 @@ teardown() { vbw_teardown; }
 # line script notes NAME in $TEST_ROOT/ran each time it runs.
 copy() {
   mkdir -p "$(dirname "$1")"
-  cp -R "$PLUGIN_ROOT" "$1"
+  vbw_plugin_copy "$1" .claude-plugin/plugin.json scripts/vbw-statusline.sh
   jq --arg v "$2" '.version = $v' "$PLUGIN_ROOT/.claude-plugin/plugin.json" > "$1/.claude-plugin/plugin.json"
   local sl="$1/scripts/vbw-statusline.sh"
   {

@@ -9,6 +9,7 @@
 # does not read, so it raises the record's schema to 3 (R46's rule).
 
 load helper
+load plugin-copy
 load fixture-helper
 
 triage_project() {
@@ -146,7 +147,7 @@ triage_json() {
   vbw_run status
   [ "$status" -eq 0 ]
   # An older VBW (one that reads up to schema 2, as 2.0.27 does) refuses it with its update message.
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/old-plugin"
+  vbw_plugin_copy "$TEST_ROOT/old-plugin" lib/record.sh
   sed 's/^VBW_SCHEMA_MAX=.*/VBW_SCHEMA_MAX=2/' "$PLUGIN_ROOT/lib/record.sh" > "$TEST_ROOT/old-plugin/lib/record.sh"
   run "$TEST_ROOT/old-plugin/bin/vbw" status < /dev/null
   [ "$status" -eq 4 ] || { echo "$output"; false; }

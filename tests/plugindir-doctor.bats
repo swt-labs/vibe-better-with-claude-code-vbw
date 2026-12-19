@@ -10,6 +10,7 @@
 # the plugin under test, started the way claude --plugin-dir starts it.
 
 load helper
+load plugin-copy
 
 # The installed release's stand-in kernel is made once for the file (macOS checks a new
 # executable on its first run); setup links it into each case's plugin cache.
@@ -167,7 +168,7 @@ doctor_lines() {
 installed_session() {
   REAL="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw/9.9.8"
   mkdir -p "$(dirname "$REAL")"
-  cp -R "$PLUGIN_ROOT" "$REAL"
+  vbw_plugin_copy "$REAL" .claude-plugin/plugin.json
   jq '.version = "9.9.8"' "$PLUGIN_ROOT/.claude-plugin/plugin.json" > "$REAL/.claude-plugin/plugin.json"
   local cmd
   cmd=$(jq -r '.hooks.SessionStart[0].hooks[0].command' "$REAL/hooks/hooks.json")

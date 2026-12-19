@@ -10,6 +10,7 @@
 # empty-filter refusal. L1.
 
 load helper
+load plugin-copy
 load replan-helper
 load fixture-helper
 
@@ -278,7 +279,7 @@ blocks() {
 
 @test "R162: a guard that failed during a run blocks with a next step" {
   local copy="$TEST_ROOT/plugin copy"
-  cp -R "$PLUGIN_ROOT" "$copy"
+  vbw_plugin_copy "$copy" hooks/guard-file.jq hooks/guard-bash.jq
   printf 'error("broken on purpose")\n' > "$copy/hooks/guard-file.jq"
   printf 'error("broken on purpose")\n' > "$copy/hooks/guard-bash.jq"
   VBW_SESSION_ID=s1 "$VBW" run start build P2.1 > /dev/null

@@ -12,6 +12,7 @@
 # approve command. L1.
 
 load helper
+load plugin-copy
 
 setup() {
   vbw_setup
@@ -29,7 +30,7 @@ version() { jq -r '.version' "$PLUGIN_ROOT/.claude-plugin/plugin.json"; }
 # older: a copy of this VBW at version 2.0.30 that reads up to schema 3.
 older() {
   rm -rf "$TEST_ROOT/older"
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/older"
+  vbw_plugin_copy "$TEST_ROOT/older" lib/record.sh .claude-plugin/plugin.json
   sed 's/^VBW_SCHEMA_MAX=.*/VBW_SCHEMA_MAX=3/' "$PLUGIN_ROOT/lib/record.sh" > "$TEST_ROOT/older/lib/record.sh"
   grep -qx 'VBW_SCHEMA_MAX=3' "$TEST_ROOT/older/lib/record.sh"
   jq '.version = "2.0.30"' "$PLUGIN_ROOT/.claude-plugin/plugin.json" > "$TEST_ROOT/older/.claude-plugin/plugin.json"

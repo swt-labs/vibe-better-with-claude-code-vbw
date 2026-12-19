@@ -10,6 +10,7 @@
 # README's settings table know the key.
 
 load helper
+load plugin-copy
 
 setup() {
   vbw_setup
@@ -77,7 +78,7 @@ VALUE='github:read-only ctx:read-only=search,get_context playwright'
 }
 
 @test "R241: a VBW that reads only up to schema 6 says the project needs a newer VBW, never that the record is corrupt" {
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=6/' "$TEST_ROOT/plugin/lib/record.sh"
   grep -qx 'VBW_SCHEMA_MAX=6' "$TEST_ROOT/plugin/lib/record.sh"
   "$VBW" config set mcp "$VALUE" > /dev/null

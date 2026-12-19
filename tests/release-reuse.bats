@@ -12,6 +12,7 @@
 # fixture of tests/release-reuse-helper.bash.
 
 load helper
+load plugin-copy
 load release-reuse-helper
 
 setup() { vbw_setup; }

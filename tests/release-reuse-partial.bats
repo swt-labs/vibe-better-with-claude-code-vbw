@@ -7,6 +7,7 @@
 # runs everything and says why. L1: the fixture of tests/release-reuse-helper.bash.
 
 load helper
+load plugin-copy
 load release-reuse-helper
 
 setup() { vbw_setup; }

@@ -5,10 +5,11 @@
 # The limits are set out of reach: only the write is judged here. L1.
 
 load helper
+load plugin-copy
 
 setup() {
   vbw_setup
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" scripts/vbw-statusline.sh
   BENCH="$REPO_ROOT/tools/bench-hooks.sh"
 }
 
