@@ -344,6 +344,9 @@ prove_command_units() {
 # after them. Prints {checks, commands, files}, each {name: result} in its own order.
 prove_pool() {
   local CHECKS_PLAN='' cu='[]' units res
+  # Every unit of a proof is timed on the basis the release's figure reads (R374, checks_exec).
+  # shellcheck disable=SC2034 # read by checks_exec
+  local CHECKS_FIGURE=1
   # shellcheck disable=SC2034 # TF_IDS is read by testfiles_results, in this scope
   local PCU_UNITS PCU_SKIPPED TF_UNITS TF_IDS
   if [ ${#TODO_CHECKS[@]} -gt 0 ]; then

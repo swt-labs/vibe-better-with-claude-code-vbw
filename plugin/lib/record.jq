@@ -20,7 +20,8 @@ def int_in($lo; $hi): type == "number" and . == floor and . >= $lo and . <= $hi;
 def sha256: type == "string" and test("^[0-9a-f]{64}$");
 def result_ok: type == "object" and (.status | one_of(["pass","fail","timeout","skipped"]))
   and (.exit == null or (.exit | int_in(0; 255))) and (.seconds | type == "number")
-  and (.tail | type == "string");
+  and (.tail | type == "string")
+  and ((has("scaled") | not) or (.scaled | type == "number" and . >= 0));
 def results: type == "object" and all(.[]; result_ok);
 # The failing parts of a results object, each named as a dotted path under $p and, for a unit, its status (R335).
 def result_parts($p): if type != "object" then "\($p) must be an object of results"
@@ -80,6 +81,9 @@ def has_text_break: (.plans | type) == "array"
 
 # A plan that holds a list of breaks, empty or not: the schema of a row marked with_breaks may stay declared over it.
 def has_breaks_list: (.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array");
+# A record that holds evidence: the schema of a row marked with_evidence may stay declared over it (R374: the evidence a later
+# proof or a fix replaced may carry no unit figure; the next write lowers the schema).
+def has_evidence: (.evidence | type) == "object";
 
 # One red-first run of a plan (vbw check --expect-red, R292): when, the commit it ran on, each
 # own check it ran as red or green, and whether the plan had no code commit yet. No path anywhere.
@@ -209,7 +213,8 @@ elif type != "object" then ["record must be a JSON object"] else
       | "protected is only for a record of schema \(schema_floor) or above" ),
     ( ($r | schema_of) as $answer
       | select(($r.schema | at_floor) and $r.schema > $answer and (($r.schema == schema_top and ($r | has_text_break)) | not)
-             and ((($r | has_breaks_list) and any(schema_features[]; .schema == $r.schema and .with_breaks == true)) | not))
+             and ((($r | has_breaks_list) and any(schema_features[]; .schema == $r.schema and .with_breaks == true)) | not)
+             and ((($r | has_evidence) and any(schema_features[]; .schema == $r.schema and .with_evidence == true)) | not))
       # A row says how its feature is introduced in the refusal: "lead" (default "a record with ").
       | first(schema_features[] | select(.schema == $r.schema))
       | "schema \($r.schema) is only for \(.lead // "a record with ")\(.feature)" ),

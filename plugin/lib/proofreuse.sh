@@ -358,8 +358,9 @@ proofreuse_save() {
     --arg tree "$4" --arg at "$5" '
     def runs($kind; $res): $res | keys[] as $n | $res[$n] as $x
       | select($x.status != "skipped" and $x.status != "waiting")
-      | {key: "\($kind):\($n)", value: {fp: ($f[0]["\($kind):\($n)"] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds,
-          tail: ($x.tail // ""), reads: ($x.reads // null), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false), git_by: ($x.git_by // [])}};
+      | {key: "\($kind):\($n)", value: ({fp: ($f[0]["\($kind):\($n)"] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds,
+          tail: ($x.tail // ""), reads: ($x.reads // null), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false), git_by: ($x.git_by // [])}
+          + (if ($x.scaled | type) == "number" then {scaled: $x.scaled} else {} end))};
     [runs("check"; $c[0]), runs("command"; $m[0])] | from_entries')
   proofreuse_merge "$new" "${6:-[]}"
 }
@@ -484,7 +485,8 @@ PROOFREUSE_RULE_JQ='def parent: if test("/") then sub("/[^/]*$"; "") else "." en
            else null end) as $r1
           | if $r1 != null then {key: $k, why: $r1}
             else
-              ($e | {status, exit: null, seconds, tail, at, fp, reads, kernel_reads, dirs, git, reused: true}) as $res
+              ($e | {status, exit: null, seconds, tail, at, fp, reads, kernel_reads, dirs, git, reused: true}
+                    + (if (.scaled | type) == "number" then {scaled} else {} end)) as $res
               | ($df[($e.tree | tostring)]) as $ch
               | if $ch == null then {key: $k, why: "the code it ran on is unknown"}
                 elif ($ch | length) == 0 then {key: $k, result: $res}
