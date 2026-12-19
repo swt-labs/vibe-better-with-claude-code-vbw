@@ -4,9 +4,6 @@
 # accepted, the open run, and the open backlog in `vbw todo list` order.
 # It starts nothing and writes nothing.
 
-# shellcheck source=/dev/null
-. "$VBW_LIB/cmd-todo.sh"
-
 cmd_triage() {
   local json=0
   case "${1:-}" in
@@ -16,6 +13,8 @@ cmd_triage() {
   [ $# -eq 0 ] || vbw_usage_error "usage: vbw triage [--json]"
   vbw_require_project
   local facts
+  # shellcheck source=cmd-todo.sh
+  . "$VBW_LIB/cmd-todo.sh" # every path of vbw triage reads TODO_OPEN_JQ
   facts=$(record_read | jq "$VBW_JQ_DEFS"'.milestone as $m
     | {milestone: (if $m == null then null else {id: $m.id, title: $m.title, status: $m.status} end),
        open: (if $m == null or $m.status == "shipped" then []

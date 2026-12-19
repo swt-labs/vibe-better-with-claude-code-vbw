@@ -3,9 +3,6 @@
 # versions, the doctor's checks, and the project's state as counts and ids.
 # Never the spec's text, code, file contents or check output.
 
-# shellcheck source=cmd-doctor.sh
-. "$VBW_LIB/cmd-doctor.sh"
-
 cmd_report() {
   [ $# -eq 0 ] || vbw_usage_error "usage: vbw report"
   printf '### Environment\n\n'
@@ -13,6 +10,8 @@ cmd_report() {
   printf -- '- %s\n' "$(uname -sr 2> /dev/null)"
   printf -- '- bash %s\n' "${BASH_VERSION:-?}"
   printf '\n### vbw doctor\n\n```\n'
+  # shellcheck source=cmd-doctor.sh
+  . "$VBW_LIB/cmd-doctor.sh"
   cmd_doctor 2>&1 || true
   printf '```\n'
   local root

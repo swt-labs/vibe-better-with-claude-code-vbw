@@ -30,15 +30,11 @@
 # Profiles name a model per workflow role (lib/profiles.json, shared with the
 # status line). The session itself always runs the user's model, which must be
 # auto-capable (build plan K7).
-# shellcheck source=rigor.sh
-. "$VBW_LIB/rigor.sh"
-# shellcheck source=effort.sh
-. "$VBW_LIB/effort.sh"
-# shellcheck source=qa-inputs.sh
-. "$VBW_LIB/qa-inputs.sh"
-# shellcheck source=skills.sh
-. "$VBW_LIB/skills.sh"
-VBW_PROFILES=$(jq -c . "$VBW_LIB/profiles.json")
+# config_profiles: the profiles as one JSON line, read from lib/profiles.json where they are used
+# (R372), never when this file loads.
+config_profiles() {
+  jq -c . "$VBW_LIB/profiles.json"
+}
 VBW_ROLES="architect lead dev qa scout debugger docs"
 
 # Overrides saved under the earlier role names keep working under VBW 1's:
@@ -67,6 +63,10 @@ config_rigor() {
       | $r.phases[] | select(.milestone == $m and ((.escalations // []) | length) == 0)
       | select(.id as $i | [$r.plans[] | select(.phase == $i and .status != "planned")] | length == 0) | .id')
     if [ ${#ids[@]} -gt 0 ]; then
+      # shellcheck source=rigor.sh
+      . "$VBW_LIB/rigor.sh"
+      # shellcheck source=qa-inputs.sh
+      . "$VBW_LIB/qa-inputs.sh"
       tiers=$(record_read | jq 'del(.phases[].tier)' | rigor_assess "${ids[@]}")
       vbw_scratch_json tiersf "$tiers"
       record_update "$VBW_JQ_DEFS"'$tiers[0] as $t | (.phases[] | select(.id as $i | $t | any(.[]; .id == $i))) |= (. as $ph
@@ -185,6 +185,8 @@ config_mcp_set() {
 # is written.
 config_skills_set() {
   local n seen=" " p1 p2 drop=0 blocked
+  # shellcheck source=skills.sh
+  . "$VBW_LIB/skills.sh"
   [ $# -gt 0 ] || vbw_usage_error "usage: vbw config set skills NAME [NAME...] (or default)"
   if [ "$1" = default ] && [ $# -eq 1 ]; then
     drop=1
@@ -237,7 +239,7 @@ cmd_config() {
       printf 'check_jobs: %s (%s)\n' "$(vbw_check_jobs)" "$(vbw_check_jobs_source)"
       config_machine_limit_line
       printf 'sound: %s\n' "$(config_sound_value)"
-      record_read | jq -r --argjson p "$VBW_PROFILES" '.settings as $s
+      record_read | jq -r --argjson p "$(config_profiles)" '.settings as $s
         | "profile: \($s.profile)", "autonomy: \($s.autonomy // "balanced")", "autonomy_cap: \($s.autonomy_cap)", "rigor: \($s.rigor // "auto")", "motion: \($s.motion // "default")", "command_timeout: \($s.command_timeout // 3600) seconds",
           "check_budget: \($s.check_budget // 120) seconds a unit (reported, never enforced)",
           ($p[$s.profile] + ($s.models // {}) | (if ((.qa // "") | ascii_downcase | contains("haiku")) then .qa = "sonnet" else . end) | to_entries[] | "model.\(.key): \(.value)"),
@@ -246,9 +248,11 @@ cmd_config() {
           "skills: \(if ($s.skills // null) == null then "none" else $s.skills | join(", ") end)"'
       ;;
     models)
-      record_read | jq -c --argjson p "$VBW_PROFILES" '$p[.settings.profile] + (.settings.models // {}) | (if ((.qa // "") | ascii_downcase | contains("haiku")) then .qa = "sonnet" else . end)'
+      record_read | jq -c --argjson p "$(config_profiles)" '$p[.settings.profile] + (.settings.models // {}) | (if ((.qa // "") | ascii_downcase | contains("haiku")) then .qa = "sonnet" else . end)'
       ;;
     effort)
+      # shellcheck source=effort.sh
+      . "$VBW_LIB/effort.sh"
       effort_table "$(record_read | jq -r ".settings.profile")" "$(record_read | jq -c ".settings.efforts // null")"
       ;;
     autonomy)
@@ -264,7 +268,7 @@ cmd_config() {
       fi
       case "$key" in
         profile)
-          printf '%s' "$VBW_PROFILES" | jq -e --arg v "$value" 'has($v)' > /dev/null \
+          config_profiles | jq -e --arg v "$value" 'has($v)' > /dev/null \
             || vbw_usage_error "profile must be quality, balanced or budget"
           record_update '.settings.profile = $v' --arg v "$value" ;;
         autonomy)

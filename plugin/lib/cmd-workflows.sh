@@ -5,15 +5,14 @@
 # status line. A user who turned them off on purpose (disableWorkflows) is told,
 # never overridden. Claude Code reloads the setting in the running session.
 
-# shellcheck source=cmd-statusline.sh
-. "$VBW_LIB/cmd-statusline.sh"
-
 cmd_workflows() {
   local sub="${1:-status}" settings state
   case "$sub" in
     status|on) [ $# -le 1 ] || vbw_usage_error "usage: vbw workflows status | on" ;;
     *) vbw_usage_error "usage: vbw workflows status | on" ;;
   esac
+  # shellcheck source=cmd-statusline.sh
+  . "$VBW_LIB/cmd-statusline.sh"
   settings=$(statusline_settings)
   state=default
   if [ -f "$settings" ]; then

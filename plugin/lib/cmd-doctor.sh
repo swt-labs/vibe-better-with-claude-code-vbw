@@ -3,10 +3,7 @@
 # wrong. Exit 0 when nothing is wrong (warnings allowed), 1 otherwise. Changes
 # nothing.
 
-# shellcheck source=cmd-statusline.sh
-. "$VBW_LIB/cmd-statusline.sh"
-# shellcheck source=sessions.sh
-. "$VBW_LIB/sessions.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 VBW_MIN_CLAUDE=2.1.286
 # The marketplace VBW is installed from (the name in marketplace.json).
@@ -71,6 +68,8 @@ doctor_path() {
     fi
     return 0
   fi
+  # shellcheck source=sessions.sh
+  . "$VBW_LIB/sessions.sh"
   recfile=$(sessions_record_path "$CLAUDE_CODE_SESSION_ID") && rec=$(head -n 1 "$recfile" 2> /dev/null || true)
   if [ -z "$rec" ] || [ ! -f "$rec/.claude-plugin/plugin.json" ]; then
     doctor_line warn "doctor cannot tell which copy this session loaded (no record of it)${on_path:+; vbw on PATH: $on_path (version $pv)}" "start or resume the session again"
@@ -100,6 +99,8 @@ doctor_claude() {
     doctor_line fail "workflows are disabled (CLAUDE_CODE_DISABLE_WORKFLOWS)" "unset CLAUDE_CODE_DISABLE_WORKFLOWS"
     return 0
   fi
+  # shellcheck source=cmd-statusline.sh
+  . "$VBW_LIB/cmd-statusline.sh"
   settings=("$(statusline_settings)")
   [ -z "${VBW_ROOT:-}" ] || settings+=("$VBW_ROOT/.claude/settings.json" "$VBW_ROOT/.claude/settings.local.json")
   for f in "${settings[@]}"; do
@@ -141,6 +142,8 @@ env_truthy() {
 # knows no such marketplace here (a working tree loaded with --plugin-dir).
 doctor_updates() {
   local files=() f root v state="" listed=0 blocked="" how
+  # shellcheck source=cmd-statusline.sh
+  . "$VBW_LIB/cmd-statusline.sh"
   files=("$(statusline_settings)")
   root=$(git rev-parse --show-toplevel 2> /dev/null) || root=""
   [ -z "$root" ] || files+=("$root/.claude/settings.json" "$root/.claude/settings.local.json")
@@ -183,6 +186,8 @@ doctor_sessions() {
   local dir n
   dir="$(vbw_claude_dir)/sessions"
   if [ -d "$dir" ] && [ -r "$dir" ]; then
+    # shellcheck source=sessions.sh
+    . "$VBW_LIB/sessions.sh"
     n=$(sessions_registry | jq 'length' 2> /dev/null || echo 0)
     doctor_line ok "session names: Claude Code's list of chats ($dir) is readable, $n entries"
   else
@@ -192,6 +197,8 @@ doctor_sessions() {
 
 doctor_statusline() {
   local state
+  # shellcheck source=cmd-statusline.sh
+  . "$VBW_LIB/cmd-statusline.sh"
   state=$(cmd_statusline status 2> /dev/null)
   case "$state" in
     *"an older VBW status line"*) doctor_line warn "the VBW status line was set by an older VBW" "vbw statusline on" ;;
@@ -320,6 +327,8 @@ doctor_kept() {
   local d kb p b list=''
   # shellcheck source=proofcopy.sh
   . "$VBW_LIB/proofcopy.sh"
+  # shellcheck source=buildkeep.sh
+  . "$VBW_LIB/buildkeep.sh"
   for d in "$VBW_ROOT"/.vbw/runtime/proof.keep.*; do
     [ -d "$d" ] && [ ! -L "$d" ] || continue
     kb=$(du -sk "$d" 2> /dev/null | awk 'NR == 1 {printf "%d", $1}') || kb=0

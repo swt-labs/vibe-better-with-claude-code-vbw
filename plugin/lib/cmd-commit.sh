@@ -150,11 +150,15 @@ commit_escalate() {
   n=$#
   changed=$(printf '%s\0' "$@" | jq -Rsc 'split("\u0000")[:-1]')
   hit=$(printf '%s' "$changed" | jq -r "$VBW_JQ_DEFS"'[.[] | . as $f | ($f | risk_name) as $c | select($c != null) | "\($c) (\($f))"] | .[0] // empty')
-  # shellcheck source=rigor.sh
-  . "$VBW_LIB/rigor.sh"
   phase=$(jq -r --arg p "$plan" '.plans[] | select(.id == $p) | .phase' "$VBW_RECORD")
-  [ -z "$hit" ] || rigor_escalate "$phase" "touches a risk path: $hit" deep
+  if [ -n "$hit" ]; then
+    # shellcheck source=rigor.sh
+    . "$VBW_LIB/rigor.sh"
+    rigor_escalate "$phase" "touches a risk path: $hit" deep
+  fi
   if [ "$n" -ge 4 ] && [ "$n" -gt $((planned * 2)) ]; then
+    # shellcheck source=rigor.sh
+    . "$VBW_LIB/rigor.sh"
     rigor_escalate "$phase" "grew beyond its plan: $n files for $planned planned"
   fi
 }

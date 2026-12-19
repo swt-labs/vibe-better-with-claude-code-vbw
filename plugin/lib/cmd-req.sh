@@ -15,8 +15,6 @@ cmd_req() {
     *) vbw_usage_error "usage: vbw req accept ID | reject ID NOTE | skip ID" ;;
   esac
   vbw_require_project
-  # shellcheck source=cmd-next.sh
-  . "$VBW_LIB/cmd-next.sh"
   local proof curf cur
   proof=$(record_read | jq -r --arg q "$id" '[.requirements[] | select(.id == $q) | .proof][0] // empty') || return $?
   [ -n "$proof" ] || vbw_die "unknown requirement $id"
@@ -30,6 +28,10 @@ cmd_req() {
     printf '%s skipped: you can judge it in the next milestone\n' "$id"
   elif [ "$sub" = accept ]; then
     # The user's word settles their own rejections; a fix QA opened stays open until QA passes.
+    # shellcheck source=cmd-next.sh
+    . "$VBW_LIB/cmd-next.sh"
+    # shellcheck source=qa-inputs.sh
+    . "$VBW_LIB/qa-inputs.sh"
     cur=$(qa_combined "$(record_read)") || return $?
     vbw_scratch_json curf "$cur"
     record_update "$VBW_JQ_DEFS"'$cf[0] as $cur | (.requirements[] | select(.id == $q)).status = "accepted"

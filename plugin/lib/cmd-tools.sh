@@ -6,9 +6,6 @@
 # vbw tools also lists the skills granted to VBW's agents, and vbw tools installed
 # lists the skills installed for this project and for all projects (R319).
 
-# shellcheck source=skills.sh
-. "$VBW_LIB/skills.sh"
-
 # tools_granted_lines: one line per granted skill, or the line saying none is granted.
 tools_granted_lines() {
   local names n found p1 p2 user
@@ -17,6 +14,8 @@ tools_granted_lines() {
     printf "skills granted to VBW's agents: none (grant one with vbw config set skills NAME or /vbw:skills)\n"
     return 0
   fi
+  # shellcheck source=skills.sh
+  . "$VBW_LIB/skills.sh"
   while IFS= read -r n; do
     [ -n "$n" ] || continue
     if found=$(skills_find "$n"); then
@@ -39,6 +38,8 @@ EOL
 # VBW's own, the project's folder first; a name in both folders once, as this project's.
 tools_installed_lines() {
   local granted seen="" any=0 scope dir d n f
+  # shellcheck source=skills.sh
+  . "$VBW_LIB/skills.sh"
   granted=" $(record_read | jq -r '(.settings.skills // []) | join(" ")') "
   for scope in project user; do
     if [ "$scope" = project ]; then dir="$VBW_ROOT/.claude/skills"; else dir="$(vbw_claude_dir)/skills"; fi
