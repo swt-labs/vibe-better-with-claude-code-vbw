@@ -10,6 +10,12 @@
 # tree only in the version files and the changelog, --release runs just those.
 # The release run ends with the speed figures against the previous release's
 # (tools/release-figures.sh, tools/release-figures.json), then writes its own there.
+# The proof-time figure is how long the proof's units took on a measured basis that the
+# machine's load cannot swing (unittime_basis_total, plugin/lib/unittime.sh; its words are
+# printed beside the figure and its id is written as proof_basis), never wall time: the same
+# unit takes several times longer in a busy proof than alone (2.1.45: 262 s against 77 s), so
+# a wall figure says how busy the machine was, not how the release performs. Releases are
+# compared only on the same basis; the wall seconds are still printed and compared.
 # --shard K/N runs share K of N of the release run, so CI can split it.
 # --lint runs only the shellcheck stage over tools/ (VBW's own `lint` project
 # command, so a proof re-runs it only when tools/ changed).
@@ -144,24 +150,30 @@ run_timed() {
 }
 
 # release_speed: the release run's closing report. Gathers the proof's total unit time (the last
-# proof's evidence), the guard's median own CPU per call and the bench's yardstick, and vbw next on
-# the plans-heavy twin's replan case; prints the comparison with tools/release-figures.json (the
-# previous release's), then writes these figures there for the next release. A figure that could
-# not be gathered is named and nothing is written.
+# proof's evidence) twice, the guard's median own CPU per call and the bench's yardstick, and vbw
+# next on the plans-heavy twin's replan case; prints the comparison with tools/release-figures.json
+# (the previous release's), then writes these figures there for the next release. The proof-time
+# figure is unittime_basis_total's: the units' time on a basis the machine's load cannot swing
+# (not wall time: the same unit takes several times longer in a busy proof than alone, 2.1.45:
+# 262 s against 77 s), written as proof_basis {id, label, seconds, missing} beside the figures and
+# compared only with a release on the same basis; the wall seconds stay as proof_test_s, compared
+# with the previous release's. A figure that could not be gathered is named and nothing is written.
 release_speed() {
-  local fig=tools/release-figures.sh file=tools/release-figures.json gm proof guard yard nextms new
-  proof=$(jq -c '.evidence // empty | select(type == "object")' .vbw/record.json 2>/dev/null \
-    | { . plugin/lib/unittime.sh; unittime_total; } | jq -r 'select(.units > 0) | .seconds') || proof=
+  local fig=tools/release-figures.sh file=tools/release-figures.json gm proof basis guard yard nextms new ev
+  ev=$(jq -c '.evidence // empty | select(type == "object")' .vbw/record.json 2>/dev/null) || ev=
+  proof=$(printf '%s\n' "$ev" | { . plugin/lib/unittime.sh; unittime_total; } | jq -r 'select(.units > 0) | .seconds') || proof=
+  basis=$(printf '%s\n' "$ev" | { . plugin/lib/unittime.sh; unittime_basis_total; } \
+    | jq -c 'select(.units > 0 and .seconds > 0) | {id: .basis.id, label: .basis.label, seconds, missing}') || basis=
   gm=$(bash "$fig" guard .vbw/runtime/scratch/release-bench.txt 2>/dev/null) || gm=
   guard=${gm% *}
   yard=${gm#* }
   nextms=$(bash "$fig" next .vbw/runtime/scratch/release-timed.txt 2>/dev/null) || nextms=
-  if [ -z "$proof" ] || [ -z "$gm" ] || [ -z "$nextms" ]; then
-    echo "release figures: not gathered (proof time '${proof}' s, guard '${guard}' ms, yardstick '${yard}' ms, vbw next '${nextms}' ms); $file is unchanged"
+  if [ -z "$proof" ] || [ -z "$basis" ] || [ -z "$gm" ] || [ -z "$nextms" ]; then
+    echo "release figures: not gathered (proof time '${proof}' s, on the basis '${basis}', guard '${guard}' ms, yardstick '${yard}' ms, vbw next '${nextms}' ms); $file is unchanged"
     return 0
   fi
-  new=$(jq -n --arg v "$(tr -d '[:space:]' < VERSION)" --argjson y "$yard" --argjson p "$proof" --argjson g "$guard" --argjson n "$nextms" \
-    '{version: $v, yardstick_ms: $y, figures: {proof_test_s: $p, guard_ms: $g, next_big_ms: $n}}')
+  new=$(jq -n --arg v "$(tr -d '[:space:]' < VERSION)" --argjson y "$yard" --argjson p "$proof" --argjson b "$basis" --argjson g "$guard" --argjson n "$nextms" \
+    '{version: $v, yardstick_ms: $y, figures: {proof_test_s: $p, guard_ms: $g, next_big_ms: $n}, proof_basis: $b}')
   printf '%s\n' "$new" > .vbw/runtime/scratch/release-figures.json
   bash "$fig" compare "$file" .vbw/runtime/scratch/release-figures.json
   printf '%s\n' "$new" > "$file"
