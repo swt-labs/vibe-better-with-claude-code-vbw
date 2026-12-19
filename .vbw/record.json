@@ -134502,6 +134502,14 @@
       "text": "P296.1 basis (resolves the D984 block): the proof-time figure is each unit's CPU time (user plus system) divided by a fixed yardstick (the perl loop) timed before and after the unit, averaged. The 15% bar of R374 stays on both macOS and Linux. tests/timed-proof-load.bats judges it as VBW judges every timed case (the hook bench rule): a pair over the bar is measured once more, quiet and loaded both anew, and fails only if the new pair is over the bar too. Where a job slot runs units back to back, one yardstick sample may serve as the after of one unit and the before of the next, only if the timed file stays within the bar that way; otherwise sample both. The record schema rises for the stored figures",
       "why": "D984: this basis is the only one near the bar on both (Mac worst 9.2%, Linux worst 15.4%, 1 of 192 pairs over); one re-measure makes a miss need two in a row (about 1 in 37000) without loosening the per-measurement bar, and it is the rule VBW's timed checks already follow. A looser Linux bar or dropping R374 would leave the release figure open to load. Sharing boundary samples cuts the yardstick's 3-4% proof CPU toward half, since every release must be faster (D955)",
       "at": "2026-12-19T21:14:00Z"
+    },
+    {
+      "id": "D986",
+      "at": "2026-12-19T22:10:00Z",
+      "text": "Contract approved: 359 requirements, 863 checks, 848 plans (7d6c3378683a)",
+      "plans": [
+        "P296.1"
+      ]
     }
   ],
   "commands": {
