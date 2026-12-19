@@ -44535,6 +44535,24 @@
           "from": "deep",
           "to": "deep",
           "reason": "Dev blocked P296.1: Measured and recorded as D984, but no basis stays within 15% on both platforms, so the plan says to stop and block.; task 2: Not started: it depends on the basis task 1 was to choose.; task 3: Not started: it depends on the basis task 1 was to choose.; task 4: Not started: it depends on tasks 2 and 3."
+        },
+        {
+          "at": "2026-12-19T21:27:07Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P296.1: DEVN-04: C890 cannot go green inside this plan's files. Done and committed: tasks 2 (a38f7895: checks.sh yardstick and scaled, proofreuse.sh, cmd-prove.sh, schema 26, record.jq, docs/record.md) and 3 (7fa73bc8: unittime_basis_total); the record-schema, record-schema-docs, version-mismatch, reads-reuse and unit-time tests pass. Missing: (1) plugin/lib/testfiles.sh: testfiles_save builds the stored run of a test file without 'scaled', so a reused test file loses its figure and counts as missing (R374.2); fix is one line there: add + (if ($x.scaled | type) == \"number\" then {scaled: $x.scaled} else {} end) to the stored value (the guard refused my edit: file not in the plan). Add plugin/lib/testfiles.sh to the plan's files. (2) tests/proof-basis.bats case 2 ('a unit reused by the next proof') cannot pass as written: a second vbw prove with nothing committed is a deliberate re-run that reuses nothing (proofreuse_proved, proofcauses.sh 'nothing was committed since the last passing proof', tests/proofreuse-rule.bats:311); the case needs a commit that no unit reads (for example a new file) before vbw_run prove. A check-file change that waits for the user's approval; I did not edit it (protected, outside the plan's files). (3) D985 asks tests/timed-proof-load.bats to measure a pair over the bar once more, quiet and loaded both anew, and fail only if the second pair is over too; the file still judges one pair (a protected check file, outside the plan's files). It skipped here every time (load 8.5-8.9 on 10 cores), so the 15% bar was not measured on this machine in this run. (4) the R248 pin for the main session's vbw apply --patch: R248_SCHEMA=26, R248_DIGEST=8908acaa3cf2dbd3e04a475b3b6e67e0046019b269b1b2996ad333223a997c62 (tools/check-record-shape.sh, current tree); R248 cases 5 and 6 of C890 are red until then. Not done: the optional sharing of yardstick samples between units of a slot (every unit samples twice, about 0.1 s CPU each at 4M steps); mutation step; vbw plan done."
+        },
+        {
+          "at": "2026-12-19T21:27:36Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P296.1: Committed in a38f7895 for checks.sh, proofreuse.sh, cmd-prove.sh, schema 26, the validator and docs/record.md. Not complete: testfiles_save in plugin/lib/testfiles.sh, outside the plan's files, drops the figure of a reused test file. Blocked with --task 2."
+        },
+        {
+          "at": "2026-12-19T21:27:40Z",
+          "from": "deep",
+          "to": "deep",
+          "reason": "Dev blocked P296.1: C890 is not green: proof-basis case 2 needs the testfiles.sh fix and a commit in the test, and the R248 pin needs the main session's vbw apply --patch (digest 8908acaa3cf2dbd3e04a475b3b6e67e0046019b269b1b2996ad333223a997c62, schema 26). The other named test files pass."
         }
       ]
     }
@@ -120991,8 +121009,18 @@
         "unittime.sh: unittime_basis_total reads an evidence object and prints {basis: {id, label}, seconds, units, missing}, the label being the words the release run prints beside the figure, a unit without a figure counted in missing and never as zero",
         "C890 green (the R374 basis and timed cases of tests/proof-basis.bats, and the R248 shape pin of tests/standards.bats): the schema raise moves the pin, so report the digest tools/check-record-shape.sh prints for the main session's vbw apply --patch; record-schema, record-schema-docs, version-mismatch, reads-reuse and unit-time tests pass under PATH=/bin:$PATH and bash 5"
       ],
-      "note": "Measured and recorded as D984, but no basis stays within 15% on both platforms, so the plan says to stop and block.; task 2: Not started: it depends on the basis task 1 was to choose.; task 3: Not started: it depends on the basis task 1 was to choose.; task 4: Not started: it depends on tasks 2 and 3.",
-      "blocked_task": 1
+      "red_runs": [
+        {
+          "at": "2026-12-19T21:15:03Z",
+          "head": "04688782b8cb2e7c5d6bfbb886cfd0cf2d6658fd",
+          "first": true,
+          "checks": {
+            "C890": "red"
+          }
+        }
+      ],
+      "note": "C890 is not green: proof-basis case 2 needs the testfiles.sh fix and a commit in the test, and the R248 pin needs the main session's vbw apply --patch (digest 8908acaa3cf2dbd3e04a475b3b6e67e0046019b269b1b2996ad333223a997c62, schema 26). The other named test files pass.",
+      "blocked_task": 4
     },
     {
       "id": "P296.2",
@@ -134471,6 +134499,12 @@
       "text": "P296.1 task 1 (measured, 2026-12-19): no proof-time basis stays within 15% on both this Mac (/bin/bash 3.2) and Linux (Docker, ubuntu 24.04, arm64 VM); stopped, not looser. Fixture: tests/timed-proof-load.bats's (6 units of a 400000-step sh loop), 8 quiet and 8 loaded proofs (one busy perl per core) on each platform, every quiet/loaded pair compared (64 pairs per set). Means quiet vs loaded: WALL sum Mac 9.1 s vs 22.2 s (+143%), Linux 3.2 s vs 26.8-30.9 s (+700%): fails. CPU sum (user+system from the same time call, TIMEFORMAT %R %U %S) Mac 8.45 vs 8.98 s (+6%, worst pair 9.7%: passes), Linux 3.30 vs 4.82-4.86 s (+47-51%, worst pair 60-64%, all 64 pairs over 15%: fails; the VM's vCPUs share the host). Wall scaled by a yardstick (wall x yardstick cpu/wall): Mac +100%, Linux +600%: fails. CPU scaled by a fixed yardstick (a perl 4M-step loop timed before and after every unit, the unit's CPU over the mean of the two samples): Mac mean +5.4%, worst pair 9.2% (0 of 64 over 15%); Linux three sets of 64 pairs: mean -0.5%/+0.7%/+4.2% (4M-step yardstick x2, 12M x1), worst pair 15.4%/12.4%/11.4%, 1 of 192 pairs over 15%, 16 of 192 over 10%; a yardstick after the unit only: worst 18.8-21.1%; before only 22.7-23.5%; a proof-wide sampler (a 2M-step sample every 0.1 s): Linux worst 17.8%, bias -7%. Cost of the nearest candidate: two yardstick runs of about 0.1 s CPU per unit (about 210 s of CPU on the 1050 units of this repo's full proof, about 3-4%), and it still misses the bar on 1 of 192 Linux pairs on a host at load average 10-25.",
       "why": "The plan's rule: if no basis stays within 15% on both, stop with vbw plan block and report it, never a looser bar. Scratch driver: .vbw/runtime/scratch/p296/measure.bats (the raw logs are in .vbw/runtime/scratch/p296/out/).",
       "at": "2026-12-19T21:12:19Z"
+    },
+    {
+      "id": "D985",
+      "text": "P296.1 basis (resolves the D984 block): the proof-time figure is each unit's CPU time (user plus system) divided by a fixed yardstick (the perl loop) timed before and after the unit, averaged. The 15% bar of R374 stays on both macOS and Linux. tests/timed-proof-load.bats judges it as VBW judges every timed case (the hook bench rule): a pair over the bar is measured once more, quiet and loaded both anew, and fails only if the new pair is over the bar too. Where a job slot runs units back to back, one yardstick sample may serve as the after of one unit and the before of the next, only if the timed file stays within the bar that way; otherwise sample both. The record schema rises for the stored figures",
+      "why": "D984: this basis is the only one near the bar on both (Mac worst 9.2%, Linux worst 15.4%, 1 of 192 pairs over); one re-measure makes a miss need two in a row (about 1 in 37000) without loosening the per-measurement bar, and it is the rule VBW's timed checks already follow. A looser Linux bar or dropping R374 would leave the release figure open to load. Sharing boundary samples cuts the yardstick's 3-4% proof CPU toward half, since every release must be faster (D955)",
+      "at": "2026-12-19T21:14:00Z"
     }
   ],
   "commands": {
@@ -150831,6 +150865,17 @@
         "ended": "2026-12-19T21:13:29Z",
         "cost": {
           "usd": 1.618374
+        }
+      },
+      {
+        "id": "build-20261219T211417Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T21:14:17Z",
+        "ended": "2026-12-19T21:27:57Z",
+        "cost": {
+          "usd": 1.920523
         }
       }
     ],
