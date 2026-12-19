@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_READS:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_READS=1
 # What a run reads in its own clean copy (docs/proof.md, R166). Before a run
 # the access time (atime, the time the system notes when a file is read) of
 # every tracked file and folder of the copy, and of the copy's .git file, is
@@ -57,9 +59,6 @@
 # name) and iwritten (the files units wrote in them), all NUL-separated, open (a unit began and its collection has not ended well), lost
 # (one never did: no read list from then on), written.json ({lists: run id -> read list, files: path -> [run id]}) and
 # runid (the last run id given).
-
-# shellcheck source=buildkeep.sh
-. "$VBW_LIB/buildkeep.sh"
 
 # The kept build folders (buildkeep.sh, R339) are left out of every walk and of the write
 # tracking around a unit: STATE/kept ("DIR\0BASE\0" each, made at the copy's first reset) names
@@ -189,6 +188,8 @@ reads_built() {
   if [ -n "${2:-}" ]; then
     while IFS= read -r -d '' p && IFS= read -r -d '' n; do k+=(-o -path "./$(reads_glob "$p")"); done < "$2"
   else
+    # shellcheck source=buildkeep.sh
+    . "$VBW_LIB/buildkeep.sh"
     while IFS= read -r -d '' p; do k+=(-o -path "./$(reads_glob "$p")"); done < <(buildkeep_paths "$1")
   fi
   (cd "$1" && find . \( "${k[@]}" \) -prune -o -type f \( ${a[@]+"${a[@]}"} \) -print0)
@@ -304,6 +305,8 @@ reads_reset() {
       | ([$f[] | split("/") | . as $p | range(1; length) | $p[:.] | join("/")] | unique | map("./" + .)) as $d
       | ("." , $d[]) + "\u0000"' "$st/tracked" > "$st/dirs" || return 1
     reads_kids "$st/files" > "$st/kids.json" || return 1
+    # shellcheck source=buildkeep.sh
+    . "$VBW_LIB/buildkeep.sh"
     buildkeep_dirs "$copy" > "$st/kept" || return 1
     reads_built "$copy" "$st/kept" > "$st/built" || return 1
     reads_ignored "$copy" "$st" > "$st/iroots" || return 1

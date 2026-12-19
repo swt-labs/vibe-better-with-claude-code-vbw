@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 [ -z "${VBW_LOADED_PROOFREUSE:-}" ] || return 0 # load once per process (R299)
 VBW_LOADED_PROOFREUSE=1
-# shellcheck source=proofsetup.sh
-. "$VBW_LIB/proofsetup.sh"
 # The one reuse rule of vbw prove and vbw fix done (docs/proof.md, R166) and
 # the clone's store of recorded runs. A unit (a check, a project command or a
 # test file) is run again only when something it depends on changed; its read
@@ -274,6 +272,8 @@ proofreuse_store_read() {
 # The read-modify-write runs under a lock beside the store and ends in atomic moves.
 proofreuse_merge() {
   local file lock tmp times sfp
+  # shellcheck source=proofsetup.sh
+  . "$VBW_LIB/proofsetup.sh"
   file=$(proofreuse_store_file)
   mkdir -p "${file%/*}" || vbw_die "cannot create ${file%/*}"
   lock="${file%.json}.lock"

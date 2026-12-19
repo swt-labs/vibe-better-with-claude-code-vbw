@@ -5,14 +5,14 @@ VBW_LOADED_CHECKS=1
 # vbw prove. Nothing runs unless the current contract is approved; every argv
 # is executed directly, never through a shell, with stdin closed and a timeout.
 
-# shellcheck source=reads.sh
-. "$VBW_LIB/reads.sh"
+# reads.sh, proofsteps.sh and prooftime.sh load in the functions that call them, so a command that
+# only loads this file opens none of them (R372).
+# slots.sh loads here: every path that runs a check or a project command opens the run's slot store
+# first (checks_begin, checks_open, slots_open) and totals it last (checks_end), and the run's code
+# below reads the store's variables (SLOTS_STATE, SLOTS_MARK, SLOTS_UNIT) as it goes. A command that
+# loads this file only to name a kept file (vbw show fix, checks_kept) pays one small load for it.
 # shellcheck source=slots.sh
 . "$VBW_LIB/slots.sh"
-# shellcheck source=proofsteps.sh
-. "$VBW_LIB/proofsteps.sh"
-# shellcheck source=prooftime.sh
-. "$VBW_LIB/prooftime.sh"
 
 # checks_begin RECORD [strict]: die unless the contract is approved
 # (checks_approved), then open this invocation's run (checks_open). Called
@@ -701,6 +701,8 @@ checks_units_load() {
 # copy and place are free once its slot and its gate place are given back
 # (checks_unit_free): the next unit starts while this one writes its result.
 checks_unit_run() {
+  # shellcheck source=proofsteps.sh
+  . "$VBW_LIB/proofsteps.sh"
   local i=$1 name out t want re alone copy here=$PWD st="" reads=true res t0 collected=false list a c why base
   name=${CU_NAME[i]} out=$CHECK_OUT/${CU_OUT[i]} t=${CU_TIMEOUT[i]} want=${CU_EXIT[i]} re=${CU_OUTPUT[i]} alone=${CU_ALONE[i]}
   a=${CU_AT[i]} c=${CU_ARGC[i]} list=$CU_DIR/$i.reads
@@ -726,6 +728,12 @@ checks_unit_run() {
   # its slot. The timeout counts from the command's start, never from the wait.
   slots_take "$name"
   if [ -n "$st" ]; then
+    # The read tracking runs in a proof's copies only. PROOFTIME_FILE is set only by prooftime_begin,
+    # which loads prooftime.sh, so a unit that finds it empty never calls the clock.
+    # shellcheck source=reads.sh
+    . "$VBW_LIB/reads.sh"
+    # shellcheck source=proofcopy.sh
+    . "$VBW_LIB/proofcopy.sh"
     t0=
     [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
     reads_reset "$copy" "$st" || reads=false
@@ -914,6 +922,7 @@ checks_units_parallel() {
 # copies are asked side by side: each walks its large ignored folders, and a stop waits for it.
 checks_doubt() {
   local i k copies=() in=() pids=() doubt=' ' t0=''
+  # PROOFTIME_FILE is set only by prooftime_begin, which loads prooftime.sh: empty, no clock is called.
   [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
   for ((i = 0; i < CU_COUNT; i++)); do
     in[i]=
@@ -923,6 +932,8 @@ checks_doubt() {
     copies[k]=$k
   done
   for k in ${copies[@]+"${copies[@]}"}; do
+    # shellcheck source=reads.sh
+    . "$VBW_LIB/reads.sh"
     (! reads_doubt "${PROOF_COPIES[k]}" "${PROOF_COPIES[k]%/*}/reads") &
     pids[k]=$!
   done

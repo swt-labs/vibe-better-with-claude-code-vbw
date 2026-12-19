@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 [ -z "${VBW_LOADED_PROOFCOPY:-}" ] || return 0 # load once per process (R299)
 VBW_LOADED_PROOFCOPY=1
-# shellcheck source=proofreuse.sh
-. "$VBW_LIB/proofreuse.sh"
 # The clean copy vbw prove runs on (docs/proof.md): HEAD checked out, with the
 # project's tags and branches as they are at each proof (R311), in a small
 # repository of its own inside the project, so uncommitted changes and untracked
@@ -95,9 +93,6 @@ VBW_LOADED_PROOFCOPY=1
 # and only for a path copied the plain way. The line changes no verdict,
 # evidence, record or exit code.
 
-# shellcheck source=buildkeep.sh
-. "$VBW_LIB/buildkeep.sh"
-
 # Build-output folder names (Node, Python, Rust, Go and the like), at any depth.
 PROOFCOPY_BUILD_DIRS='target dist build bin out __pycache__ .pytest_cache .mypy_cache .ruff_cache .tox .next .nuxt .gradle coverage'
 
@@ -179,8 +174,12 @@ proofcopy_create_slots() {
   PROOF_COPY=${PROOF_COPIES[0]}
   proofcopy_plain_say
   # The project's setup line, in each copy, before any unit (R312).
+  # shellcheck source=proofsetup.sh
+  . "$VBW_LIB/proofsetup.sh"
   proofsetup_run
   # Then the scan: a copied ignored file that still leads back to the working folder stops the command (R312).
+  # shellcheck source=proofscan.sh
+  . "$VBW_LIB/proofscan.sh"
   proofscan_run
 }
 
@@ -385,6 +384,8 @@ proofcopy_left_read() {
   fi
   for l in ${PROOFCOPY_WT[@]+"${PROOFCOPY_WT[@]}"}; do PROOFCOPY_LEFT+=("$l"); done
   # The build folders a copy keeps (buildkeep.sh, R339) never come from the working folder.
+  # shellcheck source=buildkeep.sh
+  . "$VBW_LIB/buildkeep.sh"
   while IFS= read -r -d '' l; do PROOFCOPY_LEFT+=("$l"); done < <(buildkeep_paths "$VBW_ROOT")
 }
 
@@ -442,6 +443,8 @@ proofcopy_refresh() {
     kept+=("$p")
     owner+=("$s")
   done < "$d/plan"
+  # shellcheck source=buildkeep.sh
+  . "$VBW_LIB/buildkeep.sh"
   while IFS= read -r -d '' p; do keep+=("$p"); done < <(buildkeep_paths "$copy")
   # A path copied in before and no longer to be: git clean removes it below.
   [ "${#kept[@]}" -eq "$(jq '.paths | length' "$d/manifest.old")" ] || PROOFCOPY_CHANGED=1
@@ -950,6 +953,8 @@ proofcopy_discard() {
 proofcopy_release() {
   local d
   for d in ${PROOF_SLOTS[@]+"${PROOF_SLOTS[@]}"}; do
+    # shellcheck source=buildkeep.sh
+    . "$VBW_LIB/buildkeep.sh"
     buildkeep_remember "$d"
     vbw_guard_forget "$d"
     rm -f "$d/pid"

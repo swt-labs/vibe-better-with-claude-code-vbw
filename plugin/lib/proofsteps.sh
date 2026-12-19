@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_PROOFSTEPS:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_PROOFSTEPS=1
 # A proof as a step (R190, docs/panel.md): vbw prove, and the proof inside vbw
 # fix done, count the units they run (a check, a test file, a project command)
 # in the running step's note, .vbw/runtime/step.json, as each one finishes.
@@ -17,11 +19,6 @@
 # of kind proof (nothing when none ran). Units count only while PROOFSTEPS_ON=1,
 # so vbw check never touches the note. All of it is best effort: a note or a
 # history that cannot be written never fails a proof. JSON only through jq.
-
-# shellcheck source=steps.sh
-. "$VBW_LIB/steps.sh"
-# shellcheck source=qa-inputs.sh
-. "$VBW_LIB/qa-inputs.sh"
 
 # proofsteps_lock: one writer of the note at a time (a lock folder whose owner
 # file decides, vbw_lock_dir). A lock whose owner process is gone, or whose owner
@@ -113,6 +110,8 @@ prove_plan_object() {
 # line of prooftime_lines over the plan, so both lines count and rank alike.
 prove_plan_line() {
   local line
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh"
   line=$(prove_plan_object "$@" | prooftime_lines | tail -n 1) || return 0
   vbw_out '%s\n' "run${line#ran}"
 }
@@ -129,6 +128,8 @@ proofsteps_units() {
          printf '%s' "$3" | jq -c '{prefix: "file:", r: .}'; } 2> /dev/null \
     | jq -sc 'map(.prefix as $p | .r | to_entries[] | select(.value | type == "object" and (.status // "") != "waiting" and (.status // "") != "skipped")
         | {key: ($p + .key), value: {seconds: (.value.seconds // 0)}}) | from_entries' 2> /dev/null) || return 0
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
   vbw_scratch_json PS_UNITS "$_u"
 }
 
@@ -136,6 +137,8 @@ proofsteps_units() {
 # dead process's); a proof does it before anything else, even when it runs nothing.
 proofsteps_clean() {
   proofsteps_lock || return 0
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   step_note_clean "$(record_read | jq -r '.lease.run // ""')"
   proofsteps_unlock
 }
@@ -146,6 +149,8 @@ proofsteps_clean() {
 # calls need.
 proofsteps_begin() {
   local record lease run me live expect first_end=null size est
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   PROOFSTEPS_ON=1
   PS_TOTAL=$1
   PS_UNITS=
@@ -211,6 +216,8 @@ proofsteps_begin() {
 proofsteps_note_update() {
   local note out total=$PS_TOTAL before after
   [ "$PS_MODE" != none ] || return 0
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   note=$(step_note_file)
   [ -f "$note" ] || return 0
   before=$(jq -r '.end // ""' "$note" 2> /dev/null) || before=
@@ -245,6 +252,8 @@ proofsteps_unit_done() {
 # {seconds}. The latest 50 of each kind are kept. Best effort, never fails the caller.
 proofsteps_record() {
   local file now tmp
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   file=$(step_history_file)
   [ -n "$file" ] || return 0
   [ ! -d "$file" ] || return 0
@@ -269,6 +278,8 @@ proofsteps_record() {
 proofsteps_end() {
   local n note out
   [ "${PROOFSTEPS_ON:-}" = 1 ] || return 0
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   n=$(cat "$PS_COUNT" 2> /dev/null) || n=0
   case "$n" in '' | *[!0-9]*) n=0 ;; esac
   if proofsteps_lock; then
@@ -300,6 +311,8 @@ proofsteps_end() {
 proofsteps_fix_done() {
   local run note out
   [ "$1" -gt 0 ] || return 0
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   run=$(record_read | jq -r '.lease.run // ""')
   [ -n "$(step_live_note "$run")" ] || return 0
   proofsteps_lock || return 0
