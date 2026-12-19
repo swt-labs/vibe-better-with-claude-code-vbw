@@ -864,6 +864,48 @@ commands the proof covers and the test files the form matches now. A test
 command whose test files ran in its stead adds nothing of its own (its time is
 theirs), and a check waiting for approval or a skipped command took none.
 
+#### The proof-time figure of a release
+
+The seconds above are wall time: how long the clock ran while the unit ran. On
+a busy machine they stretch. In the proof of 2.1.45, C261 took 262 s; run alone
+it took 77 s. A release judged by that figure would look slower only because the
+machine was busy.
+
+VBW's own release run (`bash tools/test.sh --release`) therefore prints a
+proof-time figure that is not wall time. It is measured so:
+
+- A proof times each unit it runs with the shell's own timer, which reports the
+  wall time and the CPU time (user plus system) together.
+- Before and after the unit, the proof times a fixed piece of work, a perl loop
+  of four million steps (the yardstick), on the CPU. The unit's CPU time is
+  divided by the mean of the two readings and multiplied by 0.1 s, the
+  yardstick's time on a reference machine. Under load the unit's CPU time and
+  the yardstick's both grow, so the quotient stays about the same.
+- The evidence keeps the result per unit (`scaled`, in seconds). A reused unit
+  keeps the figure of the proof that ran it. The figure is the sum over the
+  current units.
+- A unit with no `scaled` is not counted as zero. It is counted as missing:
+  a unit run by a proof from before the figure existed, one run on a machine
+  without perl, or one whose timer gave no reading. The release run then says
+  the figure is incomplete and how many units have none.
+
+The release run prints the figure with its basis in words beside it, and
+compares it with the previous release's figure only when that release used the
+same basis. After scaling by the hook bench's yardstick, a figure more than 5%
+above the previous one is named `slower`. Against a release on another basis
+(2.1.45 and earlier have wall seconds only) or none, the line says `new basis,
+no like-for-like previous figure`. The wall seconds are printed and compared
+as before, on their own line. Both are stored in `tools/release-figures.json`
+(the figure as `proof_basis`, with its `id`, `label`, `seconds` and `missing`).
+
+The figure is not exact. `tests/timed-proof-load.bats` runs a fixed six-unit
+fixture proof on the machine as it is and again with one busy process per core,
+and requires the two figures within 15% of each other. Over 64 pairs on macOS the
+worst differed by 9.2%; over 192 pairs on Linux in a VM, by 15.4%, and 1 pair
+was over 15%. A pair over 15% is measured once more, and the file
+fails only if the new pair is over too. It runs in the release run and CI,
+never in `vbw prove`.
+
 ### The quick command
 
 A project whose test command is slow can name a faster variant for build and
