@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_ADDS:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_ADDS=1
 # Add-only files (R323, docs/workflows.md): the helpers vbw add, vbw commit, vbw plan done and
 # vbw plan reset share. Plans that only add lines to one shared file (plans[].adds) put their
 # lines there with vbw add; one lock for the project's adds is held around reading the file,

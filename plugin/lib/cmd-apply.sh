@@ -73,8 +73,6 @@
 . "$VBW_LIB/cmd-approve.sh"
 # shellcheck source=workspace.sh
 . "$VBW_LIB/workspace.sh"
-# shellcheck source=adds.sh
-. "$VBW_LIB/adds.sh"
 
 # foreign_reqs: the refusals --add and the full apply share. Only phases of other
 # milestones count as covering (a new phase may cover a requirement of this
@@ -392,6 +390,8 @@ AMEND_JQ='def dedupe: reduce .[] as $x ([]; if index($x) then . else . + [$x] en
 # run end, then amend again (the plan then builds in a run of its own).
 apply_amend() {
   local doc=$1 record problem sess adds refused moved mp mf
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   printf '%s' "$doc" | jq -e 'type == "object"' > /dev/null 2>&1 || apply_refuse "apply needs a JSON object on stdin"
   record=$(record_read)
   contract_approved "$(contract_hash "$record")" \
@@ -455,6 +455,8 @@ apply_amend() {
     || apply_internal "cannot read the amendment"
   vbw_guard_drop "$df"
   if [ -n "$moved" ]; then
+    # shellcheck source=adds.sh
+    . "$VBW_LIB/adds.sh"
     adds_lock
     while IFS=$'\t' read -r mp mf; do adds_forget_file "$mp" "$mf"; done <<EOF
 $moved

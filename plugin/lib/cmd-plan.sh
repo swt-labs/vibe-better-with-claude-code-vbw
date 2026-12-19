@@ -15,8 +15,6 @@
 . "$VBW_LIB/cmd-check.sh"
 # shellcheck source=history.sh
 . "$VBW_LIB/history.sh"
-# shellcheck source=adds.sh
-. "$VBW_LIB/adds.sh"
 
 cmd_plan() {
   local sub="${1:-}" id="${2:-}" task="" why=""
@@ -57,6 +55,8 @@ cmd_plan() {
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
       if [ ${#addfiles[@]} -gt 0 ]; then
         cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        # shellcheck source=adds.sh
+        . "$VBW_LIB/adds.sh"
         adds_lock
         for af in "${addfiles[@]}"; do
           adds_inspect "$af"
@@ -225,6 +225,8 @@ $missing"
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
       if [ ${#rfiles[@]} -gt 0 ]; then
         cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        # shellcheck source=adds.sh
+        . "$VBW_LIB/adds.sh"
         adds_lock
         for rf in "${rfiles[@]}"; do adds_reset "$id" "$rf"; done
         adds_forget "$id"

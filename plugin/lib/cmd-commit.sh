@@ -10,9 +10,6 @@
 # its requirement (VBW-Fix, VBW-Req). Commits are serialized with
 # the project lock, so parallel Devs never collide on git's index lock.
 
-# shellcheck source=adds.sh
-. "$VBW_LIB/adds.sh"
-
 VBW_COMMIT_RE='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\([^)]+\)!?: .+'
 
 cmd_commit() {
@@ -89,6 +86,8 @@ Next: commit only the plan's files, or run vbw mutate $plan on a rule and streng
   ADDS_BLOBS=()
   local held=0
   if [ ${#addsel[@]} -gt 0 ]; then
+    # shellcheck source=adds.sh
+    . "$VBW_LIB/adds.sh"
     adds_lock
     held=1
     for af in "${addsel[@]}"; do
