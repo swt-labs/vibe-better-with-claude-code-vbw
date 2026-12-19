@@ -16,20 +16,7 @@
 # one commit are refused as a break not edited out. A break no check notices is a
 # survivor: exit 1.
 
-# shellcheck source=checks.sh
-. "$VBW_LIB/checks.sh"
-# shellcheck source=cmd-commit.sh
-. "$VBW_LIB/cmd-commit.sh"
-# shellcheck source=proofcopy.sh
-. "$VBW_LIB/proofcopy.sh"
-# shellcheck source=history.sh
-. "$VBW_LIB/history.sh"
-# shellcheck source=proofreuse.sh
-. "$VBW_LIB/proofreuse.sh"
-# shellcheck source=mutate-queue.sh
-. "$VBW_LIB/mutate-queue.sh"
-# shellcheck source=mutate-output.sh
-. "$VBW_LIB/mutate-output.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 # mutate_usage: the forms, as the message of a refusal that names the next step.
 mutate_usage() {
@@ -89,6 +76,8 @@ mutate_same_bytes() {
   local plan="$1" target="$2" head="$3" tree="$4" bytesum="$5" record="$6" hit='' e m names c
   # shellcheck source=contract.sh
   . "$VBW_LIB/contract.sh"
+  # shellcheck source=mutate-queue.sh
+  . "$VBW_LIB/mutate-queue.sh"
   c=$(contract_hash "$record") || c=''
   hit=$(printf '%s' "$record" | jq -L "$VBW_LIB" -r --arg p "$plan" --arg h "$head" --arg t "$tree" --arg c "$c" --argjson d "$bytesum" 'include "record-schema";
     [.plans[] | select(.id == $p) | (.mutations // [])[]
@@ -138,6 +127,14 @@ mutate_clean() {
 mutate_ensure_run() {
   local record="$1" check="$2" tree fp noreads res
   MUTATE_RAN=0
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
+  # shellcheck source=reads.sh
+  . "$VBW_LIB/reads.sh"
   checks_begin "$record"
   PROOFREUSE_STORE=$(proofreuse_store_read)
   tree=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
@@ -340,6 +337,8 @@ Next: make that break (vbw mutate $bplan $btarget WHAT FILE...) and let it go re
 mutate_task_reads() {
   local plan="$1" tk="$2" record="$3" head ids id leased=0 HISTORY_ARGS=() commits=() h f files=() filesj verdict
   head=$(git rev-parse HEAD 2> /dev/null) || vbw_die "the project has no commit yet"
+  # shellcheck source=mutate-queue.sh
+  . "$VBW_LIB/mutate-queue.sh"
   mutate_leased "$record" && leased=1
   if [ "$leased" = 1 ]; then
     id=$(printf '%s' "$record" | jq -r --arg p "$plan" '. as $r | [.plans[] | select(.id == $p).reqs[] | select(. as $q
@@ -349,6 +348,8 @@ mutate_task_reads() {
   ids=$(printf '%s' "$record" | jq -r --arg p "$plan" --argjson l "$leased" '(.plans[] | select(.id == $p).reqs) as $q
     | .checks[] | select(([.req] | inside($q)) and ($l == 0 or .main != true)) | .id')
   [ -n "$ids" ] || vbw_die "no check tests the requirements $plan serves, so no read list can vouch for task $tk: use --by PLAN2 TARGET"
+  # shellcheck source=history.sh
+  . "$VBW_LIB/history.sh"
   history_args
   while IFS= read -r h; do [ -z "$h" ] || commits+=("$h"); done < <(git log --format=%H --all-match --grep="^VBW-Plan: ${plan//./[.]}\$" --grep="^VBW-Task: $tk\$" "${HISTORY_ARGS[@]}" 2> /dev/null)
   [ ${#commits[@]} -gt 0 ] || vbw_die "no commit is marked for task $tk of $plan (vbw commit --task $tk $plan MESSAGE FILE... marks one), so no changed file can be judged: use --by PLAN2 TARGET, or commit the task's work with its mark"
@@ -385,6 +386,8 @@ mutate_task_reads() {
 # mutate_waits_sum: the seconds on the clock during which at least one of the run's units has waited for a slot so far (the spans joined, R340).
 mutate_waits_sum() {
   [ -f "${CHECK_OUT:-}/waits" ] || { printf '0\n'; return 0; }
+  # shellcheck source=slots.sh
+  . "$VBW_LIB/slots.sh"
   slots_joined < "$CHECK_OUT/waits"
 }
 
@@ -392,6 +395,8 @@ mutate_waits_sum() {
 # seconds the runs since then waited, which count into waits (MUTATE_WAITS: the
 # sum already moved). Called directly, never in $(...).
 mutate_tstep() {
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh" # every path of mutate_tstep reads PROOFTIME_FILE
   [ -n "$PROOFTIME_FILE" ] || return 0
   local w
   w=$(mutate_waits_sum)
@@ -401,6 +406,8 @@ mutate_tstep() {
 
 # mutate_time_begin: open the timer of a mutation run.
 mutate_time_begin() {
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh"
   MUTATE_WAITS=0
   prooftime_begin
 }
@@ -409,7 +416,11 @@ mutate_time_begin() {
 # lines, then the line of what the run did with its clean copies (#738); nothing
 # without a timer. Every figure is measured: the steps tile the wall.
 mutate_time_say() {
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh" # every path of mutate_time_say reads PROOFTIME_FILE
   [ -n "$PROOFTIME_FILE" ] || return 0
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
   prooftime_step saving
   prooftime_split | jq -r "$PROOFTIME_MIN_JQ"'
     def s: (. * 10 | round) as $t | "\($t / 10 | floor).\($t % 10)";
@@ -429,6 +440,8 @@ mutate_time_say() {
 cmd_mutate() {
   if [ "${2:-}" = --run ]; then
     [ $# -eq 2 ] || mutate_usage "vbw mutate PLAN --run takes nothing else"
+    # shellcheck source=mutate-queue.sh
+    . "$VBW_LIB/mutate-queue.sh"
     mutate_queue_run "$1"
     return
   fi
@@ -482,6 +495,8 @@ cmd_mutate() {
     done
   fi
   vbw_require_project
+  # shellcheck source=proofscan.sh
+  . "$VBW_LIB/proofscan.sh" # read before the cd below: PROOFSCAN_TYPED_PWD is the folder as the shell typed it
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
   local record
   record=$(record_read)
@@ -501,6 +516,8 @@ cmd_mutate() {
     fi
     check=$(printf '%s' "$ruledoc" | jq -r '.check')
     # Under a run lease (an agent) a rule only a main-session check tests is never run: its break waits for the main session (R324).
+    # shellcheck source=mutate-queue.sh
+    . "$VBW_LIB/mutate-queue.sh"
     if mutate_leased "$record" && mutate_main_check "$record" "$check"; then
       [ "$nonef" = 0 ] || vbw_die "$target is tested only by the main-session check $check, which an agent cannot run to verify --none: queue a break of it instead (vbw mutate $plan $target --queue WHAT FILE...); the main session runs it with vbw check --main"
       mainq=1 queue=1
@@ -514,6 +531,16 @@ cmd_mutate() {
     if [ -n "$byplan" ]; then mutate_task_by "$plan" "$tk" "$byplan" "$bytarget" "$record"; else mutate_task_reads "$plan" "$tk" "$record"; fi
     return 0
   fi
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
+  # shellcheck source=slots.sh
+  . "$VBW_LIB/slots.sh"
+  # shellcheck source=mutate-queue.sh
+  . "$VBW_LIB/mutate-queue.sh"
   # The checks to run.
   if [ "$kind" = rule ]; then
     ids=$(jq -nc --arg c "$check" '[$c]')
@@ -692,6 +719,8 @@ mutate_verdict() {
 mutate_record() {
   local plan="$1" target="$2" what="$3" head="$4" results="$5" record="$6" ruledoc="$7" tk="$8" filesj="$9" tree="${10}"
   local sfiles f
+  # shellcheck source=mutate-output.sh
+  . "$VBW_LIB/mutate-output.sh"
   # The rule's place is the target's own Rn.k, whoever built the rule document (the queue's run too).
   [ -z "$ruledoc" ] || ruledoc=$(printf '%s' "$ruledoc" | jq -c --argjson k "$((10#${target##*.}))" '. + {k: $k}')
   sfiles=$(printf '%s' "$record" | jq -c --arg p "$plan" "$VBW_JQ_DEFS"'strengthen_files($p)')

@@ -2,38 +2,48 @@
 # vbw prove: run exactly what the user approved and record the evidence
 # (docs/proof.md). Nothing unapproved ever executes.
 
-# shellcheck source=checks.sh
-. "$VBW_LIB/checks.sh"
-# shellcheck source=proofcopy.sh
-. "$VBW_LIB/proofcopy.sh"
-# shellcheck source=proofreuse.sh
-. "$VBW_LIB/proofreuse.sh"
-# shellcheck source=proofcauses.sh
-. "$VBW_LIB/proofcauses.sh"
-# shellcheck source=testfiles.sh
-. "$VBW_LIB/testfiles.sh"
-# shellcheck source=proofsteps.sh
-. "$VBW_LIB/proofsteps.sh"
-# shellcheck source=cmd-next.sh
-. "$VBW_LIB/cmd-next.sh"
-# shellcheck source=unittime.sh
-. "$VBW_LIB/unittime.sh"
-# shellcheck source=delivered.sh
-. "$VBW_LIB/delivered.sh"
-# shellcheck source=history.sh
-. "$VBW_LIB/history.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 VBW_FIX_CAP=3
 
 cmd_prove() {
   local full=0
-  # shellcheck disable=SC2034 # PROOFCOPY_FRESH is read by proofcopy_create_slots
   case $# in
     0) ;;
-    1) [ "$1" = --full ] || vbw_usage_error "usage: vbw prove [--full]"; full=1; PROOFCOPY_FRESH=1 ;;
+    1) [ "$1" = --full ] || vbw_usage_error "usage: vbw prove [--full]"; full=1 ;;
     *) vbw_usage_error "usage: vbw prove [--full]" ;;
   esac
   vbw_require_project
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
+  # shellcheck source=proofscan.sh
+  . "$VBW_LIB/proofscan.sh" # read before the cd below: PROOFSCAN_TYPED_PWD is the folder as the shell typed it
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
+  # shellcheck source=proofcauses.sh
+  . "$VBW_LIB/proofcauses.sh"
+  # shellcheck source=testfiles.sh
+  . "$VBW_LIB/testfiles.sh"
+  # shellcheck source=proofsteps.sh
+  . "$VBW_LIB/proofsteps.sh"
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh"
+  # shellcheck source=slots.sh
+  . "$VBW_LIB/slots.sh"
+  # shellcheck source=reads.sh
+  . "$VBW_LIB/reads.sh"
+  # shellcheck source=history.sh
+  . "$VBW_LIB/history.sh"
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
+  # shellcheck source=cmd-next.sh
+  . "$VBW_LIB/cmd-next.sh"
+  # shellcheck source=delivered.sh
+  . "$VBW_LIB/delivered.sh"
+  # shellcheck disable=SC2034 # PROOFCOPY_FRESH is read by proofcopy_create_slots (proofcopy.sh sets it empty when it loads)
+  [ "$full" = 0 ] || PROOFCOPY_FRESH=1
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
   local cur causes record checks commands scope undone deviations tree head ev at evf curf noreads mark="" n files='{}' tfs='{}' tfsum alln=0 fp own proof awaited left build_notes=''
   # This session's Stop hook waits while the mark names a live process (R98).
@@ -354,6 +364,8 @@ prove_pool() {
 # file:PATH, command:NAME), as a JSON array: what prove_units counts.
 prove_unit_names() {
   local c
+  # shellcheck source=proofsteps.sh
+  . "$VBW_LIB/proofsteps.sh"
   {
     for c in ${TODO_CHECKS[@]+"${TODO_CHECKS[@]}"}; do
       printf '%s\n' "${CHECK_HELD:-}" | grep -x -- "$c" > /dev/null || printf 'check:%s\n' "$c"
@@ -382,6 +394,8 @@ prove_left() {
 # the approved project commands and the test files.
 prove_units() {
   local c n=0
+  # shellcheck source=proofsteps.sh
+  . "$VBW_LIB/proofsteps.sh"
   for c in ${TODO_CHECKS[@]+"${TODO_CHECKS[@]}"}; do
     printf '%s\n' "${CHECK_HELD:-}" | grep -x -- "$c" > /dev/null || n=$((n + 1))
   done
@@ -484,8 +498,8 @@ PROVE_SCOPE_JQ='$c[0] as $c | $no[0] as $no | $park[0] as $park | $rec[0] as $r
 # a long history from before VBW costs one plain listing.
 prove_scope() {
   local dir r sha n hi hj g i=0 more known=' ' any=0 ns=() HISTORY_ARGS HISTORY_REPOS
-  # shellcheck source=cmd-commit.sh
-  . "$VBW_LIB/cmd-commit.sh"
+  # shellcheck source=history.sh
+  . "$VBW_LIB/history.sh"
   [ -d "$VBW_RUNTIME" ] || mkdir -p "$VBW_RUNTIME" || vbw_die "cannot create $VBW_RUNTIME"
   # Per repository: how far back the first commit with a trailer lies, in the same order as the walk below.
   history_repos
@@ -627,6 +641,14 @@ prove_scope_then() {
 # One screen: what ran, what it means, what is next. $1: the causes that ran everything, one per line.
 # The slowest units that ran come just before the two lines of VBW's own work (unittime.sh).
 prove_summary() {
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh"
+  # shellcheck source=delivered.sh
+  . "$VBW_LIB/delivered.sh"
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh" # every path of prove_summary reads VBW_COMMAND_TIMEOUT
+  # shellcheck source=unittime.sh
+  . "$VBW_LIB/unittime.sh" # every path of prove_summary reads UNITTIME_DEFS and VBW_CHECK_BUDGET
   jq -r --rawfile causes <(printf '%s' "$1") --arg own "$(jq -c '.evidence' "$VBW_RECORD" | prooftime_lines)" --argjson d "$VBW_COMMAND_TIMEOUT" --argjson cb "$VBW_CHECK_BUDGET" \
     "$UNITTIME_DEFS$DELIVERED_DEFS"'(.settings.command_timeout // $d) as $limit | (.settings.check_budget // $cb) as $budget | .evidence as $e
     | ($e.checks | to_entries[] | "  \(.key) \(.value.status)\(if .value.status == "fail" then " (exit \(.value.exit))" else "" end) \(.value.seconds | sec)s\(if .value.reused then " reused (proof of \(.value.at))" elif .value.why then " ran: \(.value.why)" else "" end)"
