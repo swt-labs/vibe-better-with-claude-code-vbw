@@ -133033,6 +133033,29 @@
       "text": "M74 (2.1.46) holds T378 and T382; T383 (Rust proof reuse) gets its own milestone when the 2.1.45 field data arrives, and preempts whatever is running then",
       "why": "T383's cause counts come only after a Rust-project proof on 2.1.45, which may take hours; planning it blind would build on 2.1.44 numbers. Rust feedback stays first: the data, once in, takes the next slot",
       "at": "2026-12-19T14:16:52Z"
+    },
+    {
+      "id": "D975",
+      "text": "P296 speed figures: record the new load-proof proof-time figure from 2.1.46 on; 2.1.46 is its first value and its wall-clock proof time is still compared with 2.1.45 (option A)",
+      "why": "Costs nothing; re-measuring 2.1.45 the new way would take about an hour of machine time and one-off tooling for a single comparison",
+      "at": "2026-12-19T15:32:22Z"
+    },
+    {
+      "id": "D976",
+      "at": "2026-12-19T15:33:39Z",
+      "text": "Contract approved: 359 requirements, 863 checks, 848 plans (d1ee9c1670a9)",
+      "plans": [
+        "P293.1",
+        "P293.2",
+        "P293.3",
+        "P293.4",
+        "P294.1",
+        "P295.1",
+        "P295.2",
+        "P296.1",
+        "P296.2",
+        "P296.3"
+      ]
     }
   ],
   "commands": {
