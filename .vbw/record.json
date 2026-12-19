@@ -120173,11 +120173,223 @@
         "docs/proof.md"
       ],
       "after": [],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md, where read lists are explained: a kernel command opens only the library files its path uses, so an edit to one library file re-runs only the units that run a command using it; name tests/lib-reads.bats as the table that pins it",
         "C884 green (the R372 docs case of tests/lib-reads.bats)"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R372",
+            "k": 13
+          },
+          "what": "docs/proof.md says a kernel command opens every library file, not only the ones its path uses",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C884": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T19:58:42Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24",
+          "tree": "5f47c3974bc8ba9cd800529c7584ab307e233967",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "afab2538db9ab799486b5245ccd82e6e27458e387e652628b9bffac28904cd98"
+            }
+          ],
+          "runs": {
+            "C884": {
+              "status": "fail",
+              "seconds": 25.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 1
+          },
+          "none": "x",
+          "at": "2026-12-19T20:00:00Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 1
+          },
+          "none": "reads only code and protected tests of done plans",
+          "at": "2026-12-19T20:00:26Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 2
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:00:58Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 3
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:01:22Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 4
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:01:49Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 5
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:02:16Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 6
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:02:43Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 7
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:03:09Z",
+          "head": "b3cd8e6ca5c9386a1d981912c7a3faa2270d2b24"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 8
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:04:16Z",
+          "head": "0c299ab283f6bcbcc656838e3a115f609d442621"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 9
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:06:05Z",
+          "head": "0c299ab283f6bcbcc656838e3a115f609d442621"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 10
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:07:03Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 11
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:07:22Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 12
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:07:42Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 14
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:08:14Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 15
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:08:35Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 16
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:08:57Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 17
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:09:18Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 18
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:09:40Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 19
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:10:12Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        },
+        {
+          "rule": {
+            "req": "R372",
+            "k": 20
+          },
+          "none": "check reads only code and protected check files of plans already done",
+          "at": "2026-12-19T20:10:58Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d"
+        }
       ]
     },
     {
@@ -120472,13 +120684,185 @@
         "P293.3",
         "P294.1"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "dev",
       "tasks": [
         "for each of the 38 units that read plugin.json but not plugin/VERSION (run store of 2026-12-19: C200 C203 C219 C241 C253 C256 C261 C281 C282 C29 C3 C31 C328 C329 C335 C378 C381 C39 C395 C404 C512 C513 C516 C556 C631 C632 C637 C676 C717 C862 and the files bench-select, kernel-core, kernel-prove, loop-stop-hook, panel-suite, readme, statusline-step-miss, update-notice), find the line that reads it: one that prints or compares the version (the status line, session start, doctor, report), or the cause; record each cause with vbw decide",
         "record_version_read: kernels of one unit recording the writer version at the same moment never take another kernel's read for the access time to put back (for example a lock held around the stamp, the read and the restore), so plugin.json's access time ends where it was; every read is still logged",
         "proofreuse.sh: the version-only rule covers all five version files: a JSON file whose only change is its version values (.version and .plugins[].version) and a plain file whose old and new contents are each one version give 'reads the version: <file>' to the units that read it themselves; any other change keeps '<file> changed'",
         "C888 green (the R373 bump, other and race cases of tests/prove-version-bump.bats); the R279 cases, proofreuse-rule, reads-reuse and release-reuse tests pass under PATH=/bin:$PATH and bash 5"
+      ],
+      "red_runs": [
+        {
+          "at": "2026-12-19T19:57:22Z",
+          "head": "8cf3ce0cda4bd1d19355f7f64581256086fe11a8",
+          "first": true,
+          "checks": {
+            "C888": "red"
+          }
+        }
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R373",
+            "k": 2
+          },
+          "what": "the JSON branch of the version-only rule records a file as version-only when its contents differ beyond the version, not when they are equal",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C888": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T20:43:34Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d",
+          "tree": "b250dabb83d33b14c6e26f05b988b75795f4f430",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "3aee92451209bfc793648bf18af83ce0531f5e52861549303967bb49bcf951f0"
+            }
+          ],
+          "runs": {
+            "C888": {
+              "status": "fail",
+              "seconds": 50.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R373",
+            "k": 3
+          },
+          "what": "the changelog counts as a version-only change in the reuse rule, so its readers say 'reads the version' and not 'changed'",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C888": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T20:43:38Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d",
+          "tree": "b250dabb83d33b14c6e26f05b988b75795f4f430",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "ce6fa6fcb89d3e7ba66d18aad86177e07768883677c3d419db7ad028365d580c"
+            }
+          ],
+          "runs": {
+            "C888": {
+              "status": "fail",
+              "seconds": 49.4
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R373",
+            "k": 4
+          },
+          "what": "a unit whose kernel alone read a version file runs again with '<file> changed' after a version-only change",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C888": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T20:43:43Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d",
+          "tree": "b250dabb83d33b14c6e26f05b988b75795f4f430",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "d6eef35c7c47a0d542cd4c7a19ae2082d6457f7a7547ba82f70c723b7150e644"
+            }
+          ],
+          "runs": {
+            "C888": {
+              "status": "fail",
+              "seconds": 50.0
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R373",
+            "k": 5
+          },
+          "what": "a plain version file counts as version-only whatever it holds (more than one version included)",
+          "files": [
+            "plugin/lib/proofreuse.sh"
+          ],
+          "checks": {
+            "C888": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T20:43:47Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d",
+          "tree": "b250dabb83d33b14c6e26f05b988b75795f4f430",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/proofreuse.sh",
+              "sha256": "9d2aedf2b91b7b76f9ca910d35af223f95831e86f9ed4d760b1645e7e68d4459"
+            }
+          ],
+          "runs": {
+            "C888": {
+              "status": "fail",
+              "seconds": 49.1
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R373",
+            "k": 6
+          },
+          "what": "the kernel takes no lock around the stamp, the read and the restore of plugin.json's access time",
+          "files": [
+            "plugin/lib/record.sh"
+          ],
+          "checks": {
+            "C888": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T20:43:51Z",
+          "head": "95bc2f3a18c0ce943eebe01403efb899f77be89d",
+          "tree": "b250dabb83d33b14c6e26f05b988b75795f4f430",
+          "contract": "9e9c585e67e0682da5d06f5bb591f1af1175a46d57649e556743408fe25c3a0e",
+          "digests": [
+            {
+              "file": "plugin/lib/record.sh",
+              "sha256": "25e61ec8027717f48d9ffa5a189317fe392ede7ce0d472ea2f49f3dfb4b04aad"
+            }
+          ],
+          "runs": {
+            "C888": {
+              "status": "fail",
+              "seconds": 36.8
+            }
+          }
+        },
+        {
+          "task": 1,
+          "none": "caught by P295.1 R373.2 (recorded 2026-12-19T20:43:34Z)",
+          "by": {
+            "plan": "P295.1",
+            "target": "R373.2",
+            "at": "2026-12-19T20:43:34Z"
+          },
+          "at": "2026-12-19T20:46:04Z"
+        }
       ]
     },
     {
@@ -133961,6 +134345,48 @@
         "P296.2",
         "P296.3"
       ]
+    },
+    {
+      "id": "D977",
+      "text": "P295.1 cause 1 of 7 (23 of the 38 units that read plugin.json and not plugin/VERSION): the status line prints the version. plugin/scripts/vbw-statusline.sh:210 hands plugin.json to plugin/scripts/statusline.jq, which prints 'VBW <version>' (statusline.jq:175). Units that render the status line: C219 C241 C256 C281 C282 C31 C328 C329 C378 C381 C395 C404 C512 C513 C516 C556 C631 C632 C676 C717 and the files bench-select, panel-suite, statusline-step-miss. Right to run again after a bump: they print the version, even where the test checks something else; narrowing them is a change of those tests' own commands, not of this plan (R373 keeps its rules for units that never print or compare the version).",
+      "why": "Found by running each unit's tests in a copy of the tracked files with plugin.json's access time set old before every test and VBW_KERNEL_READS set as the proof sets it, listing the tests after which it had moved (scratch run of 2026-12-19).",
+      "at": "2026-12-19T20:33:19Z"
+    },
+    {
+      "id": "D978",
+      "text": "P295.1 cause 2 of 7 (4 units): the session-start hook reads the version. plugin/hooks/session-start.sh:70 reads plugin.json before it knows whether the folder is a VBW project; it prints it in the context line at :169 and compares it with the last seen version at :176-:187. Units: C200 C203 C637 and the file loop-stop-hook (C219 also). The read at :70 is made even outside a project, where nothing is printed; the project cases of the same units print it anyway, so a lazy read would not change these units.",
+      "why": "Same scratch run as cause 1: every session-start test of hook-answers.bats, hooks-session.bats and the resume test of loop-stop-hook.bats moved plugin.json's access time.",
+      "at": "2026-12-19T20:33:22Z"
+    },
+    {
+      "id": "D979",
+      "text": "P295.1 cause 3 of 7 (3 units): the refusal of a newer record compares and prints the loaded version. plugin/lib/record.sh:57 (record_refuse_newer) reads plugin.json to name the loaded VBW and compare it with the writer file's. Units: C29 (record-newer.bats), C39 (check-alone-contract.bats) and the file update-notice (its newer-VBW case). A command that prints or compares the version: right to run again after a bump.",
+      "why": "Same scratch run: only the newer-record tests of those files moved plugin.json's access time.",
+      "at": "2026-12-19T20:33:25Z"
+    },
+    {
+      "id": "D980",
+      "text": "P295.1 cause 4 of 7 (3 units): commands that print the version. 'vbw version' and 'vbw --version' (plugin/bin/vbw:159), 'vbw report' (plugin/lib/cmd-report.sh:9) and 'vbw doctor' (plugin/lib/cmd-doctor.sh:63 and :78, comparing the PATH copy with the loaded one). Units: the file kernel-core (the vbw version case), C3 (kernel-diagnostics, the report cases), C335 (plugindir-doctor). Right to run again after a bump.",
+      "why": "Same scratch run.",
+      "at": "2026-12-19T20:33:28Z"
+    },
+    {
+      "id": "D981",
+      "text": "P295.1 cause 5 of 7 (3 units): a test that stands in for a file system that records no reads replaces touch with a stub that ignores -a (tests/reads-reuse.bats:29, tests/proof-causes.bats:26, tests/proofcopy-cargo-keep.bats:246). The kernel puts plugin.json's access time back with touch -a -r (plugin/lib/record.sh record_version_read), so under the stub its own bookkeeping read is left standing and counts as the unit's. Units: C253, C261, C862. Their reads of plugin.json are an artifact of the stub, not of a command that prints or compares the version; they stay as they are because their check files are protected and the stub is what they test (a later plan may make the stub keep the kernel's restore).",
+      "why": "Found by the same scratch run: only the tests that run a proof under the noreads stub moved plugin.json's access time; a jq shim on PATH saw no read of it by name, and the kernel's record write is the one reader left.",
+      "at": "2026-12-19T20:33:31Z"
+    },
+    {
+      "id": "D982",
+      "text": "P295.1 cause 6 of 7 (1 unit): kernels of one unit recording the writer version at the same moment. The file kernel-prove (tests/kernel-prove.bats) runs proofs whose checks start kernels together; each took the access time to put back while another's read was already standing, so plugin.json's time ended moved though every read was logged. Task 2 of this plan holds a lock beside VBW_KERNEL_READS from the stamp to the restore (plugin/lib/record.sh record_version_read); with it the unit leaves plugin.json's time where it was (scratch run: moved before, not moved after).",
+      "why": "Same scratch run, repeated with the plan's code: tests/kernel-prove.bats moved plugin.json's access time before task 2 and left it after.",
+      "at": "2026-12-19T20:33:34Z"
+    },
+    {
+      "id": "D983",
+      "text": "P295.1 cause 7 of 7 (1 unit): tests/readme.bats:21 reads plugin.json for its .name to check the install line of README.md; the unit never prints or compares the version, but the file is the same, so a version bump runs it again with 'reads the version'. A fix is to read the name from a file a bump does not write (the marketplace's plugins[0].name is also a version file, so a test change cannot avoid all five); left as it is: one unit, and R373's rules do not require it.",
+      "why": "Found by reading tests/readme.bats; the unit has no kernel reads and no status line.",
+      "at": "2026-12-19T20:33:37Z"
     }
   ],
   "commands": {
@@ -150299,6 +150725,17 @@
         "ended": "2026-12-19T19:56:09Z",
         "cost": {
           "usd": 19.792691
+        }
+      },
+      {
+        "id": "build-20261219T195625Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T19:56:25Z",
+        "ended": "2026-12-19T20:46:41Z",
+        "cost": {
+          "usd": 2.678212
         }
       }
     ],
