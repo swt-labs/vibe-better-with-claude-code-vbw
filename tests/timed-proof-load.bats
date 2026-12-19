@@ -3,8 +3,11 @@
 # cannot swing. A fixed fixture proof (six checks, each a fixed shell loop) is run in full
 # on the machine as it is, then again under one busy process per core; the figure
 # unittime_basis_total gives (plugin/lib/unittime.sh, the release run's proof-time figure)
-# must be within TIMED_LOAD_LIMIT of each other. Both figures, the wall seconds beside them
-# and the load are printed. A machine already busy before the quiet run is no quiet machine:
+# must be within TIMED_LOAD_LIMIT of each other. As every timed case of VBW is judged (the
+# hook bench rule, D985), a pair over the bar is measured once more, quiet and loaded both
+# anew, and the case fails only if the new pair is over the bar too. Every pair's figures,
+# the wall seconds beside them and the load are printed. A machine already busy before the
+# quiet run is no quiet machine:
 # the case says so and skips. Run by the release run (bash tools/test.sh --release), never by
 # vbw prove. L2: the kernel on a fixture, timed.
 
@@ -51,27 +54,44 @@ figure() {
   printf '%s %s %s\n' "$(printf '%s' "$b" | jq -r .seconds)" "$w" "$(printf '%s' "$b" | jq -r .basis.label)"
 }
 
-@test "R374 timed: the proof-time figure of a fixed fixture proof, quiet and under one busy process per core, is within 15%" {
-  local n l quiet loaded qb qw lb lw label i
-  n=$(cores)
-  l=$(load1)
-  awk -v l="$l" -v n="$n" 'BEGIN { exit !(l > n / 2) }' && skip "a busy machine (load $l on $n cores) is no quiet machine"
+# pair N: proves the fixture in full quiet, then under one busy process per core (N cores);
+# sets QB QW (quiet figure, wall), LB LW (loaded) and LABEL (the basis in words).
+pair() {
+  local quiet loaded i
   vbw_run prove --full
-  [ "$status" -eq 0 ] || { echo "$output"; false; }
-  quiet=$(figure) || { echo "$quiet"; false; }
-  # The fixed extra load: one busy process per core, for the length of the second proof.
-  for i in $(seq 1 "$n"); do
+  [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+  quiet=$(figure) || { echo "$quiet"; return 1; }
+  # The fixed extra load: one busy process per core, for the length of the loaded proof.
+  for i in $(seq 1 "$1"); do
     perl -e '1 while 1' &
     LOAD_PIDS+=("$!")
   done
   vbw_run prove --full
-  [ "$status" -eq 0 ] || { echo "$output"; false; }
-  loaded=$(figure) || { echo "$loaded"; false; }
-  for i in "${LOAD_PIDS[@]}"; do kill "$i" 2> /dev/null || true; done
+  for i in ${LOAD_PIDS[@]+"${LOAD_PIDS[@]}"}; do kill "$i" 2> /dev/null || true; done
   LOAD_PIDS=()
-  read -r qb qw label <<< "$quiet"
-  read -r lb lw _ <<< "$loaded"
-  echo "# proof-time figure ($label): quiet $qb s, loaded $lb s; wall: quiet $qw s, loaded $lw s; load: one busy process per core ($n), load $l before" >&3
-  awk -v a="$qb" -v b="$lb" -v lim="$TIMED_LOAD_LIMIT" 'BEGIN { d = (b > a ? b - a : a - b) / a; exit !(a > 0 && d <= lim) }' \
-    || { echo "the figure moved by more than 15%: quiet $qb s, loaded $lb s ($label)"; false; }
+  [ "$status" -eq 0 ] || { echo "$output"; return 1; }
+  loaded=$(figure) || { echo "$loaded"; return 1; }
+  read -r QB QW LABEL <<< "$quiet"
+  read -r LB LW _ <<< "$loaded"
+}
+
+# within A B: the figures A and B are within TIMED_LOAD_LIMIT of each other.
+within() {
+  awk -v a="$1" -v b="$2" -v lim="$TIMED_LOAD_LIMIT" 'BEGIN { d = (b > a ? b - a : a - b) / a; exit !(a > 0 && d <= lim) }'
+}
+
+@test "R374 timed: the proof-time figure of a fixed fixture proof, quiet and under one busy process per core, is within 15%" {
+  local n l QB QW LB LW LABEL q1 l1
+  n=$(cores)
+  l=$(load1)
+  awk -v l="$l" -v n="$n" 'BEGIN { exit !(l > n / 2) }' && skip "a busy machine (load $l on $n cores) is no quiet machine"
+  pair "$n" || false
+  echo "# proof-time figure ($LABEL): quiet $QB s, loaded $LB s; wall: quiet $QW s, loaded $LW s; load: one busy process per core ($n), load $l before" >&3
+  within "$QB" "$LB" && return 0
+  # Over the bar: measured once more, quiet and loaded both anew; it fails only if the new pair is over too.
+  q1=$QB l1=$LB
+  pair "$n" || false
+  echo "# measured once more ($LABEL): quiet $QB s, loaded $LB s; wall: quiet $QW s, loaded $LW s" >&3
+  within "$QB" "$LB" \
+    || { echo "the figure moved by more than 15% twice in a row: quiet $q1 s, loaded $l1 s, then quiet $QB s, loaded $LB s ($LABEL)"; false; }
 }

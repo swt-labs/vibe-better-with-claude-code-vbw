@@ -285,8 +285,8 @@ signal_lines() {
 # (plugin/lib/record.sh), describe it in docs/record.md, then copy the digest the check
 # prints into R248_DIGEST. A layout-only change (comments, whitespace, line breaks, the
 # order of names inside a list) never moves it.
-R248_SCHEMA=25
-R248_DIGEST=0180ea821c37e8d199a5ef0f70e32847e8f1569a6bc1ba2db3bde5af94b77943
+R248_SCHEMA=26
+R248_DIGEST=8908acaa3cf2dbd3e04a475b3b6e67e0046019b269b1b2996ad333223a997c62
 
 @test "R248: the record's accepted shape is pinned: record.jq's key lists and enums, the schema table's rows and the interview values digest to R248_DIGEST, and the table's top, VBW_SCHEMA_MAX and R248_SCHEMA agree (tools/check-record-shape.sh)" {
   [ "$PLUGIN_ROOT" = "$REPO_ROOT/plugin" ] || skip "not the shipped plugin"

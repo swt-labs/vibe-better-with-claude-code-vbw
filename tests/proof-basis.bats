@@ -58,11 +58,19 @@ basis_total() {
 }
 
 @test "R374 basis: a unit reused by the next proof is counted with the figure of the proof that ran it" {
-  local before
+  local before figures
   before=$(basis_total) || { echo "$before"; false; }
+  figures=$(jq -c '.evidence | [.checks, .test_files] | map(map_values(.scaled))' .vbw/record.json)
+  # A change no unit can reach (README.md is read by none), so the next proof reuses all three.
+  printf 'seed, again\n' > README.md
+  git add README.md && git commit -q -m "docs(work): readme"
   vbw_run prove
   [ "$status" -eq 0 ] || { echo "$output"; false; }
-  jq -e '[.evidence.checks[], .evidence.test_files[]] | all(.reused == true)' .vbw/record.json > /dev/null || { jq -c '.evidence.checks' .vbw/record.json; false; }
+  jq -e '[.evidence.checks[], .evidence.test_files[]] | length == 3 and all(.reused == true)' .vbw/record.json > /dev/null \
+    || { jq -c '.evidence | {checks, test_files}' .vbw/record.json; false; }
+  # Each reused unit keeps the figure of the proof that ran it.
+  [ "$(jq -c '.evidence | [.checks, .test_files] | map(map_values(.scaled))' .vbw/record.json)" = "$figures" ] \
+    || { echo "ran with: $figures"; echo "reused with: $(jq -c '.evidence | [.checks, .test_files] | map(map_values(.scaled))' .vbw/record.json)"; false; }
   run basis_total
   [ "$status" -eq 0 ] || { echo "$output"; false; }
   [ "$(printf '%s\n' "$output" | jq -c '{basis, seconds, units, missing}')" = "$(printf '%s\n' "$before" | jq -c '{basis, seconds, units, missing}')" ] \
@@ -82,11 +90,12 @@ basis_total() {
   [ "$status" -eq 0 ] && printf '%s\n' "$output" | jq -e '.units == 0 and .missing == 0 and .seconds == 0' > /dev/null || { echo "$output"; false; }
 }
 
-@test "R374 timed: tests/timed-proof-load.bats proves a fixed fixture proof quiet and under one busy process per core, judges the two figures within 15%, and prints both and the load" {
+@test "R374 timed: tests/timed-proof-load.bats proves a fixed fixture proof quiet and under one busy process per core, judges the two figures within 15%, measures a pair over the bar once more, and prints both and the load" {
   local f="$REPO_ROOT/tests/timed-proof-load.bats"
   [ -f "$f" ] || { echo "no tests/timed-proof-load.bats"; false; }
   grep -qF 'unittime_basis_total' "$f" || { echo "the timed file does not judge the figure unittime_basis_total gives"; false; }
   grep -qE 'prove --full' "$f" || { echo "the timed file does not run full proofs"; false; }
   grep -qE 'TIMED_LOAD_LIMIT=0?\.15$' "$f" || { echo "the timed file does not judge within 15%"; false; }
   grep -qE 'one busy process per core' "$f" || { echo "the timed file does not name its load"; false; }
+  grep -qE 'measured once more' "$f" || { echo "the timed file does not measure a pair over the bar once more (D985)"; false; }
 }
