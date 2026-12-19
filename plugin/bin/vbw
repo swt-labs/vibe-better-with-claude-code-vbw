@@ -7,14 +7,10 @@ VBW_LIB="$(cd "$(dirname "$0")/../lib" && pwd)"
 VBW_PLUGIN="$(cd "$VBW_LIB/.." && pwd)"
 export VBW_LIB VBW_PLUGIN
 
+# Every other library is loaded by the command that runs its code, so a command that never runs one
+# never opens it (R372).
 # shellcheck source=../lib/core.sh
-. "$VBW_LIB/core.sh"
-# shellcheck source=../lib/record.sh
-. "$VBW_LIB/record.sh"
-# shellcheck source=../lib/consent.sh
-. "$VBW_LIB/consent.sh"
-# shellcheck source=../lib/contract.sh
-. "$VBW_LIB/contract.sh"
+. "$VBW_LIB/core.sh" # every command uses core.sh: the jq floor, usage errors, the timers
 vbw_times_init
 
 vbw_help() {
