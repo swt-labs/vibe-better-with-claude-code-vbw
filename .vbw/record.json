@@ -126333,6 +126333,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T383",
+      "text": "Proof reuse on a Rust project (field data on 2.1.44, 2026-12-19): one overnight proof ran 7.5 h and re-ran 736 of 739 units, 253 of them for the cause 'reads the project through git'. Re-measure on 2.1.45 (per-check Cargo reads): per-cause counts, the commands behind the git cause, what changed between the two proofs; then make a unit that reads through git re-run only when what it reads changed",
+      "sort": "next",
+      "size": "medium",
+      "status": "open"
     }
   ],
   "decisions": [
