@@ -121001,7 +121001,7 @@
         "P293.3",
         "P295.1"
       ],
-      "status": "blocked",
+      "status": "planned",
       "role": "dev",
       "tasks": [
         "measure first: one fixed fixture proof (tests/timed-proof-load.bats's) on a quiet machine and under one busy process per core, on this Mac under /bin/bash and on Linux (Docker); compare the wall sum, the CPU sum (user plus system time from the same time call, TIMEFORMAT with %U %S) and a CPU or wall sum scaled by a yardstick sampled during the proof; record every figure and the chosen basis with vbw decide; if no basis stays within 15% on both, stop with vbw plan block and report it, never a looser bar",
@@ -121018,9 +121018,7 @@
             "C890": "red"
           }
         }
-      ],
-      "note": "C890 is not green: proof-basis case 2 needs the testfiles.sh fix and a commit in the test, and the R248 pin needs the main session's vbw apply --patch (digest 8908acaa3cf2dbd3e04a475b3b6e67e0046019b269b1b2996ad333223a997c62, schema 26). The other named test files pass.",
-      "blocked_task": 4
+      ]
     },
     {
       "id": "P296.2",
@@ -150876,6 +150874,17 @@
         "ended": "2026-12-19T21:27:57Z",
         "cost": {
           "usd": 1.920523
+        }
+      },
+      {
+        "id": "plan-20261219T212820Z",
+        "kind": "plan",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T21:28:20Z",
+        "ended": "2026-12-19T21:35:15Z",
+        "cost": {
+          "usd": 1.577112
         }
       }
     ],
