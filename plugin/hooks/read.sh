@@ -36,6 +36,10 @@
 #   (R273: the read costs in step with the size, and a huge script is not worth it). The git lookup and
 #   the read happen on this path only. The hook command's variables p (project), s (session
 #   folder), r (record), g (glance) and o (run open) are the guard's own.
+# Each second pass runs as $({ ...; } 2> /dev/null): a shell such as dash (Linux's sh) writes its own
+# note on a child stopped by a signal ("CPU time limit exceeded") to the stderr of the shell that
+# waits, which would reach Claude beside the answer. The guard commands in hooks.json run their
+# pipeline the same way, with this reader's own stderr kept on fd 3.
 # Prints only the answer. The whole reader is parameter expansion, tests, read and printf; only a call that was
 # cut off by its CPU limit starts jq, to build its answer.
 
@@ -128,8 +132,8 @@ while [ -n "$vbw_rest" ]; do
   vbw_gl=$vbw_p/.vbw/runtime/glance.json
   if [ -f "$vbw_gl" ] && [ -r "$vbw_gl" ] && [ "$vbw_gl" -nt "$vbw_p/.vbw/record.json" ]; then vbw_g=$vbw_gl; fi
   if [ -e "$vbw_p/.vbw/runtime/run-open" ]; then vbw_o=1; fi
-  if vbw_out=$(printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "$vbw_g" --arg root "$vbw_p" --arg dir "$vbw_p" --arg open "$vbw_o" \
-      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "$vbw_p/.vbw/record.json" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json" --args "$@" 2> /dev/null); then
+  if vbw_out=$({ printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "$vbw_g" --arg root "$vbw_p" --arg dir "$vbw_p" --arg open "$vbw_o" \
+      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "$vbw_p/.vbw/record.json" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json" --args "$@"; } 2> /dev/null); then
     [ -z "$vbw_out" ] || { printf '%s\n' "$vbw_out"; exit 0; }
   elif vbw_rc=$?; [ "$vbw_o" = 1 ]; then
     case $vbw_rc in 137 | 152) vbw_cut command "$(printf '%s\n' "$vbw_hook" | jq -r '.tool_input.command // .tool_input.file_path // empty' 2> /dev/null)" ;; esac
@@ -172,8 +176,8 @@ while [ -n "$vbw_rest" ]; do
   fi
   set -- --arg interp "$vbw_int" --arg written "$vbw_wr" --arg abs "$vbw_abs" --arg cwd "$vbw_cwd" --arg mode "$vbw_mode"
   if [ -f "$vbw_abs" ] && [ -r "$vbw_abs" ]; then set -- "$@" --rawfile script "$vbw_abs"; else set -- "$@" --arg missing 1; fi
-  if vbw_out=$(printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "${g:-/dev/null}" --arg root "${p:-.}" --arg dir "${s:-.}" --arg open "${o:-0}" "$@" \
-      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "${r:-/dev/null}" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json" 2> /dev/null); then
+  if vbw_out=$({ printf '%s\n' "$vbw_hook" | jq -nrc --rawfile glance "${g:-/dev/null}" --arg root "${p:-.}" --arg dir "${s:-.}" --arg open "${o:-0}" "$@" \
+      -f "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.jq" - "${r:-/dev/null}" "${CLAUDE_PLUGIN_ROOT}/hooks/end.json"; } 2> /dev/null); then
     [ -z "$vbw_out" ] || { printf '%s\n' "$vbw_out"; exit 0; }
   elif vbw_rc=$?; [ "${o:-0}" = 1 ]; then
     case $vbw_rc in 137 | 152) vbw_cut script "$vbw_wr" ;; esac

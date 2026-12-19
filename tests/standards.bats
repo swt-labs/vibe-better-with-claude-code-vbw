@@ -164,6 +164,9 @@ signal_lines() {
       else rest=${rest#"${BASH_REMATCH[0]}"}; fi
     done
     rest=${rest#"${rest%%[![:space:]]*}"}
+    # A brace group may open just before jq: it starts no program. The guards group their pipeline
+    # so that a shell such as dash keeps its note on a child stopped by a signal off stderr.
+    rest=${rest#"{ "}
     [[ "$rest" == "jq "* ]] || { echo "PreToolUse hook must be jq itself (only shell variable assignments and [ ] tests may come before it; no interpreter startup): $cmd"; false; }
     # It ends in || true, or in the fail-closed handler (R165): a failing guard
     # blocks with exit 2 only while a run is open, and otherwise ends in true.

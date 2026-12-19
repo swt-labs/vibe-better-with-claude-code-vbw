@@ -39,7 +39,8 @@ its time went.
   in a line-continuation backslash made the guard's work grow with about the
   cube of the script's size: 60 KB took 8 s, and 120 KB hit the limit and was
   reported as a guard failure. A 311 KB script now takes 1.4 s and 500 KB
-  2.7 s. A guard that still runs out of CPU says so plainly.
+  2.7 s. A guard that still runs out of CPU says so plainly, on Linux too,
+  without the shell's own "CPU time limit exceeded" note beside it.
 
 ### Under the hood
 
