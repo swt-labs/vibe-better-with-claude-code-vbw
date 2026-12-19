@@ -121377,11 +121377,124 @@
       "after": [
         "P295.2"
       ],
-      "status": "planned",
+      "status": "done",
       "role": "docs",
       "tasks": [
         "docs/proof.md, unit time and the release run: the proof-time figure, the basis it is measured on, why it is not wall time (a busy machine stretches wall seconds: C261 took 262 s in the 2.1.45 proof and 77 s alone), and that a unit run before the change has no figure and makes the figure incomplete",
         "C892 green (the R374 docs case of tests/release-figures.bats)"
+      ],
+      "mutations": [
+        {
+          "rule": {
+            "req": "R374",
+            "k": 9
+          },
+          "what": "the docs say the proof-time figure is wall time, not that it is not",
+          "files": [
+            "docs/proof.md"
+          ],
+          "checks": {
+            "C892": "red"
+          },
+          "result": "red",
+          "at": "2026-12-19T22:24:48Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0",
+          "tree": "470c1cb2cb8dc9b72ce88dbffc0ab63dacd46e1e",
+          "contract": "7d6c3378683aafffbe02153576f35a9fa921fe62201b54833b06df91f466c3ad",
+          "digests": [
+            {
+              "file": "docs/proof.md",
+              "sha256": "18bb932d9fa07eb7e815e02931c87c8e0163e85495a1f2b5a8996dce9a30798c"
+            }
+          ],
+          "runs": {
+            "C892": {
+              "status": "fail",
+              "seconds": 0.3
+            }
+          }
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 1
+          },
+          "none": "x",
+          "at": "2026-12-19T22:25:19Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 1
+          },
+          "none": "its check reads code that P296.1, which is done, owns",
+          "at": "2026-12-19T22:25:42Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 2
+          },
+          "none": "its check reads code and tests that P296.1 and P296.2, plans not owned by this docs plan, own or are protected check files",
+          "at": "2026-12-19T22:26:10Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 3
+          },
+          "none": "its check reads code and tests that P296.1 and P296.2, plans not owned by this docs plan, own or are protected check files",
+          "at": "2026-12-19T22:26:37Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 4
+          },
+          "none": "its check reads code and tests that P296.1 and P296.2, plans not owned by this docs plan, own or are protected check files",
+          "at": "2026-12-19T22:26:58Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 5
+          },
+          "none": "its check reads code and tests that P296.1 and P296.2, plans not owned by this docs plan, own or are protected check files",
+          "at": "2026-12-19T22:27:26Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 6
+          },
+          "none": "its check reads code and tests that P296.1 and P296.2, plans not owned by this docs plan, own or are protected check files",
+          "at": "2026-12-19T22:27:46Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 7
+          },
+          "none": "its check reads code and tests that P296.1 and P296.2, plans not owned by this docs plan, own or are protected check files",
+          "at": "2026-12-19T22:28:09Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        },
+        {
+          "rule": {
+            "req": "R374",
+            "k": 8
+          },
+          "none": "its check reads code and tests that P296.1 and P296.2, plans not owned by this docs plan, own or are protected check files",
+          "at": "2026-12-19T22:28:31Z",
+          "head": "b2005e415a1bf1828c27973245a9b6819cf764c0"
+        }
       ]
     }
   ],
@@ -151071,6 +151184,17 @@
         "ended": "2026-12-19T22:23:10Z",
         "cost": {
           "usd": 0.912814
+        }
+      },
+      {
+        "id": "build-20261219T222324Z",
+        "kind": "build",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T22:23:24Z",
+        "ended": "2026-12-19T22:29:46Z",
+        "cost": {
+          "usd": 0.49925
         }
       }
     ],
