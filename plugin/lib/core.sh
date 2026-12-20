@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 [ -z "${VBW_LOADED_CORE:-}" ] || return 0 # load once per process (R299)
 VBW_LOADED_CORE=1
+# shellcheck disable=SC2034 # read by proofscan.sh, a file shellcheck does not follow from here
 VBW_TYPED_PWD=$PWD # the folder as the shell typed it, read at the kernel entry before any cd (proofscan.sh reads it, R312)
 # Shared helpers for the vbw kernel. Sourced by bin/vbw; never executed alone.
 # Exit codes: 0 ok, 1 error, 2 usage, 3 corrupt record, 4 record written by a newer VBW.
