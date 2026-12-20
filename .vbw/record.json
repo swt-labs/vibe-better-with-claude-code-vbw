@@ -1,6 +1,15 @@
 {
   "schema": 25,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261220T091904Z",
+    "kind": "qa",
+    "started_at": "2026-12-20T09:19:04Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 918.279122
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -44434,12 +44443,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "deep",
-        "tree": "585cb311ca60bb9595fa0db46cab26e9cb2f4418db324183a51c5a03da5cbc3f",
-        "at": "2026-12-20T01:34:13Z",
-        "note": "29/30 checks",
-        "rounds": 1
+        "tree": "ad450e838fc137ed8a50c2af55115db113310497f326e0a21b6486d9f683cdcc",
+        "at": "2026-12-20T09:22:08Z",
+        "note": "6/6 checks (re-check round 2)"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 2,
+        "qa_findings": 2,
+        "escalations": 0
       }
     },
     {
@@ -44472,12 +44488,11 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "quick",
         "tree": "ba770275c3201d2c32361c46b7b29e6533cec1bd178d74c1a6d731e297e8f7e7",
-        "at": "2026-12-20T01:26:37Z",
-        "note": "7/8 checks",
-        "rounds": 1
+        "at": "2026-12-20T09:22:08Z",
+        "note": "5/5 checks"
       }
     },
     {
@@ -126422,7 +126437,7 @@
       "req": "R372",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "The phase's last criterion is not met: no decision records the measured read lists. It asks, after the full proof, for one converted unit (for example tests/statusline.bats) with its read list before (every plugin file) and after (only the files it runs), and for the number of units whose read list holds plugin/VERSION and plugin/CHANGELOG.md, before (57) and after. 'vbw show decisions' has no decision that names P294, and none gives these figures. The full proof has already passed (commit 8bdaac66), so the measurement can be taken now. A regression check would assert that a decision with these before/after figures exists.",
       "phase": "P294"
     },
@@ -126440,7 +126455,7 @@
       "req": "R372",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "vbw plan done of a plan WITH add-only files loses the path the shell typed for the proof-copy scan (R312). plugin/lib/proofscan.sh:22 sets PROOFSCAN_TYPED_PWD=$PWD when the file loads, and its comment (and the commits' own comments at cmd-prove.sh:22, cmd-check.sh:138, cmd-fix.sh:298, cmd-mutate.sh:499) say it must be read before the command's cd. Before P293 proofscan.sh loaded at the top of the command file, before any cd. Now cmd-plan.sh loads it at line 120 (inside plan done), but for an add-only plan line 52 has already run cd \"$VBW_ROOT\" in the same shell, so PWD is the project's physical path and the typed (for example symlinked) path is gone. proofscan_roots (proofscan.sh:47-60) then cannot find a file in the copy that points back at the typed path, so the 'working folder leaked into the copy' stop does not fire on that path. The same happens when vbw_find_project (core.sh:461) cd's into a submodule's parent project before any load. The fix: record the typed folder once at the kernel's entry (bin/vbw or core.sh, before any cd) and let proofscan.sh read that, or load proofscan.sh before the cd at cmd-plan.sh:52. Regression test to add (tests/proof-setup.bats R312 scan case): start vbw plan done from a symlinked path of a project, for a plan that has an add-only file and a copied ignored file whose contents name the symlinked path; the plan done must stop with the scan's message exactly as vbw prove does. It must fail on the current code.",
       "phase": "P293",
       "files": [
