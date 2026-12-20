@@ -134954,6 +134954,12 @@
       "id": "D991",
       "at": "2026-12-20T09:23:30Z",
       "text": "Shipped M74 Faster for every release, step 2: smaller first proofs and a proof-time figure the machine's load does not swing (T378, T382): 3 requirements proven or accepted"
+    },
+    {
+      "id": "D992",
+      "text": "2.1.46's release figures are the wall-clock three (proof 23547.4 s, scaled 23386.7, against 24654.6 s: 5% faster; guard 22.7 ms, scaled 22.5, against 22.5: flat; vbw next big 1091.5 ms, scaled 1084, against 1075.6: +0.8%, inside the 5% noise bar, flat). The load-proof proof figure (R374) starts with the first proof run by an installed 2.1.46: VBW's own record is written by the installed kernel (2.1.45 during M74), which records no scaled figure, so all 1066 units have none and release_speed wrote nothing. tools/release-figures.json gets the three figures without proof_basis; 2.1.47 then reads 'new basis' for the load-proof figure and compares the wall figure as before (replaces D975's start at 2.1.46)",
+      "why": "the kernel rule (installed vbw writes VBW's own record) means a new evidence field reaches VBW's own record one release late; running plugin/bin/vbw on the record to get it now would break that rule",
+      "at": "2026-12-20T10:29:36Z"
     }
   ],
   "commands": {
