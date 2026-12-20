@@ -12018,7 +12018,7 @@
   "milestone": {
     "id": "M74",
     "title": "Faster for every release, step 2: smaller first proofs and a proof-time figure the machine's load does not swing (T378, T382)",
-    "status": "active",
+    "status": "shipped",
     "started": "2026-12-19T14:16:56Z",
     "todos": [
       "T378",
@@ -12385,6 +12385,11 @@
       "id": "M73",
       "title": "Faster for every release: per-check Cargo reads, vbw next on GitHub's Macs, and where a milestone's time goes (T366, T376, T375, T374, T372, T377)",
       "at": "2026-12-18T19:31:44Z"
+    },
+    {
+      "id": "M74",
+      "title": "Faster for every release, step 2: smaller first proofs and a proof-time figure the machine's load does not swing (T378, T382)",
+      "at": "2026-12-20T09:23:30Z"
     }
   ],
   "requirements": [
@@ -128923,7 +128928,7 @@
       "text": "Smaller first proofs (2.1.46, D955): one library edit re-ran 239 tests (plugin/lib/adds.sh, M72) and a version bump re-runs 83 tests that read plugin.json at every release; credit a test only with the library code and version reads its result depends on, so a first proof after a small change re-runs far fewer than 725 of 1028 units",
       "sort": "next",
       "size": "medium",
-      "status": "in_progress"
+      "status": "done"
     },
     {
       "id": "T379",
@@ -128951,7 +128956,7 @@
       "text": "The release's proof-time figure (R371, tools/release-figures.sh) sums each unit's wall time from the last proof, so the load of the machine during that proof swings it (2.1.45: C261 took 262 s in the proof, 77 s alone; D973). Measure it so a busy machine cannot make a release look slower: units' CPU time, or the units timed alone, or scaled by a yardstick taken during the proof. Before 2.1.46's figures (D955)",
       "sort": "next",
       "size": "small",
-      "status": "in_progress"
+      "status": "done"
     },
     {
       "id": "T383",
@@ -134944,6 +134949,11 @@
       "at": "2026-12-20T09:17:55Z",
       "text": "Contract approved: 359 requirements, 863 checks, 848 plans (4518bf01be66)",
       "plans": []
+    },
+    {
+      "id": "D991",
+      "at": "2026-12-20T09:23:30Z",
+      "text": "Shipped M74 Faster for every release, step 2: smaller first proofs and a proof-time figure the machine's load does not swing (T378, T382): 3 requirements proven or accepted"
     }
   ],
   "commands": {
@@ -159669,6 +159679,10 @@
             "usd": 1.2,
             "at": "2026-12-19T14:16:56Z"
           }
+        },
+        "total": {
+          "usd": 67.096017,
+          "sessions": 49
         }
       }
     },
