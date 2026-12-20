@@ -126422,7 +126422,7 @@
       "req": "R372",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "The phase's last criterion is not met: no decision records the measured read lists. It asks, after the full proof, for one converted unit (for example tests/statusline.bats) with its read list before (every plugin file) and after (only the files it runs), and for the number of units whose read list holds plugin/VERSION and plugin/CHANGELOG.md, before (57) and after. 'vbw show decisions' has no decision that names P294, and none gives these figures. The full proof has already passed (commit 8bdaac66), so the measurement can be taken now. A regression check would assert that a decision with these before/after figures exists.",
       "phase": "P294"
     },
@@ -126431,7 +126431,7 @@
       "req": "R373",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "Phase criterion 7 is not met: no decision records the number of units a bump alone would re-run, before and after, measured on VBW's own record after the full proof, with each remaining unit named with the line that prints or compares the version. Decisions D977 to D983 explain only the 38 units that read plugin.json but not plugin/VERSION; no decision gives the before/after count (83 at D955, 95 readers on 2026-12-19). Evidence: the run store (.git/vbw/runs.json) after the passing proof holds 88 units that read one of the six files themselves (plugin.json 88, plugin/VERSION 11, plugin/CHANGELOG.md 11, VERSION 1, both marketplace files 3) and 77 that read plugin.json without plugin/VERSION, so the 38 explained units are not the whole remaining set and the others are unexplained; the headline count has barely moved. A regression check would assert that a decision exists stating before and after counts and naming every remaining unit with its printing or comparing line. Fix: measure the after count from the run store, record it with vbw decide, name each remaining unit and its line (or the cause), and say plainly that the count did not fall far if so.",
       "phase": "P295"
     },
@@ -126440,7 +126440,7 @@
       "req": "R372",
       "source": "qa",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "vbw plan done of a plan WITH add-only files loses the path the shell typed for the proof-copy scan (R312). plugin/lib/proofscan.sh:22 sets PROOFSCAN_TYPED_PWD=$PWD when the file loads, and its comment (and the commits' own comments at cmd-prove.sh:22, cmd-check.sh:138, cmd-fix.sh:298, cmd-mutate.sh:499) say it must be read before the command's cd. Before P293 proofscan.sh loaded at the top of the command file, before any cd. Now cmd-plan.sh loads it at line 120 (inside plan done), but for an add-only plan line 52 has already run cd \"$VBW_ROOT\" in the same shell, so PWD is the project's physical path and the typed (for example symlinked) path is gone. proofscan_roots (proofscan.sh:47-60) then cannot find a file in the copy that points back at the typed path, so the 'working folder leaked into the copy' stop does not fire on that path. The same happens when vbw_find_project (core.sh:461) cd's into a submodule's parent project before any load. The fix: record the typed folder once at the kernel's entry (bin/vbw or core.sh, before any cd) and let proofscan.sh read that, or load proofscan.sh before the cd at cmd-plan.sh:52. Regression test to add (tests/proof-setup.bats R312 scan case): start vbw plan done from a symlinked path of a project, for a plan that has an add-only file and a copied ignored file whose contents name the symlinked path; the plan done must stop with the scan's message exactly as vbw prove does. It must fail on the current code.",
       "phase": "P293",
       "files": [
@@ -134888,6 +134888,18 @@
       "at": "2026-12-20T00:13:35Z",
       "text": "Contract approved: 359 requirements, 863 checks, 848 plans (3e9778db17c9)",
       "plans": []
+    },
+    {
+      "id": "D988",
+      "text": "P294 P293 R372 measured after the full proof (commit 8bdaac66), from the run store: tests/statusline.bats read list before P293 = every plugin file (238 tracked files under plugin/, 94 of them in plugin/lib); after = 56 files (42 of the 94 library files, plugin/.claude-plugin/plugin.json, hooks and scripts it runs), so an edit to one of the other 52 library files keeps its reused result. Across all 1092 units a unit now reads on average 23.1 of the 94 library files. Units whose read list holds plugin/VERSION and plugin/CHANGELOG.md: before 57, after 11 (C148 C251 C269 C342 C343 C521 C564 C687 C695 C885 C887, the units that check the version files themselves).",
+      "why": "Closes the last criterion of P294 (R372): the figures were missing from the decisions. Taken with a jq pass over .git/vbw/runs.json after the passing proof; the file, not memory, is the source.",
+      "at": "2026-12-20T01:41:11Z"
+    },
+    {
+      "id": "D989",
+      "text": "P295 P294 R373 measured after the full proof (commit 8bdaac66), from the run store (.git/vbw/runs.json, 1092 units): units whose own read list holds plugin/.claude-plugin/plugin.json = 88 (before: 83 at D955; 95 readers on 2026-12-19), of them 11 also read plugin/VERSION and plugin/CHANGELOG.md, 1 reads VERSION, 2 the marketplace files. The count did NOT fall: it is 88, not below 83; the gain of P295 is only that the kernel's own bookkeeping read of plugin.json (record.sh record_version_read, logged as kernel_reads) no longer counts, which D977-D983 account for in 38 units; the other 50 units are listed here, grouped by the line that prints or compares the version or by the other cause. Grouping is by what each test file runs (searched in the test files), not by a new access-time run per unit. (1) the refusal of a newer record prints the loaded version, plugin/lib/record.sh:57-63: effort-profile, triage-kernel, recommend-store, record-v4-compat, config-mcp, big-record-fast, briefs-decisions, check-alone-contract, record-newer, record-schema (11 units: C653 C713 C725 C731 C748 C759 C764 C808 C813 C871 and the file), update-notice, version-mismatch (also tests/version-mismatch.bats:28 compares plugin.json). (2) the status line prints 'VBW <version>' (plugin/scripts/statusline.jq:175, vbw-statusline.sh:210): bench-statusline-cost, bench-limits, step-bench, step-range, statusline-step, statusline-handback, statusline-off, statusline-off-e2e, statusline-off-bench, sessions-statusline, plugindir-statusline, plugindir-bench, panel-compat, cost-runs, cost-sidefile, qa-model, reads-docs, big-record-hooks, and the panel node units C342 C343 C381 C395 C632. (3) the session-start hook reads and prints it, plugin/hooks/session-start.sh:70, :169, :176-:187: hook-answers, hooks-session-nojq, session-start-once. (4) commands that print it: vbw version at plugin/bin/vbw:159, vbw report at cmd-report.sh:9, vbw doctor at cmd-doctor.sh:63 and :78: plugindir-path, plugindir-doctor, kernel-diagnostics, tests/lib-reads.bats:226 (4 units, C881-C884, compares vbw version with plugin.json), plugin-copy (copies plugin.json into its fixture), readme.bats:21. (5) cause not a version dependency: a recursive grep of the whole plugin tree opens plugin.json as one text file (grep -r over $PLUGIN_ROOT): panel-now-docs, vibe-commit-rule, mutate-queue, check-wait-patient; narrowing these tests' grep to the lib, skills and scripts folders would remove them: 4 units, a change of those tests. (6) the touch stub of D981: reads-reuse, proof-causes, proofcopy-cargo-keep. (7) fixtures that bump the version on purpose: release-reuse, release-reuse-partial. Not traced one by one: the 11 units reading plugin/VERSION also count in (4) and (7).",
+      "why": "Closes the open criterion of P295 (R373): the figures and the named units were missing. Stated plainly: the headline count is 88 against 83, so a bump alone still re-runs about the same number of units; most of them print or compare the version, and 4 (group 5) and 3 (group 6) are avoidable by changing those tests, left for a later plan.",
+      "at": "2026-12-20T01:41:30Z"
     }
   ],
   "commands": {
@@ -151460,6 +151472,17 @@
         "ended": "2026-12-20T01:35:07Z",
         "cost": {
           "usd": 2.303866
+        }
+      },
+      {
+        "id": "fix-20261220T013540Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-20T01:35:40Z",
+        "ended": "2026-12-20T02:30:32Z",
+        "cost": {
+          "usd": 0.950905
         }
       }
     ],
