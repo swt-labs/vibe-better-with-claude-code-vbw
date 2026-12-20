@@ -126357,21 +126357,21 @@
       "id": "F610",
       "req": "R191",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C391 fail (exit 1), C399 fail (exit 1)"
     },
     {
       "id": "F611",
       "req": "R312",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "C711 fail (exit 1)"
     },
     {
       "id": "F612",
       "command": "test",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "test fail",
       "files": [
         "tests/proofcopy-slots.bats",
@@ -151362,6 +151362,17 @@
         "ended": "2026-12-19T22:29:46Z",
         "cost": {
           "usd": 0.49925
+        }
+      },
+      {
+        "id": "fix-20261219T235932Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-19T23:59:32Z",
+        "ended": "2026-12-20T00:11:20Z",
+        "cost": {
+          "usd": 0.730053
         }
       }
     ],
