@@ -128935,6 +128935,13 @@
       "sort": "next",
       "size": "small",
       "status": "open"
+    },
+    {
+      "id": "T385",
+      "text": "Version-bump re-runs (D989): 88 units still read plugin.json after M74, against 83 at D955; 7 avoidable (groups 5 and 6 of D989: recursive greps over the whole plugin tree, the touch stub of D981). Narrow those tests so a bump re-runs only units that print or compare the version, and re-measure the 50 others by access time rather than by grep grouping",
+      "sort": "next",
+      "size": "small",
+      "status": "open"
     }
   ],
   "decisions": [
