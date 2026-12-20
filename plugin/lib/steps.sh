@@ -478,9 +478,12 @@ step_proof_units_plan() {
     . "$VBW_LIB/testfiles.sh"
     # shellcheck source=prooftime.sh
     . "$VBW_LIB/prooftime.sh"
+    # shellcheck source=proofsteps.sh
+    . "$VBW_LIB/proofsteps.sh"
     local causes alln=0
     # STEP_PLAN_HASH: vbw next hands the plan its slim record and the contract's hash (R329): the ties are then
     # read from the record only when a unit needs them, the record's fingerprint likewise, and the hash is not worked out again.
+    # shellcheck disable=SC2034 # read by proofreuse.sh
     [ -z "${STEP_PLAN_HASH:-}" ] || PROOFREUSE_SLIM=1
     proofreuse_plan "$1" "$2"
     causes=$(proofcauses_find "$1" "$2" "$(vbw_head_tree 2> /dev/null)")
@@ -490,6 +493,7 @@ step_proof_units_plan() {
     # The same list the proof itself names (held checks and unapproved commands left out), in one jq.
     # shellcheck source=contract.sh
     . "$VBW_LIB/contract.sh"
+    # shellcheck disable=SC2034 # read by prove_unit_names (cmd-prove.sh)
     CHECK_HELD=$(contract_held "$1" "${STEP_PLAN_HASH:-}")
     jq -nc --slurpfile u <(prove_unit_names "$1") --slurpfile t <(prove_plan_object "$1" "$causes" | prooftime_top) '{units: $u[0], top: $t[0]}'
   ) 2> /dev/null || echo '{"units": [], "top": null}'
