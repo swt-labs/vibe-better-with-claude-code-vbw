@@ -44493,6 +44493,14 @@
         "tree": "ba770275c3201d2c32361c46b7b29e6533cec1bd178d74c1a6d731e297e8f7e7",
         "at": "2026-12-20T09:22:08Z",
         "note": "5/5 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 3,
+        "qa_findings": 3,
+        "escalations": 0
       }
     },
     {
@@ -44524,12 +44532,19 @@
       ],
       "predicted": "deep",
       "qa": {
-        "result": "fail",
+        "result": "pass",
         "tier": "standard",
         "tree": "03531feebe7b807bd7cb2acd4fc7e4638f714d86f0c6f1dcd8b818ca8d333e57",
-        "at": "2026-12-20T01:27:38Z",
-        "note": "17/18 checks",
-        "rounds": 1
+        "at": "2026-12-20T09:22:41Z",
+        "note": "6/6 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 1,
+        "qa_findings": 1,
+        "escalations": 0
       }
     },
     {
@@ -126446,7 +126461,7 @@
       "req": "R373",
       "source": "qa",
       "attempts": 0,
-      "status": "fixed",
+      "status": "closed",
       "note": "Phase criterion 7 is not met: no decision records the number of units a bump alone would re-run, before and after, measured on VBW's own record after the full proof, with each remaining unit named with the line that prints or compares the version. Decisions D977 to D983 explain only the 38 units that read plugin.json but not plugin/VERSION; no decision gives the before/after count (83 at D955, 95 readers on 2026-12-19). Evidence: the run store (.git/vbw/runs.json) after the passing proof holds 88 units that read one of the six files themselves (plugin.json 88, plugin/VERSION 11, plugin/CHANGELOG.md 11, VERSION 1, both marketplace files 3) and 77 that read plugin.json without plugin/VERSION, so the 38 explained units are not the whole remaining set and the others are unexplained; the headline count has barely moved. A regression check would assert that a decision exists stating before and after counts and naming every remaining unit with its printing or comparing line. Fix: measure the after count from the run store, record it with vbw decide, name each remaining unit and its line (or the cause), and say plainly that the count did not fall far if so.",
       "phase": "P295"
     },
