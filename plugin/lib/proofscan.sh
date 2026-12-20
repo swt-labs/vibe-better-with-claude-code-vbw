@@ -17,9 +17,9 @@ VBW_LOADED_PROOFSCAN=1
 # entries copied or brought up to date at this claim and the files the setup wrote.
 # The test-only VBW_PROOFSCAN_LOG names a file that receives each path read.
 
-# The path the calling shell typed: read when the kernel loads this file, before a
-# command moves into the project's physical folder (cmd_prove does).
-PROOFSCAN_TYPED_PWD=$PWD
+# The path the calling shell typed: core.sh read it at the kernel entry (VBW_TYPED_PWD),
+# before any cd into the project's physical folder (a command's own or the project search's).
+PROOFSCAN_TYPED_PWD=${VBW_TYPED_PWD:-$PWD}
 
 # proofscan_known: the one table of known tools, "LOCKFILE<TAB>SETUP WORDS<TAB>LEFT OUT":
 # a committed lock file names the tool, the setup line that rebuilds its

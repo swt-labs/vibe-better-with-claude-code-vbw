@@ -213,6 +213,21 @@ tick_past() {
   stopped ".venv/site/srclink"
 }
 
+@test "R312 scan: vbw plan done of a plan with an add-only file, started from a symbolic link to the project, finds the typed path in a copied ignored file and stops as vbw prove does" {
+  printf '# Register\n\n## Open\n' > register.md
+  git add register.md && git commit -q -m "docs(shop): register"
+  jq '.plans[0].adds = ["register.md"] | .plans[0].status = "building"' .vbw/record.json > "$TEST_ROOT/edit.json" && cat "$TEST_ROOT/edit.json" > .vbw/record.json
+  git add -A && git commit -q -m "chore(vbw): add-only register" && "$VBW" approve > /dev/null
+  ln -s "$PROJECT" "$TEST_ROOT/linked"
+  cd "$TEST_ROOT/linked"
+  printf '%s/src\n' "$TEST_ROOT/linked" > .venv/site/pkg.pth
+  printf -- '- one\n' | "$VBW" add P1.1 register.md --under "## Open" > /dev/null
+  "$VBW" commit P1.1 "docs(shop): add" register.md > /dev/null
+  EV=$(jq -c .evidence .vbw/record.json)
+  vbw_run plan done P1.1
+  stopped ".venv/site/pkg.pth"
+}
+
 @test "R312 scan: a path into the copy or into the project's .vbw folder, a sibling folder whose name begins with the working folder's name, a path outside the project and a binary file naming the working folder do not stop the proof" {
   with_setup
   printf '%s-old/src\n' "$PROJECT" > .venv/site/sibling.pth
