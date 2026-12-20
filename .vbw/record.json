@@ -44577,7 +44577,22 @@
           "to": "deep",
           "reason": "Dev blocked P296.1: C890 is not green: proof-basis case 2 needs the testfiles.sh fix and a commit in the test, and the R248 pin needs the main session's vbw apply --patch (digest 8908acaa3cf2dbd3e04a475b3b6e67e0046019b269b1b2996ad333223a997c62, schema 26). The other named test files pass."
         }
-      ]
+      ],
+      "qa": {
+        "result": "pass",
+        "tier": "deep",
+        "tree": "dba50ccd0dda4cc6e769e06b22e3e4a83c3ca67f2542f38c57c342a1653fd8d5",
+        "at": "2026-12-20T01:28:00Z",
+        "note": "26/26 checks"
+      },
+      "outcome": {
+        "tier": "deep",
+        "predicted": "deep",
+        "held": true,
+        "fix_rounds": 0,
+        "qa_findings": 0,
+        "escalations": 5
+      }
     }
   ],
   "plans": [
