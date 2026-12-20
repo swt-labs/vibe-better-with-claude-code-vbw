@@ -1,6 +1,15 @@
 {
   "schema": 25,
-  "lease": null,
+  "lease": {
+    "run": "qa-20261220T012340Z",
+    "kind": "qa",
+    "started_at": "2026-12-20T01:23:40Z",
+    "files": [],
+    "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+    "cost": {
+      "usd": 911.897636
+    }
+  },
   "protected": [
     "tests/adaptive-results.bats",
     "tests/addonly-docs.bats",
@@ -44462,7 +44471,15 @@
         "tests: project test command",
         "raised by the Architect"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "qa": {
+        "result": "fail",
+        "tier": "quick",
+        "tree": "ba770275c3201d2c32361c46b7b29e6533cec1bd178d74c1a6d731e297e8f7e7",
+        "at": "2026-12-20T01:26:37Z",
+        "note": "7/8 checks",
+        "rounds": 1
+      }
     },
     {
       "id": "P295",
@@ -126377,6 +126394,15 @@
         "tests/proofcopy-slots.bats",
         "tests/standards.bats"
       ]
+    },
+    {
+      "id": "F613",
+      "req": "R372",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "The phase's last criterion is not met: no decision records the measured read lists. It asks, after the full proof, for one converted unit (for example tests/statusline.bats) with its read list before (every plugin file) and after (only the files it runs), and for the number of units whose read list holds plugin/VERSION and plugin/CHANGELOG.md, before (57) and after. 'vbw show decisions' has no decision that names P294, and none gives these figures. The full proof has already passed (commit 8bdaac66), so the measurement can be taken now. A regression check would assert that a decision with these before/after figures exists.",
+      "phase": "P294"
     }
   ],
   "todos": [
