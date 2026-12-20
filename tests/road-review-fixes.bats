@@ -63,7 +63,7 @@ jq_starts() {
 # record as it is now, one JSON array per line.
 units_of() {
   bash -c 'VBW_LIB="$1/lib"; . "$VBW_LIB/core.sh"; . "$VBW_LIB/record.sh"; . "$VBW_LIB/consent.sh"; . "$VBW_LIB/contract.sh"
-    . "$VBW_LIB/steps.sh"; . "$VBW_LIB/cmd-prove.sh"
+    . "$VBW_LIB/steps.sh"; . "$VBW_LIB/cmd-prove.sh"; . "$VBW_LIB/proofreuse.sh"; . "$VBW_LIB/testfiles.sh"
     vbw_require_project
     r=$(record_read)
     step_proof_units "$r" 0
