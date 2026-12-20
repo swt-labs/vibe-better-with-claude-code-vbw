@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_PROOFSCAN:-}" ] || return 0 # load once per process (R299): a later load, after the cd, must not reset PROOFSCAN_TYPED_PWD
+VBW_LOADED_PROOFSCAN=1
 # The scan of a proof copy (R312, #760): a git-ignored file copied into the clean
 # copy can still lead back to the working folder (a Python virtual environment
 # whose editable install names the working folder's src is the field case), and
