@@ -126452,7 +126452,7 @@
       "id": "F616",
       "command": "test",
       "attempts": 0,
-      "status": "open",
+      "status": "fixed",
       "note": "test fail",
       "files": [
         "tests/standards.bats"
@@ -151508,6 +151508,17 @@
         "ended": "2026-12-20T02:30:32Z",
         "cost": {
           "usd": 0.950905
+        }
+      },
+      {
+        "id": "fix-20261220T025026Z",
+        "kind": "fix",
+        "session": "0ee781c3-c5b6-4a6c-889f-04b89f1fba4a",
+        "milestone": "M74",
+        "started": "2026-12-20T02:50:26Z",
+        "ended": "2026-12-20T03:57:31Z",
+        "cost": {
+          "usd": 1.287348
         }
       }
     ],
