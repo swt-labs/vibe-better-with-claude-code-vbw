@@ -44508,7 +44508,15 @@
         "guarded: R1 (C1), R2 (C2), R12 (C11), R22 (C19), R23 (C20), R25 (C24), R31 (C27), R32 (C28), R33 (C29), R38 (C33, C34), R43 (C42, C43), R44 (C44, C45), R45 (C39, C40, C41), R46 (C46), R47 (C47), R48 (C49, C50), R49 (C48), R61 (C73, C74, C75, C76, C77), R66 (C95), R69 (C110, C120, C122), R70 (C114), R73 (C98), R74 (C99, C100), R78 (C105, C106), R79 (C107), R80 (C108), R81 (C109, C111, C112, C113), R92 (C131, C132, C133, C134, C135, C136, C137, C138, C139), R93 (C140, C141, C142, C143, C144), R94 (C145, C146, C147, C148), R97 (C153), R98 (C154), R100 (C156), R103 (C160), R104 (C161, C162), R105 (C163), R110 (C169, C170), R111 (C171, C172, C173, C174, C175), R115 (C181), R118 (C184), R131 (C198), R134 (C201), R135 (C202), R144 (C208, C209), R146 (C211), R147 (C212, C215, C237), R148 (C213, C214, C238), R149 (C217, C218, C219, C220, C221, C222), R152 (C233, C234), R153 (C235, C236, C239), R160 (C247, C263, C264), R161 (C248, C265, C266), R166 (C253, C254, C255, C256, C267), R167 (C257, C258, C259, C260), R168 (C261, C262), R169 (C268), R174 (C279, C280), R175 (C274, C275), R176 (C276, C277, C278), R180 (C307, C308, C309, C310), R181 (C313, C314, C315, C316, C317, C318, C319, C320), R182 (C322, C323, C324, C325), R183 (C327), R188 (C350, C351, C352, C353, C354, C355, C356, C357, C358, C359), R191 (C389, C390, C391, C392, C393, C394, C395, C396, C397, C398, C399), R192 (C401, C402, C403, C404, C405, C406, C407, C408, C409, C410), R193 (C411, C412), R194 (C417, C418, C419), R195 (C420, C421, C422), R196 (C415, C416), R197 (C413, C414), R202 (C432, C433, C434, C435, C436, C437, C438, C439, C440, C441, C442, C443, C444, C445, C446, C447), R203 (C448, C449, C450), R204 (C451, C452, C453, C454), R205 (C455, C456, C457, C458, C467), R206 (C459, C460), R208 (C464, C465, C466, C468), R209 (C469, C470, C471, C472, C473), R210 (C474, C475, C476), R211 (C477, C479), R212 (C480, C481, C482), R213 (C483, C484), R214 (C485, C486, C487), R215 (C488, C489), R217 (C494, C495), R220 (C500, C502, C503), R221 (C504), R226 (C510, C511), R228 (C522, C523, C524, C525), R232 (C534), R236 (C537), R238 (C545), R246 (C566, C567), R250 (C574, C575, C576, C577, C585), R251 (C579), R252 (C580), R253 (C581, C582), R255 (C584), R256 (C586, C587), R257 (C588, C589), R259 (C593, C594, C595), R260 (C596, C597), R267 (C619, C620, C621), R269 (C626, C627, C628, C629, C630), R287 (C655, C656, C657), R288 (C667, C668, C669), R292 (C670, C671, C672), R294 (C683), R295 (C684), R298 (C688), R299 (C689, C690), R304 (C697, C698, C699), R305 (C700), R309 (C706), R311 (C708), R312 (C710, C711), R313 (C709), R316 (C719, C720, C721, C722, C723), R326 (C780), R327 (C781), R330 (C784), R332 (C785, C786), R334 (C787, C788), R335 (C799, C800), R337 (C810), R339 (C802, C803, C804, C805), R340 (C801), R341 (C817), R349 (C832), R351 (C833), R353 (C835, C836), R356 (C839, C840, C841, C842, C843), R359 (C846), R361 (C848), R362 (C849), R363 (C850, C851, C852), R366 (C860, C861, C862, C863), R369 (C868, C869)",
         "tests: project test command"
       ],
-      "predicted": "deep"
+      "predicted": "deep",
+      "qa": {
+        "result": "fail",
+        "tier": "standard",
+        "tree": "03531feebe7b807bd7cb2acd4fc7e4638f714d86f0c6f1dcd8b818ca8d333e57",
+        "at": "2026-12-20T01:27:38Z",
+        "note": "17/18 checks",
+        "rounds": 1
+      }
     },
     {
       "id": "P296",
@@ -126403,6 +126411,15 @@
       "status": "open",
       "note": "The phase's last criterion is not met: no decision records the measured read lists. It asks, after the full proof, for one converted unit (for example tests/statusline.bats) with its read list before (every plugin file) and after (only the files it runs), and for the number of units whose read list holds plugin/VERSION and plugin/CHANGELOG.md, before (57) and after. 'vbw show decisions' has no decision that names P294, and none gives these figures. The full proof has already passed (commit 8bdaac66), so the measurement can be taken now. A regression check would assert that a decision with these before/after figures exists.",
       "phase": "P294"
+    },
+    {
+      "id": "F614",
+      "req": "R373",
+      "source": "qa",
+      "attempts": 0,
+      "status": "open",
+      "note": "Phase criterion 7 is not met: no decision records the number of units a bump alone would re-run, before and after, measured on VBW's own record after the full proof, with each remaining unit named with the line that prints or compares the version. Decisions D977 to D983 explain only the 38 units that read plugin.json but not plugin/VERSION; no decision gives the before/after count (83 at D955, 95 readers on 2026-12-19). Evidence: the run store (.git/vbw/runs.json) after the passing proof holds 88 units that read one of the six files themselves (plugin.json 88, plugin/VERSION 11, plugin/CHANGELOG.md 11, VERSION 1, both marketplace files 3) and 77 that read plugin.json without plugin/VERSION, so the 38 explained units are not the whole remaining set and the others are unexplained; the headline count has barely moved. A regression check would assert that a decision exists stating before and after counts and naming every remaining unit with its printing or comparing line. Fix: measure the after count from the run store, record it with vbw decide, name each remaining unit and its line (or the cause), and say plainly that the count did not fall far if so.",
+      "phase": "P295"
     }
   ],
   "todos": [
