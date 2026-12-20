@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 [ -z "${VBW_LOADED_PROOFREUSE:-}" ] || return 0 # load once per process (R299)
 VBW_LOADED_PROOFREUSE=1
-# shellcheck source=proofsetup.sh
-. "$VBW_LIB/proofsetup.sh"
 # The one reuse rule of vbw prove and vbw fix done (docs/proof.md, R166) and
 # the clone's store of recorded runs. A unit (a check, a project command or a
 # test file) is run again only when something it depends on changed; its read
@@ -274,6 +272,8 @@ proofreuse_store_read() {
 # The read-modify-write runs under a lock beside the store and ends in atomic moves.
 proofreuse_merge() {
   local file lock tmp times sfp
+  # shellcheck source=proofsetup.sh
+  . "$VBW_LIB/proofsetup.sh"
   file=$(proofreuse_store_file)
   mkdir -p "${file%/*}" || vbw_die "cannot create ${file%/*}"
   lock="${file%.json}.lock"
@@ -358,8 +358,9 @@ proofreuse_save() {
     --arg tree "$4" --arg at "$5" '
     def runs($kind; $res): $res | keys[] as $n | $res[$n] as $x
       | select($x.status != "skipped" and $x.status != "waiting")
-      | {key: "\($kind):\($n)", value: {fp: ($f[0]["\($kind):\($n)"] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds,
-          tail: ($x.tail // ""), reads: ($x.reads // null), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false), git_by: ($x.git_by // [])}};
+      | {key: "\($kind):\($n)", value: ({fp: ($f[0]["\($kind):\($n)"] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds,
+          tail: ($x.tail // ""), reads: ($x.reads // null), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false), git_by: ($x.git_by // [])}
+          + (if ($x.scaled | type) == "number" then {scaled: $x.scaled} else {} end))};
     [runs("check"; $c[0]), runs("command"; $m[0])] | from_entries')
   proofreuse_merge "$new" "${6:-[]}"
 }
@@ -484,7 +485,8 @@ PROOFREUSE_RULE_JQ='def parent: if test("/") then sub("/[^/]*$"; "") else "." en
            else null end) as $r1
           | if $r1 != null then {key: $k, why: $r1}
             else
-              ($e | {status, exit: null, seconds, tail, at, fp, reads, kernel_reads, dirs, git, reused: true}) as $res
+              ($e | {status, exit: null, seconds, tail, at, fp, reads, kernel_reads, dirs, git, reused: true}
+                    + (if (.scaled | type) == "number" then {scaled} else {} end)) as $res
               | ($df[($e.tree | tostring)]) as $ch
               | if $ch == null then {key: $k, why: "the code it ran on is unknown"}
                 elif ($ch | length) == 0 then {key: $k, result: $res}
@@ -528,6 +530,13 @@ PROOFREUSE_DIRS_JQ='($need[0] | map({key: ., value: true}) | from_entries) as $w
           | if $want[$a] then .[$a] += [$parts[$i]] else . end))) as $names
   | $need[0][] | ., "\u0000", ([., (($names[.] // []) | unique)] | tojson), "\u0000"'
 
+# A version file's content with its version values taken out (R373): .version and, in a
+# marketplace file, the .version of each of .plugins. Two contents equal after this differ only in
+# the version. A plain version file (VERSION, plugin/VERSION) is one version and nothing more.
+# shellcheck disable=SC2016 # a jq program
+PROOFREUSE_UNVERSIONED_JQ='del(.version) | if (.plugins | type) == "array" then .plugins |= map(if type == "object" then del(.version) else . end) else . end'
+PROOFREUSE_VERSION_RE='^[0-9]+[.][0-9]+[.][0-9]+([-+][0-9A-Za-z.+-]+)?$'
+
 # shellcheck disable=SC2016 # a jq program
 PROOFREUSE_SETTLE_JQ='$s[0].units | map(. as $u
     | (first($u.pending[]? | select($h[0][.path] != .fp) | "\(.path) listing changed") // null) as $w
@@ -563,17 +572,27 @@ proofreuse_judge() {
   fi
   dir=$(proofreuse_scratch)
   vbw_guard_add dir "$dir"
-  # R279: the files a unit's kernel read, changed since the unit ran, whose JSON is equal
-  # without .version: "TREE|PATH" -> true, for the rule's version-only change.
+  # R279, R373: the version files (the five tools/bump-version.sh writes) a unit read or its
+  # kernel read, changed since the unit ran, whose only change is the version: a JSON file equal
+  # without .version and .plugins[].version, a plain file (VERSION) that held one version before
+  # and holds one now. "TREE|PATH" -> true, for the rule's version-only change.
   : > "$dir/vo"
   if [ "$diffs" != "{}" ]; then
     jq -nj --slurpfile st <(printf "%s" "${PROOFREUSE_STORE-}") --slurpfile df <(printf "%s" "$diffs") '
       [$st[0].runs[]? | select(type == "object" and (.tree | type) == "string")
        | .tree as $t | ((.kernel_reads // []) + (.reads // []))[] as $p | select(any(($df[0][$t] // [])[]; .s == "M" and .p == $p)) | [$t, $p]]
       | unique[] | .[0], "\u0000", .[1], "\u0000"' | while IFS= read -r -d "" vt && IFS= read -r -d "" vp; do
-      va=$(git -C "$VBW_ROOT" show "$vt:$vp" 2> /dev/null | jq -S -c "del(.version)" 2> /dev/null) || continue
-      vb=$(git -C "$VBW_ROOT" show "$2:$vp" 2> /dev/null | jq -S -c "del(.version)" 2> /dev/null) || continue
-      [ -z "$va" ] || [ "$va" != "$vb" ] || printf "%s|%s\0" "$vt" "$vp" >> "$dir/vo"
+      case $vp in
+        VERSION | plugin/VERSION)
+          va=$(git -C "$VBW_ROOT" show "$vt:$vp" 2> /dev/null) || continue
+          vb=$(git -C "$VBW_ROOT" show "$2:$vp" 2> /dev/null) || continue
+          [[ $va =~ $PROOFREUSE_VERSION_RE ]] && [[ $vb =~ $PROOFREUSE_VERSION_RE ]] || continue
+          printf "%s|%s\0" "$vt" "$vp" >> "$dir/vo" ;;
+        plugin/.claude-plugin/plugin.json | .claude-plugin/marketplace.json | marketplace.json)
+          va=$(git -C "$VBW_ROOT" show "$vt:$vp" 2> /dev/null | jq -S -c "$PROOFREUSE_UNVERSIONED_JQ" 2> /dev/null) || continue
+          vb=$(git -C "$VBW_ROOT" show "$2:$vp" 2> /dev/null | jq -S -c "$PROOFREUSE_UNVERSIONED_JQ" 2> /dev/null) || continue
+          [ -z "$va" ] || [ "$va" != "$vb" ] || printf "%s|%s\0" "$vt" "$vp" >> "$dir/vo" ;;
+      esac
     done
   fi
   proofreuse_rule "$dir" "$1" "$diffs" "$3" "${4:-0}"
@@ -651,6 +670,8 @@ proofreuse_names() {
   printf '%s' "$1" | jq -e '.commands | has("quick") and has("test")' > /dev/null || return 0
   while IFS= read -r -d '' a; do argv+=("$a"); done \
     < <(printf '%s' "$1" | jq -j '.commands.quick[] + "\u0000"')
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   if consent_has command "$(vbw_sha256_argv "${argv[@]}")"; then
     # shellcheck disable=SC2034 # read by cmd_prove
     QUICK_STANDIN=true

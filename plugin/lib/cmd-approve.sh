@@ -4,11 +4,6 @@
 # the guard hooks refuse it from agents. Consent goes to the clone's git
 # directory, where a repository cannot ship it.
 
-# shellcheck source=cmd-spec.sh
-. "$VBW_LIB/cmd-spec.sh"
-# shellcheck source=commit-failure.sh
-. "$VBW_LIB/commit-failure.sh"
-
 cmd_approve() {
   local want=""
   case "$#:${1:-}" in
@@ -19,6 +14,10 @@ cmd_approve() {
   esac
   vbw_require_project
   local record problems hash fp
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
+  # shellcheck source=commit-failure.sh
+  . "$VBW_LIB/commit-failure.sh"
   # A record commit the project's hook refused stands in the way (R287): one more try through the
   # hooks, then the same reason as vbw next's step, before anything is written.
   commit_failure_retry
@@ -58,6 +57,10 @@ approve_text() {
 # command or test-file form not consented to yet is approved on its own, with its decision ("Project
 # commands approved WHO: ...", WHO the approver's words, empty for the user) and commit first (F200).
 approve_record() {
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   local record=$1 hash=$2 who="${4:-}" pending changed=null
   if contract_approved "$hash"; then
     pending=$(approve_pending "$record")
@@ -93,6 +96,10 @@ approve_record() {
 # the amended contract's hash and shape and the approved-contract snapshot are written for it, as the
 # approval wrote them for the contract before. No decision and no commit: nobody was asked.
 approve_repin() {
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   consent_grant contract "$(contract_hash "$1")" "$(printf '%s' "$1" | jq -c \
     '{requirements: (.requirements | length), checks: (.checks | length), plans: (.plans | length)}')"
   consent_grant shape "$(contract_shape "$1")" '{}'
@@ -105,6 +112,8 @@ approve_repin() {
 # approved content can be read back), so a later added-to file is told from a waiting one (R269).
 approve_snapshot() {
   local doc blobs commit
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   doc=$(contract_doc "$1")
   blobs=$(contract_blobs "$1")
   commit=$(git -C "$VBW_ROOT" rev-parse --verify -q HEAD 2> /dev/null) || commit=
@@ -134,10 +143,12 @@ approve_decide() {
 # reason the contract cannot be approved yet that the record and spec.md decide: $spec is the text of
 # .vbw/spec.md ($has false when there is none), parsed by spec.jq itself. A defined function, so vbw
 # next's one pass over the record (cmd-next.sh) judges it beside its other answers and the command
-# approve runs it alone: one text, one judgment. The caller adds the VBW_JQ_DEFS.
+# approve runs it alone: one text, one judgment. The caller adds the VBW_JQ_DEFS. approve_defs
+# prints the definitions: spec.jq is read where they are used, never when this file loads (R372).
 # shellcheck disable=SC2016
-APPROVE_DEFS='def approve_lines($spec; $has):
-  (if $has then (try ($spec | '"$(cat "$VBW_LIB/spec.jq")"'
+approve_defs() {
+  printf '%s%s%s' 'def approve_lines($spec; $has):
+  (if $has then (try ($spec | ' "$(cat "$VBW_LIB/spec.jq")" '
   ) catch null) else null end) as $p
   | . as $r
   | (if $p == null or $p.errors != [] then "spec.md is invalid (vbw spec check)"
@@ -154,6 +165,7 @@ APPROVE_DEFS='def approve_lines($spec; $has):
     (.requirements[] | select(.proof == "auto" and (.rules | type) == "array" and all(.rules[]; type == "object" and has("retired")) and (doc_only($r) | not))
       | "\(.id) has no rules listed (vbw apply with rules)");
 '
+}
 
 # approve_spec_file: where spec.md is read from and whether there is one, for the --rawfile and
 # --argjson has of approve_lines: sets AP_SPEC and AP_HAS. One that cannot be read counts as none.
@@ -171,7 +183,7 @@ approve_problems() {
     lines=$2 files=$3
   else
     approve_spec_file
-    lines=$(printf '%s' "$1" | jq -r --rawfile spec "$AP_SPEC" --argjson has "$AP_HAS" "$VBW_JQ_DEFS$APPROVE_DEFS"'approve_lines($spec; $has)') || return $?
+    lines=$(printf '%s' "$1" | jq -r --rawfile spec "$AP_SPEC" --argjson has "$AP_HAS" "$VBW_JQ_DEFS$(approve_defs)"'approve_lines($spec; $has)') || return $?
     files=$(printf '%s' "$1" | jq -c '[.checks[].files // [] | .[]] | unique') || return $?
   fi
   [ -z "$lines" ] || printf '%s\n' "$lines"
@@ -184,6 +196,10 @@ approve_problems() {
 
 # Consent to every project command, by argv hash, and to the test file form.
 approve_commands() {
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   local name argv a
   if printf '%s' "$1" | jq -e 'has("test_files")' > /dev/null; then
     consent_grant test_files "$(test_files_hash "$1")" "$(printf '%s' "$1" | jq -c '.test_files')"

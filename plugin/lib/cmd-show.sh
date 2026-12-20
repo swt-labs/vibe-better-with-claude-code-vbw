@@ -13,10 +13,6 @@ cmd_show() {
     show_costs "$@"
     return
   fi
-  # shellcheck source=cmd-next.sh
-  . "$VBW_LIB/cmd-next.sh"
-  # shellcheck source=mutate-output.sh
-  . "$VBW_LIB/mutate-output.sh"
   record=$(record_read) || return $?
   case "$view" in
     roadmap)
@@ -36,10 +32,14 @@ cmd_show() {
     phase)
       [ $# -eq 1 ] || vbw_usage_error "usage: vbw show phase ID"
       printf '%s' "$record" | jq -e --arg p "$1" 'any(.phases[]; .id == $p)' > /dev/null || vbw_die "unknown phase $1"
+      # shellcheck source=cmd-next.sh
+      . "$VBW_LIB/cmd-next.sh"
+      # shellcheck source=qa-inputs.sh
+      . "$VBW_LIB/qa-inputs.sh"
       cur=$(qa_combined "$record") || return $?
       vbw_scratch_json cf "$cur"
       # shellcheck source=delivered.sh
-      . "$VBW_LIB/delivered.sh"
+      . "$VBW_LIB/delivered.sh" # every path of the phase view reads DELIVERED_DEFS
       printf '%s' "$record" | jq -r --arg p "$1" --slurpfile cf "$cf" --slurpfile dv <(qa_deviations "$record") "$SHOW_JQ_DEFS$DELIVERED_DEFS"'
         $cf[0] as $cur | . as $r | (.phases[] | select(.id == $p)) as $ph
         | "\($ph.id) \($ph.title) [\($ph | phase_status($r))]",
@@ -57,6 +57,8 @@ cmd_show() {
             ((.tasks // [])[] | "    - " + .))'
       ;;
     qa)
+      # shellcheck source=cmd-next.sh
+      . "$VBW_LIB/cmd-next.sh"
       qa_state "$record" | jq -r '(if (.recheck | length) == 0 then "Nothing needs checking again" else
           (.recheck | to_entries[] | "\(.key) is checked again: \(.value | join("; "))") end),
         (.standing[] | "\(.) keeps its pass"),
@@ -81,9 +83,13 @@ cmd_show() {
       ;;
     unverified)
       [ $# -le 1 ] || vbw_usage_error "usage: vbw show unverified [MILESTONE]"
+      # shellcheck source=contract.sh
+      . "$VBW_LIB/contract.sh"
       contract_unverified_claims "$record" "${1:-}" | jq -r '"\(.plan) task\(.task) (\(.milestone)): \(.none)"'
       ;;
     contract)
+      # shellcheck source=contract.sh
+      . "$VBW_LIB/contract.sh"
       if [ "${1:-}" = --changes ]; then
         show_contract_changes "$record"
         return 0
@@ -93,6 +99,8 @@ cmd_show() {
       hash=$(contract_hash "$record") || return $?
       state=$(contract_state "$record" "$hash") || return $?
       fp=$(contract_fingerprint "$record" "$hash") || return $?
+      # shellcheck source=workspace.sh
+      . "$VBW_LIB/workspace.sh"
       ws=$(printf '%s' "$record" | workspace_input) || return $?
       printf 'contract %s (%s)\n' "${fp:0:12}" "$state"
       printf '%s' "$record" | jq -r --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
@@ -189,9 +197,9 @@ cmd_show() {
     evidence)
       # The unit-time block follows the own-work line (unittime.sh): every current unit as it last ran.
       # shellcheck source=unittime.sh
-      . "$VBW_LIB/unittime.sh"
+      . "$VBW_LIB/unittime.sh" # every path of the evidence view reads UNITTIME_DEFS and VBW_CHECK_BUDGET
       # shellcheck source=delivered.sh
-      . "$VBW_LIB/delivered.sh"
+      . "$VBW_LIB/delivered.sh" # every path of the evidence view reads DELIVERED_DEFS
       printf '%s' "$record" | jq -r --argjson cb "$VBW_CHECK_BUDGET" "$UNITTIME_DEFS$DELIVERED_DEFS"'
         (.settings.check_budget // $cb) as $budget
         | if .evidence == null then "no proof run yet (vbw prove)" else .evidence
@@ -551,7 +559,11 @@ show_work() {
   fi
   # The wave rule's workspace input (R315): the waves a plan's rules are ordered by, and its wait line.
   ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
-  [ "$2" != plan ] || ws=$(printf '%s' "$1" | workspace_input) || return $?
+  if [ "$2" = plan ]; then
+    # shellcheck source=workspace.sh
+    . "$VBW_LIB/workspace.sh"
+    ws=$(printf '%s' "$1" | workspace_input) || return $?
+  fi
   json=$(printf '%s' "$1" | jq -c --arg kind "$2" --arg id "$3" --arg dir "$dir" --argjson have "$have" --argjson names "$names" --argjson fids "$fids" --argjson broke "$broke" --argjson ws "$ws" "$VBW_JQ_DEFS$SHOW_JQ_DEFS"'
     . as $r
     | def kept($file): if any($have[]; . == $file) then "\($dir)/\($file)" else null end;
@@ -627,6 +639,8 @@ show_work() {
     printf '%s\n' "$json"
     return 0
   fi
+  # shellcheck source=mutate-output.sh
+  . "$VBW_LIB/mutate-output.sh"
   printf '%s' "$json" | jq -r --slurpfile ko <(mutate_output_read) "$SHOW_JQ_DEFS"'
     def check_lines: .checks[] | "  \(.id) (\(.req)) " + check_line
       + (if .last then " — last: \(.last.status)" else "" end)

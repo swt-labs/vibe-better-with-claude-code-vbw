@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_RECORD:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_RECORD=1
 # The single writer of .vbw/record.json. Every mutation goes through
 # record_update: lock, apply one jq program, validate, rename into place.
 
@@ -34,7 +36,7 @@ record_violation() {
 # the one definition (R247), so an older VBW says the project needs a newer VBW instead
 # of calling the record corrupt. Records of schemas 1 to 3 written by an older VBW
 # are read and become format 4 on their next write.
-VBW_SCHEMA_MAX=25
+VBW_SCHEMA_MAX=26
 
 # The schema of the record at FILE when it is a number above the highest this
 # VBW reads (written by a newer VBW); empty and status 1 otherwise. A
@@ -67,15 +69,22 @@ record_refuse_newer() {
 # access time is left as it was (a stamp taken before the read, set back after), so the
 # proof can tell it from a unit that reads the version itself. Every other read of the
 # version (vbw version, the newer-schema message) is the caller's and untouched.
+# Kernels of one unit record at the same moment (they share VBW_KERNEL_READS): a kernel that
+# took its stamp after another's read would put that read's time back, so the lock beside the
+# log is held from the stamp to the restore (R373).
 record_version_read() {
-  local f=$VBW_PLUGIN/.claude-plugin/plugin.json stamp="" v
+  local f=$VBW_PLUGIN/.claude-plugin/plugin.json stamp="" v lock=""
   if [ -n "${VBW_KERNEL_READS:-}" ] && [ -f "$f" ]; then
+    lock=$VBW_KERNEL_READS.lock
+    vbw_lock_take "$lock" "the kernel's reads of the version"
     stamp=$(mktemp "$VBW_RUNTIME/atime.XXXXXX" 2> /dev/null) || stamp=
     if [ -n "$stamp" ] && touch -a -r "$f" "$stamp" 2> /dev/null; then
       printf '%s\n' "$f" >> "$VBW_KERNEL_READS" 2> /dev/null || true
     else
       [ -z "$stamp" ] || rm -f "$stamp" 2> /dev/null || true
       stamp=
+      vbw_guard_drop "$lock"
+      lock=
     fi
   fi
   v=$(jq -r '.version // "unknown"' "$f" 2> /dev/null || echo unknown)
@@ -83,6 +92,7 @@ record_version_read() {
     touch -a -r "$stamp" "$f" 2> /dev/null || true
     rm -f "$stamp" 2> /dev/null || true
   fi
+  [ -z "$lock" ] || vbw_guard_drop "$lock"
   vbw_out '%s\n' "$v"
 }
 
@@ -603,6 +613,17 @@ record_commit() {
   [ "$rc" = 0 ] || [ "$strict" = 0 ]
 }
 
+# The rigor definitions (rigor-defs.jq) come into every program that starts with VBW_JQ_DEFS through
+# jq's own include, so jq reads that file where such a program runs and this file reads it never (R372):
+# the folder in the include is VBW_LIB, a jq string (a backslash or a quote in it is escaped). An include
+# must come before every definition, so a program that has other definitions before VBW_JQ_DEFS starts
+# with VBW_JQ_INCLUDE and carries VBW_JQ_BODY (VBW_JQ_DEFS without the include) where it carried VBW_JQ_DEFS.
+VBW_JQ_SEARCH=$VBW_LIB
+case $VBW_LIB in *[\\\"]*) VBW_JQ_SEARCH=$(printf '%s' "$VBW_LIB" | sed 's/[\\"]/\\&/g') ;; esac
+# shellcheck disable=SC2034 # used by cmd-next.sh
+VBW_JQ_INCLUDE='include "rigor-defs" {search: "'"$VBW_JQ_SEARCH"'"};
+'
+
 # jq helper, prepended to update filters: the next free id with prefix P;
 # next_fix_id: the next fix id, past those a parked milestone freed (T163).
 # shellcheck disable=SC2016,SC2034 # jq text, not shell; used by the cmd-*.sh files
@@ -611,7 +632,7 @@ record_commit() {
 # covers the other ("*" is any file). wave($done; $ws): of these plans, the next
 # build wave: those whose after-plans are all in $done, no two clashing (see clash).
 # vbw next and the approval's waves line both use it (D166).
-VBW_JQ_DEFS='def next_id($p): (([.[]?.id | ltrimstr($p) | tonumber?] | max) // 0) + 1 | "\($p)\(.)";
+VBW_JQ_BODY='def next_id($p): (([.[]?.id | ltrimstr($p) | tonumber?] | max) // 0) + 1 | "\($p)\(.)";
 def next_fix_id: (.fixes + [(.parked // [])[].ids[]? | select(startswith("F")) | {id: .}]) | next_id("F");
 def covers($p): . as $e | $e == $p or (($e | endswith("/")) and ($p | startswith($e)));
 # tf_forms: the test file forms of a record or a parsed spec, always an array of
@@ -732,4 +753,6 @@ def waves($m; $ws): . as $r
       | (.left | wave($d; $ws)) as $ids
       | if ($ids | length) == 0 then .left = [] else .w += [$ids] | .done += $ids | .left |= map(select(.id as $i | any($ids[]; . == $i) | not)) end)
   | .w;
-'"$(cat "$VBW_LIB/rigor-defs.jq")"
+'
+# shellcheck disable=SC2034 # used by the cmd-*.sh files
+VBW_JQ_DEFS=$VBW_JQ_INCLUDE$VBW_JQ_BODY

@@ -4,6 +4,8 @@
 
 cmd_init() {
   vbw_project
+  # shellcheck source=record.sh
+  . "$VBW_LIB/record.sh"
   if [ -f "$VBW_RECORD" ]; then
     if record_gitignore; then init_said; fi
     printf 'VBW is already initialized in %s\n' "$VBW_ROOT"

@@ -12,6 +12,7 @@
 # plus a copied plugin tree with an extra pack and with an edited pack.
 
 load helper
+load plugin-copy
 load fixture-helper
 
 # rust_project: a shop with a Rust plan (P1.1) and a Python plan (P1.2), both ready to build.
@@ -47,13 +48,13 @@ plain_project() {
 # plug_tree: a copy of the plugin at $TEST_ROOT/plug with an extra pack "python" (*.py), and
 # a second copy at $TEST_ROOT/nopacks without any pack folder.
 plug_tree() {
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plug"
+  vbw_plugin_copy "$TEST_ROOT/plug" packs/rust/dev.md packs/rust/pack.json
   mkdir -p "$TEST_ROOT/plug/packs/python"
   printf '{"name": "python", "patterns": ["*.py"]}\n' > "$TEST_ROOT/plug/packs/python/pack.json"
   printf 'Python for the Lead.\n' > "$TEST_ROOT/plug/packs/python/lead.md"
   printf 'Python for the Dev.\n' > "$TEST_ROOT/plug/packs/python/dev.md"
   printf 'Python for QA.\n' > "$TEST_ROOT/plug/packs/python/qa.md"
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/nopacks"
+  vbw_plugin_copy "$TEST_ROOT/nopacks"
   rm -rf "$TEST_ROOT/nopacks/packs"
 }
 

@@ -9,10 +9,11 @@
 # out of reach and only the cases are judged.
 
 load helper
+load plugin-copy
 
 setup() {
   vbw_setup
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" scripts/statusline.jq
 }
 teardown() { vbw_teardown; }
 

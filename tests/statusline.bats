@@ -2,6 +2,7 @@
 # The VBW status line (docs/statusline.md): the renderer and the setting.
 
 load helper
+load plugin-copy
 
 setup() {
   vbw_setup
@@ -99,9 +100,9 @@ render() { cc_json | NO_COLOR=1 bash "$SL"; }
 @test "the setting finds the newest installed VBW and renders it" {
   mkdir -p .vbw
   local cache="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw"
-  mkdir -p "$cache/1.37.1/scripts" "$cache/2.0.0"
+  mkdir -p "$cache/1.37.1/scripts"
   printf 'echo old\n' > "$cache/1.37.1/scripts/vbw-statusline.sh"
-  cp -R "$PLUGIN_ROOT/." "$cache/2.0.0/"
+  vbw_plugin_copy "$cache/2.0.0"
   "$VBW" statusline on > /dev/null
   run bash -c "$(jq -r .statusLine.command "$SETTINGS")" < <(cc_json)
   [[ "${lines[0]}" == *"[VBW]"* ]]
@@ -263,7 +264,7 @@ render_with() { cc_json | NO_COLOR=1 bash "$1"; }
 
 @test "R235: when the render fails, .vbw/runtime/statusline.err holds jq's error and the fallback line is printed" {
   "$VBW" init > /dev/null
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" scripts/statusline.jq
   printf '\n| ) (\n' >> "$TEST_ROOT/plugin/scripts/statusline.jq"
   run render_with "$TEST_ROOT/plugin/scripts/vbw-statusline.sh"
   [ "${lines[0]}" = "[VBW] status line unavailable" ] || { echo "$output"; false; }
@@ -299,7 +300,7 @@ render_with() { cc_json | NO_COLOR=1 bash "$1"; }
   # shellcheck disable=SC2016 # expanded by the inner bash
   st=$(cc_json | bash -c 'NO_COLOR=1 bash "$1" | true; echo "${PIPESTATUS[0]}"' _ "$PLUGIN_ROOT/scripts/vbw-statusline.sh")
   [ "$st" = 0 ] || { echo "status line exited $st under a reader that left"; false; }
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" scripts/statusline.jq
   printf '\n| ) (\n' >> "$TEST_ROOT/plugin/scripts/statusline.jq"
   # shellcheck disable=SC2016 # expanded by the inner bash
   st=$(cc_json | bash -c 'NO_COLOR=1 bash "$1" | true; echo "${PIPESTATUS[0]}"' _ "$TEST_ROOT/plugin/scripts/vbw-statusline.sh")

@@ -5,16 +5,7 @@
 # (--expect-red: every check must fail, or it proves nothing) and to see its
 # own checks go green before it commits.
 
-# shellcheck source=checks.sh
-. "$VBW_LIB/checks.sh"
-# shellcheck source=proofcopy.sh
-. "$VBW_LIB/proofcopy.sh"
-# shellcheck source=proofreuse.sh
-. "$VBW_LIB/proofreuse.sh"
-# shellcheck source=unittime.sh
-. "$VBW_LIB/unittime.sh"
-# shellcheck source=history.sh
-. "$VBW_LIB/history.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 # RED_FIRST_DEFS (R292), on the record: red_own($p) is a plan's own checks (the checks of its
 # live rules that name it or name no plan, every rule of a requirement it completes, else the
@@ -45,6 +36,8 @@ red_keep() {
       | select(. as $pl | [($r | red_own($pl.id))[] | select(. as $c | $ARGS.named.ran | index($c))] | length > 0) | .id][]' \
     --argjson ran "$(printf '%s' "$results" | jq -c 'keys')")
   [ -n "$ids" ] || return 0
+  # shellcheck source=history.sh
+  . "$VBW_LIB/history.sh"
   for id in $ids; do
     files=()
     while IFS= read -r -d '' f; do files+=("$f"); done \
@@ -61,6 +54,10 @@ red_keep() {
 # check_report RESULTS RED: one line per result, as vbw check says them, and for a failure the
 # place its full output was kept (a red-first run keeps none).
 check_report() {
+  # shellcheck source=unittime.sh
+  . "$VBW_LIB/unittime.sh" # every path of check_report prints the units through UNITTIME_DEFS
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
   local results="$1" red="$2" key line status
   while IFS=$'\x1f' read -r key status line; do
     vbw_out '%s\n' "$line"
@@ -81,6 +78,10 @@ check_report() {
 # failure's full output and each pass in the proof's reuse store, on the committed code (R324).
 # Reads CHECK_OUT, so it runs before checks_end; $record is cmd_check_main's.
 check_main_keep() {
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   local res="$1" nr="$2" head
   checks_keep "$res" '{}' '{}'
   head=$(vbw_head_tree) || vbw_die "cannot fingerprint the committed code"
@@ -129,6 +130,16 @@ check_save() {
 # one) whose note names the check, the waiting plans and the kept output; exit 1.
 cmd_check_main() {
   vbw_require_project
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
+  # shellcheck source=proofscan.sh
+  . "$VBW_LIB/proofscan.sh" # read before the cd below: PROOFSCAN_TYPED_PWD is the folder as the shell typed it
+  # shellcheck source=reads.sh
+  . "$VBW_LIB/reads.sh"
+  # shellcheck source=slots.sh
+  . "$VBW_LIB/slots.sh"
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
   local record held plan_ids ids results
   record=$(record_read)
@@ -171,8 +182,6 @@ Next: vbw plan reset each of them, then build them again"
   if printf '%s' "$results" | jq -e 'all(.[]; .status == "pass")' > /dev/null; then
     # The checks pass: the trials of the rules only they test come next (R324), a plan at a time. A plan
     # with an uncaught rule stays waiting and is named; the others are done.
-    # shellcheck source=cmd-mutate.sh
-    . "$VBW_LIB/cmd-mutate.sh"
     local pl bad='' good=''
     for pl in $plan_ids; do
       if check_main_trials "$pl"; then good="$good $pl"; else bad="$bad $pl"; fi
@@ -194,7 +203,7 @@ Next: vbw plan reset each of them, then build them again"
   # A failing check opens a fix of its requirement, or counts a failed attempt of the fix a round
   # worked for it, exactly as a failing proof does.
   # shellcheck source=cmd-prove.sh
-  . "$VBW_LIB/cmd-prove.sh"
+  . "$VBW_LIB/cmd-prove.sh" # every path here reads VBW_FIX_CAP
   local at
   at=$(vbw_now)
   record_update "$VBW_JQ_DEFS"'. as $r
@@ -232,6 +241,8 @@ check_main_red_first() {
   checks=$(printf '%s' "$record" | jq -r --arg p "$plan" "$VBW_JQ_DEFS"'. as $r | [own_rules($p)[] | .check as $c
     | select(any($r.checks[]; .id == $c and .main == true) and (any(([$r.plans[] | select(.id == $p)][0].red_runs // [])[]; .first == true and .checks[$c] != null) | not)) | .check] | unique[]')
   [ -n "$checks" ] || return 0
+  # shellcheck source=history.sh
+  . "$VBW_LIB/history.sh"
   history_args
   first=$(git -C "$VBW_ROOT" log --reverse --format=%H --grep="^VBW-Plan: ${plan//./[.]}\$" "${HISTORY_ARGS[@]}" 2> /dev/null | head -n 1)
   parent=''
@@ -250,6 +261,12 @@ check_main_red_first() {
     return 0
   fi
   head=$parent
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
+  # shellcheck source=cmd-mutate.sh
+  . "$VBW_LIB/cmd-mutate.sh"
   checks_begin "$record"
   proofcopy_create_slots 1
   copy=${PROOF_COPIES[0]}
@@ -291,6 +308,8 @@ check_main_red_first() {
 # break runs on the current code with those files broken. A break whose files changed stays as
 # it was, and the queue run drops it as stale.
 check_main_requeue() {
+  # shellcheck source=mutate-queue.sh
+  . "$VBW_LIB/mutate-queue.sh"
   local plan="$1" e head tree rec f same tmp
   head=$(git -C "$VBW_ROOT" rev-parse HEAD 2> /dev/null) || return 0
   tree=$(vbw_head_tree) || return 0
@@ -318,9 +337,13 @@ check_main_requeue() {
 # rule no recorded break has made a check fail, as plan done names one.
 check_main_trials() {
   local plan="$1" unc
+  # shellcheck source=mutate-queue.sh
+  . "$VBW_LIB/mutate-queue.sh"
   check_main_red_first "$plan"
   if [ -n "$(mutate_queue_entries "$plan")" ]; then
     check_main_requeue "$plan"
+    # shellcheck source=cmd-mutate.sh
+    . "$VBW_LIB/cmd-mutate.sh"
     mutate_queue_run "$plan" || true
   fi
   unc=$(record_read | jq -r --arg p "$plan" "$VBW_JQ_DEFS"'. as $r | [owed_rules($p)[] | . as $o
@@ -346,6 +369,10 @@ cmd_check() {
   vbw_require_project
   cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
   local record results skipped='' sk ids=()
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=slots.sh
+  . "$VBW_LIB/slots.sh"
   record=$(record_read)
   # Under a run lease (a builder's) a main-session check never runs: it is left to the main
   # session, and an --expect-red run never records it red (R324).

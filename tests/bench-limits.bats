@@ -15,10 +15,11 @@
 bats_require_minimum_version 1.5.0
 
 load helper
+load plugin-copy
 
 setup() {
   vbw_setup
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" hooks/hooks.json scripts/vbw-statusline.sh
   BENCH="$REPO_ROOT/tools/bench-hooks.sh"
 }
 

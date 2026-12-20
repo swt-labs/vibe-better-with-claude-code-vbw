@@ -864,6 +864,48 @@ commands the proof covers and the test files the form matches now. A test
 command whose test files ran in its stead adds nothing of its own (its time is
 theirs), and a check waiting for approval or a skipped command took none.
 
+#### The proof-time figure of a release
+
+The seconds above are wall time: how long the clock ran while the unit ran. On
+a busy machine they stretch. In the proof of 2.1.45, C261 took 262 s; run alone
+it took 77 s. A release judged by that figure would look slower only because the
+machine was busy.
+
+VBW's own release run (`bash tools/test.sh --release`) therefore prints a
+proof-time figure that is not wall time. It is measured so:
+
+- A proof times each unit it runs with the shell's own timer, which reports the
+  wall time and the CPU time (user plus system) together.
+- Before and after the unit, the proof times a fixed piece of work, a perl loop
+  of four million steps (the yardstick), on the CPU. The unit's CPU time is
+  divided by the mean of the two readings and multiplied by 0.1 s, the
+  yardstick's time on a reference machine. Under load the unit's CPU time and
+  the yardstick's both grow, so the quotient stays about the same.
+- The evidence keeps the result per unit (`scaled`, in seconds). A reused unit
+  keeps the figure of the proof that ran it. The figure is the sum over the
+  current units.
+- A unit with no `scaled` is not counted as zero. It is counted as missing:
+  a unit run by a proof from before the figure existed, one run on a machine
+  without perl, or one whose timer gave no reading. The release run then says
+  the figure is incomplete and how many units have none.
+
+The release run prints the figure with its basis in words beside it, and
+compares it with the previous release's figure only when that release used the
+same basis. After scaling by the hook bench's yardstick, a figure more than 5%
+above the previous one is named `slower`. Against a release on another basis
+(2.1.45 and earlier have wall seconds only) or none, the line says `new basis,
+no like-for-like previous figure`. The wall seconds are printed and compared
+as before, on their own line. Both are stored in `tools/release-figures.json`
+(the figure as `proof_basis`, with its `id`, `label`, `seconds` and `missing`).
+
+The figure is not exact. `tests/timed-proof-load.bats` runs a fixed six-unit
+fixture proof on the machine as it is and again with one busy process per core,
+and requires the two figures within 15% of each other. Over 64 pairs on macOS the
+worst differed by 9.2%; over 192 pairs on Linux in a VM, by 15.4%, and 1 pair
+was over 15%. A pair over 15% is measured once more, and the file
+fails only if the new pair is over too. It runs in the release run and CI,
+never in `vbw prove`.
+
 ### The quick command
 
 A project whose test command is slow can name a faster variant for build and
@@ -1340,18 +1382,39 @@ For every check run fresh, use `vbw prove --full` (see
 
 #### A version bump
 
+A release bump (`bash tools/bump-version.sh`, plus the release's changelog
+entry) changes five version files and the changelog:
+
+- `VERSION`
+- `plugin/VERSION`
+- `plugin/.claude-plugin/plugin.json`
+- `.claude-plugin/marketplace.json`
+- `marketplace.json`
+- `plugin/CHANGELOG.md`
+
+A bump alone re-runs only the units that depend on the version. Every other
+unit is reused. That includes a unit whose kernel writes a record and a unit
+that runs the kernel of a linked copy of the plugin (a test that makes the copy
+with `tests/plugin-copy.bash`: neither the copy nor a command run from it reads
+the plugin's `VERSION` or `CHANGELOG.md`).
+
+- A unit that reads a version file itself runs again. Its reason reads `reads
+  the version: <file>`, with the file it read: `plugin/.claude-plugin/plugin.json`,
+  `plugin/VERSION` or `marketplace.json`. A command reads the version itself
+  when it prints or compares it, such as `vbw version` or the status line.
+- A unit that reads the content of `plugin/CHANGELOG.md` runs again. Its reason
+  reads `plugin/CHANGELOG.md changed`.
+- Any other change to a version file runs its readers again, with `<file>
+  changed`. Examples are a renamed field of `marketplace.json` and
+  `plugin/VERSION` holding more than a version.
+
 Every record write reads the version in `plugin/.claude-plugin/plugin.json`
 (the writer file). That read is the kernel's own, not the unit's. When a unit
 runs, VBW sets `VBW_KERNEL_READS` to a file; the kernel logs each of its own
 reads of `plugin.json` there, and `vbw version` logs nothing. The proof then
-leaves those reads out of what the unit depends on.
-
-- A change of only the version value reruns only the units that read the
-  version themselves. Their reason reads `reads the version:
-  plugin/.claude-plugin/plugin.json`. Every other unit is reused, including
-  one whose only contact with `plugin.json` is the kernel's read.
-- Any other change to `plugin.json` reruns every unit that read it, through the
-  kernel or itself. The reason reads `<file> changed`.
+leaves those reads out of what the unit depends on. Kernels that record the
+writer version at the same moment leave the access time of `plugin.json` where
+it was and log every read.
 
 `vbw prove` names each unit that ran again and why.
 
@@ -1669,6 +1732,19 @@ opened and the folders it listed. The list comes from the run itself,
 never from file names, and not from the `files` a check declares. A check that
 declares no files is judged by what it read, like any other, and a documentation
 file a check reads is on its read list like any other file.
+
+**What the kernel opens.** A kernel command opens only the library files its
+path uses (`plugin/lib/*.sh`), so an edit to one library file re-runs only the
+units that run a command using it. `vbw version`, `vbw help` and an unknown
+command open `core.sh` and nothing else. A command file (`cmd-*.sh`) loads a
+library in the function or branch that runs it. For example, a plain
+`vbw commit`, `vbw apply` and `vbw plan done` of a plan without add-only files
+never open `adds.sh`; `vbw add` and a plan with add-only files do. After an edit
+to `plugin/lib/adds.sh`, a test that runs only `vbw apply` keeps its reused
+result, and a test that reads `adds.sh` runs again, with the file named as the
+reason. `tests/lib-reads.bats` is the table that pins this: it walks a project
+from init to ship and fails when a command opens a library file its path never
+runs.
 
 **When a result is reused.** A check's last pass is reused when the check has a
 read list and nothing on it has changed since that pass.

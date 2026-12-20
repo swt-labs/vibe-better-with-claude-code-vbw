@@ -7,6 +7,7 @@
 # shows no VBW line where VBW is off. L1 (no Claude Code process).
 
 load helper
+load plugin-copy
 
 OLD_CMD='bash -c '"'"'for _d in "${CLAUDE_CONFIG_DIR:-}" "$HOME/.config/claude-code" "$HOME/.claude"; do [ -z "$_d" ] && continue; f=$(ls -1 "$_d"/plugins/cache/vbw-marketplace/vbw/*/scripts/vbw-statusline.sh 2>/dev/null | sort -V | tail -1 || true); [ -f "$f" ] && exec bash "$f"; done'"'"' '
 MINE_CMD='MY_LINE=1 bash "$HOME/it'"'"'s my line.sh"'
@@ -16,8 +17,8 @@ setup() {
   vbw_git_project
   SETTINGS="$CLAUDE_CONFIG_DIR/settings.json"
   local cache="$CLAUDE_CONFIG_DIR/plugins/cache/vbw-marketplace/vbw/9.9.9"
-  mkdir -p "$cache"
-  cp -R "$PLUGIN_ROOT/." "$cache/"
+  mkdir -p "$(dirname "$cache")"
+  vbw_plugin_copy "$cache"
   printf '#!/bin/sh\ncat > "$HOME/mine.input"\necho "my own line $MY_LINE"\n' > "$HOME/it's my line.sh"
   jq -nc --arg d "$PROJECT" '{session_id: "s1", workspace: {project_dir: $d, current_dir: $d}, cwd: $d,
     model: {display_name: "Sonnet 5.5"}, version: "2.1.286", cost: {total_cost_usd: 1.25},

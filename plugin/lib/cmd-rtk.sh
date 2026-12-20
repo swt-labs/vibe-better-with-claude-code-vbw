@@ -5,9 +5,6 @@
 # (brew or cargo, then `rtk init -g`), each after the user agrees. VBW's guard
 # judges the command inside `rtk ...`, so the two work together.
 
-# shellcheck source=cmd-statusline.sh
-. "$VBW_LIB/cmd-statusline.sh"
-
 cmd_rtk() {
   [ $# -eq 0 ] || [ "$1" = status ] || vbw_usage_error "usage: vbw rtk [status]"
   local path version settings hook="no"
@@ -18,6 +15,8 @@ cmd_rtk() {
   else
     printf 'rtk: not installed\n'
   fi
+  # shellcheck source=cmd-statusline.sh
+  . "$VBW_LIB/cmd-statusline.sh"
   settings=$(statusline_settings)
   # RTK's own rule (is_claude_hook_command): the rtk binary by name or path,
   # quoted or not, then exactly `hook claude`; or its older rtk-rewrite.sh.

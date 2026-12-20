@@ -91,6 +91,8 @@ cmd_qa() {
   printf '%s' "$record" | jq -e '.evidence.tree' > /dev/null || vbw_die "no proof yet: QA verifies proven work (vbw prove first)"
   # shellcheck source=cmd-next.sh
   . "$VBW_LIB/cmd-next.sh"
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
   ! next_code_changed "$record" || vbw_die "the code changed since the last proof: run vbw prove --full, then record the verdict again"
   printf '%s' "$record" | jq -e "$VBW_JQ_DEFS"'proof_complete' > /dev/null || vbw_die "the last proof was partial: run vbw prove --full, then record the verdict again"
   # The pass covers this phase's inputs and those of the phases it builds on (D91).
@@ -105,7 +107,7 @@ cmd_qa() {
     # A pass needs every file the phase's plans delivered as VBW left it at HEAD, or the
     # user's decision for each that is not (docs/proof.md, Delivered files).
     # shellcheck source=delivered.sh
-    . "$VBW_LIB/delivered.sh"
+    . "$VBW_LIB/delivered.sh" # every path of a pass reads DELIVERED_DEFS
     if ! why=$(printf '%s' "$record" | jq -r --arg p "$phase" --slurpfile dv <(qa_deviations "$record") "$DELIVERED_DEFS"'
       [($dv[0][$p] // [])[] | select(.decision == null)] as $d | select(($d | length) > 0)
       | "\($p) cannot pass while a file its plans delivered is not as they left it: \([$d[] | deviation_line] | join("; ")). "

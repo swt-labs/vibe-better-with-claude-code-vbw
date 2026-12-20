@@ -3,11 +3,12 @@
 # machine is not counted (the limits are in tests/bench-limits.bats).
 
 load helper
+load plugin-copy
 load bench-waiting
 
 setup() {
   vbw_setup
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" hooks/hooks.json
 }
 teardown() { vbw_teardown; }
 

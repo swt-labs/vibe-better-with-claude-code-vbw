@@ -12,6 +12,7 @@
 # from a copy of the plugin whose guard is broken on purpose.
 
 load helper
+load plugin-copy
 load fixture-helper
 
 built_project() {
@@ -28,7 +29,7 @@ built_project() {
     rules: [{req: "R1", text: "paid is written", check: "C1"}]}' | "$VBW" apply > /dev/null
   "$VBW" approve > /dev/null
   COPY="$TEST_ROOT/plugin copy"
-  cp -R "$PLUGIN_ROOT" "$COPY"
+  vbw_plugin_copy "$COPY" hooks/guard-file.jq hooks/guard-bash.jq
   export COPY
 }
 

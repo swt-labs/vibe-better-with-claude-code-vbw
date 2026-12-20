@@ -6,6 +6,7 @@
 # behaviour of the module itself is tested in tests/panel/safe.test.mjs.
 
 load helper
+load plugin-copy
 
 setup() {
   vbw_setup
@@ -21,7 +22,7 @@ cc_json() {
 
 # A copy of the plugin as it was before the panel: no module, no "modules" key.
 without_panel() {
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plain"
+  vbw_plugin_copy "$TEST_ROOT/plain" hooks/hooks.json
   rm -f "$TEST_ROOT"/plain/hooks/panel*.js
   jq 'del(.modules)' "$PLUGIN_ROOT/hooks/hooks.json" > "$TEST_ROOT/plain/hooks/hooks.json"
 }

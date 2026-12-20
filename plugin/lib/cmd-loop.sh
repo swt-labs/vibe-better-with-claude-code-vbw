@@ -19,8 +19,6 @@ LOOP_TIME_JQ='def hm: floor | "\(. / 3600 | floor)h\(. % 3600 / 60 | floor | tos
 cmd_loop() {
   local sub="${1:-}"
   [ $# -gt 0 ] && shift
-  # shellcheck source=loop.sh
-  . "$VBW_LIB/loop.sh"
   case "$sub" in
     start) loop_start "$@" ;;
     stop)
@@ -42,10 +40,6 @@ cmd_loop() {
 # loop_park_cmd REASON: parks the item in progress (the kernel's own step, like vbw loop next).
 loop_park_cmd() {
   vbw_require_project
-  # shellcheck source=cmd-next.sh
-  . "$VBW_LIB/cmd-next.sh"
-  # shellcheck source=loop-step.sh
-  . "$VBW_LIB/loop-step.sh"
   local rec cur
   rec=$(record_read)
   printf '%s' "$rec" | jq -e '.loop != null and .loop.ended == null' > /dev/null \
@@ -54,6 +48,12 @@ loop_park_cmd() {
     || vbw_die "a run is open. Next: wait for it to end (vbw status), then run vbw loop park again"
   cur=$(printf '%s' "$rec" | jq -r '[.loop.items[] | select(.status == "in_progress")][0].id // empty')
   [ -n "$cur" ] || vbw_die "no item is in progress. Next: see the loop with vbw loop status"
+  # shellcheck source=cmd-next.sh
+  . "$VBW_LIB/cmd-next.sh"
+  # shellcheck source=loop.sh
+  . "$VBW_LIB/loop.sh"
+  # shellcheck source=loop-step.sh
+  . "$VBW_LIB/loop-step.sh"
   loop_park_item "$cur" "$1"
   printf 'parked %s: %s\n' "$cur" "$1"
 }
@@ -61,18 +61,26 @@ loop_park_cmd() {
 # loop_next: the kernel's loop step (loop-step.sh): off, the end's answer again, or the step.
 loop_next() {
   vbw_require_project
-  # shellcheck source=cmd-next.sh
-  . "$VBW_LIB/cmd-next.sh"
-  # shellcheck source=loop-step.sh
-  . "$VBW_LIB/loop-step.sh"
   local rec
   rec=$(record_read)
   if ! printf '%s' "$rec" | jq -e '.loop != null' > /dev/null; then
     printf '{"action":"off","reason":"no loop is on"}\n'; return 0
   fi
+  # shellcheck source=cmd-next.sh
+  . "$VBW_LIB/cmd-next.sh"
+  # shellcheck source=loop.sh
+  . "$VBW_LIB/loop.sh"
+  # shellcheck source=loop-step.sh
+  . "$VBW_LIB/loop-step.sh"
   if printf '%s' "$rec" | jq -e '.loop.ended != null' > /dev/null; then
     loop_ended_answer "$rec"; return 0
   fi
+  # shellcheck source=cmd-approve.sh
+  . "$VBW_LIB/cmd-approve.sh"
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
+  # shellcheck source=sessions.sh
+  . "$VBW_LIB/sessions.sh"
   loop_step
 }
 
@@ -102,6 +110,8 @@ loop_start() {
   vbw_require_project
   local rec; rec=$(record_read)
   [ ${#items[@]} -gt 0 ] || vbw_die "no item named. Next: pick items from vbw todo list and run vbw loop start T1 ... again"
+  # shellcheck source=loop.sh
+  . "$VBW_LIB/loop.sh"
   local list="" built="[]" text proof state seen=" "
   for id in ${items[@]+"${items[@]}"}; do
     state=$(printf '%s' "$rec" | jq -r --arg t "$id" '[.todos[] | select(.id == $t)][0] | if . == null then "unknown" else .status end')
@@ -182,6 +192,8 @@ loop_stop() {
     # end it, so a second stop ends it here, with the report (F170).
     # shellcheck source=cmd-next.sh
     . "$VBW_LIB/cmd-next.sh"
+    # shellcheck source=loop.sh
+    . "$VBW_LIB/loop.sh"
     # shellcheck source=loop-step.sh
     . "$VBW_LIB/loop-step.sh"
     loop_end "stopped by the user (a second vbw loop stop while it was stopping)" > /dev/null
@@ -202,6 +214,8 @@ loop_status() {
     return 0
   fi
   [ -f "$VBW_RECORD" ] || vbw_die "no record"
+  # shellcheck source=loop.sh
+  . "$VBW_LIB/loop.sh"
   spend=$(loop_spend "$VBW_RECORD")
   word=$(loop_word "$VBW_RECORD" "$spend")
   if [ "$1" = --json ]; then

@@ -3,14 +3,14 @@
 # answers (level, depth, involvement), kept private or in the project record
 # (docs/interview.md). Only these three answers are stored: what is being built
 # and for whom is not a personal answer and is refused.
-# shellcheck source=interview.sh
-. "$VBW_LIB/interview.sh"
 
 cmd_interview() {
   local sub="${1:-}" e k v kept
   vbw_require_project
   case "$sub" in
     "" | --json)
+      # shellcheck source=interview.sh
+      . "$VBW_LIB/interview.sh"
       e=$(interview_effective)
       if [ "$sub" = "--json" ]; then
         printf '%s\n' "$e"
@@ -20,6 +20,8 @@ cmd_interview() {
       ;;
     set)
       [ $# -eq 3 ] || vbw_usage_error "usage: vbw interview set level|depth|involvement VALUE"
+      # shellcheck source=interview.sh
+      . "$VBW_LIB/interview.sh"
       k="$2"
       v="$3"
       case "$k" in
@@ -39,6 +41,8 @@ cmd_interview() {
     keep)
       [ $# -eq 2 ] || vbw_usage_error "usage: vbw interview keep private|project"
       case "$2" in private | project) ;; *) vbw_usage_error "keep private or project" ;; esac
+      # shellcheck source=interview.sh
+      . "$VBW_LIB/interview.sh"
       e=$(interview_effective)
       k=$(printf '%s' "$e" | jq -r 'if .pending == "keep" then "" else .pending // "" end')
       [ -z "$k" ] || vbw_die "the $k answer is missing: vbw interview set $k VALUE, then keep"

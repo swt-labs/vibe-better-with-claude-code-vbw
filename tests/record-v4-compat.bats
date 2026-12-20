@@ -8,6 +8,7 @@
 # (schema 3), with no error. L1.
 
 load helper
+load plugin-copy
 load protected-helper
 
 FIXTURES="$BATS_TEST_DIRNAME/fixtures/records"
@@ -21,7 +22,7 @@ teardown() { vbw_teardown; }
 # older: a copy of this VBW that reads up to schema 3, as VBW 2.0.30 does.
 older() {
   rm -rf "$TEST_ROOT/older"
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/older"
+  vbw_plugin_copy "$TEST_ROOT/older" lib/record.sh
   sed 's/^VBW_SCHEMA_MAX=.*/VBW_SCHEMA_MAX=3/' "$PLUGIN_ROOT/lib/record.sh" > "$TEST_ROOT/older/lib/record.sh"
   grep -qx 'VBW_SCHEMA_MAX=3' "$TEST_ROOT/older/lib/record.sh"
   OLDER="$TEST_ROOT/older/bin/vbw"

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_CONTRACT:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_CONTRACT=1
 # The contract (docs/proof.md): requirements with their rules (a retired rule
 # and its reason included, so rewording or retiring one needs approval again),
 # checks, plans without their status, the saved test results folders and the
@@ -209,6 +211,8 @@ contract_blobs() {
 }
 
 contract_approved() {
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   consent_has contract "$1"
 }
 
@@ -223,6 +227,8 @@ test_files_hash() {
 # in spec.md needs approving again).
 commands_approved() {
   local name argv a
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   while IFS= read -r -d '' name; do
     argv=()
     while IFS= read -r -d '' a; do argv+=("$a"); done \
@@ -236,6 +242,8 @@ commands_approved() {
 # "name (argv)" each, joined by "; "; empty when every one is approved.
 approve_pending() {
   local name argv a out=""
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   while IFS= read -r -d '' name; do
     argv=()
     while IFS= read -r -d '' a; do argv+=("$a"); done \

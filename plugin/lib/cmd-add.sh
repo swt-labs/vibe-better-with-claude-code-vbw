@@ -5,9 +5,6 @@
 # placing and the kept list are in adds.sh. An empty HEADING (--under "") is refused (R346):
 # it is never read as "at the end of the file". A refused add changes nothing.
 
-# shellcheck source=adds.sh
-. "$VBW_LIB/adds.sh"
-
 cmd_add() {
   local usage="usage: vbw add PLAN FILE [--under HEADING] < LINES (HEADING is never empty)"
   [ $# -ge 2 ] || vbw_usage_error "$usage"
@@ -22,6 +19,8 @@ Next: name a heading line that is in the file, or add at the end without --under
     [ $# -eq 0 ] || vbw_usage_error "$usage"
   fi
   vbw_require_project
+  # shellcheck source=adds.sh
+  . "$VBW_LIB/adds.sh"
   local record status
   record=$(record_read)
   status=$(printf '%s' "$record" | jq -r --arg p "$plan" '[.plans[] | select(.id == $p) | .status][0] // "unknown"')

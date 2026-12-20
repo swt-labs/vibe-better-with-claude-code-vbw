@@ -25,7 +25,8 @@ def sec: r1 | if . >= 10 then round else . end;
 def unit_times: [((.checks // {}) | to_entries[] | select(.value.status != "waiting" and .value.status != "skipped")),
     ((.commands // {}) | to_entries[] | select(.value.status != "skipped" and (.value.of_files | not))),
     ((.test_files // {}) | to_entries[])]
-  | map({k: .key, s: (.value.seconds // 0), reused: (.value.reused // false)});
+  | map({k: .key, s: (.value.seconds // 0), reused: (.value.reused // false),
+         f: (.value.scaled | if type == "number" then . else null end)});
 def slowest: sort_by(-.s);
 def unit_total: {seconds: (map(.s) | add // 0 | r1), units: length};
 def ran_line($b): [unit_times[] | select(.reused | not)] as $ran
@@ -62,6 +63,20 @@ unittime_ran_line() {
 # unittime_total: {seconds, units} of the evidence on stdin; null evidence is zero.
 unittime_total() {
   jq -c "${UNITTIME_DEFS}"'if type == "object" then unit_times | unit_total else {seconds: 0, units: 0} end'
+}
+
+# unittime_basis_total: the proof-time figure of the evidence on stdin, on a basis the
+# machine's load cannot swing (R374, D985): {basis: {id, label}, seconds, units, missing}.
+# The basis is each unit's CPU time (user plus system) scaled by a fixed yardstick that
+# the proof sampled around the unit (the unit's `scaled`, seconds on a reference machine);
+# the label is the words the release run prints beside the figure. seconds sums the units
+# that have a figure, tenths of milliseconds kept; a reused unit counts with the figure of
+# the proof that ran it; a unit with none (run before it was measured) is counted in
+# missing, never as zero. Null evidence, or evidence with no unit, has no unit at all.
+unittime_basis_total() {
+  jq -c "${UNITTIME_DEFS}"'{basis: {id: "cpu-yardstick", label: "CPU time scaled to a fixed yardstick, summed over the units"}}
+    + (if type == "object" then unit_times else [] end
+       | {seconds: ([.[] | select(.f != null) | .f] | add // 0 | . * 1000 | round / 1000), units: length, missing: ([.[] | select(.f == null)] | length)})'
 }
 
 # unittime_file: the clone's figures file (shared by the clone's worktrees).

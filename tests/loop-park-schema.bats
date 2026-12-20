@@ -9,13 +9,14 @@
 # unreadable record. L1: the project carries its own copy of the kernel.
 
 load helper
+load plugin-copy
 load loop-helper
 
 setup() { loop_project; }
 teardown() { vbw_teardown; }
 
 @test "T153: parking an item whose commits changed the record's validator leaves a record the restored kernel reads" {
-  cp -R "$PLUGIN_ROOT" kplug
+  vbw_plugin_copy kplug lib/record.jq
   git add kplug && git commit -qm "chore: the project's own kernel"
   VBW="$PWD/kplug/bin/vbw"
   VBW_SESSION_ID=s1 "$VBW" loop start T1 --ceiling 50 > /dev/null

@@ -8,6 +8,7 @@
 # with stubbed agents (tests/helpers/run-workflow.js): no model runs.
 
 load helper
+load plugin-copy
 load approve-choice-helper
 load fixture-helper
 
@@ -134,7 +135,7 @@ teardown_file() { fixture_teardown; }
   printf 'grep -qx paid src/pay.txt # changed\n' > tests/pay.sh
   "$VBW" approve > /dev/null
   jq -e '.schema == 6 and (.decisions[-1].plans == [])' .vbw/record.json > /dev/null || { jq -c '{schema, decisions}' .vbw/record.json; false; }
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh
   sed -i.bak 's/^VBW_SCHEMA_MAX=.*$/VBW_SCHEMA_MAX=5/' "$TEST_ROOT/plugin/lib/record.sh"
   grep -qx 'VBW_SCHEMA_MAX=5' "$TEST_ROOT/plugin/lib/record.sh"
   run "$TEST_ROOT/plugin/bin/vbw" status < /dev/null

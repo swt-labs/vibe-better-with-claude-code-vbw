@@ -5,14 +5,14 @@ VBW_LOADED_CHECKS=1
 # vbw prove. Nothing runs unless the current contract is approved; every argv
 # is executed directly, never through a shell, with stdin closed and a timeout.
 
-# shellcheck source=reads.sh
-. "$VBW_LIB/reads.sh"
+# reads.sh, proofsteps.sh and prooftime.sh load in the functions that call them, so a command that
+# only loads this file opens none of them (R372).
+# slots.sh loads here: every path that runs a check or a project command opens the run's slot store
+# first (checks_begin, checks_open, slots_open) and totals it last (checks_end), and the run's code
+# below reads the store's variables (SLOTS_STATE, SLOTS_MARK, SLOTS_UNIT) as it goes. A command that
+# loads this file only to name a kept file (vbw show fix, checks_kept) pays one small load for it.
 # shellcheck source=slots.sh
 . "$VBW_LIB/slots.sh"
-# shellcheck source=proofsteps.sh
-. "$VBW_LIB/proofsteps.sh"
-# shellcheck source=prooftime.sh
-. "$VBW_LIB/prooftime.sh"
 
 # checks_begin RECORD [strict]: die unless the contract is approved
 # (checks_approved), then open this invocation's run (checks_open). Called
@@ -33,6 +33,10 @@ checks_begin() {
 # Sets CHECK_HASH. Called directly, never in $(...).
 checks_approved() {
   local waiting cls=""
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   # shellcheck disable=SC2034 # read by the commands that source this file
   CHECK_HASH=$(contract_hash "$1")
   CHECK_WAITING="" CHECK_JUDGED='{}'
@@ -383,13 +387,53 @@ checks_stop_run() {
 # so it keeps the defaults it was given.
 CHECKS_LAUNCH_PERL='use Config; my $f = shift @ARGV; my $pid = fork; if (!defined $pid) { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } if (!$pid) { exec { $ARGV[0] } @ARGV or do { print STDERR "cannot run $ARGV[0]: $!\n"; exit 127 } } $SIG{$_} = "IGNORE" for qw(TERM INT HUP); my $w; do { $w = waitpid($pid, 0) } while ($w < 0 && $!{EINTR}); my $s = $?; if ($s & 127) { my $n = $s & 127; my @names = split " ", $Config{sig_name}; if (open(my $o, ">", $f)) { print $o $names[$n]; close $o } exit 128 + $n } exit $s >> 8'
 
+# The figure of a unit's time that the machine's load cannot swing (R374, D985): the
+# unit's CPU time (user plus system, from the same time call as its seconds) over the
+# CPU time of a fixed piece of work, sampled before and after the unit and averaged,
+# times the CPU time a reference machine takes for that work (CHECKS_YARD_REF,
+# milliseconds). Under load the unit's CPU time swells with the yardstick's, so the
+# quotient stays. Only a proof asks for it (CHECKS_FIGURE).
+CHECKS_YARD_REF=100
+CHECKS_YARD=
+CHECK_SCALED=
+
+# checks_ms VALUE: a time as the shell's timer prints it ("S.mmm") in milliseconds, in
+# CHECKS_MS; empty for anything else.
+checks_ms() {
+  CHECKS_MS=
+  case "$1" in
+    [0-9]*.[0-9][0-9][0-9]) CHECKS_MS=$((10#${1%.*} * 1000 + 10#${1#*.})) ;;
+  esac
+  return 0
+}
+
+# checks_yard: sets CHECKS_YARD to the milliseconds of CPU time (user plus system) that
+# a fixed piece of work (a perl loop of four million steps) takes now; empty without
+# perl or when the timer gave no reading.
+checks_yard() {
+  local TIMEFORMAT='%U %S' t u s
+  CHECKS_YARD=
+  [ -n "$CHECKS_PERL" ] || return 0
+  t=$({ time perl -e '$i = 0; $i++ while $i < 4000000'; } 2>&1) || return 0
+  t=${t##*$'\n'}
+  u=${t% *} s=${t#* }
+  checks_ms "$u"
+  u=$CHECKS_MS
+  checks_ms "$s"
+  [ -n "$u" ] && [ -n "$CHECKS_MS" ] || return 0
+  CHECKS_YARD=$((u + CHECKS_MS))
+  return 0
+}
+
 # checks_exec TIMEOUT OUTFILE ARGV...: run ARGV from the project root, output to
 # OUTFILE, stopped at TIMEOUT seconds. Sets CHECK_CODE and CHECK_SECONDS, the
 # unit's time in tenths of a second as a decimal ("0.4", "12.0"). The shell's own
 # timer reads it (the time keyword with TIMEFORMAT %R: milliseconds, bash 3.2, no
-# process of its own); a failed read falls back to whole seconds.
+# process of its own); a failed read falls back to whole seconds. A proof
+# (CHECKS_FIGURE) also sets CHECK_SCALED, the unit's figure on the yardstick basis
+# in seconds ("0.412"), empty when no reading was possible.
 checks_exec() {
-  local t="$1" out="$2" TIMEFORMAT=%R tf ms cenv=() unstore=() grp=() lau=() sigf="$2.sig"
+  local t="$1" out="$2" TIMEFORMAT='%R %U %S' tf ms cenv=() unstore=() grp=() lau=() sigf="$2.sig" wall usr sys cpu yb='' ya y2 m
   shift 2
   CHECK_SIGNAL=
   rm -f "$sigf"
@@ -423,6 +467,8 @@ checks_exec() {
   # so a run started deeper is nested too.
   [ -n "$SLOTS_MARK" ] || [ "$SLOTS_STATE" = nested ] || unstore=(-u VBW_SLOT_STORE)
   checks_timer
+  CHECK_SCALED=
+  if [ -n "${CHECKS_FIGURE:-}" ]; then checks_yard; yb=$CHECKS_YARD; fi
   SECONDS=0
   CHECK_CODE=0
   tf="$out.time"
@@ -448,12 +494,26 @@ checks_exec() {
   # The unit's command ended on its own: its group is no one's to stop (a stopped
   # unit keeps its file, so the stop can still look for what its command left).
   [ -z "${CHECKS_PG:-}" ] || checks_stopping || rm -f "$CHECKS_PG"
-  # The reading is "S.mmm"; anything else (an empty file) keeps the whole seconds.
+  # The reading is "S.mmm U.mmm S.mmm" (wall, user, system); anything else (an empty
+  # file) keeps the whole seconds.
   ms=$(tail -n 1 "$tf" 2> /dev/null)
   rm -f "$tf"
-  case "$ms" in
-    [0-9]*.[0-9][0-9][0-9]) ms=$((10#${ms%.*} * 1000 + 10#${ms#*.})); ms=$(((ms + 50) / 100)); CHECK_SECONDS="$((ms / 10)).$((ms % 10))" ;;
-  esac
+  read -r wall usr sys _ <<< "$ms" || true
+  checks_ms "$wall"
+  if [ -n "$CHECKS_MS" ]; then ms=$(((CHECKS_MS + 50) / 100)); CHECK_SECONDS="$((ms / 10)).$((ms % 10))"; fi
+  if [ -n "${CHECKS_FIGURE:-}" ]; then
+    checks_ms "$usr"
+    cpu=$CHECKS_MS
+    checks_ms "$sys"
+    if [ -n "$cpu" ] && [ -n "$CHECKS_MS" ]; then cpu=$((cpu + CHECKS_MS)); else cpu=''; fi
+    checks_yard
+    ya=$CHECKS_YARD
+    if [ -n "$cpu" ] && [ -n "$yb" ] && [ -n "$ya" ] && [ $((yb + ya)) -gt 0 ]; then
+      y2=$((yb + ya))
+      m=$(((cpu * CHECKS_YARD_REF * 2 + y2 / 2) / y2))
+      printf -v CHECK_SCALED '%d.%03d' $((m / 1000)) $((m % 1000))
+    fi
+  fi
 }
 
 # checks_result OUTFILE TIMEOUT EXPECT_EXIT [OUTPUT_REGEX]: the result object.
@@ -463,12 +523,13 @@ checks_result() {
   local out="$1"
   [ -f "$out" ] || out=/dev/null
   jq -n --rawfile out "$out" --argjson code "$CHECK_CODE" --argjson secs "$CHECK_SECONDS" \
-    --argjson t "$2" --argjson want "$3" --arg re "${4:-}" --arg sig "${CHECK_SIGNAL:-}" '
+    --argjson t "$2" --argjson want "$3" --arg re "${4:-}" --arg sig "${CHECK_SIGNAL:-}" --arg scaled "${CHECK_SCALED:-}" '
     ($out | split("\n") | map(select(length > 0)) | .[-20:] | join("\n") | .[-2000:]) as $tail
     | if $code != 0 and $secs >= $t then {status: "timeout", exit: null, seconds: $secs, tail: $tail}
       else {status: (if $code == $want and ($re == "" or ($out | test($re))) then "pass" else "fail" end),
             exit: $code, seconds: $secs, tail: $tail}
-           | if .status == "fail" and $sig != "" then . + {signal: $sig} else . end end'
+           | if .status == "fail" and $sig != "" then . + {signal: $sig} else . end end
+    | if $scaled != "" then . + {scaled: ($scaled | tonumber)} else . end'
 }
 
 # The exclusion gate (R45), under .vbw/runtime/gate: every running check is a
@@ -697,6 +758,8 @@ checks_units_load() {
 # copy and place are free once its slot and its gate place are given back
 # (checks_unit_free): the next unit starts while this one writes its result.
 checks_unit_run() {
+  # shellcheck source=proofsteps.sh
+  . "$VBW_LIB/proofsteps.sh"
   local i=$1 name out t want re alone copy here=$PWD st="" reads=true res t0 collected=false list a c why base
   name=${CU_NAME[i]} out=$CHECK_OUT/${CU_OUT[i]} t=${CU_TIMEOUT[i]} want=${CU_EXIT[i]} re=${CU_OUTPUT[i]} alone=${CU_ALONE[i]}
   a=${CU_AT[i]} c=${CU_ARGC[i]} list=$CU_DIR/$i.reads
@@ -722,6 +785,12 @@ checks_unit_run() {
   # its slot. The timeout counts from the command's start, never from the wait.
   slots_take "$name"
   if [ -n "$st" ]; then
+    # The read tracking runs in a proof's copies only. PROOFTIME_FILE is set only by prooftime_begin,
+    # which loads prooftime.sh, so a unit that finds it empty never calls the clock.
+    # shellcheck source=reads.sh
+    . "$VBW_LIB/reads.sh"
+    # shellcheck source=proofcopy.sh
+    . "$VBW_LIB/proofcopy.sh"
     t0=
     [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
     reads_reset "$copy" "$st" || reads=false
@@ -747,7 +816,9 @@ checks_unit_run() {
   fi
   if [ -n "$why" ]; then
     vbw_out 'the folder %s/ (the dir of the test file form) %s: no test file of the form can run\n' "${CU_IN[i]}" "$why" > "$out"
-    CHECK_CODE=1 CHECK_SECONDS=0
+    # A unit that never ran took no time on any basis: its figure is zero, not missing.
+    CHECK_CODE=1 CHECK_SECONDS=0 CHECK_SCALED=
+    [ -z "${CHECKS_FIGURE:-}" ] || CHECK_SCALED=0.000
   else
     checks_exec "$t" "$out" ${CU_ARGV[@]+"${CU_ARGV[@]:a:c}"}
     [ -z "${CU_IN[i]:-}" ] || cd "${copy:-$here}" || return 1
@@ -910,6 +981,7 @@ checks_units_parallel() {
 # copies are asked side by side: each walks its large ignored folders, and a stop waits for it.
 checks_doubt() {
   local i k copies=() in=() pids=() doubt=' ' t0=''
+  # PROOFTIME_FILE is set only by prooftime_begin, which loads prooftime.sh: empty, no clock is called.
   [ -z "${PROOFTIME_FILE:-}" ] || t0=$(prooftime_clock)
   for ((i = 0; i < CU_COUNT; i++)); do
     in[i]=
@@ -919,6 +991,8 @@ checks_doubt() {
     copies[k]=$k
   done
   for k in ${copies[@]+"${copies[@]}"}; do
+    # shellcheck source=reads.sh
+    . "$VBW_LIB/reads.sh"
     (! reads_doubt "${PROOF_COPIES[k]}" "${PROOF_COPIES[k]%/*}/reads") &
     pids[k]=$!
   done

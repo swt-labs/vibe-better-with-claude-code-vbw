@@ -8,6 +8,7 @@
 # step, before any run starts.
 
 load helper
+load plugin-copy
 
 EFFORTS="$PLUGIN_ROOT/lib/efforts.json"
 # The roles and steps the workflows use (docs/workflows.md).
@@ -24,7 +25,7 @@ teardown() { vbw_teardown; }
 
 # plugin_copy: a copy of the plugin in $TEST_ROOT/plugin, for the tests that damage the table.
 plugin_copy() {
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"
+  vbw_plugin_copy "$TEST_ROOT/plugin" lib/efforts.json lib/record.sh
 }
 
 @test "R107: the profile file has a table for each profile, and every role and step the workflows use has a value Claude Code accepts" {

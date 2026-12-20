@@ -14,7 +14,7 @@ fake_repo() {
   export FAKE LOG STUBS AT
   mkdir -p "$FAKE/tools" "$FAKE/tests" "$FAKE/.vbw/runtime" "$FAKE/.claude-plugin" "$FAKE/src" "$STUBS"
   cp "$REPO_ROOT/tools/test.sh" "$REPO_ROOT/tools/bump-version.sh" "$FAKE/tools/"
-  cp -R "$PLUGIN_ROOT" "$FAKE/plugin"
+  vbw_plugin_copy "$FAKE/plugin" VERSION .claude-plugin/plugin.json CHANGELOG.md
   local b f t
   for b in bench-hooks bench-panel; do
     printf '#!/usr/bin/env bash\necho %s >> "$LOG"\n[ "${FAIL:-}" != %s ]\n' "$b" "$b" > "$FAKE/tools/$b.sh"

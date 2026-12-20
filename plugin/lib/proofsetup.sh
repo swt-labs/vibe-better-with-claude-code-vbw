@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# shellcheck source=proofscan.sh
-. "$VBW_LIB/proofscan.sh"
+[ -z "${VBW_LOADED_PROOFSETUP:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_PROOFSETUP=1
 # The setup line (R312, #760): the project's own command, "- setup:" under
 # ## Commands, that brings a proof copy's git-ignored environment (a Python virtual
 # environment, installed packages) in line with the copy itself. It runs in each
@@ -30,6 +30,8 @@ proofsetup_fp() {
   proofsetup_load "$1"
   [ ${#PROOFSETUP_ARGV[@]} -gt 0 ] || return 0
   local h
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   h=$(vbw_sha256_argv "${PROOFSETUP_ARGV[@]}")
   if consent_has command "$h"; then vbw_out '%s\n' "$h"; fi
   return 0
@@ -47,11 +49,19 @@ proofsetup_run() {
   proofsetup_load "$record"
   [ ${#PROOFSETUP_ARGV[@]} -gt 0 ] || return 0
   words=$(proofsetup_words)
+  # shellcheck source=consent.sh
+  . "$VBW_LIB/consent.sh"
   if ! consent_has command "$(vbw_sha256_argv "${PROOFSETUP_ARGV[@]}")"; then
     vbw_out 'setup: %s is not approved, so it does not run; the approval menu approves it\n' "$words"
     return 0
   fi
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   limit=$(printf '%s' "$record" | jq -r --argjson d "$VBW_COMMAND_TIMEOUT" '.settings.command_timeout // $d')
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh"
   prooftime_step copies
   t0=$(prooftime_clock)
   checks_timer

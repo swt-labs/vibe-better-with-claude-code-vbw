@@ -21,10 +21,12 @@ cmd_auto() {
   # The gate reads its hook input before anything can fail.
   local input=""
   [ "$sub" = gate ] && input=$(cat)
-  vbw_require_project
+  vbw_find_project
   local file="$VBW_RUNTIME/auto.$sid.json"
   case "$sub" in
     on)
+      # shellcheck source=record.sh
+      . "$VBW_LIB/record.sh"
       auto_write "$file" "$(record_read | jq -c --arg s "$sid" --arg at "$(vbw_now)" \
         '{session: $s, steps: 0, cap: .settings.autonomy_cap, armed_at: $at}')"
       jq -r '"autonomous run armed for this session (at most \(.cap) steps; it stops at the first decision that needs you)"' "$file"

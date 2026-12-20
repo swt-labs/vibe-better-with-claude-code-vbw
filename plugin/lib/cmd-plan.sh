@@ -7,16 +7,7 @@
 # (R250): another plan builds those, and its requirement stays unproven until they
 # pass. "block" refuses a done plan.
 
-# shellcheck source=steps.sh
-. "$VBW_LIB/steps.sh"
-# shellcheck source=mutate-queue.sh
-. "$VBW_LIB/mutate-queue.sh"
-# shellcheck source=cmd-check.sh
-. "$VBW_LIB/cmd-check.sh"
-# shellcheck source=history.sh
-. "$VBW_LIB/history.sh"
-# shellcheck source=adds.sh
-. "$VBW_LIB/adds.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 cmd_plan() {
   local sub="${1:-}" id="${2:-}" task="" why=""
@@ -44,6 +35,8 @@ cmd_plan() {
       VBW_STOP_NOTE="vbw plan done $id was stopped; $id is unchanged"$'\n'"Next: run vbw plan done $id again when it is still needed"
       VBW_EXIT_NOTE="vbw plan done $id ended before it finished (the step's own error is above); $id is unchanged"$'\n'"Next: fix what the step names, then run vbw plan done $id again"
       # One plan done of a plan at a time (R293): the first step, before any check or gate registration.
+      # shellcheck source=plan-run.sh
+      . "$VBW_LIB/plan-run.sh"
       plan_run_hold "$VBW_RUNTIME/plan-done.$id.pid" "another vbw plan done of $id" "vbw plan done $id" \
         "wait for it to finish, then run vbw plan done $id again only if it is still needed; never start a second one of the same plan"
       while IFS= read -r -d '' f; do files+=("$f"); done \
@@ -57,6 +50,8 @@ cmd_plan() {
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
       if [ ${#addfiles[@]} -gt 0 ]; then
         cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        # shellcheck source=adds.sh
+        . "$VBW_LIB/adds.sh"
         adds_lock
         for af in "${addfiles[@]}"; do
           adds_inspect "$af"
@@ -69,6 +64,8 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
         done
         adds_unlock
       fi
+      # shellcheck source=history.sh
+      . "$VBW_LIB/history.sh"
       if plan_has_commit "$id" ${files[@]+"${files[@]}"}; then trailer=1; else
         # Work committed some other way (the approval commit, a plain commit):
         # every file must be tracked in HEAD of the repository that tracks it,
@@ -91,13 +88,6 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
         | $pl.reqs[] as $q
         | select(all($r.plans[]; .id == $p or .status == "done" or .status == "waiting" or (any(.reqs[]; . == $q) | not)))
         | $r.checks[] | select(.req == $q and .main != true) | select(. as $c | ($pl.awaits // []) | index($c.id) | not) | .id')
-      # shellcheck source=checks.sh
-      . "$VBW_LIB/checks.sh"
-      # A stop during the checks says the plan is unchanged (checks_stop_run words it) and is its own outcome.
-      # shellcheck disable=SC2034 # read by checks_stop_run
-      CHECKS_STOP_HOOK=plan_done_stopped
-      # shellcheck disable=SC2034
-      CHECKS_STOP_WHAT="vbw plan done $id ($id is unchanged)"
       local own=()
       if [ "$trailer" -eq 0 ]; then
         # Without a trailer, the plan's own requirements need a passing check.
@@ -109,8 +99,6 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
       # since it last passed is reused, through the proof's one reuse rule (lib/proofreuse.sh), and
       # the results that ran are kept where vbw prove and vbw fix done look for them.
       local pd_pass pd_what pd_ids pd_seen=" " pd_ran=0 pd_reused=0 pd_say='' pd_keys pd_head pd_fail pd_c
-      # shellcheck source=proofcopy.sh
-      . "$VBW_LIB/proofcopy.sh"
       vbw_head_tree_into pd_head || pd_head=
       for pd_pass in own completes; do
         pd_ids=()
@@ -124,6 +112,20 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
           done
         fi
         [ ${#pd_ids[@]} -gt 0 ] || continue
+        # shellcheck source=checks.sh
+        . "$VBW_LIB/checks.sh"
+        # shellcheck source=proofcopy.sh
+        . "$VBW_LIB/proofcopy.sh"
+        # shellcheck source=proofscan.sh
+        . "$VBW_LIB/proofscan.sh" # read before the cd below: PROOFSCAN_TYPED_PWD is the folder as the shell typed it
+        # shellcheck source=proofreuse.sh
+        . "$VBW_LIB/proofreuse.sh"
+        # A stop during the checks says the plan is unchanged (checks_stop_run words it) and is its own outcome.
+        # (Set after checks.sh loads: its load sets both empty.)
+        # shellcheck disable=SC2034 # read by checks_stop_run
+        CHECKS_STOP_HOOK=plan_done_stopped
+        # shellcheck disable=SC2034
+        CHECKS_STOP_WHAT="vbw plan done $id ($id is unchanged)"
         for pd_c in "${pd_ids[@]}"; do pd_seen="$pd_seen$pd_c "; done
         cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
         # shellcheck disable=SC2034 # read by proofreuse_judge
@@ -149,6 +151,8 @@ Next: commit it with vbw commit $id \"type(scope): ...\""
       # A plan built in an open build run, at standard or deep, also waits for the
       # mutation check (R188): every rule it completes shown to be caught.
       local missing queued e
+      # shellcheck source=mutate-queue.sh
+      . "$VBW_LIB/mutate-queue.sh"
       queued=$(mutate_queue_entries "$id" | while IFS= read -r e; do jq -r .target "$e/meta.json"; done | paste -sd ' ' -)
       missing=$(printf '%s' "$record" | plan_missing_breaks "$id" "$queued")
       [ -z "$missing" ] || [ -z "$queued" ] || missing="$missing
@@ -164,6 +168,8 @@ $missing"
       rmdir "$(mutate_queue_dir "$id")" 2> /dev/null || true
       # Red first (R292): said, never refused; QA judges a check that never ran red first.
       local red_line
+      # shellcheck source=cmd-check.sh
+      . "$VBW_LIB/cmd-check.sh" # every path of plan done reads RED_FIRST_DEFS
       red_line=$(printf '%s' "$record" | jq -r "$RED_FIRST_DEFS"'def names: if length < 2 then join("") else (.[:-1] | join(", ")) + " and " + .[-1] end;
         . as $r | red_own($p) as $own
         | if ($own | length) == 0 then empty else
@@ -182,6 +188,8 @@ $missing"
       else
         record_update '(.plans[] | select(.id == $p)) |= (.status = "done" | del(.note, .blocked_task))' --arg p "$id"
         plan_done_recorded "$id"
+        # shellcheck source=steps.sh
+        . "$VBW_LIB/steps.sh"
         step_plan_done
       fi
       # The plan's kept list of added lines goes (R323).
@@ -194,6 +202,8 @@ $missing"
       else
         printf '%s done\n' "$id"
       fi
+      # shellcheck source=slots.sh
+      . "$VBW_LIB/slots.sh"
       slots_say
       ;;
     block)
@@ -225,6 +235,8 @@ $missing"
         < <(printf '%s' "$record" | jq -j --arg p "$id" '.plans[] | select(.id == $p) | (.adds // [])[] | . + "\u0000"')
       if [ ${#rfiles[@]} -gt 0 ]; then
         cd "$VBW_ROOT" || vbw_die "cannot enter $VBW_ROOT"
+        # shellcheck source=adds.sh
+        . "$VBW_LIB/adds.sh"
         adds_lock
         for rf in "${rfiles[@]}"; do adds_reset "$id" "$rf"; done
         adds_forget "$id"
@@ -243,6 +255,14 @@ $missing"
 plan_done_run() {
   local record="$1" noreads res
   shift
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=reads.sh
+  . "$VBW_LIB/reads.sh"
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   checks_begin "$record"
   noreads=$(reads_probe "$VBW_RUNTIME" 2>&1) || true
   proofcopy_create_slots "$(proofcopy_slots $#)"

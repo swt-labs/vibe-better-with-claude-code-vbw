@@ -1,5 +1,40 @@
 # Changelog
 
+## [2.1.46] - 2026-12-20
+
+The second release of the "each release faster than the last" plan: a VBW
+command opens only the parts of VBW it uses, so a change to VBW re-runs fewer
+of a proof's tests, and each test can depend on fewer files.
+
+### Changed
+
+- **A VBW command opens only the parts of VBW it uses.** The `vbw` command used
+  to load most of its library files on every call; now it loads one, and each
+  command loads the others where it needs them. `vbw version` and `vbw help`
+  open a single file. For a proof this means a test depends only on the files
+  its commands really ran: VBW's own status-line test went from depending on
+  all 238 plugin files to 56, so an edit to one of the other files keeps that
+  test's earlier result.
+- **VBW's own version check no longer counts as a test reading the version.**
+  When VBW reads its version for its own bookkeeping, that read is no longer
+  added to the test's list of files it depends on. On VBW's own record, tests
+  that depend on both the version file and the changelog went from 57 to 11.
+  Tests that read the plugin manifest are still 88, since most print or
+  compare the version; narrowing the rest is on the backlog.
+- **Each test's time is recorded on a basis the machine's load does not
+  swing**: its CPU time divided by a fixed reference workload timed beside it
+  (record schema 26). Release speed figures can then be compared like for
+  like.
+
+### Under the hood
+
+- Test copies of the plugin link each file instead of copying the folder
+  (`tests/plugin-copy.bash`), so a proof sees only the files a test runs;
+  `tools/check-plugin-copies.sh` keeps new tests from going back to whole-folder
+  copies.
+- `tools/release-figures.sh` names the basis of the proof-time figure and
+  compares it only with a previous release on the same basis.
+
 ## [2.1.45] - 2026-12-18
 
 The first release of the "each release faster than the last" plan: Rust

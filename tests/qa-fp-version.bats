@@ -12,6 +12,7 @@
 # computed them; the pass's commit holds them, as a real pass's does.
 
 load helper
+load plugin-copy
 load qa-recheck-helper
 load fixture-helper
 
@@ -44,7 +45,7 @@ version() {
 update() {
   local v
   v=$(version) || return 1
-  cp -R "$PLUGIN_ROOT" "$TEST_ROOT/newer"
+  vbw_plugin_copy "$TEST_ROOT/newer" lib/qa-inputs.sh
   sed "s/^QA_FP_VERSION=$v\$/QA_FP_VERSION=$((v + 1))/" "$PLUGIN_ROOT/lib/qa-inputs.sh" > "$TEST_ROOT/newer/lib/qa-inputs.sh"
 }
 

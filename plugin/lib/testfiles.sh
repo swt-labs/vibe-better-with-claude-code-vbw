@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_TESTFILES:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_TESTFILES=1
 # Test files as units of a proof (docs/proof.md, R167). With an approved
 # single-file form (the spec's "## Test files": a run argv naming {file} once
 # and git pathspecs) each test file is a unit of its own, run in a slot copy
@@ -6,9 +8,6 @@
 # The test command and the quick command then do not run (D179: no test file
 # runs twice in one proof; a file an approved check runs runs only as that
 # check). Without a form the test command runs whole.
-
-# shellcheck source=proofreuse.sh
-. "$VBW_LIB/proofreuse.sh"
 
 # testfiles_on RECORD: succeed when the record carries a form. No file runs
 # before checks_approved, which dies unless the contract, and so the form, is
@@ -99,6 +98,8 @@ testfiles_owned() {
 # checks' files are taken out, R169) and map {p: i} (for the fingerprints,
 # PROOFREUSE_TFMAP). TF_PATHS, the owned paths in order.
 testfiles_index() {
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   local p
   TF_INDEX=$(testfiles_owned "$1" | jq -c --slurpfile r <(printf '%s' "$1") "$VBW_JQ_DEFS"'
     ($r[0] | tf_forms) as $fs | [$r[0].checks[].run] as $runs | . as $all
@@ -130,7 +131,11 @@ testfiles_index() {
 
 # testfiles_fp RECORD PATH: fingerprint of a test file's approved definition
 # (a one-unit front over the batch of proofreuse_fps_need).
-testfiles_fp() { proofreuse_fp_of "$1" "file:$2"; }
+testfiles_fp() {
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
+  proofreuse_fp_of "$1" "file:$2"
+}
 
 # testfiles_keys: the unit keys of the paths in TF_PATHS, as a JSON array.
 testfiles_keys() {
@@ -150,6 +155,8 @@ testfiles_plan() {
   TF_PATHS=() TF_TODO=() TF_REUSE='{}' TF_WHY='{}'
   TF_INDEX='{"owned": [], "dups": [], "match": [], "map": {}}'
   testfiles_on "$record" || return 0
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   PROVE_NAMES=$(printf '%s' "$PROVE_NAMES" | jq -c '. - ["test", "quick"]')
   TODO_COMMANDS=$(printf '%s' "$TODO_COMMANDS" | jq -c '. - ["test", "quick"]')
   REUSE_COMMANDS=$(printf '%s' "$REUSE_COMMANDS" | jq -c 'del(.test, .quick)')
@@ -191,6 +198,8 @@ testfiles_plan() {
 testfiles_units() {
   TF_UNITS='[]' TF_IDS=
   [ ${#TF_TODO[@]} -gt 0 ] || return 0
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   TF_IDS=$(testfiles_ids "${TF_TODO[@]}")
   TF_UNITS=$(printf '%s' "$1" | jq -c --argjson d "$VBW_COMMAND_TIMEOUT" --slurpfile x <(printf '%s' "$TF_INDEX") \
     --rawfile p <(printf '%s\0' "${TF_TODO[@]}") --rawfile n <(printf '%s' "$TF_IDS") "$VBW_JQ_DEFS$PROOFREUSE_ARGV_JQ"'
@@ -219,6 +228,8 @@ testfiles_run() {
   local TF_UNITS='' TF_IDS=''
   [ ${#TF_TODO[@]} -gt 0 ] || { printf '{}\n'; return 0; }
   testfiles_units "$1"
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
   testfiles_results "$(checks_run_units "$TF_UNITS")"
 }
 
@@ -227,13 +238,16 @@ testfiles_run() {
 # always runs). Through proofreuse_merge, under the store's lock. The
 # fingerprints come from the one pass (proofreuse_fps_need).
 testfiles_save() {
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   local new
   proofreuse_fps_need "$1" "$(printf '%s' "$2" | jq -c 'keys | map("file:" + .)')"
   new=$(jq -nc --slurpfile r <(printf '%s' "$2") --slurpfile f <(printf '%s' "$PROOFREUSE_FPS") --arg tree "$3" --arg at "$4" '
     [$r[0] | keys[] as $p | .[$p] as $x
      | select($x.status != "skipped" and $x.status != "waiting")
-     | {key: ("file:" + $p), value: {fp: ($f[0]["file:" + $p] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds, tail: ($x.tail // ""),
-         reads: (if $x.reads == null then null else ($x.reads + [$p] | unique) end), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false)}}]
+     | {key: ("file:" + $p), value: ({fp: ($f[0]["file:" + $p] // ""), tree: $tree, status: $x.status, at: $at, seconds: $x.seconds, tail: ($x.tail // ""),
+         reads: (if $x.reads == null then null else ($x.reads + [$p] | unique) end), kernel_reads: ($x.kernel_reads // []), dirs: ($x.dirs // []), git: ($x.git // false)}
+         + (if ($x.scaled | type) == "number" then {scaled: $x.scaled} else {} end))}]
     | from_entries')
   proofreuse_merge "$new"
 }
@@ -243,6 +257,8 @@ testfiles_save() {
 # fingerprint, the time and the reason they ran, joined with the reused ones.
 # With named forms each result names its form.
 testfiles_finish() {
+  # shellcheck source=proofreuse.sh
+  . "$VBW_LIB/proofreuse.sh"
   local out order
   out=$(proofreuse_annotate "$1" file "$2" "$3" "$TF_WHY")
   # No test file left to run gives an empty order: printf with no argument would print one NUL.

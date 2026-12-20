@@ -9,12 +9,7 @@
 
 VBW_LEASE_HOURS=24
 
-# shellcheck source=steps.sh
-. "$VBW_LIB/steps.sh"
-# shellcheck source=sessions.sh
-. "$VBW_LIB/sessions.sh"
-# shellcheck source=workspace.sh
-. "$VBW_LIB/workspace.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 # run_id KIND AT: the id of a run of KIND started at AT (the time, to the
 # second): KIND-20260101T120000Z, unique among the runs the record holds. A
@@ -136,6 +131,10 @@ cmd_run() {
     fi
     # No run open: nothing to end, nothing to record (a workflow ends its own run).
     record_read | jq -e '.lease != null' > /dev/null || { printf 'no run is open\n'; return 0; }
+    # shellcheck source=sessions.sh
+    . "$VBW_LIB/sessions.sh"
+    # shellcheck source=steps.sh
+    . "$VBW_LIB/steps.sh"
     me=$(vbw_session)
     holder=$(holder_display "$(record_read | jq -r '.lease.session // empty')")
     refusal=$(record_read | jq -r --arg me "$me" --arg holder "$holder" --argjson h "$VBW_LEASE_HOURS" --arg closed "${1:-}" '
@@ -183,6 +182,10 @@ cmd_run() {
   shift
   record=$(record_read)
   local open holder
+  # shellcheck source=sessions.sh
+  . "$VBW_LIB/sessions.sh"
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   holder=$(holder_display "$(printf '%s' "$record" | jq -r '.lease.session // empty')")
   open=$(printf '%s' "$record" | jq -r --arg me "$(vbw_session)" --arg holder "$holder" --argjson h "$VBW_LEASE_HOURS" '
     .lease | select(. != null and (now - (.started_at | fromdateiso8601) <= $h * 3600))
@@ -197,7 +200,11 @@ cmd_run() {
     *) vbw_usage_error "run kind must be plan, build, fix, qa or map" ;;
   esac
   local problem ws='{"names":[],"markers":[],"spec":[],"tracked":[]}'
-  [ "$kind" != build ] || ws=$(printf '%s' "$record" | workspace_input) || exit $?
+  if [ "$kind" = build ]; then
+    # shellcheck source=workspace.sh
+    . "$VBW_LIB/workspace.sh"
+    ws=$(printf '%s' "$record" | workspace_input) || exit $?
+  fi
   problem=$(printf '%s' "$record" | jq -r --arg k "$kind" --argjson ids "$ids" --argjson ws "$ws" "$VBW_JQ_DEFS"'[
     if $k == "build" then
       (.plans | map(select(.status == "done") | .id)) as $done

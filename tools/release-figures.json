@@ -1,9 +1,9 @@
 {
-  "version": "2.1.45",
-  "yardstick_ms": 29.1,
+  "version": "2.1.46",
+  "yardstick_ms": 29.3,
   "figures": {
-    "proof_test_s": 24654.6,
-    "guard_ms": 22.5,
-    "next_big_ms": 1075.6
+    "proof_test_s": 23547.4,
+    "guard_ms": 22.7,
+    "next_big_ms": 1091.5
   }
 }

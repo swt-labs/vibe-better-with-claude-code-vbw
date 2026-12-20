@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+[ -z "${VBW_LOADED_CONSENT:-}" ] || return 0 # load once per process (R299)
+VBW_LOADED_CONSENT=1
 # Consent store (build plan K16): $(git-common-dir)/vbw/consent.json. A
 # repository can never ship it (clones do not carry .git contents), it is
 # writable under the Claude Code sandbox, and linked worktrees share it.

@@ -285,8 +285,8 @@ signal_lines() {
 # (plugin/lib/record.sh), describe it in docs/record.md, then copy the digest the check
 # prints into R248_DIGEST. A layout-only change (comments, whitespace, line breaks, the
 # order of names inside a list) never moves it.
-R248_SCHEMA=25
-R248_DIGEST=0180ea821c37e8d199a5ef0f70e32847e8f1569a6bc1ba2db3bde5af94b77943
+R248_SCHEMA=26
+R248_DIGEST=8908acaa3cf2dbd3e04a475b3b6e67e0046019b269b1b2996ad333223a997c62
 
 @test "R248: the record's accepted shape is pinned: record.jq's key lists and enums, the schema table's rows and the interview values digest to R248_DIGEST, and the table's top, VBW_SCHEMA_MAX and R248_SCHEMA agree (tools/check-record-shape.sh)" {
   [ "$PLUGIN_ROOT" = "$REPO_ROOT/plugin" ] || skip "not the shipped plugin"
@@ -490,4 +490,51 @@ R248_DIGEST=0180ea821c37e8d199a5ef0f70e32847e8f1569a6bc1ba2db3bde5af94b77943
   for f in next.jq cmd-run.sh cmd-fix.sh; do
     grep -qE "(^|[^A-Za-z0-9_])$name([^A-Za-z0-9_]|\$)" "$PLUGIN_ROOT/lib/$f" || { echo "plugin/lib/$f does not use $name"; false; }
   done
+}
+
+# R372 (T378): a test that needs its own copy of the plugin makes it with vbw_plugin_copy
+# (tests/plugin-copy.bash), which links every file the test does not change; a cp -R of the
+# whole plugin reads every one of its files, so the proof reruns the test whenever any of them
+# changes. tools/check-plugin-copies.sh ROOT names, file and line, each copy of the whole
+# plugin ($PLUGIN_ROOT, $PLUGIN_ROOT/ or $PLUGIN_ROOT/. given to cp -R, -r or -a) in a test
+# file or test helper of ROOT/tests, apart from tests/plugin-copy.bash itself.
+@test "R372 copies: no test or test helper copies the whole plugin with cp; each uses vbw_plugin_copy (tools/check-plugin-copies.sh)" {
+  [ -f "$REPO_ROOT/tools/check-plugin-copies.sh" ] || { echo "no tools/check-plugin-copies.sh"; false; }
+  run bash "$REPO_ROOT/tools/check-plugin-copies.sh" "$REPO_ROOT"
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
+}
+
+@test "R372 copies: tools/check-plugin-copies.sh exits 1 naming the file and line of each copy of the whole plugin, and leaves alone a copy of part of it, a comment and the helper itself" {
+  local d line
+  [ -f "$REPO_ROOT/tools/check-plugin-copies.sh" ] || { echo "no tools/check-plugin-copies.sh"; false; }
+  d=$(mktemp -d "${BATS_TEST_TMPDIR:?}/copies.XXXXXX")
+  mkdir -p "$d/tests"
+  # The planted lines are text, and each copy command is spelled @CP@ here and made cp
+  # below, so this file holds no copy for the check to name.
+  # shellcheck disable=SC2016 # the planted lines are text
+  printf '%s\n' '#!/usr/bin/env bats' \
+    '  @CP@ -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin"' \
+    '  @CP@ -R "$PLUGIN_ROOT/." "$cache/"' \
+    '  @CP@ -R "$PLUGIN_ROOT/" "$TEST_ROOT/two"' \
+    '  @CP@ -R "$PLUGIN_ROOT/lib" "$PLUGIN_ROOT/bin" "$TEST_ROOT/part"' \
+    '  @CP@ -a "${PLUGIN_ROOT}" "$TEST_ROOT/three"' \
+    '  # @CP@ -R "$PLUGIN_ROOT" "$TEST_ROOT/plugin" in a comment' | sed 's/@CP@/cp/' > "$d/tests/planted.bats"
+  # shellcheck disable=SC2016 # the planted lines are text
+  printf '%s\n' '# shellcheck shell=bash' 'fake() {' '  @CP@ -r "$PLUGIN_ROOT" "$FAKE/plugin"' '}' | sed 's/@CP@/cp/' > "$d/tests/fake-helper.bash"
+  # shellcheck disable=SC2016 # the planted lines are text
+  printf '%s\n' '# shellcheck shell=bash' 'vbw_plugin_copy() { @CP@ -R "$PLUGIN_ROOT" "$1"; }' | sed 's/@CP@/cp/' > "$d/tests/plugin-copy.bash"
+  run bash "$REPO_ROOT/tools/check-plugin-copies.sh" "$d"
+  [ "$status" -eq 1 ] || { echo "exit $status: $output"; false; }
+  for line in tests/planted.bats:2 tests/planted.bats:3 tests/planted.bats:4 tests/planted.bats:6 tests/fake-helper.bash:3; do
+    [[ "$output" == *"$line"* ]] || { echo "the copy at $line is not named: $output"; false; }
+  done
+  for line in tests/planted.bats:5 tests/planted.bats:7 tests/plugin-copy.bash; do
+    [[ "$output" != *"$line"* ]] || { echo "$line was named: $output"; false; }
+  done
+  # The copies gone, the tree passes.
+  # shellcheck disable=SC2016 # the planted line is text
+  printf '%s\n' '#!/usr/bin/env bats' '  vbw_plugin_copy "$TEST_ROOT/plugin" lib/record.sh' > "$d/tests/planted.bats"
+  rm "$d/tests/fake-helper.bash"
+  run bash "$REPO_ROOT/tools/check-plugin-copies.sh" "$d"
+  [ "$status" -eq 0 ] || { echo "exit $status: $output"; false; }
 }

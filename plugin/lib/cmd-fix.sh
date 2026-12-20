@@ -16,8 +16,7 @@
 # fails the fixes whose files serve it (every named fix when it serves none), and a fix that cannot close is named while the
 # others still close; the exit code is non-zero when any could not.
 
-# shellcheck source=fixjob.sh
-. "$VBW_LIB/fixjob.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 # cmd_fix_files RECORD ID: the files the fix may touch, NUL-separated: those of the plans
 # serving its requirement and the files its finding or its proof recorded on it (R317).
@@ -82,6 +81,8 @@ cmd_fix_check() {
   # the proof summary's line (status, exit, seconds, why it ran, the last line of
   # a failing one's output). WHY and REUSED map a name to text.
 fix_unit_lines() {
+  # shellcheck source=unittime.sh
+  . "$VBW_LIB/unittime.sh" # every path of fix_unit_lines prints the units through UNITTIME_DEFS
   printf '%s' "$1" | jq -r --argjson order "$2" --argjson w "$3" --argjson re "$4" "$UNITTIME_DEFS"'. as $r | $order[] | . as $k
     | if $re[$k] then "\($k) unchanged since its pass (\($re[$k]))"
       elif $r[$k] then $r[$k] | "\($k) \(.status)\(if .status == "fail" or .status == "timeout" then " (exit \(.exit // "none"))" else "" end) \(.seconds | sec)s\(if $w[$k] then " ran: \($w[$k])" else "" end)\(if .status == "pass" then "" else ": " + ((.tail // "") | split("\n") | last // "") end)"
@@ -100,6 +101,8 @@ cmd_fix_restore() {
   record=$(record_read)
   # shellcheck source=cmd-next.sh
   . "$VBW_LIB/cmd-next.sh"
+  # shellcheck source=qa-inputs.sh
+  . "$VBW_LIB/qa-inputs.sh"
   dv=$(qa_deviations "$record")
   # The record update reads the deviations from a file of its own (a pipe would be gone by then).
   vbw_scratch_json dvf "$dv"
@@ -128,6 +131,8 @@ cmd_fix_restore() {
 # its holds made. Either way the body below runs, and the job's end is recorded once.
 cmd_fix_done_run() {
   local rc=0 job='' id ids=() seen=" "
+  # shellcheck source=fixjob.sh
+  . "$VBW_LIB/fixjob.sh"
   if [ "${1:-}" = "--job" ]; then job="$2"; shift 2; fi
   for id in "$@"; do
     case "$seen" in *" $id "*) continue ;; esac
@@ -162,12 +167,16 @@ cmd_fix() {
   [ "$mode" != restore ] || { shift; cmd_fix_restore "$@"; return; }
   if [ "$mode" = "done" ] && [ "${2:-}" = "--start" ] && [ $# -ge 3 ]; then
     vbw_require_project
+    # shellcheck source=fixjob.sh
+    . "$VBW_LIB/fixjob.sh"
     shift 2
     fixjob_start "$@"
     return
   fi
   if [ "$mode" = "done" ] && [ "${2:-}" = "--wait" ] && [ $# -le 3 ]; then
     vbw_require_project
+    # shellcheck source=fixjob.sh
+    . "$VBW_LIB/fixjob.sh"
     fixjob_wait_for "${3:-}"
     return
   fi
@@ -239,20 +248,10 @@ cmd_fix_done_body() {
   local record id
   # The checks of every finished requirement are the candidates; the one reuse
   # rule of vbw prove picks which run, on clean copies, and their read lists are kept.
-  # shellcheck source=checks.sh
-  . "$VBW_LIB/checks.sh"
-  # shellcheck source=proofcopy.sh
-  . "$VBW_LIB/proofcopy.sh"
-  # shellcheck source=proofreuse.sh
-  . "$VBW_LIB/proofreuse.sh"
-  # shellcheck source=proofcauses.sh
-  . "$VBW_LIB/proofcauses.sh"
-  # shellcheck source=testfiles.sh
-  . "$VBW_LIB/testfiles.sh"
-  # shellcheck source=proofsteps.sh
-  . "$VBW_LIB/proofsteps.sh"
-  # shellcheck source=unittime.sh
-  . "$VBW_LIB/unittime.sh"
+  # shellcheck source=prooftime.sh
+  . "$VBW_LIB/prooftime.sh"
+  # shellcheck source=slots.sh
+  . "$VBW_LIB/slots.sh"
   # VBW's own steps tile the command up to its record step (R202): the reading
   # and the judging of the named fixes are planning; a wait for a slot is not.
   prooftime_begin
@@ -289,6 +288,25 @@ cmd_fix_done_body() {
     ids+=("$id")
   done
 
+  # Nothing runs for a round with no fix to judge: the proof's libraries load only when there is one.
+  if [ ${#ids[@]} -gt 0 ]; then
+    # shellcheck source=checks.sh
+    . "$VBW_LIB/checks.sh"
+    # shellcheck source=proofcopy.sh
+    . "$VBW_LIB/proofcopy.sh"
+    # shellcheck source=proofscan.sh
+    . "$VBW_LIB/proofscan.sh" # read before the cd below: PROOFSCAN_TYPED_PWD is the folder as the shell typed it
+    # shellcheck source=proofreuse.sh
+    . "$VBW_LIB/proofreuse.sh"
+    # shellcheck source=proofcauses.sh
+    . "$VBW_LIB/proofcauses.sh"
+    # shellcheck source=testfiles.sh
+    . "$VBW_LIB/testfiles.sh"
+    # shellcheck source=proofsteps.sh
+    . "$VBW_LIB/proofsteps.sh"
+    # shellcheck source=reads.sh
+    . "$VBW_LIB/reads.sh"
+  fi
   local own_json cands_json tf_json obuf='' ebuf='' wait_files='' wf mine todo=() cands=() c at results='{}' held head noreads causes='' keys served='[]' tfres='{}' tfbad='' off wmap='{}' rmap='{}' tfwant=0 began=0
   # The run and its slot store open before the planning, which holds vbw:plan
   # (R202); the contract must be approved only when something will run.
@@ -300,6 +318,8 @@ cmd_fix_done_body() {
     for id in "${ids[@]}"; do
       served=$(printf '%s' "$served" | jq -c --slurpfile s <(cmd_fix_checks "$record" "$id" | jq -R . | jq -sc 'map(select(length > 0))') '. + $s[0] | unique')
     done
+    # shellcheck source=contract.sh
+    . "$VBW_LIB/contract.sh"
     held=$(contract_held "$record")
     # Check files new or changed since the approval wait for it, whatever opened the fix.
     wait_files=$(contract_waiting "$record") || wait_files=
@@ -529,6 +549,8 @@ cmd_fix_done_body() {
     | {own: $own, causes: ($causes | split("\n") | map(select(length > 0))),
       checks: ($order | map({key: ., value: (if $re[.] then {status: "pass", reused: true} else {status: ($st[0][.].status // "pass"), seconds: ($st[0][.].seconds // 0)} + (if $why[.] then {why: $why[.]} else {} end) end)}) | from_entries),
       test_files: ($tfo | map({key: ., value: (if $tfre[.] then {status: "pass", reused: true} else {status: ($tfst[0][.].status // "pass"), seconds: ($tfst[0][.].seconds // 0)} + (if $tfwhy[.] then {why: $tfwhy[.]} else {} end) end)}) | from_entries)}')
+  # shellcheck source=unittime.sh
+  . "$VBW_LIB/unittime.sh"
   printf '%s' "$units_json" | prooftime_lines
   printf '%s' "$units_json" | unittime_ran_line "$(printf '%s' "$record" | unittime_budget)"
   printf '%s' "$ebuf" >&2

@@ -15,9 +15,6 @@
 # entry until it ends, on every end. A second run finds a live pid and is refused;
 # a marker of a dead, empty or unreadable pid is taken over (vbw_lock_takeover); plan-run.sh holds both.
 
-# shellcheck source=plan-run.sh
-. "$VBW_LIB/plan-run.sh"
-
 # mutate_queue_dir PLAN: the plan's queue folder.
 mutate_queue_dir() {
   printf '%s/mutate-queue/%s\n' "$VBW_RUNTIME" "$1"
@@ -68,6 +65,8 @@ mutate_queue_add() {
 # mutate_queue_hold PLAN: take the plan's run marker run.pid, or refuse while a live run holds it.
 mutate_queue_hold() {
   local plan="$1" q
+  # shellcheck source=plan-run.sh
+  . "$VBW_LIB/plan-run.sh"
   q=$(mutate_queue_dir "$plan")
   plan_run_hold "$q/run.pid" "another run of $plan's queued breaks" "vbw mutate $plan --run" \
     "wait for it to finish (a long run started in the background: read its whole result when it ends), then run vbw mutate $plan --run again only if breaks are still queued; never start a second run of the same plan"
@@ -134,6 +133,10 @@ mutate_queue_run() {
   if [ ${#cfiles[@]} -gt 0 ] && [ -n "$(vbw_dirty_files "${cfiles[@]}")" ]; then
     vbw_die "check files differ from the last commit: $(vbw_dirty_files "${cfiles[@]}"): commit them first, so the breaks are run against the approved tests"
   fi
+  # shellcheck source=checks.sh
+  . "$VBW_LIB/checks.sh"
+  # shellcheck source=proofcopy.sh
+  . "$VBW_LIB/proofcopy.sh"
   checks_begin "$record"
   base=$(mutate_unbroken_base "$record" "$plan" "$tree")
   for f in "${ids[@]}"; do

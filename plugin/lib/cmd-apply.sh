@@ -65,16 +65,7 @@
 # an older one, and the spec is synced; the user approves the forms with the contract, and VBW
 # never runs one that is not approved.
 
-# shellcheck source=rigor.sh
-. "$VBW_LIB/rigor.sh"
-# shellcheck source=cmd-spec.sh
-. "$VBW_LIB/cmd-spec.sh"
-# shellcheck source=cmd-approve.sh
-. "$VBW_LIB/cmd-approve.sh"
-# shellcheck source=workspace.sh
-. "$VBW_LIB/workspace.sh"
-# shellcheck source=adds.sh
-. "$VBW_LIB/adds.sh"
+# Every library is loaded by the function that runs its code (R372): a command that never calls it never opens it.
 
 # foreign_reqs: the refusals --add and the full apply share. Only phases of other
 # milestones count as covering (a new phase may cover a requirement of this
@@ -341,6 +332,8 @@ apply_test_files_spec() {
   parsed=$(jq -Rs -f "$VBW_LIB/spec.jq" < "$APPLY_TF_SPEC") || apply_internal "cannot read the test-file form back"
   printf '%s' "$parsed" | jq -e '.errors == []' > /dev/null \
     || apply_refuse "test_files: $(printf '%s' "$parsed" | jq -r '.errors[0] | sub("^line [0-9]+: "; "")')"
+  # shellcheck source=cmd-spec.sh
+  . "$VBW_LIB/cmd-spec.sh"
   hit=$(spec_test_files_refusal "$parsed")
   [ -z "$hit" ] || apply_refuse "test_files: ${hit#*$'\t'}"
 }
@@ -350,6 +343,8 @@ apply_write_test_files() {
   cat "$APPLY_TF_SPEC" > "$VBW_DIR/spec.md"
   rm -f "$APPLY_TF_SPEC"
   vbw_guard_drop "$APPLY_TF_SPEC"
+  # shellcheck source=cmd-spec.sh
+  . "$VBW_LIB/cmd-spec.sh"
   spec_sync "$(spec_parse)"
 }
 
@@ -392,6 +387,8 @@ AMEND_JQ='def dedupe: reduce .[] as $x ([]; if index($x) then . else . + [$x] en
 # run end, then amend again (the plan then builds in a run of its own).
 apply_amend() {
   local doc=$1 record problem sess adds refused moved mp mf
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   printf '%s' "$doc" | jq -e 'type == "object"' > /dev/null 2>&1 || apply_refuse "apply needs a JSON object on stdin"
   record=$(record_read)
   contract_approved "$(contract_hash "$record")" \
@@ -425,6 +422,8 @@ apply_amend() {
       [top, shape, entry("plans"; .plans; ["id", "files", "awaits"]), entry("checks"; .checks; ["id", "files"])] | .[0] // empty' 2> /dev/null) \
     || apply_internal "cannot judge the amendment"
   [ -z "$problem" ] || apply_refuse "$(apply_protected_fix "$problem")"
+  # shellcheck source=cmd-spec.sh
+  . "$VBW_LIB/cmd-spec.sh" # every path here saves the amendment through vbw_scratch
   vbw_scratch df "$doc"
   sess=$(vbw_session)
   adds=$(printf '%s' "$record" | jq -r --slurpfile f_d "$df" "$AMEND_JQ"'adds($f_d[0])[] | . as $x | $x | whats[] | "\($x.id): \(.)"') \
@@ -455,12 +454,16 @@ apply_amend() {
     || apply_internal "cannot read the amendment"
   vbw_guard_drop "$df"
   if [ -n "$moved" ]; then
+    # shellcheck source=adds.sh
+    . "$VBW_LIB/adds.sh"
     adds_lock
     while IFS=$'\t' read -r mp mf; do adds_forget_file "$mp" "$mf"; done <<EOF
 $moved
 EOF
     adds_unlock
   fi
+  # shellcheck source=cmd-approve.sh
+  . "$VBW_LIB/cmd-approve.sh"
   approve_repin "$(record_read)"
   printf '%s\n' "$adds" | sed 's/^/amended /'
 }
@@ -734,6 +737,8 @@ cmd_apply() {
     | $f_j[0].phases[].id | select(. as $i | (($began + $esc) | index($i)) | not)')
   tiers='[]'
   if [ ${#ids[@]} -gt 0 ]; then
+    # shellcheck source=rigor.sh
+    . "$VBW_LIB/rigor.sh"
     tiers=$(printf '%s' "$hypo" | rigor_assess "${ids[@]}" 2> /dev/null) \
       || apply_internal "cannot compute the rigor tiers"
   fi
@@ -764,6 +769,8 @@ cmd_apply() {
         | select($t == "express" and ([$d.plans[] | select(.phase == $a.id)] | length) > 1)
         | "\($a.id) is express: one plan, merge its plans or raise its tier"] | .[0] // empty')
   [ "$patch" = true ] || [ -z "$one" ] || apply_refuse "$one"
+  # shellcheck source=cmd-spec.sh
+  . "$VBW_LIB/cmd-spec.sh" # every path here saves the plan through vbw_scratch
   vbw_scratch df "$doc"
   vbw_scratch tf "$tiers"
   vbw_scratch pf "$pdoc"
@@ -842,6 +849,8 @@ cmd_apply() {
     || apply_internal "cannot merge the plan into the record"
   # Judged on the merged record: a mixed requirement (R212) and a check owned by two plans not yet
   # built, one after the other (R211) or beside each other in a wave (R215); all leave the record unchanged.
+  # shellcheck source=workspace.sh
+  . "$VBW_LIB/workspace.sh"
   ws=$(workspace_input < "$merged") || exit $?
   problem=$(jq -r --argjson ws "$ws" "$VBW_JQ_DEFS"'.milestone.id as $m
     | ([.phases[] | select(.milestone == $m) | .id]) as $mine

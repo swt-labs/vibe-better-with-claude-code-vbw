@@ -1,11 +1,11 @@
 {
   "scenario": "greenfield",
   "fixture": "greet.sh from scratch; one small milestone; the user types /vbw:vibe and the build runs to the end",
-  "cost_usd": 0.62,
+  "cost_usd": 3.81,
   "evidence_level": "L3",
-  "claude_version": "2.1.352",
+  "claude_version": "2.1.353",
   "permission_mode": "auto",
-  "at": "2026-12-18T19:38:54Z",
+  "at": "2026-12-20T09:44:31Z",
   "passed": true,
   "facts": {
     "report_own_work_line": true,

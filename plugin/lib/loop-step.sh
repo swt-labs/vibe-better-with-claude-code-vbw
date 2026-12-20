@@ -33,12 +33,16 @@ loop_delegate() {
 # it approved, 1 when not (the step is then worked out as ever).
 loop_delegate_ahead() {
   local record=$1 hash
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   printf '%s' "$record" | jq -e '.loop != null and .loop.stopping == null and .loop.ended == null
     and .lease == null and (.milestone.status | IN("parked", "shipped") | not)
     and all(.requirements[]; .milestone != null)
     and (.milestone.id as $m | [.requirements[] | select(.milestone == $m)] as $cur | . as $r
       | ($cur | length) > 0 and any($r.phases[]; .milestone == $m)
         and all($cur[]; .proof != "auto" or (.id as $i | any($r.plans[]; any(.reqs[]; . == $i)))))' > /dev/null || return 1
+  # shellcheck source=commit-failure.sh
+  . "$VBW_LIB/commit-failure.sh"
   commit_failure_standing && return 1
   hash=$(contract_hash "$record")
   ! { contract_waiting_with "$record" "$hash" > /dev/null && commands_approved "$record"; } || return 1
@@ -50,6 +54,8 @@ loop_delegate_ahead() {
 # did, 1 when not (nothing changes). HASH is the contract's hash when the caller has it.
 loop_approve_contract() {
   local record=$1 hash=${2:-} text problems
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   # A check that fails names nothing: only one that ran and named nothing approves.
   problems=$(approve_problems "$record") && [ -z "$problems" ] || return 1
   loop_matches "$record" || return 1
@@ -88,6 +94,8 @@ loop_delegate_files() {
   who=$(printf '%s' "$record" | jq -r '"loop started \(.loop.started_at), items \([.loop.items[].id] | join(", "))"')
   text="Strengthened check files approved by the loop on the user's behalf ($who): ${files[*]}"
   problems=$(approve_problems "$record") && [ -z "$problems" ] || return 1
+  # shellcheck source=contract.sh
+  . "$VBW_LIB/contract.sh"
   approve_record "$record" "$(contract_hash "$record")" "$text" "by the loop on the user's behalf ($who)" > /dev/null
 }
 
@@ -190,6 +198,8 @@ loop_item_budget() {
 loop_item_rebudget() {
   local road b
   jq -e --arg i "$1" '[.loop.items[] | select(.id == $i)][0] | . != null and .opened_at != null and (.budget.planned | not)' "$VBW_RECORD" > /dev/null || return 0
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
   road=$(step_road "$(record_read)" "$2" "") || return 0
   [ -n "$road" ] || return 0
   b=$(jq -nc --slurpfile road <(printf '%s' "$road") --slurpfile r "$VBW_RECORD" --arg i "$1" "$LOOP_TIME_JQ"'
@@ -241,10 +251,18 @@ loop_open_item() {
   proof=$(loop_item_proof "$text")
   title=$(loop_item_text "$text")
   if printf '%s' "$rec" | jq -e '.milestone.status != "active"' > /dev/null; then
+    # shellcheck source=cmd-milestone.sh
+    . "$VBW_LIB/cmd-milestone.sh"
+    # shellcheck source=cmd-spec.sh
+    . "$VBW_LIB/cmd-spec.sh"
     loop_kernel cmd_milestone start "$title" || return 1
     loop_kernel cmd_spec add "$proof" "$title" || return 1
   elif printf '%s' "$rec" | jq -e '. as $r | .milestone.id as $m | any($r.requirements[]; .milestone == $m
       and ((.proof == "human" and (.id as $i | any($r.phases[]; .milestone != $m and any(.reqs[]; . == $i)))) | not)) | not' > /dev/null; then
+    # shellcheck source=cmd-milestone.sh
+    . "$VBW_LIB/cmd-milestone.sh"
+    # shellcheck source=cmd-spec.sh
+    . "$VBW_LIB/cmd-spec.sh"
     loop_kernel cmd_milestone rename "$title" || return 1
     loop_kernel cmd_spec add "$proof" "$title" || return 1
   elif ! printf '%s' "$rec" | jq -e --arg t "$(loop_norm "$title")" '.milestone.id as $m | any(.requirements[]; .milestone == $m and .text == $t)' > /dev/null; then
@@ -269,6 +287,8 @@ loop_open_item() {
 # loop_ship_item ITEM: vbw ship, then the item shipped with its own cost and its backlog entry done.
 loop_ship_item() {
   local id=$1 cost why
+  # shellcheck source=cmd-ship.sh
+  . "$VBW_LIB/cmd-ship.sh"
   if ! why=$(loop_kernel cmd_ship); then loop_end "the ship was refused: $why (item $id, step ship). Next: run /vbw:vibe to take $id to its ship, then /vbw:loop for the items left"; return 1; fi
   cost=$(loop_spend "$VBW_RECORD" "$id" | jq -c 'if . == null then null else del(.sessions) end')
   record_update '(.loop.items[] | select(.id == $i)) |= (.status = "shipped" | .cost = $c | .at = $at)
@@ -298,7 +318,15 @@ loop_retry() {
     fi
   done
   for id in $ids; do
-    if [ "$key" = fixes ]; then cmd_fix retry "$id" > /dev/null; else cmd_plan reset "$id" > /dev/null; fi
+    if [ "$key" = fixes ]; then
+      # shellcheck source=cmd-fix.sh
+      . "$VBW_LIB/cmd-fix.sh"
+      cmd_fix retry "$id" > /dev/null
+    else
+      # shellcheck source=cmd-plan.sh
+      . "$VBW_LIB/cmd-plan.sh"
+      cmd_plan reset "$id" > /dev/null
+    fi
     record_update '(.loop.items[] | select(.id == $i)).retried |= ((. // {fixes: [], plans: []}) | .[$k] += [$x])' --arg i "$cur" --arg k "$key" --arg x "$id"
   done
   loop_commit "$cur" retry
@@ -309,18 +337,6 @@ loop_retry() {
 # time, until an agent step or a proof is due (vbw next's answer with the loop object), the list is
 # finished (done) or the loop must stop. vbw next itself is only read.
 loop_step() {
-  # shellcheck source=cmd-milestone.sh
-  . "$VBW_LIB/cmd-milestone.sh"
-  # shellcheck source=cmd-spec.sh
-  . "$VBW_LIB/cmd-spec.sh"
-  # shellcheck source=cmd-req.sh
-  . "$VBW_LIB/cmd-req.sh"
-  # shellcheck source=cmd-ship.sh
-  . "$VBW_LIB/cmd-ship.sh"
-  # shellcheck source=cmd-fix.sh
-  . "$VBW_LIB/cmd-fix.sh"
-  # shellcheck source=cmd-plan.sh
-  . "$VBW_LIB/cmd-plan.sh"
   local rec next cur waiting action why n
   cur=$(jq -r '[.loop.items[] | select(.status == "in_progress")][0].id // empty' "$VBW_RECORD")
   [ -z "$cur" ] || loop_item_seen "$cur"
@@ -331,6 +347,8 @@ loop_step() {
       loop_emit "$next"; return 0
     fi
     if printf '%s' "$rec" | jq -e '.lease != null' > /dev/null; then
+      # shellcheck source=sessions.sh
+      . "$VBW_LIB/sessions.sh"
       loop_end "$(printf '%s' "$rec" | jq -r --arg h "$(holder_display "$(printf '%s' "$rec" | jq -r '.lease.session // empty')")" '"a run of another session (\($h)) is open"')"; return 0
     fi
     if printf '%s' "$rec" | jq -e '.loop.stopping != null' > /dev/null; then
@@ -376,6 +394,8 @@ loop_step() {
     case "$action" in
       accept)
         # A [human] requirement is the user's to judge: skipped, never accepted or rejected.
+        # shellcheck source=cmd-req.sh
+        . "$VBW_LIB/cmd-req.sh"
         for n in $(printf '%s' "$next" | jq -r '.detail.requirements[]'); do cmd_req skip "$n" > /dev/null; done
         loop_commit "$cur" accept ;;
       ship)

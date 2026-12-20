@@ -87,7 +87,13 @@ def schema_features: [
    present: ((.plans | type) == "array" and any(.plans[]; type == "object" and (.mutations | type) == "array"
      and any(.mutations[]; type == "object" and has("none") and has("task") and (has("by") or has("judged")))))},
   {schema: 25, feature: "a milestone's todos or start time, or a proof's time",
-   present: (((.milestone | type) == "object" and (.milestone | has("todos") or has("started"))) or ((.costs | type) == "object" and (.costs | has("proofs"))))}
+   present: (((.milestone | type) == "object" and (.milestone | has("todos") or has("started"))) or ((.costs | type) == "object" and (.costs | has("proofs"))))},
+  # R374: a unit's figure on the basis the machine's load cannot swing (evidence.checks, commands and test_files results' scaled).
+  # with_evidence: the schema may stay declared while the record holds evidence, though no unit of it carries the figure (evidence a
+  # fix or a hand edit replaced; the next write lowers the schema).
+  {schema: 26, feature: "a unit result's figure on the load-proof time basis (scaled)", with_evidence: true,
+   present: ((.evidence | type) == "object"
+     and any(.evidence | (.checks, .commands, .test_files) | select(type == "object") | .[]; type == "object" and has("scaled")))}
 ];
 
 def schema_of: . as $r | [schema_features[] | select(.present) | .schema] | max // schema_floor;

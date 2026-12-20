@@ -3,17 +3,16 @@
 # tokens). Progress counts the current milestone's requirements; earlier
 # milestones are listed as shipped or parked.
 
-# shellcheck source=interview.sh
-. "$VBW_LIB/interview.sh"
-# shellcheck source=steps.sh
-. "$VBW_LIB/steps.sh"
-# shellcheck source=cmd-next.sh
-. "$VBW_LIB/cmd-next.sh"
-# shellcheck source=plan-run.sh
-. "$VBW_LIB/plan-run.sh"
-
 cmd_status() {
   vbw_require_project
+  # shellcheck source=interview.sh
+  . "$VBW_LIB/interview.sh"
+  # shellcheck source=steps.sh
+  . "$VBW_LIB/steps.sh"
+  # shellcheck source=cmd-next.sh
+  . "$VBW_LIB/cmd-next.sh"
+  # shellcheck source=plan-run.sh
+  . "$VBW_LIB/plan-run.sh"
   local slim interview step road out pdone
   # One pass over the record (next_prepare): its slim form holds all that status shows,
   # and the road is worked out with vbw next's answer in the one run that judges it.
